@@ -119,7 +119,7 @@ async function series(page) {
     await page.locator("#next-card").click();
   }
   assert.equal(seen.size,4);
-  assert.match(await page.locator(".finished-set h1").textContent(),/^3 sur 4/);
+  assert.match(await page.locator(".finished-set h1").textContent(),/^3 bonnes réponses sur 4/);
   assert.equal(await page.locator("#due-badge").innerText(),"1");
   await page.locator('.finished-set a[href="#revisions"]').click();
   await page.locator('a[href="#revisions/rappel"]').click();
@@ -127,6 +127,27 @@ async function series(page) {
   await page.locator(`[data-choice="${wrong.answer}"]`).click();
   await page.locator("#quiz-explain .good").waitFor();
   assert.ok(await page.locator("#due-badge").isHidden());
+}
+
+async function weekly(page) {
+  await page.locator('[data-page="revisions"]').click();
+  await page.locator('a[href="#revisions/semaine"]').click();
+  const stages = new Set(), ids = new Set();
+  for(let turn=0;turn<4;turn++) {
+    const prompt = await page.locator(".quiz h1").textContent();
+    const card = cards.find(c=>c.prompt===prompt);
+    stages.add(card.step);
+    ids.add(card.id);
+    await page.locator(`[data-choice="${card.answer}"]`).click();
+    await page.locator("#next-card").click();
+  }
+  assert.equal(ids.size,4);
+  assert.ok(stages.has(9) && stages.size>=2);
+  assert.match(await page.locator(".finished-set h1").innerText(),/4 bonnes réponses/);
+  const direct = page.locator(".finished-set .weekly-task a");
+  assert.match(await direct.getAttribute("href"),/^#fiche\/(atelier|luciole)-9$/);
+  await direct.click();
+  await page.locator("#source").waitFor();
 }
 
 async function clues(page) {
@@ -215,6 +236,7 @@ async function scenario(browser, url, workspace, end) {
     await page.locator('#luciole-tools a[href*="mode=java"]').waitFor();
   }
   await download(page,workspace,end);
+  if(end) await weekly(page);
   await page.setViewportSize({width:360,height:720});
   for(const [view,marker] of [["escales",".sea-cover"],["jeux",".game-shelf"],["revisions",".review-list"],["rapports","#export-progress"]]) {
     await page.locator("#menu").click();

@@ -73,7 +73,49 @@ def exercises(courses):
     return entries, readings
 
 
-def roadmap(stages, courses, entries):
+def adventure(entries):
+    """Les 103 identifiants sont partagés par les fiches, les indices et le lecteur de bilan."""
+    identifiers = set(entries) | {"projet-2"}
+    rows = []
+    for step in range(1, 10):
+        identifiers.add(f"atelier-{step}")
+        row = []
+        for kind in ("luciole", "enquete", "defi"):
+            key = f"{kind}-{step}"
+            identifiers.add(key)
+            game = kind == "luciole"
+            base = LABS / "luciole" if game else LABS / "escales" / key
+            directory = base / "missions" / str(step) if game else base
+            for file in ("sujet.md", "correction.md"):
+                require((directory / file).is_file() and read(directory / file).startswith("# "),
+                        f"Fiche manquante ou sans titre dans {directory / file}")
+            pattern = f"Etape{step}Test.java" if game else "*Test.java"
+            require((base / "pom.xml").is_file() and any((base / "src/test/java").rglob(pattern))
+                    and any((base / "solution").rglob("*.java")), f"Départ incomplet pour {key}")
+            title = read(directory / "sujet.md").splitlines()[0].removeprefix("# ")
+            row.append((title, directory.relative_to(ROOT).as_posix()))
+        rows.append(row)
+    hints = json.loads(read(LABS / "indices.json"))
+    require(hints.keys() == identifiers, f"Fiches d’indices à revoir {identifiers ^ hints.keys()}")
+    for key, clues in hints.items():
+        require(len(clues) == len(set(clues)) == 3 and all(c.strip() for c in clues),
+                f"Trois indices distincts attendus pour {key}")
+    cards = json.loads(read(LABS / "revisions.json"))
+    expected = {f"r{i}-{j}" for i in range(1, 10) for j in range(1, 5)}
+    require({c["id"] for c in cards} == expected and len(cards) == len(expected), "Quatre cartes par étape attendues")
+    require(len(set(c["prompt"] for c in cards)) == len(cards), "Questions de révision en double")
+    for card in cards:
+        key = card["id"]
+        require(card["step"] == int(key[1]) and card["lesson"] in identifiers
+                and all(card[k].strip() for k in ("title", "prompt", "why")), f"Carte incomplète {key}")
+        options = card["choices"]
+        require(len(set(options)) == len(options) == 3 and all(x.strip() for x in options)
+                and type(card["answer"]) is int and 0 <= card["answer"] < 3, f"Réponses invalides pour {key}")
+    print(f"{len(identifiers)} fiches, {sum(map(len,hints.values()))} indices et {len(cards)} cartes vérifiés.")
+    return rows
+
+
+def roadmap(stages, courses, entries, rows):
     require(len(stages) == 9, "L’interface et la console attendent neuf ateliers.")
     out = [
         "---", "id: parcours", "slug: /parcours", "sidebar_position: 1.75",
@@ -86,6 +128,11 @@ def roadmap(stages, courses, entries):
         "Commencez par [le premier essai](demarrage-rapide.md). Dans l’application, cliquez sur "
         "**Mon parcours** pour ouvrir les ateliers et les exercices. Les chapitres sont des ressources "
         "à consulter au fil des besoins. Vous pouvez revenir sur une étape à tout moment.", "",
+        "Pour essayer le jeu, ouvrez **Cap Luciole → Jouer en découverte**. Retrouvez la même escale "
+        "après chaque atelier. Les missions font évoluer un seul jeu. Les enquêtes vous proposent "
+        "une panne à expliquer et les défis une nouvelle règle à tester.", "",
+        "Dans une fiche, **Indices** donne un coup de pouce à la fois. Dans **Révisions**, quatre cartes "
+        "préparent le prochain essai. Le défi de la semaine se termine par une démonstration au clavier.", "",
     ]
     visited = {}
     for number, stage in enumerate(stages, 1):
@@ -106,6 +153,9 @@ def roadmap(stages, courses, entries):
                     f"**Dans `{stage['fichier']}`** — {stage['mission']}", "", stage["conseil"], ""])
         if stage["exos"]:
             out.extend(["**Entraînement** — " + " · ".join(f"`{code}`" for code in stage["exos"]), ""])
+        mission, bug, challenge = (item[0] for item in rows[number-1])
+        out.extend([f"**Cap Luciole · escale {number}** · {mission}. "
+                    f"Enquête « {bug} ». Défi « {challenge} ».", ""])
         urls = []
         for key in stage["cours"]:
             course = courses[key]
@@ -119,7 +169,7 @@ def roadmap(stages, courses, entries):
     return "\n".join(out), visited
 
 
-def inventory(courses, sections, entries, visited):
+def inventory(courses, sections, entries, visited, rows):
     counts = [len(codes) for codes in sections.values()]
     out = ["# Catalogue pédagogique", "", "<!-- Généré par scripts/sync-parcours.py. -->", "",
            f"Les six modules Java contiennent **{sum(counts[:6])} chapitres**. Ils sont complétés par "
@@ -127,6 +177,13 @@ def inventory(courses, sections, entries, visited):
            f"Parmi les {len(entries)} exercices répartis en {len(GROUPES)} sous-groupes, {len(visited)} "
            "sont recommandés dans [le parcours accompagné](../courses/docs/parcours.md). "
            "Le catalogue complet reste disponible dans l’application.", ""]
+    out.extend(["## Cap Luciole et activités de fin d’étape", "",
+                "Les [neuf missions du jeu](../ateliers/luciole/README.md) sont cumulatives. "
+                "Les enquêtes et les défis sont indépendants.", "",
+                "| Escale | Mission | Enquête | Défi |", "| --- | --- | --- | --- |"])
+    for step, row in enumerate(rows, 1):
+        out.append(f"| {step} | " + " | ".join(f"[{title}](../{path}/sujet.md)" for title, path in row) + " |")
+    out.append("")
     for i, (section, codes) in enumerate(sections.items(), 1):
         out.extend([f"## {section}", ""])
         for code in codes:
@@ -152,12 +209,13 @@ def main():
     courses, sections = chapters()
     entries, links = exercises(courses)
     stages = json.loads(read(LABS / "parcours.json"))
-    page, visited = roadmap(stages, courses, entries)
+    rows = adventure(entries)
+    page, visited = roadmap(stages, courses, entries, rows)
     generated = {
         LABS / "chapitres.json": json.dumps({"chapitres": courses, "exercices": links},
                                           sort_keys=True, indent=2, ensure_ascii=False),
         DOCS / "parcours.md": page,
-        ROOT / "docs/catalogue.md": inventory(courses, sections, entries, visited),
+        ROOT / "docs/catalogue.md": inventory(courses, sections, entries, visited, rows),
     }
     differences = []
     for path, content in generated.items():

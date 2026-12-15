@@ -91,6 +91,11 @@
 .card-count small { font-size:17px }
 .card-count span+span { color:var(--muted); font-weight:480; margin-top:8px; font-size:13px }
 .review-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:20px }
+.weekly { display:grid; grid-template-columns:1fr auto; align-items:center; gap:0 20px; margin-bottom:18px }
+.weekly h2 { margin-top:6px }
+.weekly p,.weekly-task p { margin-top:5px }
+.weekly details { grid-column:1/-1 }
+.weekly-task { background:#f0f7fc; color:var(--ink); margin-top:12px; padding:16px; border-radius:11px }
 .review-step { display:grid; justify-items:start; grid-template-rows:auto 1fr auto; gap:5px; border-radius:12px; padding:15px 17px;
   border:1px solid var(--line) }
 .review-step .textlink { margin-top:8px }
@@ -196,7 +201,8 @@
   .sea-cover { background-size:55% auto }
   .sea-cover p { max-width:60% }
   .sea-cover .actions { flex-direction:column; align-items:start; gap:3px }
-  .game-shelf,.export-box,.cap-review { grid-template-columns:1fr }
+  .game-shelf,.export-box,.cap-review,.weekly { grid-template-columns:1fr }
+  .weekly .outline { margin-top:13px; justify-self:start }
   .review-list { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .export-box { justify-items:start }
   .pilot { gap:16px }

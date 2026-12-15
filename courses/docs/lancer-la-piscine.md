@@ -26,9 +26,10 @@ enregistre aussi les modifications en cours. **Mes fichiers** ouvre votre dossie
 de travail. Par défaut, sous Windows, vous pouvez également saisir
 `%USERPROFILE%\PiscineJava\workspace` dans la barre d’adresse de l’Explorateur.
 
-- `ateliers` contient le code des neuf étapes.
+- `ateliers` contient le code des neuf étapes, le jeu dans `luciole` et les enquêtes et défis dans `escales`.
 - `exercises` contient les exercices. Cherchez leur numéro puis le dossier `starter`.
-- **Mes résultats** regroupe les rapports de vérification des groupes d’exercices.
+- **Mes résultats** regroupe les rapports et les fanions des escales. **Exporter le bilan**
+  prépare un fichier de progression à remettre au formateur si vous le souhaitez.
 
 Vous avez fermé l’onglet ? Dans la zone de notification près de l’horloge, faites un
 clic droit sur l’icône **Piscine Java** puis choisissez **Ouvrir Piscine Java**. L’adresse
@@ -43,6 +44,9 @@ menu. Aux étapes 8 et 9, utilisez d’abord **Arrêter le serveur**.
 | Le fichier a changé dans un autre éditeur | Copiez votre version en attente avant de recharger le fichier du disque. Choisissez ensuite un seul éditeur. |
 | Le bouton de vérification semble lent | Laissez la première préparation de Maven se terminer. Elle décompresse les outils localement. |
 | Un test échoue dès l’ouverture d’un atelier | Lisez le nom du test et la valeur attendue. Les ateliers 2 à 9 contiennent volontairement une partie à compléter. |
+| Je bloque sur une mission | Ouvrez **Indices**. Testez le premier conseil sur un exemple avant de lire la suite. |
+| Mon bateau n’a pas changé | Validez de nouveau la mission concernée. Rouvrez **Jouer avec mon Java** depuis cette fiche. |
+| Je ne retrouve pas ma partie | La reprise correspond à la mission 9. Démarrez son serveur et utilisez le même pseudo, majuscules comprises. |
 | Le port 8080 est occupé | Vérifiez si un autre atelier tourne encore. Arrêtez votre propre serveur ou demandez conseil au formateur. |
 
 Pour travailler avec un éditeur externe ou depuis le terminal système, consultez

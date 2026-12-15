@@ -19,8 +19,43 @@ const Recall = (() => {
     return [...due,...unseen,...other].slice(0,4);
   }
 
+  // Le rendez-vous de la semaine se termine par une démonstration au clavier.
+  const boatChallenges = [
+    "Changez le nom du bateau, prévoyez les trois lignes puis retrouvez ce nom sur la carte.",
+    "Partez du port. Prévoyez la case atteinte après deux pas vers le nord. Comparez avec deux pas vers l’ouest.",
+    "Allumez deux phares, puis revenez sur le premier. Expliquez pourquoi une seule lumière reste à allumer.",
+    "Faites un aller-retour près du port avant votre trajet habituel. Prévoyez la différence de score et vérifiez-la.",
+    "Avant de regarder les records, placez Nova à égalité avec Lise sur le papier. Expliquez leur ordre et le nombre de lignes.",
+    "Enregistrez une victoire, fermez le plateau puis rouvrez-le. Retrouvez la ligne du carnet et le record correspondant.",
+    "Comptez les parties de la régate et les victoires. Expliquez pourquoi le classement peut avoir moins de lignes que la requête.",
+    "Ouvrez le journal HTTP. Montrez la requête qui crée une partie, puis celle qui déplace le bateau. Expliquez une réponse de refus.",
+    "Commencez une partie avec un pseudo fictif. Après redémarrage, essayez un autre pseudo puis le premier. Expliquez le filtre appliqué."
+  ];
+  function week() {
+    const monday = new Date(Cap.book.today+"T00:00:00Z");
+    monday.setUTCDate(monday.getUTCDate()-(monday.getUTCDay()+6)%7);
+    const date = formatDay(monday.toISOString().slice(0,10));
+    const available = Cap.studied();
+    const n = available.at(-1);
+    const boat = Cap.book.missions.find(m=>m.id==="luciole-"+n)?.achieved;
+    const workshop = labs[n-1]?.done;
+    const useGame = boat && (!workshop || Math.floor(monday.getTime()/604800000)%2===0);
+    const item = (useGame?"luciole-":"atelier-")+n;
+    const text = useGame ? boatChallenges[n-1] : stages[n-1].variante;
+    const exercise = `<div class="weekly-task"><strong>Étape ${n} · ${html(stages[n-1].theme)}</strong>
+      <p>${html(text)}</p>${Cap.link("#fiche/"+item,useGame?"Rejouer ma mission":"Ouvrir mon atelier")}</div>`;
+    return {date,n,exercise};
+  }
+
+  function weeklyCards(set, n) {
+    const latest = ordered(set.filter(c=>c.step===n));
+    const older = ordered(set.filter(c=>c.step!==n));
+    return mix([...latest.slice(0,2),...older,...latest.slice(2)].slice(0,4));
+  }
+
   function hub() {
     const {cards,reviews} = Cap.book;
+    const weekly = week();
     const studied = Cap.studied();
     const available = cards.filter(c=>studied.includes(c.step));
     const due = Cap.due().length;
@@ -37,6 +72,12 @@ const Recall = (() => {
           <a class="primary" href="#revisions/rappel">Commencer la série ${icon("next")}</a>
         </div><div class="card-count"><strong>${total}<small> / ${cards.length}</small></strong><span>Cartes réussies</span>
         <span>${next?"Prochaine échéance le "+formatDay(next):"4 cartes par étape"}</span></div>
+      </section>
+      <section class="panel pad weekly">
+        <div><span class="overline">Semaine du ${weekly.date}</span><h2>Le défi de la semaine</h2>
+          <p>Quatre cartes sur les étapes abordées, puis une démonstration au clavier. Gardez une dizaine de minutes avant votre prochain point.</p></div>
+        <a class="outline" href="#revisions/semaine">Relever le défi ${icon("flag")}</a>
+        <details><summary>Voir la démonstration de la semaine</summary>${weekly.exercise}</details>
       </section>
       <section class="panel pad review-info"><h2>Choisir une étape</h2>
         <p>Une erreur remet la carte dans les révisions du jour. Une réussite espace les rappels de 1, 3, 7, 14 puis 30 jours. Rejouer plus tôt reste libre. Aucune réponse ne retire de points.</p>
@@ -55,15 +96,18 @@ const Recall = (() => {
   function series(key) {
     let index = 0, correct = 0;
     const previous = [];
-    const scope = key==="rappel" ? Cap.studied() : [Number(key)];
-    const queue = ordered(Cap.book.cards.filter(c=>scope.includes(c.step)));
+    const weekly = key==="semaine" && week();
+    const scope = key==="rappel" || weekly ? Cap.studied() : [Number(key)];
+    const available = Cap.book.cards.filter(c=>scope.includes(c.step));
+    const queue = weekly ? weeklyCards(available,weekly.n) : ordered(available);
     const main = $("page");
     function question() {
       const card = queue[index];
       if (!card) {
         const mistakes = previous.filter(r=>!r.ok);
         main.innerHTML = `<section class="panel pad quiz finished-set"><span class="eyebrow">${icon("check")} Série terminée</span>
-          <h1>${correct} sur ${queue.length} bonnes réponses</h1>
+          <h1>${correct} bonne${correct===1?"":"s"} réponse${correct===1?"":"s"} sur ${queue.length}</h1>
+          ${weekly?`<h2>Démonstration de la semaine</h2>${weekly.exercise}`:""}
           <p>${mistakes.length?"Rouvrez la fiche correspondant à une erreur et modifiez un exemple avant de réessayer.":
             "Vous pouvez maintenant expliquer une réponse sans regarder le code."}</p>
           <div class="recap">${previous.map(({q,ok,review})=>`<a href="#fiche/${q.lesson}">
@@ -75,7 +119,7 @@ const Recall = (() => {
       }
       const last = Cap.book.reviews[card.id];
       main.innerHTML = `<div class="quiz">
-        <div class="heading"><span class="overline">Carte ${index+1} sur ${queue.length} · Étape ${card.step}</span>
+        <div class="heading"><span class="overline">${weekly?"Défi de la semaine · ":""}Carte ${index+1} sur ${queue.length} · Étape ${card.step}</span>
           ${Cap.link("#revisions","Quitter la série")}</div>
         <progress value="${index}" max="${queue.length}" aria-label="Cartes terminées"></progress>
         <section class="panel pad">
@@ -124,7 +168,7 @@ const Recall = (() => {
     if (route!==currentRoute) return;
     $("breadcrumb").innerHTML = `<a href="#revisions">Révisions</a>${key?icon("right")+" Série":""}`;
     if (!Cap.book.cards.length) { $("page").innerHTML = Cap.unready(); return; }
-    if (key==="rappel" || /^[1-9]$/.test(key)) series(key);
+    if (key==="rappel" || key==="semaine" || /^[1-9]$/.test(key)) series(key);
     else hub();
   }
   return {render,mix};

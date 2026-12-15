@@ -6,6 +6,22 @@ Les six modules Java contiennent **48 chapitres**. Ils sont complétés par **2 
 
 Parmi les 66 exercices répartis en 19 sous-groupes, 40 sont recommandés dans [le parcours accompagné](../courses/docs/parcours.md). Le catalogue complet reste disponible dans l’application.
 
+## Cap Luciole et activités de fin d’étape
+
+Les [neuf missions du jeu](../ateliers/luciole/README.md) sont cumulatives. Les enquêtes et les défis sont indépendants.
+
+| Escale | Mission | Enquête | Défi |
+| --- | --- | --- | --- |
+| 1 | [Baptême du bateau](../ateliers/luciole/missions/1/sujet.md) | [Le nom fantôme](../ateliers/escales/enquete-1/sujet.md) | [Un billet pour le large](../ateliers/escales/defi-1/sujet.md) |
+| 2 | [Tenir le cap](../ateliers/luciole/missions/2/sujet.md) | [La victoire disparue](../ateliers/escales/enquete-2/sujet.md) | [Le dernier bidon](../ateliers/escales/defi-2/sujet.md) |
+| 3 | [Trois phares dans la brume](../ateliers/luciole/missions/3/sujet.md) | [La dernière lampe](../ateliers/escales/enquete-3/sujet.md) | [Le premier passage](../ateliers/escales/defi-3/sujet.md) |
+| 4 | [Le voyage complet](../ateliers/luciole/missions/4/sujet.md) | [Le numéro perdu](../ateliers/escales/enquete-4/sujet.md) | [Le pont à capacité limitée](../ateliers/escales/defi-4/sujet.md) |
+| 5 | [Un record par pilote](../ateliers/luciole/missions/5/sujet.md) | [Le passager introuvable](../ateliers/escales/enquete-5/sujet.md) | [La cale des doublons](../ateliers/escales/defi-5/sujet.md) |
+| 6 | [Le journal de bord](../ateliers/luciole/missions/6/sujet.md) | [La colonne invisible](../ateliers/escales/enquete-6/sujet.md) | [La station après l’averse](../ateliers/escales/defi-6/sujet.md) |
+| 7 | [Les archives du port](../ateliers/luciole/missions/7/sujet.md) | [Tous les quais sont occupés](../ateliers/escales/enquete-7/sujet.md) | [Les départs de la baie](../ateliers/escales/defi-7/sujet.md) |
+| 8 | [Piloter le bateau avec Spring Boot](../ateliers/luciole/missions/8/sujet.md) | [La station muette](../ateliers/escales/enquete-8/sujet.md) | [Le courrier des îles](../ateliers/escales/defi-8/sujet.md) |
+| 9 | [Retrouver sa traversée](../ateliers/luciole/missions/9/sujet.md) | [Le bulletin qui s’efface](../ateliers/escales/enquete-9/sujet.md) | [Les nouvelles du quai](../ateliers/escales/defi-9/sujet.md) |
+
 ## Module 1 — Fondamentaux
 
 - [1-1 · Comprendre son premier programme Java](../courses/docs/module-1-fondamentaux/1-1-installer-java.md)

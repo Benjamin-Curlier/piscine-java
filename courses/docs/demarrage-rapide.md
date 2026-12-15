@@ -72,4 +72,14 @@ remplacez le commentaire `TODO` par votre instruction, puis cliquez sur
 **Vérifier le groupe 1.1**. Le retour porte sur votre fichier. Consultez **Mes résultats**
 pour retrouver le détail du groupe. Les exercices encore intacts restent à faire.
 
-La suite du [parcours](parcours.md) introduit les variables puis la lecture au clavier.
+## 5. Donnez un nom au bateau
+
+Vous pouvez aussi appliquer la même idée à un jeu. Dans **Cap Luciole**, faites
+une traversée en découverte. Essayez le sud au départ. Le bateau reste dans le
+port et sa réserve ne change pas. Pourquoi ?
+
+Revenez dans l’application et ouvrez **Baptême du bateau**. Repérez le `"?"` et
+le `0` dans `Depart.java`. Donnez un nom au bateau et une réserve de vingt unités.
+Lancez les tests puis choisissez **Jouer avec mon Java**. Sur la carte, retrouvez
+le nom que vous avez choisi. La suite du [parcours](parcours.md) vous permettra
+de programmer les déplacements.
