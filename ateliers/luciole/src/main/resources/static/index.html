@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b2132">
+  <title>Cap Luciole · Piscine Java</title>
+  <link rel="stylesheet" href="mer.css">
+  <script defer src="mer.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="brand"><svg viewBox="0 0 42 42" aria-hidden="true"><path fill="#92f5d6" d="M22 4 9 26h13zm3 6v16h10z"/><path fill="#ffb751" d="M4 28h34l-5 7H11z"/><path stroke="#92f5d6" stroke-width="2" d="M5 38q4-3 8 0t8 0 8 0 8 0" fill="none"/></svg>
+      Cap Luciole</div>
+    <div class="nav">
+      <span class="mode" id="mode"></span>
+      <button id="sound" class="ghost" aria-pressed="false">Son coupé</button>
+      <button id="rules" class="ghost">Règles</button>
+    </div>
+  </header>
+  <main>
+    <section class="sea" aria-label="Carte de l’archipel">
+      <div class="chart-caption"><span>Carte 01 &nbsp; / &nbsp; Les trois phares</span><strong id="boatName">Brise</strong></div>
+      <div class="chart" id="chart">
+        <svg id="map" viewBox="0 0 500 500" role="img" aria-label="Carte de cinq lignes et cinq colonnes. Port en 22, phares en 15, 2 et 19, récifs en 11 et 13."></svg>
+      </div>
+      <div class="legend"><span><i class="boat"></i>Bateau</span><span><i class="home"></i>Port</span><span><i class="rock"></i>Récif</span><span id="position">Case 22</span></div>
+    </section>
+    <section class="bridge">
+      <div class="overline" id="chapter">Mission de nuit</div>
+      <h1 id="title">Rallumez les trois phares</h1>
+      <p class="lede" id="goal">Passez par A, B et C dans l’ordre de votre choix. Revenez au port avant la panne.</p>
+      <form id="players" hidden>
+        <label for="pseudo">Pseudo du pilote</label>
+        <div class="row"><input id="pseudo" maxlength="16" minlength="2" autocomplete="off" value="Nova" required>
+          <button type="submit" class="gold">Partir</button></div>
+        <div class="row" id="resumeRow"><button type="button" class="ghost" id="resume">Mes parties en cours</button></div>
+        <div id="saved"></div>
+      </form>
+      <div class="kit" id="kit">
+        <div class="meter"><div><span>Énergie</span><strong id="power">20 / 20</strong></div><div id="gauge" aria-hidden="true"></div></div>
+        <div class="lights" id="lights" aria-label="Phares allumés"></div>
+      </div>
+      <div class="message" id="signal" role="status" aria-live="polite"></div>
+      <div class="helm" id="helm">
+        <div class="directions" aria-label="Choisir un cap">
+          <button type="button" data-dir="N" aria-label="Nord" title="Nord">↑</button>
+          <button type="button" data-dir="O" aria-label="Ouest" title="Ouest">←</button>
+          <div class="rose" aria-hidden="true">✧</div>
+          <button type="button" data-dir="E" aria-label="Est" title="Est">→</button>
+          <button type="button" data-dir="S" aria-label="Sud" title="Sud">↓</button>
+        </div>
+        <div class="help"><b>À la barre</b><span>Utilisez les flèches du clavier ou les boutons.</span>
+          <button class="ghost" type="button" id="retry">Repartir du port</button></div>
+      </div>
+      <div id="end" hidden>
+        <p id="result"></p>
+        <button id="again" class="gold">Nouvelle traversée</button>
+      </div>
+      <div id="live" hidden>
+        <div class="links"><button id="showRank" class="ghost">Classement</button><a href="/api/classement.csv" download="cap-luciole.csv">Exporter le CSV</a><button type="button" id="change" class="ghost">Autre partie</button></div>
+        <ol id="rank" hidden></ol>
+        <details><summary>Journal HTTP</summary><pre id="log"></pre></details>
+      </div>
+    </section>
+  </main>
+  <footer><span>Piscine Java &nbsp; / &nbsp; Atelier de navigation</span><span id="record"></span></footer>
+  <dialog id="manual">
+    <form method="dialog"><button class="ghost" aria-label="Fermer">Fermer</button></form>
+    <span class="overline">Le carnet du pilote</span><h2>Un aller et un retour</h2>
+    <p>Un mouvement autorisé coûte une unité. Nord, sud, est et ouest font avancer d’une seule case. Les deux récifs et les bords arrêtent le bateau sans consommer d’énergie.</p>
+    <p>Il suffit de visiter une fois chaque phare. La lumière reste allumée. Vous gagnez en revenant au port avec les trois lumières, même au dernier mouvement.</p>
+    <p>Une victoire rapporte 100 points, plus 5 par unité restante. Un trajet de 16 mouvements vaut 120 points.</p>
+    <p>Pour repérer une case, comptez de 0 à 24, ligne par ligne depuis le coin supérieur gauche. Le port est en 22. Les phares A, B et C sont en 15, 2 et 19. Les récifs sont en 11 et 13.</p>
+    <details><summary>Un indice de navigation</summary><p>Suivez d’abord une côte jusqu’au phare A ou C. Pour économiser l’énergie, évitez de repasser sur vos pas.</p></details>
+    <p id="manualMode"></p>
+  </dialog>
+</body>
+</html>

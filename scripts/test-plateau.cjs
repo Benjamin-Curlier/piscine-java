@@ -1,0 +1,86 @@
+/* node scripts/test-plateau.cjs adresse-ou-fichier essai|java|memoire|persistant [numéro de partie] */
+const {chromium} = require("playwright-core");
+const {pathToFileURL} = require("node:url");
+const assert = require("node:assert/strict");
+const [source, mode, reprise] = process.argv.slice(2);
+const url = /^https?:/.test(source) ? source : pathToFileURL(source).href;
+const trajet = "OONNNNEEEESSSSOO";
+
+async function test(page) {
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  page.on("request", r => {
+    if (r.url().startsWith("http") && !r.url().startsWith("http://127.0.0.1:")) errors.push(r.url());
+  });
+  page.setDefaultTimeout(7500);
+  await page.goto(url);
+  const title = () => page.locator("#title").textContent();
+  const power = () => page.locator("#power").textContent();
+  const click = q => page.locator(q).click();
+  async function move(cap, keyboard=false) {
+    await page.locator("[data-dir=N]:enabled").waitFor();
+    if (keyboard) await page.keyboard.press("Arrow"+({N:"Up",S:"Down",E:"Right",O:"Left"})[cap]);
+    else await click("[data-dir="+cap+"]");
+    await page.waitForFunction(() => !document.querySelector("#rules").disabled &&
+      !document.querySelector("[data-dir=N]").disabled);
+  }
+  async function play(caps) {
+    for (const [i,cap] of [...caps].entries()) await move(cap,i%2===0);
+  }
+  const spring = ["memoire","persistant"].includes(mode);
+  if (spring) {
+    await page.fill("#pseudo","Nacre");
+    if (reprise) {
+      await click("#resume");
+      await click("#saved button");
+      assert.equal(await power(),"16 / 20");
+      assert.equal(await page.locator(".tower.on").count(),1);
+    } else await click('#players [type="submit"]');
+  }
+  await page.locator("#helm").waitFor();
+  await click("#rules");
+  await page.keyboard.press("ArrowUp");
+  assert.equal(await power(),reprise?"16 / 20":"20 / 20");
+  await page.keyboard.press("Escape");
+  if (!reprise) {
+    await move("S");
+    assert.equal(await power(),"20 / 20");
+    assert.match(await page.locator("#signal").textContent(),/bloqué/);
+  }
+  if (mode==="persistant" && !reprise) {
+    await play(trajet.slice(0,4));
+    assert.equal(await power(),"16 / 20");
+    assert.equal(await page.locator(".tower.on").count(),1);
+  } else {
+    await play(reprise ? trajet.slice(4) : trajet);
+    assert.equal(await title(),"Mission accomplie");
+    assert.match(await page.locator("#result").textContent(),/120 points/);
+    assert.equal(await page.locator(".tower.on").count(),3);
+    if (spring) {
+      await click("#showRank");
+      await page.getByText("Nacre · 120 points",{exact:true}).waitFor();
+      assert.match(await page.locator("#log").textContent(),/PATCH .+ → 200/);
+    } else if (mode==="essai") {
+      await page.setViewportSize({width:360,height:800});
+      await click("#again");
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await play("NS".repeat(10));
+      assert.equal(await title(),"En panne en mer");
+      await click("#again");
+      await play("NSNS"+trajet);
+      assert.equal(await title(),"Mission accomplie");
+      assert.equal(await power(),"0 / 20");
+      assert.match(await page.locator("#result").textContent(),/100 points/);
+    }
+  }
+  assert.deepEqual(errors,[]);
+  console.log("Plateau vérifié",mode,reprise?"avec reprise":"");
+}
+
+(async () => {
+  const browser = await chromium.launch({headless:true,channel:process.env.PISCINE_BROWSER || undefined});
+  try {
+    const page = await browser.newPage({offline:url.startsWith("file:"),reducedMotion:"reduce",viewport:{width:1366,height:768}});
+    await test(page);
+  } finally {await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
