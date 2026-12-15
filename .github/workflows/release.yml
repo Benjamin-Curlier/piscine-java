@@ -61,15 +61,19 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -X utf8 ../scripts/test-image.py 'gui/build/jpackage/out/Piscine Java' --require-courses --require-labs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          Compress-Archive -Path 'gui/build/jpackage/out/Piscine Java' `
-            -DestinationPath 'gui/build/jpackage/out/piscine-java-windows-portable.zip'
+          python -X utf8 ../scripts/emballer-windows.py 'gui/build/jpackage/out/Piscine Java' `
+            'gui/build/jpackage/out/piscine-java-windows-portable.zip'
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node ../scripts/guide-formateur.cjs 'gui/build/jpackage/out/Guide-formateur.html'
 
       - uses: actions/upload-artifact@v4
         with:
           name: piscine-java-windows
           path: |
+            moulinette/gui/build/jpackage/out/Guide-formateur.html
             moulinette/gui/build/jpackage/out/*.exe
             moulinette/gui/build/jpackage/out/*.zip
+            moulinette/gui/build/jpackage/out/*.zip.sha256
 
   installer-linux:
     name: Installeurs Linux (.deb + app-image)

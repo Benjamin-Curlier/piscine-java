@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Guide et suivi de formation · Piscine Java</title>
+  <style>
+    :root {font:16px/1.6 "Segoe UI",system-ui,sans-serif; color:#162f44; background:#f4f7fa; --teal:#086756; --line:#d6e0e9}
+    * {box-sizing:border-box}
+    body,h1,h2,h3,p {margin:0}
+    p,li {margin-bottom:10px}
+    section,article,aside,main {min-width:0}
+    h1 {font-size:clamp(2rem,4vw,2.9rem);line-height:1.13;letter-spacing:-.04em;margin:10px 0 15px}
+    h2 {font-size:1.5rem;line-height:1.25;letter-spacing:-.025em;margin-bottom:16px}
+    h3 {font-size:1.15rem;line-height:1.3}
+    code {font:.92em Consolas,monospace;padding:.08em .26em;background:#edf2f6;border-radius:4px;overflow-wrap:anywhere}
+    a {color:var(--teal)}
+    ul,ol {padding-left:22px}
+    button,select,input,textarea {font:inherit;color:inherit;background:white}
+    select,input,textarea {width:100%;border:1px solid #acbdca; border-radius:8px; padding:8px 10px;display:block;font-weight:400;margin-top:5px}
+    button,select {cursor:pointer}
+    textarea {resize:vertical;min-height:60px}
+    input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,select:focus-visible {outline:3px solid #259c92;outline-offset:3px}
+    .wrap {max-width:1180px;padding-inline:30px;margin:0 auto}
+    .top {background:#12283d;color:white}
+    .bar,.brand,.controls,.step header,.tabs {display:flex;align-items:center;gap:12px}
+    .bar {height:72px;justify-content:space-between}
+    .brand {font-size:1.1rem;font-weight:750}
+    .brand small {font-size:.87rem;font-weight:400;color:#bed3e4;margin-left:12px}
+    button {padding:9px 16px;font-weight:620;font-size:.92rem;border-radius:9px;border:1px solid var(--line);line-height:1.4}
+    button:hover {border-color:var(--teal)}
+    .primary {background:var(--teal);color:white;border-color:var(--teal)}
+    .print {background:#203f56;border:1px solid #5b778a;color:white}
+    .tabs button {padding:16px 4px 13px;border:0;border-bottom:3px solid transparent;background:transparent;color:#bfd0de;border-radius:0;font-size:1rem}
+    .tabs {gap:25px}
+    .tabs [aria-pressed=true] {border-color:#72e0c6;color:white}
+    .layout {display:grid;grid-template-columns:260px minmax(0,1fr);gap:30px;margin:34px 0 60px;align-items:start}
+    aside {position:sticky;top:24px;padding-top:8px}
+    .kicker {text-transform:uppercase;letter-spacing:.11em;font-size:.76rem;font-weight:750;color:#50697c}
+    aside a {display:flex;gap:10px;align-items:baseline;color:#284960;font-size:.906rem;font-weight:540;line-height:1.45;text-decoration:none;padding:9px 0}
+    aside a:hover {color:var(--teal);text-decoration:underline}
+    aside span {flex-shrink:0;text-align:center;padding:1px 5px;background:#d9eee9;color:#085949;border-radius:5px;font-size:.83rem;font-weight:700}
+    .hero {border-radius:16px;background:linear-gradient(110deg,#ddf7ee,#c7eee8);border:1px solid #afe4d9;padding:30px 34px}
+    .hero .kicker,.challenge strong {color:var(--teal)}
+    article section,.step,.setup {background:white;border:1px solid var(--line);border-radius:16px;padding:26px 32px;margin-top:18px;scroll-margin-top:18px}
+    article section :last-child,.step :last-child {margin-bottom:0}
+    table {border-collapse:collapse;font-size:.93rem;margin:16px 0;width:100%;line-height:1.5}
+    th,td {padding:12px;border:1px solid var(--line);text-align:left;vertical-align:top}
+    th {background:#e8f4f1}
+    .setup {margin:30px 0 20px}
+    .setup h1 {font-size:2rem;margin-top:4px}
+    label {font-size:.88rem;font-weight:600;display:block}
+    .fields {display:grid;gap:20px;grid-template-columns:200px 1fr;margin-top:20px;align-items:start}
+    .controls {flex-wrap:wrap;margin-top:16px}
+    .notice {font-size:.91rem;color:#4e6478;margin-top:14px}
+    #message {font-size:.92rem;font-weight:600;color:var(--teal);margin-top:8px}
+    #message[data-invalid=true] {color:#963e1a}
+    #tracking {margin-bottom:52px}
+    .step header {margin-bottom:14px}
+    .number {padding:6px 11px;font:bold .96rem Consolas,monospace;background:#d9f3ea;color:#075c50;border-radius:8px}
+    .level {margin:0 0 0 auto;width:154px;font-size:.92rem}
+    .step[data-level="2"] .level {background:#d9f3ea;color:#075c50;border-color:#94cbbe}
+    .step[data-level="3"] .level {background:#fff1e0;color:#7e3d11;border-color:#dab789}
+    .challenge {font-size:.93rem;color:#466074}
+    .challenge strong {margin-right:5px}
+    .print-note {display:none}
+    [hidden] {display:none!important}
+    @media(max-width:850px) {
+      .wrap {padding-inline:16px}
+      .layout,.fields {grid-template-columns:minmax(0,1fr);gap:12px}
+      aside {position:static;margin-bottom:14px}
+      .brand small {display:none}
+      article section,.step,.setup,.hero {padding:20px}
+      .step header {flex-wrap:wrap}
+      .level {width:100%}
+      .step h3 {flex:1}
+      .bar {height:65px}
+      .tabs {gap:17px}
+      .tabs button,.print {font-size:.86rem}
+      th,td {padding:8px;font-size:.85rem;overflow-wrap:anywhere}
+      table {table-layout:fixed}
+      .brand {gap:7px}
+    }
+    @page {size:A4;margin:16mm 15mm}
+    @media print {
+      :root {font:10.3pt/1.43 "Segoe UI",sans-serif;background:white;color:#162f44}
+      .top,aside,.controls,.notice,#message,#tracking .fields,.level {display:none}
+      .layout,.wrap {display:block;margin:0;padding:0}
+      .hero,article section,.setup,.step {padding:0;margin:0 0 14pt;border:0;background:white}
+      .step {break-inside:avoid;border-top:1pt solid #9db1bf;padding-top:10pt}
+      .print-note {display:block;white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid #6fae9e;padding-left:9px;min-height:24pt}
+      tr,li,p {break-inside:avoid}
+      h1,h2,h3 {break-after:avoid}
+      h1,.setup h1 {font-size:20pt}
+      h2 {font-size:14pt}
+      th,td {padding:5pt}
+      table {font-size:9.1pt}
+    }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="wrap">
+      <div class="bar">
+        <div class="brand"><!-- MARQUE --> Piscine Java <small>Espace formateur</small></div>
+        <button class="print" id="print">Imprimer</button>
+      </div>
+      <nav class="tabs" aria-label="Parties du guide">
+        <button id="openGuide" aria-pressed="true" aria-controls="reading">Guide des séances</button>
+        <button id="openGrid" aria-pressed="false" aria-controls="tracking">Suivi individuel</button>
+      </nav>
+    </div>
+  </div>
+  <main class="wrap">
+    <div class="layout" id="reading">
+      <aside><div class="kicker">Dans ce guide</div><!-- SOMMAIRE --></aside>
+      <article>
+        <header class="hero">
+          <div class="kicker">Java 25 · Neuf étapes</div>
+          <h1>Accompagner un débutant jusqu’à Spring Boot</h1>
+          <p>Un gestionnaire de tâches, du premier affichage à une API testée. Laissez le clavier à l’apprenant. Avant chaque essai, demandez-lui ce qu’il prévoit.</p>
+        </header>
+        <!-- GUIDE -->
+      </article>
+    </div>
+    <div hidden id="tracking">
+      <section class="setup">
+        <div class="kicker">Carnet du formateur</div>
+        <h1>Suivi individuel</h1>
+        <p>Choisissez le niveau d’aide observé sur une variante de chaque atelier. Notez un exemple précis et reprenez-le au prochain rendez-vous.</p>
+        <div class="fields">
+          <label>Initiales ou pseudonyme<input id="student" maxlength="65" autocomplete="off"></label>
+          <label>Objectif de la prochaine séance<input id="goal" maxlength="320" autocomplete="off"></label>
+        </div>
+        <p class="print-note" id="printWho"></p>
+        <div class="controls">
+          <button id="save" class="primary">Enregistrer le suivi</button>
+          <button id="restore">Reprendre un suivi</button>
+          <input type="file" id="file" hidden accept=".json,application/json">
+        </div>
+        <p class="notice">Les notes restent dans cet onglet tant que vous ne les avez pas enregistrées. Conservez le fichier JSON téléchargé et rouvrez-le ici à la séance suivante. Aucune donnée n’est envoyée sur Internet.</p>
+        <div role="status" id="message"></div>
+      </section>
+      <!-- GRILLE -->
+    </div>
+  </main>
+
+  <script>
+    "use strict";
+    const byId = id => document.getElementById(id);
+    const steps = [...document.querySelectorAll(".step")];
+    const format = "piscine-java-suivi-v1";
+    let dirty = false;
+    function show(tracking) {
+      byId("tracking").hidden = !tracking;
+      byId("reading").hidden = tracking;
+      byId("openGrid").setAttribute("aria-pressed", String(tracking));
+      byId("openGuide").setAttribute("aria-pressed", String(!tracking));
+      window.scrollTo(0,0);
+    }
+    function notice(message, invalid = false) {
+      byId("message").textContent = message;
+      byId("message").dataset.invalid = String(invalid);
+    }
+    function snapshot() {
+      const entries = steps.map(row => ({
+        step:Number(row.dataset.step),
+        level:row.querySelector(".level").value,
+        date:row.querySelector(".date").value,
+        notes:row.querySelector(".notes").value
+      }));
+      return {format,student:byId("student").value,goal:byId("goal").value,entries};
+    }
+    function printFields() {
+      const data = snapshot();
+      byId("printWho").textContent = [data.student || "Apprenant ________________________",
+        data.goal || "Prochaine séance __________________________________________"].join("\n");
+      steps.forEach((row,i) => {
+        const {date, level, notes} = data.entries[i];
+        row.dataset.level = row.querySelector(".level").selectedIndex;
+        row.querySelector(".print-note").textContent = (date ? date.split("-").reverse().join("/") : "____ / ____ / ______")
+          + "    ·    " + level + "\n" + (notes || "_____________________________________________________________________________");
+      });
+    }
+    function restore(data) {
+      const isText = (value, size) => typeof value === "string" && value.length <= size;
+      const levels = [...document.querySelector(".level").options].map(option => option.value);
+      const isDate = value => {
+        if (value === "") return true;
+        if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+        const input = document.createElement("input");
+        input.type = "date";
+        input.value = value;
+        return input.value === value;
+      };
+      if (data?.format !== format || !isText(data.student,65) || !isText(data.goal,320)
+          || !Array.isArray(data.entries) || data.entries.length !== steps.length
+          || !data.entries.every((e,i) => e?.step === i+1 && levels.includes(e.level)
+             && isDate(e.date) && isText(e.notes,1600))) throw new Error("Format incorrect");
+      if (dirty && !confirm("Remplacer les notes en attente par le fichier sélectionné ?")) return;
+      byId("student").value = data.student;
+      byId("goal").value = data.goal;
+      steps.forEach((row,i) => {
+        const entry = data.entries[i];
+        row.querySelector(".level").value = entry.level;
+        row.querySelector(".date").value = entry.date;
+        row.querySelector(".notes").value = entry.notes;
+      });
+      dirty = false;
+      printFields();
+      notice("Suivi chargé. Les neuf étapes sont disponibles.");
+    }
+    byId("openGuide").onclick = () => show(false);
+    byId("openGrid").onclick = () => show(true);
+    byId("tracking").addEventListener("input", e => {
+      if (e.target.type === "file") return;
+      dirty = true;
+      notice("Modifications en attente. Enregistrez avant de fermer.");
+      printFields();
+    });
+    byId("save").onclick = () => {
+      const blob = new Blob([JSON.stringify(snapshot(),null,2)],{type:"application/json"});
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "suivi-java-" + new Date().toISOString().slice(0,10) + ".json";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href),30000);
+      dirty = false;
+      notice("Téléchargement demandé. Vérifiez le fichier dans vos téléchargements.");
+    };
+    byId("restore").onclick = () => byId("file").click();
+    byId("file").onchange = async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        if (file.size > 200000) throw new Error("Taille incorrecte");
+        restore(JSON.parse(await file.text()));
+      } catch {
+        notice("Fichier incompatible. Sélectionnez un suivi JSON exporté depuis ce guide. Vos notes sont conservées.",true);
+      } finally {
+        e.target.value = "";
+      }
+    };
+    byId("print").onclick = () => window.print();
+    window.addEventListener("beforeprint", printFields);
+    window.addEventListener("beforeunload", e => {
+      if (dirty) { e.preventDefault(); e.returnValue = ""; }
+    });
+    printFields();
+  </script>
+</body>
+</html>

@@ -80,6 +80,13 @@ jobs:
         working-directory: moulinette
       - name: Préparer le navigateur de test
         run: npm install --prefix "$env:RUNNER_TEMP/pj-ui" --no-fund --no-audit playwright-core@1.58.2
+      - name: Vérifier le guide de suivi hors connexion
+        run: |
+          $env:NODE_PATH = "$env:RUNNER_TEMP/pj-ui/node_modules"
+          $env:PISCINE_BROWSER = "msedge"
+          node scripts/guide-formateur.cjs "$env:RUNNER_TEMP/Guide-formateur.html"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node scripts/test-guide.cjs "$env:RUNNER_TEMP/Guide-formateur.html"
       - name: Tester le premier rendu, l’éditeur, JUnit, MinGit et Spring Boot
         run: |
           $env:NODE_PATH = "$env:RUNNER_TEMP/pj-ui/node_modules"
