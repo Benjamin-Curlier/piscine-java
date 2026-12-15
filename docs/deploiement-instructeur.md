@@ -133,7 +133,13 @@ bouton d’ouverture. Le ZIP du stagiaire et le guide sont indépendants.
 Pour un essai du jeu seul, `node scripts/demo-luciole.cjs Cap-Luciole.html`
 produit la page autonome. Avec Playwright configuré, la commande
 `node scripts/test-plateau.cjs Cap-Luciole.html essai` vérifie le clavier,
-les boutons, les bords, la panne et la victoire au dernier mouvement.
+les boutons, les bords, la panne, les six ordres et la victoire au dernier mouvement.
+
+Pour préparer une séance sur papier, installez ReportLab dans votre
+environnement Python puis lancez `python scripts/fiche-luciole.py Fiche-de-bord.pdf`.
+La fiche A4 reproduit la carte du jeu sans dévoiler de trajet. Faites tracer
+une route et estimer le score avant d’ouvrir le plateau. Après la mission 4,
+comparez les résultats du jeu et de la commande affichée sous **Relire mon trajet**.
 
 Le [workflow de publication](../.github/workflows/release.yml) décrit les commandes
 des installeurs et des images portables. Il publie des artefacts sur GitHub.
