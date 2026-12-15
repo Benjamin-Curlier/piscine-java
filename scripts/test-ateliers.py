@@ -127,9 +127,9 @@ def main():
     for number in options.only:
         lab = next(LABS.glob(f'{number:02}-*'))
         if number == 1:
-            run = subprocess.run(['java', 'MesTaches.java'], cwd=lab, capture_output=True, check=True, timeout=30)
+            run = subprocess.run(['java', '-Dstdout.encoding=UTF-8', 'MesTaches.java'], cwd=lab, capture_output=True, check=True, timeout=30)
             lines = run.stdout.decode('utf-8', errors='replace').splitlines()
-            check(len(lines) == 4 and lines[-1] == '15', 'Premier programme inattendu')
+            check(len(lines) == 4 and lines[-1] == '15' and lines[0] == 'Tâche du jour', 'Premier programme inattendu')
             print('01 — premier programme exécuté', flush=True)
             continue
         for solved in ([True] if options.solutions_only else [False, True]):

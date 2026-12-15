@@ -74,6 +74,10 @@ public final class ConsoleSession {
         return registry.dispatch(ctx, tokenize(line));
     }
 
+    public boolean serverRunning() {
+        return registry.all().stream().anyMatch(c -> c instanceof AtelierCommand lab && lab.serverRunning());
+    }
+
     public String currentBranch() { return ctx.currentBranch(); }
 
     public Path repoRoot() { return ctx.repoRoot(); }

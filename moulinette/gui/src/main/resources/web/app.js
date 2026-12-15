@@ -5,14 +5,16 @@
 
   const BACKSPACE = String.fromCharCode(127); // DEL, envoyé par xterm.js
   const term = new Terminal({
+    cols: 86, rows: 22,
     cursorBlink: true,
     fontSize: 15,
     fontFamily: "Consolas, 'Courier New', monospace",
-    theme: { background: "#1e1e2e", foreground: "#cdd6f4" },
+    theme: { background: "#142a40", foreground: "#e1edf9", cursor: "#61ddc1" },
   });
   term.open(document.getElementById("terminal"));
 
   let branch = "?";
+  let ready = false;
   let buffer = "";
   let busy = false;
   let closed = false;
@@ -30,7 +32,7 @@
       const r = await fetch("/api/state");
       const s = await r.json();
       branch = s.branch;
-      document.getElementById("workspace").textContent = "workspace : " + s.repoRoot;
+      document.getElementById("workspace").textContent = "Dossier de travail · " + s.repoRoot;
     } catch (e) {
       /* serveur arrêté : on garde l'état courant */
     }
@@ -51,7 +53,7 @@
       }
       if (res.shouldExit) {
         closed = true;
-        writeLines("Session terminée. Tu peux fermer cet onglet.\n");
+        writeLines("Session terminée. Vous pouvez fermer cet onglet.\n");
         return;
       }
       await refreshState();
@@ -73,6 +75,7 @@
         buffer = "";
         if (line.length === 0) { prompt(); continue; }
         run(line);
+        break;
       } else if (ch === BACKSPACE || ch === "\b") {
         if (buffer.length > 0) {
           buffer = buffer.slice(0, -1);
@@ -86,11 +89,20 @@
   });
 
   window.piscineTerm = term;
+  window.addEventListener("piscine:branch", event => {
+    if (ready && branch !== event.detail && !busy && !closed) {
+      branch = event.detail;
+      term.write("\r\n");
+      prompt();
+      term.write(buffer);
+    }
+  });
 
   (async function init() {
     await refreshState();
-    writeLines("Piscine Java — console locale. Tape `help` pour la liste des commandes.\n");
+    ready = true;
+    writeLines("Piscine Java — console locale. Tapez `help` pour la liste des commandes.\n");
     prompt();
-    term.focus();
+
   })();
 })();

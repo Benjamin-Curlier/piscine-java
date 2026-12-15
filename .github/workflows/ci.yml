@@ -65,11 +65,26 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Tester les ateliers, les API et leur mode hors connexion
         run: python -X utf8 scripts/preparer-ateliers.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: courses/package-lock.json
+      - name: Inclure le site de cours
+        working-directory: courses
+        run: |
+          npm ci
+          npm run build
       - name: Construire l’image portable
         run: ./gradlew :gui:jpackageApp -PjpackageType=app-image
         working-directory: moulinette
-      - name: Tester le premier rendu, une erreur, JUnit et MinGit
-        run: python -X utf8 scripts/test-image.py 'moulinette/gui/build/jpackage/out/Piscine Java' --require-labs
+      - name: Préparer le navigateur de test
+        run: npm install --prefix "$env:RUNNER_TEMP/pj-ui" --no-fund --no-audit playwright-core@1.58.2
+      - name: Tester le premier rendu, l’éditeur, JUnit, MinGit et Spring Boot
+        run: |
+          $env:NODE_PATH = "$env:RUNNER_TEMP/pj-ui/node_modules"
+          $env:PISCINE_BROWSER = "msedge"
+          python -X utf8 scripts/test-image.py 'moulinette/gui/build/jpackage/out/Piscine Java' --require-labs --require-courses --interface --catalogue
 
   lint-exercices:
     name: Lint exercices
@@ -78,6 +93,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Assurer PyYAML (validation YAML sémantique)
         run: python3 -c "import yaml" 2>/dev/null || python3 -m pip install --quiet pyyaml
+      - name: Vérifier les liens et la progression des neuf étapes
+        run: python3 scripts/sync-parcours.py --check
       - name: Vérifier la conformité des exercices
         run: bash scripts/lint-exercices.sh
 
@@ -99,6 +116,9 @@ jobs:
 
       - name: Installer les dépendances
         run: npm ci
+
+      - name: Vérifier le typage
+        run: npm run typecheck
 
       - name: Build du site
         run: npm run build

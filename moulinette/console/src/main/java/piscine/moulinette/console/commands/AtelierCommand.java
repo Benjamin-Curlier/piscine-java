@@ -18,6 +18,8 @@ public final class AtelierCommand implements Command {
 
     public AtelierCommand(Path contentRoot) { maven = new MavenTool(contentRoot); }
 
+    public boolean serverRunning() { return server.running(); }
+
     @Override public String name() { return "atelier"; }
 
     @Override public String shortHelp() {
@@ -37,7 +39,8 @@ public final class AtelierCommand implements Command {
             if (project == null) return CommandResult.error("Atelier introuvable. Vérifiez le dossier ateliers.\n");
             CommandResult result;
             if (number == 1) {
-                var run = new ProcessRunner().run(project, List.of(MavenTool.java(), "MesTaches.java"));
+                var run = new ProcessRunner().run(project, List.of(MavenTool.java(),
+                    "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8", "MesTaches.java"));
                 result = run.success() ? CommandResult.ok(run.stdout()) : CommandResult.error(run.stderr());
             } else {
                 if (number >= 8 && server.running()) {

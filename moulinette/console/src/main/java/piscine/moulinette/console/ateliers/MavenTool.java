@@ -29,7 +29,8 @@ public final class MavenTool {
     }
 
     public ProcessResult run(Path workspace, Path project, boolean packageJar) throws IOException {
-        var cmd = new ArrayList<>(List.of(java(), "--enable-native-access=ALL-UNNAMED", "-Dfile.encoding=UTF-8"));
+        var cmd = new ArrayList<>(List.of(java(), "--enable-native-access=ALL-UNNAMED", "-Dfile.encoding=UTF-8",
+            "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8"));
         Path archive = content.resolve("outils.zip");
         boolean offline = Files.isRegularFile(archive);
         if (offline) {

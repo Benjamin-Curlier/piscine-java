@@ -24,7 +24,7 @@ public final class SubmitCommand implements Command {
     @Override public String name() { return "submit"; }
 
     @Override public String shortHelp() {
-        return "submit <sous-groupe> — rends tes exercices en une commande (ex: submit 1.1)";
+        return "submit <sous-groupe> — rendre vos exercices en une commande (ex: submit 1.1)";
     }
 
     @Override

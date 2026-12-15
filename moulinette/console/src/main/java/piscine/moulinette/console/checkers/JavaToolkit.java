@@ -56,6 +56,7 @@ public final class JavaToolkit {
         }
         List<String> cmd = new ArrayList<>();
         cmd.add(javacExe());
+        cmd.addAll(List.of("-J-Dstdout.encoding=UTF-8", "-J-Dstderr.encoding=UTF-8", "-encoding", "UTF-8"));
         cmd.add("-d"); cmd.add(outDir.toString());
         if (classpath != null && !classpath.isBlank()) { cmd.add("-cp"); cmd.add(classpath); }
         cmd.addAll(files);
@@ -95,6 +96,7 @@ public final class JavaToolkit {
         List<String> files = javaFiles(srcDirs);
         List<String> cmd = new ArrayList<>();
         cmd.add(javaExe());
+        cmd.addAll(List.of("-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8"));
         cmd.add("-cp"); cmd.add(toolingClasspath());
         cmd.add("com.puppycrawl.tools.checkstyle.Main");
         cmd.add("-c"); cmd.add(config.toString());

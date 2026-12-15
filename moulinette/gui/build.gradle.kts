@@ -35,7 +35,7 @@ tasks.shadowJar {
 }
 
 // ── Installeur jpackage (chantier 6 v1) ──────────────────────────────────────
-// Staging : uber-jar + contenu piscine (exercises, site de cours construit) + MinGit (Windows).
+// Staging : application, exercices, ateliers, site de cours, Maven hors connexion et MinGit (Windows).
 // Le `Main` zéro-argument retrouve `piscine/` et `git/` à côté du jar dans l'app installée.
 
 val appVersion = "1.0.0" // jpackage Windows exige x.y.z numérique (pas de suffixe -rc)

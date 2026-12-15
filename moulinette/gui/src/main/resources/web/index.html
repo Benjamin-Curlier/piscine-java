@@ -1,44 +1,60 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12283d">
   <title>Piscine Java</title>
+  <link rel="icon" href="/marque.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/vendor/xterm.min.css">
   <link rel="stylesheet" href="/style.css">
+  <script defer src="/vendor/xterm.min.js"></script>
+  <script defer src="/vendor/marked.min.js"></script>
+  <script defer src="/app.js"></script>
+  <script defer src="/dashboard.js"></script>
 </head>
 <body>
-  <header>
-    <h1>Piscine Java</h1>
-    <span id="workspace" class="muted"></span>
-    <span class="spacer"></span>
-    <button id="btn-explorer" title="Ouvrir le workspace dans l'explorateur de fichiers">📁 Explorateur</button>
-    <button id="btn-shell" title="Ouvrir un terminal système dans le workspace">⌨ Terminal système</button>
-  </header>
-  <div class="layout">
-    <nav>
-      <button class="nav-item active" data-view="dashboard">Tableau de bord</button>
-      <a id="nav-cours" class="nav-item hidden" href="/cours/" target="_blank" rel="noopener">Cours ↗</a>
-      <button class="nav-item" data-view="terminal">Terminal</button>
-    </nav>
-    <main>
-      <section id="view-dashboard">
-        <div id="profil" class="profil"></div>
-        <div id="modules"></div>
-        <h2>Rapports de la moulinette</h2>
-        <div class="reports-split">
-          <ul id="reports-list"></ul>
-          <article id="report-view" class="muted">Sélectionne un rapport pour l'afficher.</article>
-        </div>
-      </section>
-      <section id="view-terminal" class="hidden">
-        <div id="terminal"></div>
-      </section>
-    </main>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <div id="shell">
+    <aside id="rail" aria-label="Menu principal">
+      <a href="#parcours" class="brand"><img src="/marque.svg" width="36" height="36" alt="">Piscine Java</a>
+      <nav class="major" aria-label="Navigation">
+        <a href="#parcours" data-page="parcours"><span data-icon="route"></span>Mon parcours</a>
+        <a href="#catalogue" data-page="catalogue"><span data-icon="grid"></span>Catalogue</a>
+        <a href="#rapports" data-page="rapports"><span data-icon="list"></span>Mes résultats</a>
+        <a href="#terminal" data-page="terminal"><span data-icon="terminal"></span>Terminal</a>
+        <a id="nav-cours" hidden target="_blank" rel="noopener"><span data-icon="book"></span>Cours <span data-icon="external"></span></a>
+      </nav>
+      <div class="rail-section">
+        <span class="overline">Les neuf étapes</span>
+        <nav id="steps" aria-label="Étapes du parcours"></nav>
+      </div>
+      <div class="rail-foot">
+        <span class="overline">Exercices du parcours</span>
+        <div class="progress-label"><span id="score">0 sur 40</span><span id="pourcentage">0 %</span></div>
+        <progress id="progress" value="0" max="40" aria-label="Exercices du parcours validés"></progress>
+      </div>
+    </aside>
+    <div id="frame">
+      <header class="topbar">
+        <button id="menu" class="plain" aria-label="Afficher le menu" aria-controls="rail" aria-expanded="false"><span data-icon="menu"></span></button>
+        <div id="breadcrumb">Mon parcours</div>
+        <div class="grow"></div>
+        <button id="btn-explorer" class="plain"><span data-icon="folder"></span>Mes fichiers</button>
+        <a href="#rapports" id="profile" class="level">Mon niveau</a>
+      </header>
+      <main id="contenu" tabindex="-1">
+        <div id="page" aria-busy="true"><p>Ouverture du parcours…</p></div>
+        <section id="view-terminal" hidden>
+          <div class="heading"><h1>Terminal</h1><button id="btn-shell" class="outline">Terminal système <span data-icon="external"></span></button></div>
+          <p>Essayez <code>help</code>, <code>atelier 1</code> ou <code>submit 1.1</code>. Les rendus restent sur ce poste.</p>
+          <div id="terminal"></div>
+          <p class="path" id="workspace"></p>
+        </section>
+      </main>
+    </div>
   </div>
-  <script src="/vendor/xterm.min.js"></script>
-  <script src="/vendor/marked.min.js"></script>
-  <script src="/app.js"></script>
-  <script src="/dashboard.js"></script>
+  <button id="mask" aria-label="Fermer le menu" hidden></button>
+  <div id="toast" role="status" hidden></div>
 </body>
 </html>

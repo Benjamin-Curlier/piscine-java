@@ -17,7 +17,7 @@ def check(condition, message):
         raise AssertionError(message)
 
 
-def test_image(image, home, require_courses, require_labs):
+def test_image(image, home, require_courses, require_labs, interface, catalogue):
     windows = os.name == 'nt'
     launcher = image / ('Piscine Java.exe' if windows else 'bin/Piscine Java')
     lib = image if windows else image / 'lib'
@@ -45,12 +45,17 @@ def test_image(image, home, require_courses, require_labs):
         with urlopen(req, timeout=180) as response:
             return json.load(response)
 
+    def browser(*args):
+        subprocess.run(['node', str(Path(__file__).with_name('test-interface.cjs')),
+                        f'http://127.0.0.1:{port}/', str(work.parent), *args], check=True, timeout=180)
+
     def exercise(code):
         return next(work.glob(code + '-*'))
 
     def solve(code):
-        source = next(exercises.glob('module-*/' + code + '-*/solution/src'))
-        shutil.copytree(source, exercise(code) / 'starter/src', dirs_exist_ok=True)
+        folder = 'src/test/java' if code.startswith('6.1.') else 'src/main/java'
+        source = next(exercises.glob('module-*/' + code + '-*/solution/' + folder))
+        shutil.copytree(source, exercise(code) / 'starter' / folder, dirs_exist_ok=True)
 
     def submit(group):
         result = api('terminal', cmd='submit ' + group)
@@ -75,12 +80,22 @@ def test_image(image, home, require_courses, require_labs):
                 time.sleep(0.3)
         check(Path(state['repoRoot']).resolve() == work.parent.resolve(), 'Mauvais espace de travail')
         if require_courses:
-            with urlopen(state['coursesUrl'], timeout=10) as response:
-                check(response.status == 200, 'Cours indisponibles')
+            check(state.get('coursesUrl'), 'Cours indisponibles')
+            with urlopen(f'http://127.0.0.1:{port}/chapitres.json', timeout=10) as response:
+                index = json.load(response)
+            paths = [ch['url'] for ch in index['chapitres'].values()]
+            check(len(set(paths)) == 58 and len(index['exercices']) == 66, 'Index incomplet')
+            for path in ['', 'docs/intro/', 'docs/lancer-la-piscine/', 'docs/demarrage-rapide/',
+                         'docs/parcours/', *paths]:
+                with urlopen(state['coursesUrl'] + path, timeout=10) as response:
+                    check(response.status == 200 and b'<h1' in response.read(), 'Cours introuvable ' + path)
+            print('58 chapitres et pages d’accueil disponibles.', flush=True)
         check(len(list(work.glob('*/sujet.md'))) == 66, 'Sujets manquants')
         check(len(list(work.glob('*/tests/src/test/java'))) == 62, 'Tests publics manquants')
         check(not any(work.glob('*/tests-prives')) and not any(work.glob('*/solution')),
               'Contenu de référence copié chez le stagiaire')
+        if interface:
+            browser()
         solve('1.1.1')
         first = submit('1.1')
         check(first.count('À FAIRE') == 2 and 'ÉCHEC' not in first, 'Exercices intacts pénalisés')
@@ -97,7 +112,9 @@ def test_image(image, home, require_courses, require_labs):
             report = exercise(code) / '.piscine/reports' / (code + '.json')
             check(json.loads(report.read_text(encoding='utf-8'))['success'], 'Rapport incohérent')
         lab = api('terminal', cmd='atelier 1')
-        check(lab['exitCode'] == 0 and '15' in lab['output'], lab)
+        minutes = '20' if interface else '15'
+        check(lab['exitCode'] == 0 and lab['output'].splitlines()[-1] == minutes
+              and 'Tâche du jour' in lab['output'], lab)
         check(not any((work.parent / 'ateliers').glob('*/solution')), 'Corrigé copié dans les ateliers')
         if require_labs:
             for number in (3, 7, 8, 9):
@@ -115,8 +132,30 @@ def test_image(image, home, require_courses, require_labs):
             try:
                 with urlopen('http://127.0.0.1:8080/', timeout=10) as page:
                     check(b'Mon client HTTP' in page.read(), 'Client API absent')
+                if interface:
+                    browser('--client')
             finally:
                 check(api('terminal', cmd='atelier arreter')['exitCode'] == 0, 'Arrêt de l’API impossible')
+        if catalogue:
+            # Traiter les groupes dans le même espace pour repérer les régressions de progression.
+            groups = [sg for m in api('progress')['modules'] for sg in m['sousGroupes']]
+            total = 0
+            failures = []
+            for group in groups:
+                for ex in group['exos']:
+                    solve(ex['id'])
+                submit(group['id'])
+                for ex in group['exos']:
+                    code = ex['id']
+                    report = exercise(code) / '.piscine/reports' / (code + '.json')
+                    total += 1
+                    if not report.exists() or not json.loads(report.read_text(encoding='utf-8'))['success']:
+                        failures.append(code)
+            pending = [ex['id'] for m in api('progress')['modules'] for sg in m['sousGroupes']
+                       for ex in sg['exos'] if ex['status'] != 'done']
+            check(not failures and not pending and total == 66,
+                  f'{total} exercices, rapports en erreur {failures}, non validés {pending}')
+            print(f'Catalogue vérifié. {total} exercices et {len(groups)} groupes validés.', flush=True)
         print('Image vérifiée.', flush=True)
     finally:
         # Le lanceur jpackage de Windows crée un deuxième processus pour la JVM.
@@ -136,6 +175,9 @@ if __name__ == '__main__':
     parser.add_argument('image', type=Path)
     parser.add_argument('--require-courses', action='store_true')
     parser.add_argument('--require-labs', action='store_true')
+    parser.add_argument('--catalogue', action='store_true', help='Soumettre les 66 solutions depuis le produit fini')
+    parser.add_argument('--interface', action='store_true', help='Scénario navigateur avec playwright-core')
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix='pj test ') as folder:
-        test_image(args.image.resolve(), Path(folder).resolve(), args.require_courses, args.require_labs)
+        test_image(args.image.resolve(), Path(folder).resolve(), args.require_courses, args.require_labs,
+                   args.interface, args.catalogue)

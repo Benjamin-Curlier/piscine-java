@@ -13,7 +13,7 @@ import java.util.concurrent.TimeUnit;
 /** Un seul serveur d’entraînement à la fois. Seul le processus démarré ici peut être arrêté. */
 public final class PracticeServer {
     private static final InetSocketAddress ADDRESS = new InetSocketAddress("127.0.0.1", 8080);
-    private Process process;
+    private volatile Process process;
 
     public boolean running() { return process != null && process.isAlive(); }
 

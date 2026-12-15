@@ -31,11 +31,13 @@ public final class CourseSiteServer implements AutoCloseable {
         for (int port = preferredPort; port <= maxPort; port++) {
             try {
                 InetSocketAddress addr =
-                    new InetSocketAddress(InetAddress.getLoopbackAddress(), port);
+                    new InetSocketAddress(InetAddress.getByAddress(new byte[]{127, 0, 0, 1}), port);
                 HttpServer s = SimpleFileServer.createFileServer(
                     addr, root, SimpleFileServer.OutputLevel.NONE);
                 s.start();
                 return new CourseSiteServer(s, URI.create("http://127.0.0.1:" + port + "/"));
+            } catch (java.net.UnknownHostException e) {
+                throw new IllegalStateException(e);
             } catch (UncheckedIOException e) {
                 last = e; // port probablement occupé : on tente le suivant
             }

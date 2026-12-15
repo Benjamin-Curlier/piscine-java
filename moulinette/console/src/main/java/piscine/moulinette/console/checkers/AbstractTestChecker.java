@@ -48,7 +48,7 @@ abstract class AbstractTestChecker implements Checker {
             ProcessResult comMain = toolkit.compile(List.of(mainSrc), classesMain, tooling);
             if (comMain.exitCode() != 0) {
                 return CheckResult.fail("Le code ne compile pas, impossible de lancer les " + label() + ".",
-                    "Vérifie d'abord que ton code compile (checker `compile`).");
+                    "Vérifiez d’abord que votre code compile (checker `compile`).");
             }
             String cpCompileTests = tooling + File.pathSeparator + classesMain;
             ProcessResult comTest = toolkit.compile(compiledTestDirs(ctx), classesTest, cpCompileTests);

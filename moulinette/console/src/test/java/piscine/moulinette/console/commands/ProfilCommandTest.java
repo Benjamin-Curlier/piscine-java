@@ -37,7 +37,7 @@ class ProfilCommandTest {
             .contains("Niveau 1")
             .contains("15 XP")        // facile validé
             .contains("50%")          // 1 / 2 exercices
-            .contains("Premier sang");
+            .contains("Premier rendu");
     }
 
     @Test

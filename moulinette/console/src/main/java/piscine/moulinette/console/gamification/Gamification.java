@@ -50,7 +50,7 @@ public final class Gamification {
     private static List<Badge> badges(Set<String> valides, List<Exo> tous, int nbValides, int pct) {
         List<Badge> out = new ArrayList<>();
         if (nbValides >= 1) {
-            out.add(new Badge("premier-sang", "Premier sang", "Valider ton premier exercice."));
+            out.add(new Badge("premier-sang", "Premier rendu", "Valider votre premier exercice."));
         }
         if (nbValides >= 10) {
             out.add(new Badge("assidu", "Assidu·e", "Valider 10 exercices."));
@@ -60,15 +60,15 @@ public final class Gamification {
                 .filter(e -> e.module() == module)
                 .allMatch(e -> valides.contains(e.id()));
             if (complet) {
-                out.add(new Badge("module-" + module, "Maître du module " + module,
+                out.add(new Badge("module-" + module, "Fin du module " + module,
                     "Valider tous les exercices du module " + module + "."));
             }
         }
         if (pct >= 50 && pct < 100) {
-            out.add(new Badge("mi-parcours", "Mi-parcours", "Valider la moitié de la Piscine."));
+            out.add(new Badge("mi-parcours", "Mi-parcours", "Valider la moitié du catalogue Java."));
         }
         if (pct >= 100 && !tous.isEmpty()) {
-            out.add(new Badge("diplome", "Diplômé·e 🎓", "Valider TOUS les exercices. Bravo !"));
+            out.add(new Badge("diplome", "Catalogue terminé", "Valider les 66 exercices Java."));
         }
         return out;
     }

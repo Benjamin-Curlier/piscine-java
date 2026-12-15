@@ -1,11 +1,14 @@
 package piscine.moulinette.gui;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
 import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
 import piscine.moulinette.console.ConsoleSession;
 import piscine.moulinette.console.commands.CommandResult;
 import piscine.moulinette.console.gamification.AdaptateurCatalogue;
-import piscine.moulinette.console.gamification.Badge;
 import piscine.moulinette.console.gamification.Gamification;
 import piscine.moulinette.console.gamification.Profil;
 import piscine.moulinette.console.trigger.MoulinetteRunner;
@@ -28,6 +31,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.NoSuchElementException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -39,6 +44,9 @@ public final class GuiServer {
 
     private static final Pattern REPORT_NAME = Pattern.compile("[A-Za-z0-9._-]+\\.md");
 
+    private static final Gson JSON = new GsonBuilder().serializeNulls().create();
+    private final AtomicBoolean executing = new AtomicBoolean();
+    private final Classroom classroom;
     private final HttpServer server;
     private final ConsoleSession session;
     private final String coursesUrl; // URL du site de cours (serveur dédié), peut être null
@@ -46,6 +54,7 @@ public final class GuiServer {
     private GuiServer(HttpServer server, ConsoleSession session, String coursesUrl) {
         this.server = server;
         this.session = session;
+        this.classroom = new Classroom(session);
         this.coursesUrl = coursesUrl;
     }
 
@@ -61,17 +70,20 @@ public final class GuiServer {
      */
     public static GuiServer start(ConsoleSession session, int port, String coursesUrl) {
         try {
-            var addr = new InetSocketAddress(InetAddress.getLoopbackAddress(), port);
+            var addr = new InetSocketAddress(InetAddress.getByName("127.0.0.1"), port);
             HttpServer s = HttpServer.create(addr, 0);
             GuiServer gui = new GuiServer(s, session, coursesUrl);
             s.createContext("/", gui::handleStatic);
-            s.createContext("/api/terminal", gui::handleTerminal);
-            s.createContext("/api/state", gui::handleState);
-            s.createContext("/api/profil", gui::handleProfil);
-            s.createContext("/api/progress", gui::handleProgress);
-            s.createContext("/api/reports", gui::handleReports);
-            s.createContext("/api/report", gui::handleReport);
-            s.createContext("/api/open", gui::handleOpen);
+            gui.route("/api/terminal", gui::handleTerminal);
+            gui.route("/api/state", gui::handleState);
+            gui.route("/api/profil", gui::handleProfil);
+            gui.route("/api/progress", gui::handleProgress);
+            gui.route("/api/reports", gui::handleReports);
+            gui.route("/api/report", gui::handleReport);
+            gui.route("/api/open", gui::handleOpen);
+            gui.route("/api/lesson", gui::handleLesson);
+            gui.route("/api/save", gui::handleSave);
+            s.setExecutor(Thread::startVirtualThread);
             s.start();
             return gui;
         } catch (IOException e) {
@@ -91,32 +103,97 @@ public final class GuiServer {
         server.stop(0);
     }
 
-    private void handleTerminal(HttpExchange ex) throws IOException {
-        if (!"POST".equals(ex.getRequestMethod())) { respond(ex, 405, "text/plain", "POST attendu"); return; }
-        String body = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
-        String cmd = Json.stringField(body, "cmd");
-        if (cmd == null) { respond(ex, 400, "application/json", "{\"error\":\"champ cmd manquant\"}"); return; }
-        CommandResult r;
-        try {
-            r = session.execute(cmd);
-        } catch (Exception e) {
-            respond(ex, 200, "application/json",
-                "{\"exitCode\":3,\"output\":\"Bug interne : " + Json.escape(String.valueOf(e.getMessage()))
-                    + "\",\"shouldExit\":false}");
-            return;
-        }
-        respond(ex, 200, "application/json",
-            "{\"exitCode\":" + r.exitCode()
-                + ",\"output\":\"" + Json.escape(r.output())
-                + "\",\"shouldExit\":" + r.shouldExit() + "}");
+    private void route(String path, HttpHandler handler) {
+        server.createContext(path, ex -> {
+            String host = ex.getRequestHeaders().getFirst("Host");
+            String origin = ex.getRequestHeaders().getFirst("Origin");
+            if (!(("127.0.0.1:" + port()).equals(host) || ("localhost:" + port()).equals(host))
+                    || (origin != null && !origin.equals("http://" + host))) {
+                respond(ex, 403, "text/plain", "Accès local uniquement");
+                return;
+            }
+            boolean write = path.equals("/api/save") || path.equals("/api/terminal") || path.equals("/api/open");
+            if (!path.equals(ex.getRequestURI().getPath())) {
+                respond(ex, 404, "text/plain", "Ressource inconnue");
+                return;
+            }
+            if (!(write ? "POST" : "GET").equals(ex.getRequestMethod())) {
+                respond(ex, 405, "text/plain", "Méthode non autorisée");
+                return;
+            }
+            ex.getResponseHeaders().set("Cache-Control", "no-store");
+            ex.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
+            try {
+                handler.handle(ex);
+            } catch (IllegalArgumentException | JsonParseException e) {
+                respond(ex, 400, "text/plain", "Requête incorrecte");
+            } catch (NoSuchElementException e) {
+                respond(ex, 404, "text/plain", "Exercice ou fichier introuvable");
+            } catch (IOException e) {
+                respond(ex, 500, "text/plain", "Accès impossible au dossier de travail. " + e.getMessage());
+            }
+        });
     }
 
+    private static String body(HttpExchange ex) throws IOException {
+        byte[] bytes = ex.getRequestBody().readNBytes(1_000_001);
+        if (bytes.length > 1_000_000) throw new IllegalArgumentException("Requête trop grande");
+        return new String(bytes, StandardCharsets.UTF_8);
+    }
+
+    private static void sendJson(HttpExchange ex, Object value) throws IOException {
+        respond(ex, 200, "application/json; charset=utf-8", JSON.toJson(value));
+    }
+
+    private void handleLesson(HttpExchange ex) throws IOException {
+        String query = ex.getRequestURI().getQuery();
+        if (query == null || !query.startsWith("id=")) throw new IllegalArgumentException();
+        String id = query.substring(3).split("&", 2)[0];
+        sendJson(ex, classroom.lesson(id, query.endsWith("&correction=1")));
+    }
+
+    private void handleSave(HttpExchange ex) throws IOException {
+        if (!"application/json".equalsIgnoreCase(ex.getRequestHeaders().getFirst("Content-Type"))) {
+            respond(ex, 415, "text/plain", "JSON attendu");
+            return;
+        }
+        var edit = JSON.fromJson(body(ex), Classroom.Edit.class);
+        if (edit == null) throw new IllegalArgumentException();
+        synchronized (session) {
+            if (!classroom.save(edit)) {
+                respond(ex, 409, "text/plain", "Le fichier a changé dans un autre éditeur. "
+                    + "Copiez vos modifications puis rechargez le fichier.");
+                return;
+            }
+        }
+        sendJson(ex, Map.of("ok", true));
+    }
+
+    private record TerminalInput(String cmd) {}
+
+    private void handleTerminal(HttpExchange ex) throws IOException {
+        var input = JSON.fromJson(body(ex), TerminalInput.class);
+        if (input == null || input.cmd() == null) throw new IllegalArgumentException();
+        if (!executing.compareAndSet(false, true)) {
+            sendJson(ex, CommandResult.error("Une commande est déjà en cours. Attendez son résultat.\n"));
+            return;
+        }
+        CommandResult result;
+        try {
+            result = session.execute(input.cmd());
+        } catch (Exception e) {
+            result = new CommandResult(3, "Erreur technique. Prévenez le formateur. " + e.getMessage(), false);
+        } finally {
+            executing.set(false);
+        }
+        sendJson(ex, result);
+    }
+
+    private record State(String branch, String repoRoot, String coursesUrl, boolean serverRunning) {}
+
     private void handleState(HttpExchange ex) throws IOException {
-        respond(ex, 200, "application/json",
-            "{\"branch\":\"" + Json.escape(session.currentBranch())
-                + "\",\"repoRoot\":\"" + Json.escape(session.repoRoot().toString())
-                + "\",\"coursesUrl\":" + (coursesUrl == null ? "null" : "\"" + Json.escape(coursesUrl) + "\"")
-                + "}");
+        sendJson(ex, new State(session.currentBranch(), session.repoRoot().toString(), coursesUrl,
+            session.serverRunning()));
     }
 
     /** Profil de jeu (XP, niveau, progression, badges) calculé à partir de progress.json. */
@@ -129,75 +206,33 @@ public final class GuiServer {
         Set<String> valides = MoulinetteRunner.Default.lireProgression(
             session.repoRoot().resolve(".piscine/progress.json"));
         Profil p = Gamification.evaluer(valides, AdaptateurCatalogue.exos(session.catalog()));
-        StringBuilder sb = new StringBuilder("{");
-        sb.append("\"xp\":").append(p.xp())
-          .append(",\"niveau\":").append(p.niveau())
-          .append(",\"titre\":\"").append(Json.escape(p.titre())).append('"')
-          .append(",\"xpProchain\":").append(p.xpProchainNiveau())
-          .append(",\"pct\":").append(p.progressionPourcent())
-          .append(",\"badges\":[");
-        boolean first = true;
-        for (Badge b : p.badges()) {
-            if (!first) sb.append(',');
-            first = false;
-            sb.append("{\"nom\":\"").append(Json.escape(b.nom()))
-              .append("\",\"description\":\"").append(Json.escape(b.description())).append("\"}");
-        }
-        sb.append("]}");
-        respond(ex, 200, "application/json", sb.toString());
+        sendJson(ex, Map.of("xp", p.xp(), "niveau", p.niveau(), "titre", p.titre(),
+            "xpProchain", p.xpProchainNiveau(), "pct", p.progressionPourcent(),
+            "badges", p.badges().stream()
+                .map(b -> Map.of("nom", b.nom(), "description", b.description())).toList()));
     }
 
-    /**
-     * Progression séquentielle : exos triés (sous-groupes croissants, position croissante) ;
-     * statut {@code done} si présent dans progress.json, le premier non-validé est
-     * {@code current}, tout ce qui suit est {@code locked}.
-     */
+    /** L'ordre de validation concerne uniquement les exercices d'un même groupe. */
     private void handleProgress(HttpExchange ex) throws IOException {
-        if (session.catalog() == null) { respond(ex, 200, "application/json", "{\"modules\":[]}"); return; }
+        if (session.catalog() == null) { sendJson(ex, Map.of("modules", List.of(), "ateliers", List.of())); return; }
         Set<String> valides = MoulinetteRunner.Default.lireProgression(
             session.repoRoot().resolve(".piscine/progress.json"));
-        Map<Integer, Map<String, List<ExerciseEntry>>> modules = new LinkedHashMap<>();
-        boolean currentTrouve = false;
-        StringBuilder sb = new StringBuilder("{\"modules\":[");
-        for (SousGroupe sg : session.catalog().sousGroupes()) {
-            for (ExerciseEntry e : sg.exercices()) {
-                modules.computeIfAbsent(e.module(), k -> new LinkedHashMap<>())
-                    .computeIfAbsent(sg.id(), k -> new ArrayList<>()).add(e);
+        Map<Integer, List<Object>> modules = new LinkedHashMap<>();
+        for (SousGroupe group : session.catalog().sousGroupes()) {
+            List<Object> items = new ArrayList<>();
+            boolean current = true;
+            for (ExerciseEntry e : group.exercices()) {
+                boolean done = valides.contains(e.id());
+                String status = done ? "done" : current ? "current" : "todo";
+                items.add(Map.of("id", e.id(), "slug", e.slug(), "title", e.title(), "status", status));
+                if (!done) current = false;
             }
+            int module = group.exercices().getFirst().module();
+            modules.computeIfAbsent(module, k -> new ArrayList<>()).add(Map.of("id", group.id(), "exos", items));
         }
-        boolean firstModule = true;
-        for (var module : modules.entrySet()) {
-            if (!firstModule) sb.append(',');
-            firstModule = false;
-            sb.append("{\"module\":").append(module.getKey()).append(",\"sousGroupes\":[");
-            boolean firstSg = true;
-            for (var sg : module.getValue().entrySet()) {
-                if (!firstSg) sb.append(',');
-                firstSg = false;
-                sb.append("{\"id\":\"").append(Json.escape(sg.getKey())).append("\",\"exos\":[");
-                boolean firstExo = true;
-                for (ExerciseEntry e : sg.getValue()) {
-                    String status;
-                    if (valides.contains(e.id())) {
-                        status = "done";
-                    } else if (!currentTrouve) {
-                        status = "current";
-                        currentTrouve = true;
-                    } else {
-                        status = "locked";
-                    }
-                    if (!firstExo) sb.append(',');
-                    firstExo = false;
-                    sb.append("{\"id\":\"").append(Json.escape(e.id()))
-                      .append("\",\"slug\":\"").append(Json.escape(e.slug()))
-                      .append("\",\"status\":\"").append(status).append("\"}");
-                }
-                sb.append("]}");
-            }
-            sb.append("]}");
-        }
-        sb.append("]}");
-        respond(ex, 200, "application/json", sb.toString());
+        sendJson(ex, Map.of("modules", modules.entrySet().stream()
+            .map(entry -> Map.of("module", entry.getKey(), "sousGroupes", entry.getValue())).toList(),
+            "ateliers", classroom.progress()));
     }
 
     private Path reportsDir() {
@@ -209,18 +244,13 @@ public final class GuiServer {
         Path dir = reportsDir();
         if (Files.isDirectory(dir)) {
             try (Stream<Path> files = Files.list(dir)) {
-                files.filter(p -> p.getFileName().toString().endsWith(".md"))
-                    .sorted(Comparator.comparing((Path p) -> p.getFileName().toString()).reversed())
+                files.filter(p -> REPORT_NAME.matcher(p.getFileName().toString()).matches())
+                    .sorted(Comparator.comparingLong((Path p) -> p.toFile().lastModified())
+                        .thenComparing(Path::toString).reversed())
                     .forEach(p -> names.add(p.getFileName().toString()));
             }
         }
-        StringBuilder sb = new StringBuilder("{\"reports\":[");
-        for (int i = 0; i < names.size(); i++) {
-            if (i > 0) sb.append(',');
-            sb.append('"').append(Json.escape(names.get(i))).append('"');
-        }
-        sb.append("]}");
-        respond(ex, 200, "application/json", sb.toString());
+        sendJson(ex, Map.of("reports", names));
     }
 
     private void handleReport(HttpExchange ex) throws IOException {
@@ -231,15 +261,19 @@ public final class GuiServer {
             return;
         }
         Path file = reportsDir().resolve(name);
-        if (!Files.isRegularFile(file)) { respond(ex, 404, "text/plain", "rapport introuvable"); return; }
+        if (!Files.isRegularFile(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) { respond(ex, 404, "text/plain", "rapport introuvable"); return; }
         respond(ex, 200, "text/markdown; charset=utf-8", Files.readString(file));
     }
 
     /** Ouvre le workspace dans l'explorateur de fichiers ou un terminal (fire-and-forget). */
+    private record OpenInput(String target, String id, String path) {}
+
     private void handleOpen(HttpExchange ex) throws IOException {
-        String body = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
-        String target = Json.stringField(body, "target");
-        String dir = session.repoRoot().toAbsolutePath().toString();
+        var request = JSON.fromJson(body(ex), OpenInput.class);
+        if (request == null) throw new IllegalArgumentException();
+        String target = request.target();
+        Path directory = request.id() == null ? session.repoRoot() : classroom.folder(request.id(), request.path());
+        String dir = directory.toAbsolutePath().toString();
         String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
         List<String> cmd;
         if ("explorer".equals(target)) {
@@ -248,19 +282,16 @@ public final class GuiServer {
                 : List.of("xdg-open", dir);
         } else if ("terminal".equals(target)) {
             cmd = os.contains("win")
-                ? List.of("cmd", "/c", "start", "powershell", "-NoExit", "-Command", "Set-Location -LiteralPath '" + dir + "'")
+                ? List.of("cmd", "/c", "start", "powershell", "-NoExit")
                 : os.contains("mac") ? List.of("open", "-a", "Terminal", dir)
                 : List.of("x-terminal-emulator", "--working-directory=" + dir);
         } else {
             respond(ex, 400, "application/json", "{\"error\":\"target inconnu\"}");
             return;
         }
-        try {
-            new ProcessBuilder(cmd).start();
-        } catch (Exception ignore) { /* best-effort : l'UI affiche le chemin de toute façon */ }
-        respond(ex, 200, "application/json", "{\"ok\":true}");
+        new ProcessBuilder(cmd).directory(directory.toFile()).start();
+        sendJson(ex, Map.of("ok", true));
     }
-
 
     private void handleStatic(HttpExchange ex) throws IOException {
         String path = ex.getRequestURI().getPath();
@@ -270,6 +301,9 @@ public final class GuiServer {
             if (in == null) { respond(ex, 404, "text/plain", "introuvable : " + path); return; }
             byte[] bytes = in.readAllBytes();
             ex.getResponseHeaders().set("Content-Type", contentType(path));
+            ex.getResponseHeaders().set("Content-Security-Policy",
+                "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'");
+            ex.getResponseHeaders().set("Referrer-Policy", "no-referrer");
             ex.sendResponseHeaders(200, bytes.length);
             ex.getResponseBody().write(bytes);
         } finally {

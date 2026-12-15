@@ -47,7 +47,7 @@ public final class CommandRegistry {
 
     private static String unsupportedMessage(String head) {
         String hint = switch (head) {
-            case "checkout", "branch" -> "Pour rendre tes exercices, utilise `submit <sous-groupe>` (ex: submit 1.1).";
+            case "checkout", "branch" -> "Pour rendre vos exercices, utilisez `submit <sous-groupe>` (ex: submit 1.1).";
             case "clone", "pull", "fetch", "merge", "rebase" -> "Cette commande n'est pas couverte par le MVP.";
             default -> "Tape `help` pour voir les commandes supportées.";
         };
