@@ -9,6 +9,12 @@ du code à compléter et des tests publics. **Les premiers échecs sont prévus.
 Travaillez sur un seul exemple à la fois. Après un premier essai, le bouton de
 correction permet de comparer votre démarche. Le formateur vérifie les démonstrations.
 
+Pour mettre ces notions en pratique dans un jeu, ouvrez
+[Cap Luciole](luciole/README.md). Les neuf missions s’enchaînent dans le même
+dossier. Les [enquêtes et défis](../docs/catalogue.md) ont chacun leur départ.
+L’onglet **Indices** donne un conseil à la fois et le menu **Révisions** propose
+quatre questions et une démonstration de la semaine.
+
 | Étape | Question à résoudre | Premier fichier |
 |---|---|---|
 | [1. Affichage](01-demarrage/sujet.md) | Où changer la tâche du jour ? | `MesTaches.java` |

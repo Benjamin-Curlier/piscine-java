@@ -9,8 +9,13 @@ Le [guide du formateur](guide-formateur.md) et le [catalogue généré](catalogu
 décrivent la version de travail. Les anciens jalons ci-dessous conservent les chiffres
 et les décisions de leur époque.
 
-Pour le pilote, relever trois observations sur un profil neuf.
+La version Cap Luciole ajoute neuf missions, neuf enquêtes, neuf défis, quatre
+mini-jeux, des indices progressifs, des rappels et un tableau de bord hors connexion.
+Pour le pilote, relever les observations suivantes sur un profil neuf.
 
+- [ ] Le stagiaire distingue le mode découverte du plateau qui exécute son propre Java.
+- [ ] Après un indice ou une carte ratée, il explique sa correction sur un autre exemple.
+- [ ] Le formateur et le stagiaire choisissent une démonstration à partir de deux bilans successifs.
 - [ ] Le stagiaire retrouve seul le fichier à modifier au deuxième rendez-vous.
 - [ ] Il assemble son menu à l’étape 6 et démontre une sauvegarde après redémarrage.
 - [ ] Il sait expliquer une réponse HTTP et tester une évolution de l’API avant de la coder.

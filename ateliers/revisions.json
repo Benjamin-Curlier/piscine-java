@@ -123,7 +123,7 @@
     "id": "r3-1",
     "step": 3,
     "title": "Indices",
-    "prompt": "Quel nombre est rendu ?",
+    "prompt": "Quel nombre cette méthode renvoie-t-elle ?",
     "code": "int[] mesures = {4, 10, 7};\nreturn mesures[1];",
     "choices": [
       "10",
@@ -198,8 +198,8 @@
     "id": "r4-2",
     "step": 4,
     "title": "Record",
-    "prompt": "Que vaut le numéro de a après l’appel ?",
-    "code": "var a = new Balise(8, false);\nvar b = a.allumer();",
+    "prompt": "Balise est un record. Que vaut le numéro de a après l’appel ?",
+    "code": "var a = new Balise(8, false);\nvar b = a.allumer(); // renvoie une nouvelle balise",
     "choices": [
       "0",
       "Le numéro de la dernière balise créée",
@@ -243,7 +243,7 @@
     "id": "r5-1",
     "step": 5,
     "title": "File",
-    "prompt": "Quelle tâche sort la première ?",
+    "prompt": "La file est vide au départ. Quelle tâche sort la première ?",
     "code": "file.addLast(\"A\");\nfile.addLast(\"B\");\nfile.pollFirst();",
     "choices": [
       "A",
@@ -333,7 +333,7 @@
     "id": "r6-3",
     "step": 6,
     "title": "Conversion",
-    "prompt": "Quel problème doit rester visible pour le formateur si les lignes mal formées sont simplement écartées ?",
+    "prompt": "Quel problème empêche la lecture du fichier entier, même si on sait ignorer les lignes mal formées ?",
     "code": "",
     "choices": [
       "Une ligne contenant abc au lieu de 3",
@@ -378,8 +378,8 @@
     "id": "r7-2",
     "step": 7,
     "title": "Paramètres",
-    "prompt": "Quel numéro correspond au premier ? dans une requête préparée JDBC ?",
-    "code": "",
+    "prompt": "Quel indice désigne le premier paramètre « ? » dans une requête préparée JDBC ?",
+    "code": "SELECT titre FROM tache WHERE id = ?",
     "choices": [
       "0",
       "−1",

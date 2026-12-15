@@ -55,11 +55,56 @@ Un conseil de présentation ne bloque pas la validation. L’application garde l
 exercices déjà validés. Pour les ateliers, elle affiche le dernier essai. Les
 points et les niveaux concernent le catalogue d’exercices.
 
+## Construire votre jeu
+
+Ouvrez **Cap Luciole** puis **Jouer en découverte**. Vous partez du port avec
+vingt unités d’énergie. Passez par les phares A, B et C puis revenez au port.
+Vous pouvez toucher le bord de la carte sans perdre d’énergie. Essayez plusieurs
+trajets. Avec quatre unités restantes, vous gagnez 120 points.
+
+Revenez dans l’application et sélectionnez **Baptême du bateau**. Après les tests,
+cliquez sur **Jouer avec mon Java**. Votre nom de bateau s’affiche en haut de la
+carte. À chaque escale, votre code prend en charge une plus grande partie du jeu.
+
+| Missions | À essayer sur le plateau |
+| --- | --- |
+| 1 à 3 | Changez le nom du bateau, testez les bords, puis visitez deux fois le même phare. |
+| 4 | Gagnez une traversée avec votre propre moteur Java. Comparez deux trajets de longueurs différentes. |
+| 5 à 7 | Classez les pilotes, inscrivez une victoire dans le fichier CSV puis vérifiez la sélection SQL. |
+| 8 | Cliquez sur **Démarrer le serveur** puis **Jouer sur mon serveur**. Choisissez un pseudo fictif. Regardez le journal HTTP après un mouvement. |
+| 9 | Notez votre pseudo et votre case. Arrêtez et relancez le serveur, saisissez le même pseudo puis choisissez **Mes parties en cours**. |
+
+Les neuf missions utilisent les mêmes fichiers et se font dans l’ordre.
+Une mission vérifie aussi les précédentes. Après une modification, relancez les
+tests de la mission avec laquelle vous souhaitez jouer, puis rouvrez le plateau.
+Le jeu en découverte, la régate et le serveur ont des données séparées. La reprise
+après redémarrage concerne les parties en cours de la mission 9.
+
+Chaque escale propose aussi une **enquête** et un **défi final**. Dans l’enquête,
+lancez les tests avant de toucher au code. Quel exemple révèle la panne ? Dans le
+défi, essayez seul puis proposez une variante. Un fanion apparaît après les trois
+réussites. Gardez-le même si vous essayez ensuite une modification qui échoue.
+
+## Faire une pause ou réviser
+
+Les **Mini-jeux** comportent quatre manches sans chronomètre. Essayez **Signaux
+du phare** pour distinguer texte et nombres, **Pilote automatique** pour prévoir
+une suite de pas, **La grue du port** pour manipuler une file et **Radio HTTP**
+pour dialoguer avec la capitainerie. Le record de chaque jeu reste séparé des
+points du catalogue.
+
+Dans **Révisions**, commencez par le rappel du jour. Une carte ratée revient dès
+la série suivante. Les réussites espacent les rappels de 1, 3, 7, 14 puis 30 jours.
+Le **défi de la semaine** mélange les étapes abordées. Après les quatre questions,
+ouvrez la fiche proposée et faites une courte démonstration à votre formateur.
+
 ## Trouver de l’aide
 
 - **Sujet** décrit le travail. **Tests publics** montre des exemples. **Cours**
   ouvre les notions utiles. **Correction** permet de comparer les démarches après
   un essai. Fermez-la puis refaites une variante seul.
+- **Indices** révèle jusqu’à trois conseils, un à la fois. Essayez une modification
+  après chaque conseil. Vous gardez vos points.
 - Le nom de fichier au-dessus du code ouvre la liste des fichiers modifiables.
   Dans les exercices 6.1, vous écrivez les tests. Dans les autres, vous modifiez
   le programme. Dans les ateliers, vous pouvez également ajouter des cas de test.
@@ -103,6 +148,12 @@ Cliquez sur **Mes fichiers**. Le dossier par défaut sous Windows est
 l’application. Enregistrez puis faites une copie du dossier de travail complet avant
 de changer de poste.
 
+Dans **Mes résultats → Exporter le bilan**, vous pouvez créer un fichier JSON
+pour le formateur. Il contient les résultats, les dates, les nombres d’essais,
+les indices ouverts et les rappels. Votre code, vos pseudos, vos saisies et vos
+chemins de fichiers restent sur le poste. Vous choisissez de transmettre le
+fichier. Pour reprendre votre travail, gardez aussi le dossier complet.
+
 Si vous avez fermé l’onglet, ouvrez le menu de l’icône **Piscine Java** près de
 l’horloge puis cliquez sur **Ouvrir Piscine Java**. Pour arrêter l’application,
 utilisez **Quitter** dans ce menu.
@@ -119,6 +170,10 @@ commandes disponibles. Vous pouvez d’abord travailler uniquement avec les bout
 | `atelier projet` | Rejouer le menu et son scénario de l’étape 6. |
 | `atelier 8 demarrer` ou `atelier 9 demarrer` | Démarrer l’API locale sur le port 8080. |
 | `atelier arreter` | Arrêter l’API lancée par cette session. |
+| `luciole 1` | Vérifier le bateau. Remplacez 1 par le numéro de mission voulu. |
+| `luciole enquete 2` ou `luciole defi 2` | Vérifier les activités indépendantes de l’escale 2. |
+| `luciole trajet OO` | Rejouer deux pas vers l’ouest après la mission 4. |
+| `luciole 9 demarrer` ou `luciole arreter` | Démarrer le serveur du jeu ou arrêter le serveur en cours. |
 | `submit 1.1` | Vérifier le groupe 1.1 et conserver un rendu local. |
 | `profil` | Afficher les points, le niveau et les badges du catalogue. |
 | `git status`, `git diff`, `git log` | Consulter les changements et l’historique. |

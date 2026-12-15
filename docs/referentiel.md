@@ -15,6 +15,11 @@ une anomalie et montrer une solution sur un autre exemple.
   avancés et Git sont répartis selon les besoins du projet.
 - Les ateliers utilisent un même domaine, avec un dossier indépendant à chaque étape.
   Le [projet individuel](../ateliers/06-fichier/projet/sujet.md) réutilise le lecteur CSV de l’atelier 6.
+- Le jeu [Cap Luciole](../ateliers/luciole/README.md) se construit dans un seul dossier.
+  Chaque mission vérifie les acquis des précédentes. L’enquête oblige à reproduire une panne.
+  Le défi de fin d’étape propose un changement à réaliser en autonomie.
+- Les trois indices de chaque fiche et les cartes de révision aident à choisir le
+  prochain essai. Les quatre mini-jeux et les fanions n’interviennent pas dans la note.
 - L’application informe de l’exécution des tests. Le formateur demande une démonstration
   à partir d’une entrée ou d’une règle différente avant de passer à la suite.
 

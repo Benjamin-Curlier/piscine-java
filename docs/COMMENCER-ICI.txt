@@ -16,6 +16,16 @@ PISCINE JAVA    |    DU PREMIER PROGRAMME À SPRING BOOT
 5. Revenez à l’étape 1. Ouvrez 1.1.1 et cliquez sur Vérifier le groupe 1.1
    après avoir complété le code. Les deux exercices suivants restent à faire.
 
+À VOUS DE JOUER
+
+• Ouvrez Cap Luciole puis Jouer en découverte. Rallumez les trois phares
+  et rentrez au port avec vingt unités d’énergie au départ.
+• Revenez dans l’application. Dans Baptême du bateau, choisissez un nom et
+  une réserve de 20. Lancez les tests puis cliquez sur Jouer avec mon Java.
+• Besoin d’un coup de pouce ? Dans la fiche, ouvrez Indices et essayez
+  le premier conseil. Vous conservez vos points.
+• Lors de la prochaine séance, essayez les quatre cartes de Révisions.
+
 LES BONS RÉFLEXES
 
 • Les cours, Java, Git et les outils de vérification sont fournis.
@@ -23,7 +33,7 @@ LES BONS RÉFLEXES
   il est dans %USERPROFILE%\PiscineJava\workspace.
 • Enregistrez avant de fermer l’onglet. Pour revenir, utilisez l’icône
   Piscine Java près de l’horloge. Son menu permet aussi de quitter.
-• Pendant un atelier Spring Boot, arrêtez le serveur avant de relancer les tests.
+• Arrêtez le serveur Spring Boot avant de relancer les tests ou un autre serveur.
 • Si le poste bloque le programme, demandez de l’aide à votre formateur.
 
 Le guide du stagiaire et la licence du projet accompagnent l’application.

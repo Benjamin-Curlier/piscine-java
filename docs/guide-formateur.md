@@ -25,6 +25,32 @@ demandent une formation complémentaire.
 - Gardez un carnet avec une ligne par étape. Notez un exemple observé et ce que le
   stagiaire pourra refaire seul. La [grille de relecture](grille-evaluation.md)
   détaille les critères humains du catalogue.
+- Essayez **Cap Luciole → Jouer en découverte**. Pour votre propre essai, le
+  trajet `OONN NNEE EESS SSOO` fait le tour des trois phares en seize coups.
+  Gardez-le en réserve. Demandez d’abord au stagiaire de proposer une route sur
+  une grille de cinq cases de côté.
+
+### Lire le bilan avec le stagiaire
+
+Dans l’application, le stagiaire ouvre **Mes résultats → Exporter le bilan**.
+Il choisit de vous remettre le fichier `Bilan-Piscine-…json`. Le guide HTML
+autonome l’ouvre dans **Tableau de bord**. Pour une première visite, choisissez
+**Voir un exemple fictif**. Pour les séances suivantes, ouvrez le bilan le plus
+récent puis **Comparer à un bilan précédent**. Les fichiers ne portent aucun nom
+d’apprenant. Vérifiez avec lui qu’ils concernent bien le même dossier de travail.
+
+1. Relevez une réussite et demandez ce qui a changé dans le programme.
+2. Ouvrez la ligne de l’étape. Choisissez un seul exemple à reprendre. Une
+   enquête commence volontairement par un échec. Un nombre élevé d’essais peut
+   traduire une bonne démarche de recherche.
+3. Faites expliquer le dernier indice utile. Changez une donnée puis fermez le
+   corrigé. **Noter mon observation** ouvre l’étape dans **Suivi individuel**.
+   Décrivez ce que le stagiaire a refait seul puis enregistrez votre suivi.
+
+Le tableau décrit la situation à la date du bilan. Le guide n’additionne pas les
+deux fichiers. Il compare les totaux. Les nombres d’indices et les scores des
+mini-jeux n’attribuent aucune note. Le suivi du formateur est un fichier séparé.
+Conservez uniquement les observations utiles dans un dossier personnel.
 
 ## Première séance · 45 minutes modulables
 
@@ -42,6 +68,15 @@ prend du temps. Le point de départ se trouve dans **Mon parcours → Lire et mo
 Au prochain rendez-vous, faites rouvrir le dossier et afficher une autre durée sans
 la fiche. Si le stagiaire sait modifier une ligne, mais ne peut pas prévoir l’effet,
 faites-lui suivre au doigt chaque nom de variable de sa définition à l’affichage.
+
+### Si le jeu l’attire dès le départ
+
+Remplacez les dix dernières minutes par **Cap Luciole → Baptême du bateau**.
+Laissez-le choisir un nom et régler la réserve. Avant de cliquer sur **Essayer
+mon programme**, demandez les trois lignes attendues. Lancez les tests puis
+**Jouer avec mon Java**. Faites-lui retrouver le nom sur la carte. Gardez
+l’exercice 1.1.1 pour la séance suivante. Si la mise en route a pris du temps,
+terminez sur le premier changement visible.
 
 ## Déroulement des séances suivantes
 
@@ -64,6 +99,35 @@ du [parcours](../courses/docs/parcours.md) comme entraînement. Le
 pour un moment où le stagiaire ne voit plus la réponse. Les chapitres sont consultables
 à la demande.
 
+### Choisir une activité courte
+
+| Si vous observez… | Proposez… | Question de reprise |
+| --- | --- | --- |
+| Il hésite entre un nombre et du texte. | Mini-jeux → Signaux du phare | « Que changent les guillemets ? » |
+| Il exécute sans prévoir les mouvements. | Mini-jeux → Pilote automatique | « Où sera le bateau au deuxième pas ? » |
+| Il confond le premier et le dernier élément. | Mini-jeux → La grue du port | « Quelle caisse sort si je change le côté du retrait ? » |
+| Il choisit le bon verbe HTTP mais hésite sur le statut. | Mini-jeux → Radio HTTP | « Qu’est-ce qui changerait avec un numéro absent ? » |
+| Il suit le corrigé ligne à ligne. | Une enquête du même niveau | « Quel cas prouve la panne avant ta modification ? » |
+| Il termine un exercice rapidement. | Un défi de fin d’escale | « Quel nouvel exemple pourrait mettre ta solution en défaut ? » |
+
+Un mini-jeu comporte quatre manches sans chronomètre. Laissez le temps de
+commenter une erreur. Les trois conseils de **Indices** s’ouvrent à la demande.
+Encouragez un essai entre deux indices. Les fanions récompensent les trois
+activités d’une escale. Les enquêtes et les défis restent indépendants du jeu.
+
+### Installer une habitude de révision
+
+Au début d’une séance, ouvrez **Révisions** et faites quatre prédictions. Une
+carte ratée redevient prioritaire. Une réussite propose un rappel après 1, 3,
+7, 14 puis 30 jours. Rejouer avant la date ne repousse pas le rappel. Les dates
+sont lues à l’ouverture de la série. Aucun message n’est envoyé.
+
+Avant le point de fin de semaine, réservez dix minutes au **Défi de la semaine**.
+Les questions mélangent l’étape la plus avancée abordée et les plus anciennes,
+lorsque le stagiaire en a déjà essayé plusieurs. Après les quatre réponses, faites
+réaliser la démonstration proposée. Si le temps manque, la consigne est aussi
+accessible directement dans Révisions.
+
 ## Neuf démonstrations pour décider de la suite
 
 | Étape | Démonstration attendue | Si le stagiaire hésite |
@@ -82,6 +146,27 @@ Trois observations méritent de ralentir. Si la boucle reste une recette à copi
 reprenez l’étape 2 avant les collections. Si la règle de gestion dépend du clavier,
 séparez le menu et le service avant Spring. Si la disparition des données après
 redémarrage surprend encore, comparez les ateliers 8 et 9 sur le même scénario.
+
+### Faire la démonstration avec Cap Luciole
+
+Les missions se suivent dans un seul projet. Le jeu est aussi un moyen
+d’observer le transfert des acquis du gestionnaire de tâches.
+
+| Missions | Ce qui devient visible | Question à poser |
+| --- | --- | --- |
+| 1 à 3 | Son nom de bateau, ses déplacements puis ses phares sur le plateau. | « Que fait déjà ton Java et que fait encore le navigateur ? » |
+| 4 | Il gagne en pilotant son moteur. Un mouvement refusé ne coûte rien. | « Que se passe-t-il si le dernier coup ramène au port avec zéro énergie ? » |
+| 5 | Le record de Nova peut apparaître une seule fois après plusieurs victoires. | « Comment trier deux joueurs à égalité ? » |
+| 6 | Une victoire inscrite dans le CSV est encore visible à la réouverture. | « Quelle différence entre le nombre de lignes et le nombre de pilotes ? » |
+| 7 | Sa requête H2 écarte les deux parties sans victoire du jeu d’essai. | « Que fait la requête avant que Java classe les résultats ? » |
+| 8 | Le journal montre la création et les mouvements. Après arrêt, la partie disparaît. | « Qui doit vérifier la réserve envoyée par le navigateur ? » |
+| 9 | Avec un pseudo fictif, il retrouve une traversée après redémarrage. | « Comment écarter une partie finie et celle d’un autre pilote ? » |
+
+La partie de découverte simule le jeu complet. Jusqu’à la mission 3, le
+navigateur complète les règles manquantes. À la mission 4 toutes les règles
+de déplacement et de victoire viennent de son programme. Les trois scores de
+départ de la régate servent à vérifier les égalités sur un exemple connu.
+Le serveur démarre ensuite avec ses propres données.
 
 ## Relire le projet individuel
 

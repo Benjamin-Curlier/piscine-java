@@ -3,7 +3,8 @@
 ## Remettre le bon paquet
 
 La version complète contient les cours, les 66 exercices, les neuf ateliers,
-l’éditeur, les commandes Java et le cache Maven. Le paquet Windows embarque MinGit.
+Cap Luciole et ses activités, l’éditeur, les commandes Java et le cache Maven.
+Le paquet Windows embarque MinGit.
 Utilisez l’image produite depuis cette version du dépôt. Les versions antérieures
 au parcours Spring ne contiennent pas les neuf étapes.
 
@@ -19,7 +20,7 @@ Get-Content -LiteralPath .\Piscine-Java-Windows-portable.zip.sha256
 ```
 
 Le navigateur communique avec la machine locale. Le serveur des cours utilise
-un port libre entre 8800 et 8899. Les ateliers 8 et 9 utilisent à tour de rôle
+un port libre entre 8800 et 8899. Les ateliers et missions 8 et 9 utilisent à tour de rôle
 `127.0.0.1:8080`. Le serveur de l’interface utilise un autre port local libre.
 
 ## Vérifier le démarrage sans toucher au profil du stagiaire
@@ -41,7 +42,11 @@ $env:PISCINE_HOME = Join-Path $env:TEMP ("piscine-demo-" + [guid]::NewGuid())
 4. À l’étape 6, ouvrez le projet individuel et exécutez son scénario.
 5. À l’étape 8, démarrez le serveur et ouvrez le client HTTP. Le départ est
    volontairement incomplet. Vérifiez que le client répond puis arrêtez le serveur.
-6. Fermez l’application depuis l’icône près de l’horloge et fermez la fenêtre
+6. Dans **Cap Luciole**, nommez le bateau et réglez la réserve sur 20.
+   Lancez les tests puis choisissez **Jouer avec mon Java**. Vérifiez le nom sur la carte.
+7. Terminez une partie de **Signaux du phare** et ouvrez un indice dans une fiche.
+   Exportez le bilan depuis **Mes résultats** et lisez-le dans le tableau de bord du guide.
+8. Fermez l’application depuis l’icône près de l’horloge et fermez la fenêtre
    PowerShell. Le stagiaire lance ensuite l’application avec son compte habituel.
 
 Le dossier par défaut est `%USERPROFILE%\PiscineJava\workspace`. Gardez une
@@ -50,7 +55,9 @@ avec les sujets, les tests publics et les ateliers manquants. Les fichiers de
 travail existants sont conservés. Les anciens départs intacts de 5.3.1 et 6.2
 sont reconnus par leur empreinte après normalisation des fins de ligne. Une ancienne copie annotée du sujet peut donc
 différer de l’énoncé actualisé affiché dans l’application. Les rapports et
-les sauvegardes H2 se trouvent dans le dossier du stagiaire.
+les sauvegardes H2 se trouvent dans le dossier du stagiaire. Conservez aussi
+`.piscine` à la racine du dossier de travail. Ce répertoire contient le carnet,
+les versions validées du moteur et les résultats des escales.
 
 Ne lancez pas deux instances sur le même espace. Pour refaire un essai à zéro,
 choisissez un autre `PISCINE_HOME`. Conservez les travaux existants.
@@ -73,12 +80,13 @@ python -X utf8 scripts/preparer-ateliers.py
 $sortie = "jpackage/portable-" + (Get-Date -Format yyyyMMdd-HHmmss)
 .\moulinette\gradlew.bat -p moulinette :gui:jpackageApp -PjpackageType=app-image "-PpackageOutput=$sortie"
 $image = "moulinette/gui/build/$sortie/Piscine Java"
-python -X utf8 scripts/test-image.py "$image" --require-courses --require-labs --catalogue
+python -X utf8 scripts/test-image.py "$image" --require-courses --require-labs --catalogue --aventure
 python -X utf8 scripts/emballer-windows.py "$image" "moulinette/gui/build/$sortie/Piscine-Java-Windows-portable.zip"
 ```
 
-`preparer-ateliers.py` vérifie les départs et les corrigés, essaie les deux
-applications sur de vrais ports locaux, rejoue les corrigés sans réseau et construit
+`preparer-ateliers.py` vérifie les départs et les corrigés des ateliers, essaie les
+deux modes de persistance et rejoue les corrigés des ateliers, du jeu, des enquêtes et
+des défis sans réseau. Il construit
 `moulinette/gui/build/ateliers/outils.zip`. Évitez `clean` entre cette étape et
 `jpackageApp`. L’option `--maven-zip` accepte une copie locale du ZIP Maven 3.9.9
 dont l’empreinte est contrôlée par le script.
@@ -91,15 +99,21 @@ et son empreinte. Refaites la vérification sur le ZIP extrait en changeant `$im
 
 Le scénario Playwright utilise un profil temporaire. Avec Edge installé, ajoutez
 ces commandes pour vérifier l’éditeur, le rapport, les cours, un affichage étroit,
-le projet individuel et le client Spring Boot.
+le projet individuel, les deux serveurs Spring Boot et le parcours de jeu.
 
 ```powershell
 $controle = Join-Path $env:TEMP ("pj-ui-" + [guid]::NewGuid())
 npm install --prefix "$controle" --no-fund --no-audit playwright-core@1.58.2
 $env:NODE_PATH = Join-Path $controle "node_modules"
 $env:PISCINE_BROWSER = "msedge"
-python -X utf8 scripts/test-image.py "$image" --require-courses --require-labs --interface
+python -X utf8 scripts/test-image.py "$image" --require-courses --require-labs --interface --catalogue --aventure
 ```
+
+L’option `--aventure` vérifie chaque départ et chaque corrigé, les scores, la
+reprise et les fanions. Avec `--interface`, le navigateur joue aussi les mini-jeux
+et les versions successives du plateau, ouvre les indices, révise, exporte deux
+bilans et vérifie leur comparaison dans le guide. Le script utilise un profil
+temporaire. Gardez le port 8080 disponible pour ce test.
 
 Pour une vérification séparée des 66 solutions et des mutations depuis les sources,
 utilisez `python scripts/valider-solutions.py` avec `mvn` accessible ou indiquez le
@@ -112,7 +126,14 @@ Générez le [guide du formateur](guide-formateur.md) et sa grille interactive
 avec `node scripts/guide-formateur.cjs Guide-formateur.html`. Ouvrez le fichier
 en local. L’onglet **Suivi individuel** permet de conserver les observations
 dans un fichier JSON et de les reprendre à la séance suivante. Gardez le suivi
-sur un support personnel. Le ZIP du stagiaire et ce guide sont indépendants.
+sur un support personnel. **Tableau de bord** lit le fichier JSON volontairement
+exporté depuis **Mes résultats**. Les deux formats de fichier ont chacun leur
+bouton d’ouverture. Le ZIP du stagiaire et le guide sont indépendants.
+
+Pour un essai du jeu seul, `node scripts/demo-luciole.cjs Cap-Luciole.html`
+produit la page autonome. Avec Playwright configuré, la commande
+`node scripts/test-plateau.cjs Cap-Luciole.html essai` vérifie le clavier,
+les boutons, les bords, la panne et la victoire au dernier mouvement.
 
 Le [workflow de publication](../.github/workflows/release.yml) décrit les commandes
 des installeurs et des images portables. Il publie des artefacts sur GitHub.
@@ -134,6 +155,8 @@ Pour une vérification privée, utilisez les commandes locales ci-dessus.
 | Un fichier est déjà modifié dans l’éditeur externe | Gardez une copie des deux versions avant de recharger. |
 | L’API ne démarre pas | Vérifiez le port 8080 et le fichier `target/serveur.log` de l’atelier. Fermez votre serveur avant les tests. |
 | Données absentes à la reprise | Vérifiez le profil et l’atelier. L’étape 8 utilise la mémoire. L’étape 9 utilise `donnees/taches.mv.db`. |
+| Partie du jeu absente | Sélectionnez **Cap Luciole**, mission 9. Relancez son serveur, ressaisissez le même pseudo et cliquez sur **Mes parties en cours**. Le jeu utilise `ateliers/luciole/donnees/luciole.mv.db`. |
+| Bilan refusé | Dans le guide, ouvrez **Tableau de bord** pour le bilan de l’apprenant et **Suivi individuel** pour vos notes. |
 
 Pour choisir la première activité et les critères de passage, ouvrez le
 [guide d’accompagnement](guide-formateur.md).

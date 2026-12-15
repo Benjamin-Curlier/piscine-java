@@ -1,8 +1,8 @@
 # Piscine Java
 
-Du premier affichage en Java à une API Spring Boot, un débutant construit
-progressivement un gestionnaire de tâches. Il prédit le résultat, modifie le code,
-lit les retours des tests, puis présente une variante au formateur.
+Du premier affichage en Java à une API Spring Boot, un débutant construit un
+gestionnaire de tâches et programme un jeu de navigation. Il prédit le résultat,
+modifie le code, lit les retours des tests et présente une variante au formateur.
 
 **[Commencer comme stagiaire](docs/piscine-stagiaire.md)** · **[Préparer la première séance](docs/guide-formateur.md)** · **[Construire le paquet portable](docs/deploiement-instructeur.md)**
 
@@ -25,6 +25,28 @@ les **66 du catalogue**. Le [référentiel](docs/referentiel.md) décrit les cri
 passage et le [catalogue](docs/catalogue.md) recense les 58 chapitres et les sujets.
 Les trois projets en binôme et les deux projets ludiques restent disponibles.
 Le projet 2 propose aussi une variante individuelle à l’étape 6.
+
+## Cap Luciole
+
+![Un voilier arrive près du phare de Cap Luciole](moulinette/gui/src/main/resources/web/archipel.svg)
+
+**Trois phares à rallumer, vingt unités d’énergie et un retour au port.**
+Faites une partie avant la première ligne de code. Dès la première mission,
+votre Java donne son nom au bateau. À la quatrième, vos règles pilotent la
+traversée. À la neuvième, votre serveur conserve la partie après redémarrage.
+
+- Les [neuf missions](ateliers/luciole/README.md) partagent un même projet.
+  Chaque escale propose aussi [une enquête et un défi](docs/catalogue.md#cap-luciole-et-activités-de-fin-détape).
+  Les trois réussites rapportent un fanion.
+- Quatre mini-jeux font travailler l’affichage Java, la navigation, les files et piles
+  puis les échanges HTTP. Les parties ont quatre manches et aucun chronomètre.
+- Trois indices successifs sont disponibles sur chacune des 103 fiches.
+  Les 36 cartes de révision reviennent selon les réponses. Le défi de la semaine
+  se termine par une démonstration au clavier.
+
+Pour essayer le jeu seul, exécutez `node scripts/demo-luciole.cjs Cap-Luciole.html`,
+puis ouvrez le fichier obtenu dans un navigateur. Le paquet complet permet de
+modifier le code et de lancer le serveur local.
 
 ## Démarrer
 
@@ -55,17 +77,19 @@ La [description des ateliers](ateliers/README.md) détaille les commandes Maven 
 
 ## Suivre la progression
 
-Le formateur dispose d’un [déroulé de première séance](docs/guide-formateur.md)
-et d’une grille interactive hors connexion. Pour produire le guide autonome avec
+Le formateur dispose d’un [déroulé de première séance](docs/guide-formateur.md),
+d’un tableau de bord et d’une grille interactive hors connexion. Pour produire le guide autonome avec
 Node.js, exécutez `node scripts/guide-formateur.cjs Guide-formateur.html`. Ouvrez
-le fichier dans un navigateur. **Suivi individuel** exporte une fiche JSON
-réutilisable à la séance suivante.
+le fichier dans un navigateur. Dans **Tableau de bord**, essayez l’exemple fictif
+ou ouvrez un fichier remis par l’apprenant depuis **Mes résultats → Exporter le bilan**.
+Deux bilans du même apprenant permettent une comparaison. **Suivi individuel**
+exporte séparément les notes du formateur.
 
 ## Contenu et vérifications
 
 | Emplacement | Rôle |
 | --- | --- |
-| [ateliers](ateliers/) | Neuf dossiers indépendants, un projet individuel et un client HTTP local. Java 25, Spring Boot 4.2.0 et H2. |
+| [ateliers](ateliers/) | Neuf ateliers, un projet individuel, Cap Luciole, enquêtes, défis, cartes et indices. Java 25, Spring Boot 4.2.0 et H2. |
 | [courses](courses/) | Site Docusaurus des cours en français, exemples Java compilables et lectures ciblées. |
 | [exercises](exercises/) | Exercices Maven, sujets, tests, solutions et grilles. |
 | [moulinette](moulinette/) | Projet Gradle. Éditeur, console, rendu Git local, compilation, JUnit, conseils Checkstyle et rapports. |

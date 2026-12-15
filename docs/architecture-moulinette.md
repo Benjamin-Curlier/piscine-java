@@ -69,6 +69,33 @@ Ces contrôles s’exécutent avec les droits de l’utilisateur. Le délai et l
 de sortie limitent certains incidents ordinaires. L’environnement convient à des
 programmes de formation de confiance sur un poste individuel.
 
+## Cap Luciole, carnet et bilan
+
+`Mission` porte les identifiants des neuf missions cumulatives et des 18 activités
+indépendantes. `Classroom` choisit le fichier à modifier, le sujet, les exemples
+et le test de l’étape. Après un premier essai, la correction peut être demandée
+explicitement. Les fichiers de solution restent dans la distribution de référence.
+
+- `EarlyCheck` compile les étapes 1 à 6 dans un répertoire temporaire, exécute
+  les tests JUnit puis conserve le moteur validé avec `BoardRunner`. Les signatures
+  des deux adaptateurs de jeu sont complétées avec les départs de référence pour
+  ne pas dépendre du futur code de l’apprenant.
+- À partir de l’étape 7, `LucioleCommand` utilise Maven. La régate SQL relit les
+  scores locaux dans une base H2 temporaire. `PracticeServer` est partagé avec
+  les ateliers. La mission 8 utilise la mémoire, la 9 une base fichier.
+- Le plateau est servi par la console graphique sous `/cap/` et par Spring à la
+  racine du serveur du jeu. Avant Spring Boot, les demandes passent par des
+  commandes qui rejouent les caps dans une JVM distincte. La version autonome
+  simule le jeu en JavaScript sans écrire de fichiers.
+- `Notebook` associe les cartes et indices à leurs fiches. `GET /api/aventure`
+  fournit les tentatives, les indices déjà ouverts et les questions. Le prochain
+  indice, la correction d’une carte et les records passent par `POST /api/pratique`.
+  Les tentatives concurrentes sont distinguées par un compteur.
+- `.piscine/carnet-v1.json` et `.piscine/luciole` restent dans le profil. Le navigateur
+  construit un export volontaire limité à des identifiants, dates et résultats.
+  `scripts/bilan.js` vérifie le format et les clés avant de remplacer le bilan
+  affiché par le guide. Les notes du formateur ont leur propre format.
+
 ## Ajouter un Checker
 
 1. Implémenter `framework.Checker` (méthode `id()` + `check(CheckerContext)`).

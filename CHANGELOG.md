@@ -4,6 +4,14 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Unreleased]
 
+### Cap Luciole et accompagnement
+
+- Jeu évolutif en neuf missions, du nom du bateau à la reprise d’une partie avec Spring Boot et H2.
+- Neuf enquêtes, neuf défis et quatre mini-jeux. Trois indices sur 103 fiches.
+- Trente-six cartes de révision avec rappels espacés et démonstration de fin de semaine.
+- Export volontaire d’un bilan local et comparaison de deux bilans dans le guide du formateur.
+- Vérification complète du jeu, du plateau, des 27 activités et des bilans avec la version portable.
+
 ### Du premier programme à une API Spring Boot
 
 - Neuf ateliers sur un gestionnaire de tâches, 40 exercices guidés parmi 66,
