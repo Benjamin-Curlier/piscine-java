@@ -59,6 +59,9 @@ Référence complète : [`docs/charte-redaction.md`](docs/charte-redaction.md) (
 - [ ] Conventions de code des exemples respectées (§7 charte : lisibilité avant astuce, nommage, commentaires utiles).
 - [ ] `cd courses && npm run build` passe (aucun lien cassé).
 - [ ] Antériorité des notions respectée vis-à-vis du [`référentiel`](docs/referentiel.md).
+- [ ] `python scripts/sync-parcours.py --check` confirme les liens entre sujets, chapitres et étapes. Pour les mettre à jour, relancer sans `--check` et relire les changements.
+- [ ] Si le changement touche le parcours ou le guide, vérifier `node scripts/guide-formateur.cjs Guide-formateur.html` et reproduire le scénario concerné dans l’application.
+- [ ] Si le changement touche les ateliers, vérifier les départs, les corrigés et les deux API avec `python scripts/test-ateliers.py`.
 
 ## 6. Critères de blocage à la revue
 

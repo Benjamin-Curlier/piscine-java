@@ -5,7 +5,7 @@
 >
 > Pour les **stagiaires**, consultez le guide [`piscine-stagiaire.md`](piscine-stagiaire.md).
 >
-> Ce guide concerne le **mode dépôt** (développement / contribution). Si tu utilises la Piscine via l'**installeur autonome**, tu n'as **rien à installer** : voir [`piscine-stagiaire.md`](piscine-stagiaire.md#mode-installeur-recommandé).
+> La version Windows portable complète inclut les outils. Les procédures ci-dessous servent à travailler depuis les sources.
 
 ---
 
@@ -202,7 +202,31 @@ npm run build
 
 ---
 
-## 6. Résolution des problèmes courants
+## 6. Du parcours à l’application
+
+Les scripts de génération et de contrôle demandent Python 3.10 ou plus récent. La
+synchronisation du catalogue utilise PyYAML. Depuis la racine du dépôt, lancez
+`python scripts/sync-parcours.py --check`. Après une modification des métadonnées,
+relancez sans `--check` et relisez les différences.
+
+Pour créer un espace local depuis les sources, utilisez `.\scripts\piscine-bootstrap.ps1 -Nom formation`
+dans PowerShell ou `bash scripts/piscine-bootstrap.sh --nom formation` sous Linux.
+Conservez la dernière commande affichée pour reprendre la console. L’option `-Force`
+ou `--force` demande un **autre dossier** si l’ancien existe déjà.
+
+Pour voir la GUI depuis le dépôt, construisez `:gui:shadowJar` et le site de cours.
+Adaptez le chemin de l’espace initialisé ci-dessus puis lancez depuis la racine du dépôt.
+
+```powershell
+.\moulinette\gradlew.bat -p moulinette :gui:shadowJar
+java -jar moulinette/gui/build/libs/moulinette-gui.jar --repo ../piscine-formation --piscine-repo .
+```
+
+Le premier lancement Maven depuis les sources a besoin du réseau. Les exercices
+de base sont compilés par la moulinette. Pour construire une distribution portable,
+suivez le [guide de déploiement](deploiement-instructeur.md).
+
+## 7. Résolution des problèmes courants
 
 | Symptôme | Cause probable | Solution |
 |---|---|---|
@@ -211,7 +235,3 @@ npm run build
 | `mvnw` télécharge mais échoue | Proxy réseau | Configurer `~/.m2/settings.xml` avec les paramètres proxy |
 | Tests échouent sur `utf-8` | Encodage terminal | Ajouter `-Dfile.encoding=UTF-8` à `MAVEN_OPTS` |
 | Port 3000 occupé (Docusaurus) | Autre processus | `npm start -- --port 3001` |
-
----
-
-*Dernière mise à jour : 2026-06-01 — tâche #12 (scripts `setup-dev`, Node 22, wrapper offline).*

@@ -3,6 +3,18 @@
 > Liste des tâches à venir, organisée en phases. Tenue à jour à chaque session.
 > Une session reprend ce backlog, choisit une tâche **non bloquée**, suit le [workflow par validation](#convention) et coche les critères d'acceptation avant de marquer la tâche `Faite`.
 
+## Parcours accompagné jusqu’à Spring Boot
+
+Le [guide du formateur](guide-formateur.md) et le [catalogue généré](catalogue.md)
+décrivent la version de travail. Les anciens jalons ci-dessous conservent les chiffres
+et les décisions de leur époque.
+
+Pour le pilote, relever trois observations sur un profil neuf.
+
+- [ ] Le stagiaire retrouve seul le fichier à modifier au deuxième rendez-vous.
+- [ ] Il assemble son menu à l’étape 6 et démontre une sauvegarde après redémarrage.
+- [ ] Il sait expliquer une réponse HTTP et tester une évolution de l’API avant de la coder.
+
 ## Convention
 
 - **Statut** : `À faire` / `En cours` / `Faite` / `Bloquée` / `Abandonnée`.
@@ -330,7 +342,7 @@ Hygiène (hors chemin critique, à caser quand pratique) : **#54** (committer `m
 
 **Livrable** : 9 exercices dans `exercises/module-1-fondamentaux/`, format défini dans `docs/format-exercice.md`.
 
-Sous-groupes ([referentiel.md §4 module 1](referentiel.md#sous-groupes-dexercices-3-sous-groupes-10-exercices)) :
+Sous-groupes ([catalogue du module 1](catalogue.md)) :
 - [x] **1.1 Premiers pas** : `1.1.2-affichage-formate`, `1.1.3-lecture-saisie`.
 - [x] **1.2 Variables et opérateurs** : `1.2.1-conversion-unites`, `1.2.2-calculs-geometriques`, `1.2.3-manipulation-booleenne`.
 - [x] **1.3 Contrôle de flux** : `1.3.1-fizzbuzz`, `1.3.2-fibonacci-iteratif`, `1.3.3-table-multiplication`, `1.3.4-devine-le-nombre`.

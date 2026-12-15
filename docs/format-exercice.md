@@ -1,7 +1,14 @@
 # Format d'un exercice Piscine Java
 
 > Standard que **tout exercice individuel** de la Piscine doit respecter.
-> Garantit la cohérence pédagogique, l'automatisation par la moulinette, et la lisibilité pour les stagiaires.
+> Ce format concerne les 66 exercices du catalogue. Les neuf ateliers utilisent
+> [leur propre structure](../ateliers/README.md). Le projet 2 conserve son évaluation humaine.
+
+La moulinette locale donne un verdict et des conseils. La grille sur 20 reste un
+support de relecture pour le formateur. Le style est vérifié par Checkstyle et ses
+conseils sont non bloquants. Les tests de référence restent sur le poste dans le
+paquet. Leur absence de l’éditeur facilite l’apprentissage sans garantir le secret
+des réponses.
 
 ## 1. Localisation et nommage
 
@@ -316,7 +323,11 @@ Avant merge dans `main`, un nouvel exercice doit :
 1. Respecter cette structure (vérifié par le script `scripts/lint-exercices.sh`).
 2. Avoir tests publics et privés **passants** sur la solution de référence.
 3. Avoir été **relu par un autre formateur** (PR + revue).
-4. Être référencé dans [`docs/referentiel.md`](referentiel.md).
+4. Figurer au [catalogue](catalogue.md). Renseignez les lectures de l’exercice dans
+   `scripts/sync-parcours.py` et lancez `python scripts/sync-parcours.py`.
+5. Conserver un départ identifiable et des tests réellement exécutés. Une solution
+   Maven sans test doit échouer. Pour le groupe 6.1, vérifiez que les tests corrects
+   détectent chaque mutation avec `python scripts/valider-solutions.py`.
 
 ---
 

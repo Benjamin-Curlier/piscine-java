@@ -1,120 +1,91 @@
 # Piscine Java
 
-> **Stagiaire ?** Va directement à [`docs/piscine-stagiaire.md`](docs/piscine-stagiaire.md) — tout est expliqué pour démarrer en autonomie.
+Du premier affichage en Java à une API Spring Boot, un débutant construit
+progressivement un gestionnaire de tâches. Il prédit le résultat, modifie le code,
+lit les retours des tests, puis présente une variante au formateur.
 
-Plateforme pédagogique d'apprentissage du langage **Java**, pensée pour l'**onboarding de nouveaux développeurs** qui montent en compétence à leur rythme.
+**[Commencer comme stagiaire](docs/piscine-stagiaire.md)** · **[Préparer la première séance](docs/guide-formateur.md)** · **[Construire le paquet portable](docs/deploiement-instructeur.md)**
 
-Inspirée des piscines C/C++ de 42 et Epitech, cette piscine se distingue par :
+> La progression jusqu’à Spring Boot appartient à cette version de travail.
+> Le paquet publié sous le tag `v1.0.0-rc.1` précède ces changements.
 
-- **Pas de contrainte de temps** — chaque stagiaire avance à son rythme.
-- **Une moulinette pédagogique** qui n'évalue pas seulement, mais **explique** chaque erreur et propose une **correction-type commentée**.
-- **Pas de vidéos intégrées** — les cours s'appuient sur du texte, du code commenté, et renvoient vers des ressources externes (articles, vidéos) sélectionnées.
-- **Rendu via Git** — pour familiariser les stagiaires avec l'outil dès le premier exercice.
+## Un parcours en neuf étapes
 
-## Deux modes d'utilisation
+| Étapes | Travail réalisé | Preuve à montrer |
+| --- | --- | --- |
+| [1 et 2](ateliers/01-demarrage/sujet.md) | Affichage, variables, conditions et boucles | Modifier une durée et prévoir le résultat à la limite du seuil. |
+| [3 et 4](ateliers/03-titres/sujet.md) | Méthodes, premier test JUnit, objets et états | Faire échouer un cas puis le corriger. Terminer une tâche sans perdre son numéro. |
+| [5 et 6](ateliers/05-service/sujet.md) | Collections, service, fichiers et [projet individuel](ateliers/06-fichier/projet/sujet.md) | Retrouver les bonnes tâches après redémarrage malgré une ligne CSV invalide. |
+| [7](ateliers/07-sql/sujet.md) | SQL et JDBC avec H2 | Expliquer la ligne modifiée et le résultat d’une recherche sans correspondance. |
+| [8](ateliers/08-api/sujet.md) | Spring Boot, requêtes HTTP, validation et tests MockMvc | Créer et relire une tâche. Distinguer une saisie invalide d’un numéro absent. |
+| [9](ateliers/09-jpa/sujet.md) | Spring Data JPA, transactions et évolution d’API | Ajouter un filtre testé et prouver que les données persistent après redémarrage. |
 
-La piscine s'utilise de **deux façons**, selon le public :
+Le [parcours accompagné](courses/docs/parcours.md) recommande **40 exercices** parmi
+les **66 du catalogue**. Le [référentiel](docs/referentiel.md) décrit les critères de
+passage et le [catalogue](docs/catalogue.md) recense les 58 chapitres et les sujets.
+Les trois projets en binôme et les deux projets ludiques restent disponibles.
+Le projet 2 propose aussi une variante individuelle à l’étape 6.
 
-| Mode | Pour qui | Comment | Prérequis |
-|------|----------|---------|-----------|
-| **Dépôt** (connecté) | Formateurs, contributeurs, stagiaires « connectés » | On **clone le dépôt**, on installe Java 25 + git, et `piscine-bootstrap` compile la console et crée le workspace de rendu. | Java 25, git, accès au dépôt. Voir [`docs/setup-dev.md`](docs/setup-dev.md). |
-| **Installeur** (hors-ligne) | Stagiaire autonome | On reçoit un **installeur** (`.exe` Windows per-user, `.deb`/portable Linux) : JRE, git, moulinette, exercices et site de cours sont **embarqués**. Double-clic → la GUI s'ouvre dans le navigateur. **Aucun droit admin, aucun réseau.** | Aucun (tout est dans l'installeur). |
+## Démarrer
 
-> Les installeurs sont produits par le workflow **Release** (jpackage) — voir [`docs/deploiement-instructeur.md`](docs/deploiement-instructeur.md).
+### Avec le paquet Windows complet
 
-Dans les deux modes, la boucle pédagogique est identique : on édite un exercice, on rend via Git, et la **moulinette** produit un rapport explicatif. Détails côté stagiaire : [`docs/piscine-stagiaire.md`](docs/piscine-stagiaire.md).
+Extrayez le ZIP et lancez `Piscine Java/Piscine Java.exe`. **Mon parcours → Lire et
+modifier → Ouvrir l’atelier** ouvre `MesTaches.java`. L’application fournit un éditeur,
+des tests publics, les cours, un terminal pédagogique et un client HTTP. Le travail
+est conservé dans `%USERPROFILE%\PiscineJava\workspace` par défaut.
 
-## Organisation du dépôt
+Les rendus passent par un dépôt Git local. L’éditeur utilise les mêmes fichiers qu’un
+IDE externe. Les outils Java, Git Windows et Maven ainsi que les dépendances des
+ateliers sont embarqués dans le paquet complet.
 
-| Dossier | Contenu |
-|---------|---------|
-| `docs/` | Documentation du projet : référentiel pédagogique, format d'exercice, charte de rédaction, procédures de déploiement. |
-| `courses/` | Site Docusaurus regroupant les 6 modules de cours (+ un module bonus « Pour aller plus loin »), organisés en chapitres progressifs. |
-| `exercises/` | 66 exercices individuels + 3 projets en binôme + 2 jeux capstone (Snake, Bomberman), au format standardisé (sujet, métadonnées, tests, solution de référence). |
-| `moulinette/` | Code Java de la moulinette de correction automatique (multi-module Gradle). |
+### Depuis les sources
 
-## Modules
+Prévoyez un JDK 25, Git et une connexion lors du premier chargement. À la racine
+du dépôt, initialisez un espace distinct des fichiers de référence.
 
-1. **Fondamentaux** — Variables, types, opérateurs, conditions, boucles.
-2. **Tableaux, chaînes, méthodes** — Manipulation de données, structuration du code.
-3. **Programmation Orientée Objet** — Classes, héritage, polymorphisme, interfaces.
-4. **Collections, génériques, lambdas** — List/Set/Map, génériques, streams.
-5. **Exceptions et I/O** — Gestion d'erreurs, lecture/écriture de fichiers.
-6. **Tests et Git** — JUnit, TDD, workflow Git collaboratif.
-7. **Pour aller plus loin** *(bonus)* — premiers pas en concurrence et en persistance.
-
-> En guise de capstone, deux **jeux jouables** (Snake, Bomberman) où le stagiaire écrit la logique
-> par-dessus une interface graphique fournie — voir `exercises/projets-jeux/`.
-
-## Périmètre & la suite
-
-La Piscine est une **piscine de fondamentaux du langage Java** — dans l'esprit des piscines C/C++
-de 42. Son but : vous rendre **à l'aise pour écrire du Java**, du premier programme jusqu'à la POO,
-les collections, les exceptions/I/O, et les tests. Le périmètre couvre aussi le **`pom.xml`/Maven**
-(chapitre 1-9), `java.time` (5-8), les **enums** (3-9) et **`Optional`** (4-8).
-
-Ce qu'elle **ne couvre pas** (volontairement — ce n'est pas un bootcamp « job-ready ») :
-
-- **Frameworks** : Spring / Spring Boot ;
-- **Bases de données** : SQL, JDBC, JPA/Hibernate ;
-- **Web & API** : HTTP, REST ;
-- **Concurrence** approfondie et **build avancé**.
-
-### La suite, pour devenir développeur·se back-end Java
-
-Une fois la Piscine terminée, la trajectoire habituelle vers un poste est :
-
-1. **Spring Boot** — le framework de référence pour les applications Java côté serveur ;
-2. une **base de données** relationnelle (SQL) + **JDBC** puis **JPA/Hibernate** ;
-3. construire une **API REST** (endpoints, JSON, tests d'intégration) ;
-4. notions de **concurrence** et d'**observabilité** (logs, métriques).
-
-> Ces sujets pourront faire l'objet d'une **« Piscine Java avancée »** ; la présente Piscine en est
-> le socle indispensable.
-
-## Architecture technique
-
-**En place :**
-- **Java 25 LTS** (OpenJDK Temurin) — moulinette **multi-module Gradle** (les exercices restent des projets Maven côté stagiaire).
-- **JUnit 5** + **AssertJ** pour les tests ; notation hors-ligne via **`javac` + JUnit ConsoleLauncher** (zéro outil de build/réseau à l'exécution).
-- **Checkstyle** pour le style (en mode *advisory* / non bloquant pour la beta).
-- **Docusaurus** pour le site de cours (servi en local par l'application installée).
-- **Git** pour le rendu (MinGit embarqué dans l'installeur) ; dépôt de dev sur **GitHub**.
-
-**Cible / à venir** (voir [`docs/backlog.md`](docs/backlog.md)) :
-- **Docker** pour l'isolation du runner (#30).
-- **PMD / SpotBugs** en complément de Checkstyle, **JaCoCo** côté moulinette.
-- **Anti-triche** (JPlag, #29).
-
-> Depuis la **0.7.0**, la piscine est **100 % locale et auto-rythmée** : pas de forge distante
-> ni de notation externe — le stagiaire avance à son rythme, la moulinette locale est l'arbitre.
-
-> JaCoCo est aujourd'hui utilisé **côté projet binôme #3** (couverture ≥ 70 %), pas dans la moulinette elle-même.
-
-## Démarrage rapide
-
-Voir **[`docs/setup-dev.md`](docs/setup-dev.md)** pour installer Java 25 (sans droits admin) et lancer les tests localement.
-
-```bash
-# Unix — rendre le wrapper exécutable (une seule fois)
-chmod +x moulinette/gradlew
-
-# Vérifier la version de Gradle (wrapper versionné, fonctionne offline)
-moulinette/gradlew -p moulinette -v
+```powershell
+.\scripts\piscine-bootstrap.ps1 -Nom formation
 ```
+
+Sous Linux, utilisez `bash scripts/piscine-bootstrap.sh --nom formation`.
+Reprenez la dernière commande imprimée par le script et essayez `atelier 1`.
+Pour l’éditeur web et le site de cours, suivez le [guide de développement](docs/setup-dev.md).
+La [description des ateliers](ateliers/README.md) détaille les commandes Maven et le lancement de l’API.
+
+## Suivre la progression
+
+Le formateur dispose d’un [déroulé de première séance](docs/guide-formateur.md)
+et d’une grille interactive hors connexion. Pour produire le guide autonome avec
+Node.js, exécutez `node scripts/guide-formateur.cjs Guide-formateur.html`. Ouvrez
+le fichier dans un navigateur. **Suivi individuel** exporte une fiche JSON
+réutilisable à la séance suivante.
+
+## Contenu et vérifications
+
+| Emplacement | Rôle |
+| --- | --- |
+| [ateliers](ateliers/) | Neuf dossiers indépendants, un projet individuel et un client HTTP local. Java 25, Spring Boot 4.2.0 et H2. |
+| [courses](courses/) | Site Docusaurus des cours en français, exemples Java compilables et lectures ciblées. |
+| [exercises](exercises/) | Exercices Maven, sujets, tests, solutions et grilles. |
+| [moulinette](moulinette/) | Projet Gradle. Éditeur, console, rendu Git local, compilation, JUnit, conseils Checkstyle et rapports. |
+| [scripts](scripts/) | Contrôle du catalogue, des exemples, des solutions, des ateliers et du produit livré. |
+
+Le [guide de déploiement](docs/deploiement-instructeur.md) fournit la recette de
+vérification. La moulinette garde les exercices intacts à faire et distingue les
+échecs d’assertion des erreurs d’outillage. Un conseil de style ne bloque pas la
+progression. Le formateur évalue les démonstrations et le projet.
+
+Les programmes sont exécutés avec les droits du compte local. Utilisez les sources
+connues et des données fictives. Les corrigés et les tests de référence sont présents
+dans la distribution à des fins d’apprentissage. Les notes sur 20 restent des grilles
+de relecture humaines.
 
 ## Contribuer
 
-Formateur ? Voir **[`CONTRIBUTING.md`](CONTRIBUTING.md)** : workflow Git, checklists d'ajout d'exercice / de chapitre, critères de revue.
+Consultez le [guide de contribution](CONTRIBUTING.md), la [charte pédagogique](docs/charte-redaction.md),
+le [format des exercices](docs/format-exercice.md) et l’[architecture](docs/architecture-moulinette.md).
+Après un changement du parcours ou du catalogue, exécutez `python scripts/sync-parcours.py`
+avec PyYAML installé et relisez les index modifiés.
 
-## Statut
-
-**Version 1.0.0-rc.1** *(release candidate)* — contenu pédagogique complet (6 modules + bonus : 66 exercices + 3 projets binôme + 2 jeux capstone), moulinette évaluante avec gamification, installeur hors-ligne, exemples de cours vérifiés à la compilation en CI. Voir [`CHANGELOG.md`](CHANGELOG.md) pour le détail des versions, [`docs/backlog.md`](docs/backlog.md) pour la suite (Phase 4 — déploiement à grande échelle), et [`docs/referentiel.md`](docs/referentiel.md) pour le plan pédagogique complet.
-
-## Licence
-
-Sous licence **MIT** — voir [`LICENSE`](LICENSE).
-
----
-
-*Projet à vocation pédagogique pour l'apprentissage du langage Java.*
+[Historique](CHANGELOG.md) · [Travaux à venir](docs/backlog.md) · [Licence MIT](LICENSE)

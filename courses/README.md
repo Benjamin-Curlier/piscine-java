@@ -4,14 +4,14 @@ Site [Docusaurus 3](https://docusaurus.io/) hébergeant l'ensemble des cours de 
 
 ## Prérequis
 
-- **Node.js 18+** (testé en 24).
+- **Node.js 22** pour reproduire le contrôle en intégration continue.
 - **npm 9+**.
 
 ## Démarrage local
 
 ```bash
 cd courses
-npm install
+npm ci
 npm start
 ```
 
@@ -45,7 +45,10 @@ courses/
 │   ├── module-3-poo/
 │   ├── module-4-collections-generiques-lambdas/
 │   ├── module-5-exceptions-io/
-│   └── module-6-tests-git/
+│   ├── module-6-tests-git/
+│   ├── module-7-pour-aller-plus-loin/
+│   ├── cap-spring/
+│   └── parcours.md
 ├── src/                               # composants React custom (homepage, etc.)
 ├── static/                            # ressources statiques (images, etc.)
 ├── docusaurus.config.ts               # config principale
@@ -57,7 +60,18 @@ courses/
 Tout chapitre doit suivre la structure et le ton définis dans la
 [**charte de rédaction**](../docs/charte-redaction.md) (section 6 pour les chapitres de cours).
 
-## Déploiement
+## Synchronisation du parcours
 
-- **Phase de développement** : prévu sur GitHub Pages depuis le repo `Benjamin-Curlier/piscine-java` (à configurer).
-- **Production** : GitLab CE on-premise (à configurer côté infrastructure interne).
+Depuis la racine du dépôt, `python scripts/sync-parcours.py` alimente la page
+`docs/parcours.md`, les liens de lecture dans l’éditeur et le catalogue Markdown.
+Le script utilise PyYAML. Les liens internes utilisent l’extension `.md`, par exemple
+[le chapitre SQL](docs/cap-spring/sql.md) depuis ce fichier.
+
+Marquez les exemples autonomes avec `java compile` dans l’ouverture du bloc.
+Vérifiez-les avec `python scripts/check-lesson-snippets.py` et un JDK 25.
+
+## Distribution
+
+Le site statique est intégré au [paquet portable](../docs/deploiement-instructeur.md).
+L’application le sert depuis la racine d’un serveur HTTP local. Le contenu de
+`courses/build` doit être présent au moment du lancement de `jpackageApp`.
