@@ -172,12 +172,88 @@
       finie:finie==="true",points:Number(points),bateau};
   }
 
+  // Le journal conserve les huit derniers échanges de cet onglet uniquement.
+  function remember(path, method, body, response, raw) {
+    const status = response.status;
+    const address = method+" /api/"+path;
+    const entry = {path,method,body,status,address,raw,location:response.headers.get("Location")};
+    log.unshift(entry);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = address+" → "+status;
+    button.classList.toggle("refused",!response.ok);
+    button.onclick = () => { if (!busy) inspect(entry); };
+    $("log").prepend(button);
+    $("log").scrollTop = 0;
+    if (log.length > 8) {
+      log.pop();
+      $("log").lastElementChild.remove();
+    }
+    $("logHelp").textContent = "Ouvrez une ligne pour comparer la requête et la réponse. La plus récente est en haut.";
+  }
+
+  function explanation(entry) {
+    if (entry.status===201) return "Spring Boot a créé la partie. L’en-tête Location indique où la relire avec GET.";
+    if (entry.status===200) return entry.method==="PATCH"
+      ? "Le navigateur a envoyé un cap et l’énergie avant le coup. Repérez la nouvelle position et l’énergie restante dans la réponse."
+      : "GET lit les données du serveur. Aucune unité d’énergie n’est dépensée.";
+    return {
+      400:"Le serveur ne reconnaît pas les valeurs reçues. Comparez les champs de la demande à ceux du contrôleur.",
+      404:"Ce numéro ne correspond à aucune partie sur ce serveur.",
+      409:"L’énergie envoyée ne correspond plus à la partie ou la traversée est finie. Le serveur a refusé le coup. Fermez puis cliquez sur « Relire ma partie » pour vérifier.",
+      422:"Le cap est reconnu mais le bord ou un récif bloque le bateau. La position et l’énergie restent identiques."
+    }[entry.status] || "Comparez le statut au résultat que vous attendiez.";
+  }
+
+  function inspect(entry) {
+    $("exchangeTitle").textContent = entry.address;
+    $("analysis").textContent = explanation(entry);
+    $("sent").textContent = entry.body ? JSON.stringify(entry.body,null,2) : "Pas de corps de requête.";
+    $("status").textContent = "Réponse de Spring Boot · "+entry.status;
+    $("status").classList.toggle("refused",entry.status>=400);
+    let response = entry.raw || "Pas de corps de réponse.";
+    if (entry.raw) {
+      try { response = JSON.stringify(JSON.parse(entry.raw),null,2); }
+      catch { /* Une réponse non JSON se lit telle quelle. */ }
+    }
+    $("received").textContent = (entry.location ? "Location: "+entry.location+"\n\n" : "") + response;
+    const canRepeat = entry===log[0] && game && !game.finie && entry.method==="PATCH" &&
+      entry.path==="parties/"+game.id && entry.status===200 && entry.body.energie===game.energie+1;
+    $("experiment").hidden = !canRepeat;
+    $("duplicate").onclick = canRepeat ? () => repeatMove(entry) : null;
+    if (!$("exchange").open) $("exchange").showModal();
+    $("exchange").scrollTop = 0;
+  }
+
+  function repeatMove(entry) {
+    if (busy || entry!==log[0]) return;
+    once(async () => {
+      $("duplicate").disabled = true;
+      try {
+        // Reproduire le même corps JSON. Une nouvelle pression sur une flèche
+        // utiliserait déjà l’énergie mise à jour par le premier appel.
+        const actual = await rest(entry.path,entry.method,entry.body);
+        begin(actual,"Le serveur a accepté le doublon. Vérifiez le contrôle de l’énergie.");
+      } catch (error) {
+        if (!error.status) {
+          $("analysis").textContent = "Échange interrompu. Vérifiez votre serveur avant de réessayer.";
+          return;
+        }
+      } finally {
+        $("duplicate").disabled = false;
+      }
+      if ($("exchange").open) {
+        inspect(log[0]);
+        $("exchange").querySelector("form button").focus();
+      }
+    });
+  }
+
   async function rest(path, method="GET", body) {
     const r = await fetch("/api/" + path,{method,headers:{"Content-Type":"application/json"},
       cache:"no-store",body:body ? JSON.stringify(body) : undefined});
-    log.unshift(`${method} /api/${path} → ${r.status}`);
-    if (log.length > 8) log.pop();
-    $("log").textContent = log.slice(0,8).join("\n");
+    const raw = await r.text();
+    remember(path,method,body,r,raw);
     if (!r.ok) {
       const message = {
         400:"Vérifiez votre pseudo ou la saisie envoyée au serveur.",
@@ -189,7 +265,7 @@
       error.status = r.status;
       throw error;
     }
-    return r.json();
+    return JSON.parse(raw);
   }
 
   const compte = (n, mot) => n + " " + mot + (n > 1 ? "s" : "");
@@ -252,7 +328,7 @@
     $("players").hidden = !live || !!game;
     $("kit").hidden = !game;
     $("helm").hidden = !game || finie;
-    $("change").hidden = !game;
+    $("refresh").hidden = !game;
     $("end").hidden = !game || !finie;
     $("chapter").textContent = java ? "Mission "+stage+" · "+works[stage]
       : (demo?"Découverte":"Spring Boot") + " · " + (game ? "Carte 01":"Au port");
@@ -339,7 +415,9 @@
   function restart() {
     once(async () => {
       if (live) {
-        begin(null,"Reprenez une partie avec le même pseudo ou commencez-en une autre.");
+        begin(null, mode==="memoire"
+          ? "Choisissez un pseudo fictif. La partie reste en mémoire jusqu’à l’arrêt du serveur."
+          : "Reprenez une partie avec le même pseudo ou commencez-en une autre.");
         $("pseudo").focus();
       } else {
         begin(java ? await local("") : initial(),"À vous. Essayez l’ouest ou l’est pour longer la côte.");
@@ -404,6 +482,15 @@
     }
   });
   $("pseudo").oninput = () => $("saved").replaceChildren();
+  $("refresh").onclick = () => once(async () => {
+    if (!game) return;
+    const actual = await rest("parties/"+game.id);
+    if (actual.energie!==game.energie || actual.position!==game.position) {
+      begin(actual,"La partie avait changé. Votre bateau est à jour.");
+    } else {
+      signal("État confirmé par le serveur · case "+actual.position+" · énergie "+actual.energie+".","good");
+    }
+  });
   $("showRank").onclick = () => once(async () => {
     if (!$("rank").hidden) { $("rank").hidden = true; return; }
     const scores = await rest("classement");
@@ -428,14 +515,15 @@
   };
   for (const btn of document.querySelectorAll("[data-dir]")) btn.onclick = () => move(btn.dataset.dir);
   window.addEventListener("keydown", e => {
-    if (e.target.tagName === "INPUT" || $("manual").open || !game || game.finie || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target.tagName === "INPUT" || $("manual").open || $("exchange").open ||
+        !game || game.finie || e.altKey || e.ctrlKey || e.metaKey) return;
     if (Object.hasOwn(arrows,e.key)) {
       e.preventDefault();
       if (!e.repeat) move(arrows[e.key]);
     }
   });
   $("rules").onclick = () => $("manual").showModal();
-  $("change").onclick = $("retry").onclick = $("again").onclick = restart;
+  $("retry").onclick = $("again").onclick = restart;
   $("mode").textContent = demo ? "Découverte" : java ? "Votre Java" : "Serveur Spring Boot";
   $("manualMode").textContent = demo ? "Mode découverte. Vous pouvez jouer sans écrire de code. Votre prochaine mission sera de créer votre version en Java."
     : java && stage<4 ? ["","Votre Java fournit le nom du bateau et sa réserve. Le plateau simule la navigation.",

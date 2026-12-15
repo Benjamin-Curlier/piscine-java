@@ -56,6 +56,18 @@ Les régates, les parties en console et les parties Spring ont des données
 séparées. Le même code classe les records. Les parties Spring utilisent le
 pseudo de votre choix.
 
+## Lire le journal HTTP
+
+Aux missions 8 et 9, ouvrez **Journal HTTP** sur le plateau. Cliquez sur
+une des huit dernières lignes pour comparer la requête du navigateur à la
+réponse de Spring Boot. Sur la création, retrouvez l’adresse `Location`.
+
+Après un mouvement réussi, ouvrez le dernier `PATCH` avant toute autre requête.
+Si la partie continue, le bouton **Renvoyer le même coup** fait repartir
+le même cap avec l’ancienne énergie. Prévoyez la réponse. Fermez la fenêtre,
+cliquez sur **Relire ma partie** et repérez le `GET` qui confirme votre position.
+Essayez ensuite la même flèche et cherchez ce qui change dans les données envoyées.
+
 ## Dans le terminal de Piscine Java
 
 Utilisez `luciole 1` à `luciole 9` pour vérifier le jeu. Les commandes

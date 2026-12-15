@@ -36,7 +36,7 @@ async function radio(page) {
   const cases = [
     [/Consulter/, "GET",200], [/inconnu\./,"GET",404], [/Créer/,"POST",201],
     [/pseudo vide/,"POST",400], [/bonne énergie/,"PATCH",200],
-    [/dépassée/,"PATCH",409], [/direction inconnue/,"PATCH",400]
+    [/dépassée/,"PATCH",409], [/direction inconnue/,"PATCH",400], [/récif/,"PATCH",422]
   ];
   const [,verb,status] = cases.find(([re])=>re.test(question));
   assert.ok(await page.locator("#transmit").isDisabled());

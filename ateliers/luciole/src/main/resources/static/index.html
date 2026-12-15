@@ -75,9 +75,13 @@
         </div>
       </div>
       <div id="live" hidden>
-        <div class="links"><button id="showRank" class="ghost">Classement</button><a href="/api/classement.csv" download="cap-luciole.csv">Exporter le CSV</a><button type="button" id="change" class="ghost">Autre partie</button></div>
+        <div class="links"><button type="button" id="refresh" class="ghost" hidden>Relire ma partie</button><button id="showRank" class="ghost">Classement</button><a href="/api/classement.csv" download="cap-luciole.csv">Exporter le CSV</a></div>
         <ol id="rank" hidden></ol>
-        <details><summary>Journal HTTP</summary><pre id="log"></pre></details>
+        <details id="journal">
+          <summary>Journal HTTP</summary>
+          <p id="logHelp">Lancez une partie pour voir la première requête.</p>
+          <div id="log"></div>
+        </details>
       </div>
       <details id="notebook" hidden>
         <summary>Relire mon trajet</summary>
@@ -88,6 +92,21 @@
     </section>
   </main>
   <footer><span>Piscine Java &nbsp; / &nbsp; Atelier de navigation</span><span id="record"></span></footer>
+  <dialog id="exchange" aria-labelledby="exchangeTitle">
+    <form method="dialog"><button class="ghost" aria-label="Fermer le journal">Fermer</button></form>
+    <span class="overline">Journal HTTP</span>
+    <h2 id="exchangeTitle"></h2>
+    <p id="analysis" role="status"></p>
+    <div class="payloads">
+      <section><h3>Requête du navigateur</h3><pre id="sent"></pre></section>
+      <section><h3 id="status"></h3><pre id="received"></pre></section>
+    </div>
+    <div id="experiment" hidden>
+      <strong>Et si le même coup arrivait deux fois ?</strong>
+      <p>Gardez le cap et l’énergie du premier envoi. Prévoyez le statut et la position du bateau.</p>
+      <button id="duplicate" class="gold" type="button">Renvoyer le même coup</button>
+    </div>
+  </dialog>
   <dialog id="manual">
     <form method="dialog"><button class="ghost" aria-label="Fermer">Fermer</button></form>
     <span class="overline">Le carnet du pilote</span><h2>Un aller et un retour</h2>

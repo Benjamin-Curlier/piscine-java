@@ -1,4 +1,4 @@
-/* node scripts/test-plateau.cjs adresse-ou-fichier essai|java|memoire|persistant [numéro de partie] */
+/* node scripts/test-plateau.cjs adresse-ou-fichier essai|java|memoire|persistant [reprise] */
 const {chromium} = require("playwright-core");
 const {pathToFileURL} = require("node:url");
 const assert = require("node:assert/strict");
@@ -27,9 +27,62 @@ async function test(page) {
   async function play(caps) {
     for (const [i,cap] of [...caps].entries()) await move(cap,i%2===0);
   }
+  async function journal() {
+    const press = async status => {
+      await page.locator("#log button").first().click();
+      await page.locator("#exchange").waitFor();
+      assert.equal(await page.locator("#status").textContent(),"Réponse de Spring Boot · "+status);
+    };
+    const close = async () => {
+      await page.keyboard.press("Escape");
+      await page.locator("#exchange").waitFor({state:"hidden"});
+    };
+    const sent = () => page.waitForRequest(r=>r.method()==="PATCH");
+    const received = async () => JSON.parse(await page.locator("#received").textContent());
+    await page.fill("#pseudo","Opale");
+    await click('#players [type="submit"]');
+    await page.locator("#helm").waitFor();
+    await click("#journal summary");
+    await press(201);
+    assert.match(await page.locator("#received").textContent(),/Location: \/api\/parties\/\d+/);
+    await close();
+    const [first] = await Promise.all([sent(),move("N")]);
+    await press(200);
+    assert.deepEqual(JSON.parse(await page.locator("#sent").textContent()),{cap:"N",energie:20});
+    const after = await received();
+    assert.equal(after.position,17);
+    assert.equal(after.energie,19);
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await power(),"19 / 20");
+    const [second] = await Promise.all([sent(),click("#duplicate")]);
+    assert.equal(second.url(),first.url());
+    assert.equal(second.postData(),first.postData());
+    await page.locator("#status").getByText(/409/).waitFor();
+    assert.ok(await page.locator("#duplicate").isHidden());
+    await close();
+    await click("#refresh");
+    await page.locator("#signal").getByText(/confirmé/).waitFor();
+    await press(200);
+    assert.match(await page.locator("#exchangeTitle").innerText(),/^GET /);
+    assert.deepEqual(await received(),after);
+    await close();
+    await move("N");
+    await move("E");
+    assert.equal(await power(),"18 / 20");
+    await press(422);
+    await page.setViewportSize({width:360,height:800});
+    assert.ok(await page.locator("#exchange").evaluate(d=>d.scrollWidth<=d.clientWidth));
+    await close();
+    await page.setViewportSize({width:1366,height:768});
+    await click("#journal summary");
+    await click("#retry");
+    await page.locator("#pseudo").waitFor();
+    console.log("Journal HTTP vérifié. Création, déplacement, doublon 409, relecture et récif 422.");
+  }
   const spring = ["memoire","persistant"].includes(mode);
   const stage = Number(new URL(url).searchParams.get("mission"));
   if (spring) {
+    if (!reprise) await journal();
     await page.fill("#pseudo","Nacre");
     if (reprise) {
       await click("#resume");
@@ -67,6 +120,7 @@ async function test(page) {
     if(reprise) assert.match(await page.locator("#replayHelp").textContent(),/reprise/);
     if (spring) {
       await click("#showRank");
+      assert.equal(await page.locator("#log button").count(),8);
       await page.getByText("Nacre · 120 points",{exact:true}).waitFor();
       assert.match(await page.locator("#log").textContent(),/PATCH .+ → 200/);
     } else if (mode==="java" && stage>=5) {

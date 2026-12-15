@@ -77,7 +77,7 @@ carte. À chaque escale, votre code prend en charge une plus grande partie du je
 | 1 à 3 | Changez le nom du bateau, testez les bords, puis visitez deux fois le même phare. |
 | 4 | Gagnez une traversée avec votre propre moteur Java. Comparez deux trajets de longueurs différentes. |
 | 5 à 7 | Classez les pilotes, inscrivez une victoire dans le fichier CSV puis vérifiez la sélection SQL. |
-| 8 | Cliquez sur **Démarrer le serveur** puis **Jouer sur mon serveur**. Choisissez un pseudo fictif. Regardez le journal HTTP après un mouvement. |
+| 8 | Cliquez sur **Démarrer le serveur** puis **Jouer sur mon serveur**. Choisissez un pseudo fictif. Après le premier mouvement, ouvrez la première ligne du **Journal HTTP** et essayez **Renvoyer le même coup**. |
 | 9 | Notez votre pseudo et votre case. Arrêtez et relancez le serveur, saisissez le même pseudo puis choisissez **Mes parties en cours**. |
 
 Les neuf missions utilisent les mêmes fichiers et se font dans l’ordre.

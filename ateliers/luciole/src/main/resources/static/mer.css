@@ -88,6 +88,27 @@ dialog form {float:right}
 dialog::backdrop {background:#05121cbb}
 footer {padding:14px 0 20px;gap:8px;flex-wrap:wrap;color:#a6c4d2}
 #record {color:var(--gold)}
+#logHelp {font-size:13px;margin:6px 0 9px}
+#log {display:grid;gap:6px;max-height:184px;overflow:auto}
+#log button {font:13px/1.35 Consolas,monospace;text-align:left;color:var(--foam);
+  overflow-wrap:anywhere;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#log button::after {content:"›";font:22px/1 "Segoe UI",sans-serif}
+#log .refused {color:var(--gold)}
+#log button:focus-visible {outline-offset:-3px}
+#exchange {width:min(94%,790px);padding:24px;max-height:92vh}
+#exchange h2 {clear:both;font:600 clamp(17px,3vw,23px)/1.35 Consolas,monospace;letter-spacing:0;overflow-wrap:anywhere}
+#exchange h3 {font-size:14px;margin:0;color:var(--soft)}
+#exchange h3.refused {color:var(--gold)}
+#exchange p {margin:8px 0 15px}
+#exchange pre {margin:7px 0 0;max-height:36vh;overflow:auto}
+.payloads {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+#experiment {margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+#experiment strong {color:var(--gold)}
+#experiment p {font-size:14px}
+@media(max-width:600px) {
+  #exchange {padding:16px}
+  .payloads {grid-template-columns:minmax(0,1fr)}
+}
 #routes {margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
 .ribbon {display:flex;justify-content:space-between;align-items:center;font-size:14px}
 #collected {font-weight:650;color:var(--foam)}

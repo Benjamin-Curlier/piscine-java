@@ -20,4 +20,9 @@ Commencez par les tests de la mission 8. Les missions précédentes sont vérifi
 
 ## À essayer ensuite
 
-Envoyez deux fois le même mouvement et expliquez le second résultat.
+1. Partez vers le nord. Dans **Journal HTTP**, ouvrez le dernier envoi `PATCH`.
+   Comparez la valeur de `energie` dans la requête et dans la réponse.
+2. Prévoyez la case et le statut du second envoi. Cliquez sur **Renvoyer le même coup**.
+   Fermez la fenêtre, puis choisissez **Relire ma partie** pour vérifier votre prévision.
+3. Appuyez à nouveau sur la flèche nord. Pourquoi ce second appui sur la flèche
+   donne-t-il un résultat différent du renvoi à l’identique ?

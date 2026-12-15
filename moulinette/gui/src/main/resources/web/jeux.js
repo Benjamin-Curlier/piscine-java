@@ -120,7 +120,8 @@ const Arcade = (() => {
     ["Déplacer le bateau au nord depuis le port avec la bonne énergie.","/api/parties/8","PATCH",200,"Le déplacement modifie la partie en cours et renvoie son nouvel état."],
     ["Rejouer le même déplacement avec une réserve déjà dépassée.","/api/parties/8","PATCH",409,"Le serveur refuse de modifier un état qui a changé entre-temps."],
     ["Consulter le classement vide du port.","/api/classement","GET",200,"Une liste vide est une réponse valide."],
-    ["Envoyer le déplacement X, qui est une direction inconnue.","/api/parties/8","PATCH",400,"La commande doit être un des quatre caps reconnus."]
+    ["Envoyer le déplacement X, qui est une direction inconnue.","/api/parties/8","PATCH",400,"La commande doit être un des quatre caps reconnus."],
+    ["Aller de la case 12 vers le récif en 13 avec une énergie à jour.","/api/parties/8","PATCH",422,"Le serveur reconnaît l’est, mais le récif empêche le mouvement. La réserve reste intacte."]
   ];
   function radio(turn) {
     const [question,url,verb,status,why] = round.exchanges[turn];
@@ -128,7 +129,7 @@ const Arcade = (() => {
       <div class="radio-screen">${image("radio")}<div><strong>${question}</strong><code>${url}</code></div></div>
       <fieldset class="tuner"><legend>Verbe à émettre</legend>${["GET","POST","PATCH"].map(v=>
         `<button type="button" aria-pressed="false" data-verb="${v}">${v}</button>`).join("")}</fieldset>
-      <fieldset class="tuner"><legend>Statut à recevoir</legend>${[200,201,400,404,409].map(s=>
+      <fieldset class="tuner"><legend>Statut à recevoir</legend>${[200,201,400,404,409,422].map(s=>
         `<button type="button" aria-pressed="false" data-status="${s}">${s}</button>`).join("")}</fieldset>
       <button class="primary" id="transmit" disabled>Transmettre ${icon("next")}</button>`;
     const selected = type=>document.querySelector("[data-"+type+"][aria-pressed=true]")?.dataset[type];
@@ -281,7 +282,7 @@ const Arcade = (() => {
     $("breadcrumb").innerHTML=`<a href="#jeux">Mini-jeux</a> ${play?icon("right")+"<strong>"+names[id]+"</strong>":""}`;
     if (!play) {catalogue();return;}
     // Au moins un échange réussi, une erreur et un mouvement par partie de radio.
-    const extra = Recall.mix([scenarios[6],scenarios[7]])[0];
+    const extra = Recall.mix(scenarios.slice(6))[0];
     const exchanges = Recall.mix([0,2,4].map(i=>scenarios[i+rand(0,1)]).concat([extra]));
     round={id,turn:0,score:0,answered:false,exchanges};
     show();

@@ -28,7 +28,10 @@ demandent une formation complémentaire.
 - Essayez **Cap Luciole → Jouer en découverte**. Pour votre propre essai, le
   trajet `OONN NNEE EESS SSOO` fait le tour des trois phares en seize coups.
   Gardez-le en réserve. Demandez d’abord au stagiaire de proposer une route sur
-  une grille de cinq cases de côté.
+  une grille de cinq cases de côté. La fiche de bord A4 peut servir de support.
+  Faites estimer l’énergie et le score avant d’ouvrir **Relire mon trajet**.
+  Après la mission 4, faites rejouer les caps dans le terminal. En cas de
+  victoire, proposez un autre ordre de phares parmi **Les six routes**.
 
 ### Lire le bilan avec le stagiaire
 
@@ -167,6 +170,19 @@ navigateur complète les règles manquantes. À la mission 4 toutes les règles
 de déplacement et de victoire viennent de son programme. Les trois scores de
 départ de la régate servent à vérifier les égalités sur un exemple connu.
 Le serveur démarre ensuite avec ses propres données.
+
+### Expérience à deux en mission 8
+
+Le stagiaire crée une partie et avance au nord. Chacun prédit sur papier ce
+qui se passerait si le même message arrivait deux fois. Dans **Journal HTTP**,
+faites ouvrir la dernière ligne `PATCH` et choisir **Renvoyer le même coup**.
+Le serveur répond `409`. **Relire ma partie** confirme la case 17 et 19 unités.
+Faites comparer la valeur de `energie` envoyée par le doublon à celle qu’envoie
+un nouvel appui sur la flèche nord. Ce dernier doit atteindre la case 12.
+
+La case à l’est est un récif. Avant d’essayer, demandez si le refus aura la
+même cause. Le statut `422` distingue l’obstacle d’un état périmé. Pour conclure,
+faites montrer dans `ServiceJeu.avancer` la condition qui produit chaque statut.
 
 ## Relire le projet individuel
 
