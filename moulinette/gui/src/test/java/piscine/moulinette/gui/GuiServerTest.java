@@ -170,6 +170,23 @@ class GuiServerTest {
     }
 
     @Test
+    void essaiLibreReserveAuxSourcesPrevues(@TempDir Path temp) throws Exception {
+        GuiServer s = serverAvecWorkspace(temp);
+        try {
+            var url = s.url().resolve("api/trial");
+            assertThat(http.send(HttpRequest.newBuilder(url).build(), HttpResponse.BodyHandlers.ofString())
+                .statusCode()).isEqualTo(405);
+            for (String id : List.of("9.9.2", "../inconnu", "1.1.1")) {
+                var req = HttpRequest.newBuilder(url).header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(new Gson().toJson(new Classroom.Trial(id, "1")))).build();
+                assertThat(http.send(req, HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(404);
+            }
+        } finally {
+            s.stop();
+        }
+    }
+
+    @Test
     void correctionSurDemandeApresUnVraiEssai(@TempDir Path temp) throws Exception {
         GuiServer s = serverAvecWorkspace(temp);
         try {

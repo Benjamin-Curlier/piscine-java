@@ -2,7 +2,9 @@ package piscine.moulinette.gui;
 
 import com.google.gson.JsonParser;
 import piscine.moulinette.console.ConsoleSession;
+import piscine.moulinette.console.ateliers.ConsoleProject;
 import piscine.moulinette.console.commands.AtelierCommand;
+import piscine.moulinette.console.commands.CommandResult;
 import piscine.moulinette.console.workspace.ExerciseEntry;
 import piscine.moulinette.console.workspace.StudentSources;
 
@@ -22,8 +24,10 @@ import java.util.NoSuchElementException;
 final class Classroom {
     record Source(String path, String content, boolean priority) {}
     record Lesson(String title, String directory, String subject, List<Source> files,
-                  List<Source> tests, List<Source> resources, boolean attempted, String correction, List<Source> answers, String lastResult) {}
+                  List<Source> tests, List<Source> resources, boolean attempted, String correction, List<Source> answers, String lastResult,
+                  boolean runnable, boolean keyboard) {}
     record Edit(String id, String path, String initial, String content) {}
+    record Trial(String id, String input) {}
     private record Material(String title, Path reference, Path workspace,
                             List<Path> files, Path tests, boolean attempted, String lastResult) {}
     private final ConsoleSession session;
@@ -129,6 +133,25 @@ final class Classroom {
         return file;
     }
 
+    /** Seuls les programmes avec une méthode main fournie dans le départ sont proposés. */
+    private static Path mainSource(Material item, String id) throws IOException {
+        if (!id.equals("atelier-2") && !id.matches("[12]\\.\\d+\\.\\d+")) return null;
+        for (Path path : item.files()) {
+            if (text(item.reference().resolve(path)).contains("public static void main(")) return path;
+        }
+        return null;
+    }
+
+    CommandResult runTrial(Trial trial) throws IOException {
+        if (trial == null || trial.input() == null || trial.input().length() > 16000) {
+            throw new IllegalArgumentException("Saisie absente ou trop longue.");
+        }
+        var item = find(trial.id());
+        Path file = mainSource(item, trial.id());
+        if (file == null) throw new NoSuchElementException();
+        return ConsoleProject.trySource(safeFile(item.workspace().resolve(file)), trial.input());
+    }
+
     Lesson lesson(String id, boolean reveal) throws IOException {
         var item = find(id);
         var files = new ArrayList<Source>();
@@ -147,6 +170,7 @@ final class Classroom {
             Path file = item.reference().resolve(path);
             if (Files.isRegularFile(file)) resources.add(new Source(path, text(file), false));
         }
+        Path main = mainSource(item, id);
         boolean solo = id.equals("projet-2") && !item.files().isEmpty();
         if (solo) {
             Path brief = session.catalog().contentRoot().resolve("exercises/projets-binome/projet-2-persistance/sujet.md");
@@ -158,7 +182,7 @@ final class Classroom {
             files, examples(item.tests()), resources, item.attempted(),
             show ? text(item.reference().resolve("correction.md")) : "",
             show && id.startsWith("atelier-") ? examples(item.reference().resolve("solution")) : List.of(),
-            item.lastResult());
+            item.lastResult(), main != null, main != null && text(item.reference().resolve(main)).contains("System.in"));
     }
 
     private static Path selected(Material item, String path) {

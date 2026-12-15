@@ -83,6 +83,7 @@ public final class GuiServer {
             gui.route("/api/open", gui::handleOpen);
             gui.route("/api/lesson", gui::handleLesson);
             gui.route("/api/save", gui::handleSave);
+            gui.route("/api/trial", gui::handleTrial);
             s.setExecutor(Thread::startVirtualThread);
             s.start();
             return gui;
@@ -112,7 +113,8 @@ public final class GuiServer {
                 respond(ex, 403, "text/plain", "Accès local uniquement");
                 return;
             }
-            boolean write = path.equals("/api/save") || path.equals("/api/terminal") || path.equals("/api/open");
+            boolean write = path.equals("/api/save") || path.equals("/api/terminal")
+                || path.equals("/api/open") || path.equals("/api/trial");
             if (!path.equals(ex.getRequestURI().getPath())) {
                 respond(ex, 404, "text/plain", "Ressource inconnue");
                 return;
@@ -167,6 +169,25 @@ public final class GuiServer {
             }
         }
         sendJson(ex, Map.of("ok", true));
+    }
+
+    private void handleTrial(HttpExchange ex) throws IOException {
+        if (!"application/json".equalsIgnoreCase(ex.getRequestHeaders().getFirst("Content-Type"))) {
+            respond(ex, 415, "text/plain", "JSON attendu");
+            return;
+        }
+        var trial = JSON.fromJson(body(ex), Classroom.Trial.class);
+        if (!executing.compareAndSet(false, true)) {
+            sendJson(ex, CommandResult.error("Une commande est déjà en cours. Attendez son résultat.\n"));
+            return;
+        }
+        try {
+            synchronized (session) {
+                sendJson(ex, classroom.runTrial(trial));
+            }
+        } finally {
+            executing.set(false);
+        }
     }
 
     private record TerminalInput(String cmd) {}

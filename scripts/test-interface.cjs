@@ -54,6 +54,10 @@ async function scenario(browser, url, workspace) {
   await click('[data-tab="tests"]');
   assert.match(await page.locator("#doc").innerText(),/HelloWorldTest.java/);
   await source.fill((await source.inputValue()).replace(/\/\/ TODO[^\n]+/, 'System.out.println("Hello, world!");'));
+  await click(".trial summary");
+  await click('[data-run="trial"]');
+  await ready("Hello, world!");
+  assert.match(await page.locator("#score").innerText(),/0 sur 40/);
   await click(".savebar .primary");
   await ready("✓ OK");
   assert.match(await page.locator("#score").innerText(),/1 sur 40/);
@@ -68,6 +72,14 @@ async function scenario(browser, url, workspace) {
     await click('[data-tab="course"]');
     assert.match(await page.locator("#doc").innerText(), /Récursivité/);
   }
+  await page.goto(url + "#fiche/atelier-2");
+  await click(".trial summary");
+  await page.locator("#trial-input").fill("abc");
+  await click('[data-run="trial"]');
+  await ready("type de la saisie");
+  await page.locator("#trial-input").fill("15");
+  await page.locator("#trial-input").press("Control+Enter");
+  await ready("courte");
   await page.goto(url + "#parcours/6");
   await click('a[href="#fiche/projet-2"]');
   await page.waitForFunction(() => document.querySelector("#source")?.value.includes("class Main"));

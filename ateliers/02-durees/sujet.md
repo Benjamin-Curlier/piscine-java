@@ -11,6 +11,8 @@ Chaque `return` rend une valeur au bloc qui l’a appelé. Modifiez seulement le
    Les saisies sont des entiers. Arrêtez la lecture dès le premier nombre positif.
 3. Vérifiez le scénario `0 -2 1 4`. La réponse doit être `1` et le `4` doit rester disponible.
 
-Vous pouvez lancer `main` dans l’éditeur pour essayer au clavier.
+Ouvrez **Essai libre avec mes saisies** sous l’éditeur. Entrez `0`, `-2` et `16`,
+un nombre par ligne, puis cliquez sur **Essayer mon programme**. Après correction,
+le programme classe 16 dans la catégorie `longue`. Lancez aussi les tests.
 **À montrer** — Suivez sur papier la valeur de `minutes` à chaque lecture.
 Changez le seuil à 20, proposez deux nouveaux exemples, puis remettez 15.

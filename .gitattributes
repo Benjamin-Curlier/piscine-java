@@ -26,6 +26,8 @@
 *.css   text eol=lf
 *.html  text eol=lf
 *.svg   text eol=lf
+*.txt   text eol=lf
+*.kts   text eol=lf
 
 # Binaires : jamais de conversion
 *.jar   binary

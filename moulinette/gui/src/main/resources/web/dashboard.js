@@ -405,7 +405,7 @@ function message(text, kind) {
 }
 function controls(pending) {
   busy = pending;
-  for (const element of document.querySelectorAll("[data-run], #file, #reload")) element.disabled = pending;
+  for (const element of document.querySelectorAll("[data-run], #file, #reload, #trial-input")) element.disabled = pending;
   if ($("source")) {
     $("source").readOnly = pending;
     sourceChanged();
@@ -418,6 +418,14 @@ async function action(command) {
   try {
     await saveSources();
     if (!command) { notify("Fichiers enregistrés."); return; }
+    $("feedback-command").textContent = command === "trial" ? "Essai libre" : command;
+    if (command === "trial") {
+      message("Exécution de votre programme…", "working");
+      const run = await request("/api/trial", {id,input:$("trial-input")?.value ?? ""});
+      message(run.output, run.exitCode ? "error" : "neutral");
+      $("feedback").scrollIntoView({block:"nearest"});
+      return;
+    }
     message(id === "projet-2" ? "Compilation et lecture du scénario…" : command.startsWith("atelier") ? "Exécution en cours… Le premier lancement de Maven peut prendre un moment." :
       "Vérification du groupe… Les exercices intacts seront laissés à faire.", "working");
     const result = await request("/api/terminal", {cmd:command});
@@ -455,6 +463,18 @@ function serverTools() {
   $("server-tools").innerHTML = state.serverRunning ?
     `${navLink("Ouvrir le client HTTP","http://127.0.0.1:8080/")}<button class="outline" data-run="atelier arreter">${icon("stop")}Arrêter le serveur</button>` :
     `<button class="outline" data-run="atelier ${n} demarrer">${icon("play")}Démarrer le serveur</button><small>Application locale · port 8080</small>`;
+}
+function trialPane(id, lesson) {
+  if (!lesson.runnable) return "";
+  const sample = {"atelier-2":"0\n-2\n16", "1.1.3":"Camille\n20"}[id] ?? "";
+  return `<details class="file-note trial">
+    <summary>${lesson.keyboard ? "Essai libre avec mes saisies" : "Essai libre avant le rendu"}</summary>
+    <p>L’essai enregistre le code et montre sa sortie. Votre progression reste inchangée.</p>
+    ${lesson.keyboard ? `<label for="trial-input">Saisies au clavier, une ligne par réponse</label>
+      <textarea id="trial-input" rows="3" maxlength="16000" spellcheck="false"
+        placeholder="Saisissez les valeurs de votre exemple">${sample}</textarea>` : ""}
+    <button class="outline" data-run="trial">${icon("play")}Essayer mon programme</button>
+  </details>`;
 }
 function followLink(id) {
   const n = folderOf(id);
@@ -519,8 +539,9 @@ async function showLesson(id) {
           <button id="save" class="outline" title="Ctrl + S">${icon("save")}Enregistrer</button>
           <button class="primary" data-run="${command}">${icon("play")}${runTitle}</button>
         </div>
+        ${trialPane(id,lesson)}
         <div id="feedback" aria-live="polite" hidden>
-          <div class="feedback-head"><strong>Résultat</strong><code>${command}</code></div>
+          <div class="feedback-head"><strong>Résultat</strong><code id="feedback-command">${command}</code></div>
           <pre id="feedback-text"></pre>
         </div>
         ${lab && n >= 8 ? '<div id="server-tools" class="actions"></div>' : ""}
@@ -563,7 +584,8 @@ window.addEventListener("keydown", e => {
   }
   if (editor && (e.ctrlKey || e.metaKey) && e.key === "Enter") {
     e.preventDefault();
-    document.querySelector(".savebar [data-run]")?.click();
+    if (e.target.id === "trial-input") action("trial");
+    else document.querySelector(".savebar [data-run]")?.click();
   }
 });
 function resizeTerm() {

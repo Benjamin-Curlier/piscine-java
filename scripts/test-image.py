@@ -150,12 +150,23 @@ def test_image(image, home, require_courses, require_labs, interface, catalogue)
             finally:
                 check(api('terminal', cmd='atelier arreter')['exitCode'] == 0, 'Arrêt de l’API impossible')
         if catalogue:
+            # Les essais n’ouvrent pas la correction et ne modifient pas la progression.
+            solve('1.1.3')
+            trial = api('trial', id='1.1.3', input='Élodie Anne\n21')
+            check(trial['exitCode'] == 0 and 'Bonjour Élodie Anne, vous avez 21 ans.' in trial['output'], trial)
+            check(status('1.1.3') != 'done' and not api('lesson?id=1.1.3')['attempted'], 'Essai noté')
+            missing = api('trial', id='1.1.3', input='Élodie Anne')
+            check(missing['exitCode'] and 'Il manque une saisie' in missing['output'], missing)
+            print('Essai libre et saisies accentuées vérifiés.', flush=True)
             # Traiter les groupes dans le même espace pour repérer les régressions de progression.
             groups = [sg for m in api('progress')['modules'] for sg in m['sousGroupes']]
-            total = 0
+            total = runnable = 0
             failures = []
             for group in groups:
                 for ex in group['exos']:
+                    lesson = api('lesson?id=' + ex['id'])
+                    check(lesson['subject'] and lesson['files'], 'Fiche invalide ' + ex['id'])
+                    runnable += int(lesson['runnable'])
                     solve(ex['id'])
                 submit(group['id'])
                 for ex in group['exos']:
@@ -166,6 +177,7 @@ def test_image(image, home, require_courses, require_labs, interface, catalogue)
                         failures.append(code)
             pending = [ex['id'] for m in api('progress')['modules'] for sg in m['sousGroupes']
                        for ex in sg['exos'] if ex['status'] != 'done']
+            check(runnable == 17, f'{runnable} exercices disponibles pour les essais libres')
             check(not failures and not pending and total == 66,
                   f'{total} exercices, rapports en erreur {failures}, non validés {pending}')
             print(f'Catalogue vérifié. {total} exercices et {len(groups)} groupes validés.', flush=True)

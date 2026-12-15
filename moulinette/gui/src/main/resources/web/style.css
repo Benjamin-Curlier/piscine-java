@@ -347,3 +347,9 @@ summary { font-size:14px; font-weight:620 }
   #colors { display:none }
   #source.colored { color:CanvasText; caret-color:CanvasText }
 }
+
+.trial summary {color:var(--teal);font-size:14px;font-weight:600}
+.trial label {display:block;margin-top:12px;font-size:13px;font-weight:600}
+.trial textarea {display:block;width:100%;margin:7px 0 0;padding:10px 12px;border:1px solid #b2c4d2;
+  border-radius:8px;resize:vertical;font:14px/1.5 var(--mono);min-height:60px}
+.trial .outline {margin-top:12px;font-size:13px}
