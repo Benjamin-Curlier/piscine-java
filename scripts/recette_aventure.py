@@ -19,6 +19,13 @@ def plateau(url, mode, reprise=False):
 def navigateur(url, workspace, fin=False):
     cmd = ['node', str(Path(__file__).with_name('test-aventure.cjs')), url, str(workspace)]
     subprocess.run(cmd + (['--fin'] if fin else []), check=True, timeout=160)
+    if fin:
+        guide = workspace.parent / 'Guide formateur.html'
+        subprocess.run(['node', str(Path(__file__).with_name('guide-formateur.cjs')), str(guide)],
+                       check=True, timeout=30)
+        subprocess.run(['node', str(Path(__file__).with_name('test-guide.cjs')), str(guide),
+                        str(workspace.parent / 'bilan-fin.json'), str(workspace.parent / 'bilan-debut.json')],
+                       check=True, timeout=90)
 
 
 def exercise(api, kind, step):

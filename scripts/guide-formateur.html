@@ -97,6 +97,7 @@
       th,td {padding:5pt}
       table {font-size:9.1pt}
     }
+    /* STYLE DU BILAN */
   </style>
 </head>
 <body>
@@ -108,6 +109,7 @@
       </div>
       <nav class="tabs" aria-label="Parties du guide">
         <button id="openGuide" aria-pressed="true" aria-controls="reading">Guide des séances</button>
+        <button id="openDashboard" aria-pressed="false" aria-controls="dashboard">Tableau de bord</button>
         <button id="openGrid" aria-pressed="false" aria-controls="tracking">Suivi individuel</button>
       </nav>
     </div>
@@ -123,6 +125,28 @@
         </header>
         <!-- GUIDE -->
       </article>
+    </div>
+    <div hidden id="dashboard">
+      <section class="setup">
+        <div class="kicker">Bilan de l’apprenant</div>
+        <h1>Tableau de bord</h1>
+        <p class="how">Dans Piscine Java, l’apprenant choisit <strong>Mes résultats</strong> puis <strong>Exporter le bilan</strong>.
+          Ouvrez ici le fichier <strong>Bilan-Piscine</strong> qu’il vous remet.</p>
+        <div class="controls">
+          <button id="readCurrent" class="primary">Ouvrir un bilan</button>
+          <input id="currentFile" hidden type="file" accept=".json,application/json">
+          <button id="readEarlier" hidden>Comparer à un bilan précédent</button>
+          <input id="earlierFile" hidden type="file" accept=".json,application/json">
+          <button id="forgetEarlier" hidden>Retirer la comparaison</button>
+          <button id="demoBalance">Voir un exemple fictif</button>
+          <button id="forgetAll" hidden>Fermer le bilan</button>
+        </div>
+        <p class="notice">Les fichiers sont lus dans cet onglet. Le bilan ne contient ni nom ni code source.
+          Pour comparer deux dates, choisissez deux fichiers du même apprenant. Vos notes du suivi individuel restent séparées.</p>
+        <div role="status" id="balanceMessage"></div>
+        <p id="balanceDates" hidden></p>
+      </section>
+      <div id="balance" hidden></div>
     </div>
     <div hidden id="tracking">
       <section class="setup">
@@ -152,11 +176,12 @@
     const steps = [...document.querySelectorAll(".step")];
     const format = "piscine-java-suivi-v1";
     let dirty = false;
-    function show(tracking) {
-      byId("tracking").hidden = !tracking;
-      byId("reading").hidden = tracking;
-      byId("openGrid").setAttribute("aria-pressed", String(tracking));
-      byId("openGuide").setAttribute("aria-pressed", String(!tracking));
+    function show(active) {
+      for (const tab of document.querySelectorAll(".tabs button")) {
+        const panel = tab.getAttribute("aria-controls");
+        byId(panel).hidden = active !== panel;
+        tab.setAttribute("aria-pressed", String(active === panel));
+      }
       window.scrollTo(0,0);
     }
     function notice(message, invalid = false) {
@@ -211,8 +236,9 @@
       printFields();
       notice("Suivi chargé. Les neuf étapes sont disponibles.");
     }
-    byId("openGuide").onclick = () => show(false);
-    byId("openGrid").onclick = () => show(true);
+    for (const tab of document.querySelectorAll(".tabs button")) {
+      tab.onclick = () => show(tab.getAttribute("aria-controls"));
+    }
     byId("tracking").addEventListener("input", e => {
       if (e.target.type === "file") return;
       dirty = true;
@@ -250,6 +276,10 @@
       if (dirty) { e.preventDefault(); e.returnValue = ""; }
     });
     printFields();
+  </script>
+  <script type="application/json" id="catalog"><!-- CATALOGUE --></script>
+  <script>
+    /* LECTEUR DU BILAN */
   </script>
 </body>
 </html>

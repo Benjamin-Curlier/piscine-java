@@ -39,7 +39,32 @@ const grid = steps.map((step,i) => `
     </div>
     <p class="print-note"></p>
   </section>`).join("");
+// Le guide ne garde que les libellés nécessaires à la lecture des bilans.
+const names = {};
+const headline = path => read(path).split(/\r?\n/,1)[0].replace(/^# /,"");
+for (const mod of fs.readdirSync(path.join(root,"exercises")).filter(name=>name.startsWith("module-"))) {
+  for (const dir of fs.readdirSync(path.join(root,"exercises",mod)).filter(name=>/^\d+\.\d+\.\d+-/.test(name))) {
+    const id = dir.split("-")[0];
+    names[id] = id+" · "+headline("exercises/"+mod+"/"+dir+"/sujet.md").replace(/^Exercice [\d.]+ — /,"");
+  }
+}
+for(const [i,step] of steps.entries()) {
+  const n = i+1;
+  names["atelier-"+n] = "Atelier "+n+" · "+step.nom;
+  names["luciole-"+n] = "Mission "+n+" · "+headline("ateliers/luciole/missions/"+n+"/sujet.md");
+  for (const kind of ["enquete","defi"]) {
+    const key = kind+"-"+n;
+    names[key] = (kind==="enquete"?"Enquête ":"Défi ")+n+" · "+headline("ateliers/escales/"+key+"/sujet.md");
+  }
+}
+names["projet-2"] = "Projet personnel de l’étape 6";
+const cards = JSON.parse(read("ateliers/revisions.json")).map(({id,step,title,lesson})=>({id,step,title,lesson}));
+const catalog = {names,cards,steps:steps.map(({theme,exos,variante})=>({theme,exos,variante}))};
+if(Object.keys(names).length!==103 || cards.length!==36) throw new Error("Catalogue du guide incomplet");
 const replacements = {
+  '/* STYLE DU BILAN */':read("scripts/bilan.css"),
+  '<!-- CATALOGUE -->':JSON.stringify(catalog).replace(/</g,"\\u003c"),
+  '/* LECTEUR DU BILAN */':read("scripts/bilan.js"),
   '<!-- MARQUE -->':read("moulinette/gui/src/main/resources/web/marque.svg")
     .replace("<svg ", '<svg aria-hidden="true" width="36" height="36" '),
   '<!-- SOMMAIRE -->': contents,
