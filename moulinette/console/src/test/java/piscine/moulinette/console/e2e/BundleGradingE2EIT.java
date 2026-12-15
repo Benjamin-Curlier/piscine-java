@@ -7,6 +7,8 @@ import piscine.moulinette.console.checkers.PublicTestChecker;
 import piscine.moulinette.framework.CheckResult;
 import piscine.moulinette.framework.CheckerContext;
 import piscine.moulinette.runner.ProcessRunner;
+import piscine.moulinette.console.workspace.ExerciseCatalog;
+import piscine.moulinette.console.workspace.StudentSources;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -37,6 +39,35 @@ class BundleGradingE2EIT {
 
     private static final Path REPO = repoRoot();
     private final JavaToolkit tk = new JavaToolkit(new ProcessRunner());
+
+    @Test
+    void lesQuatreDepartsRc1IntactsRestentAFaire(@TempDir Path tmp) throws IOException {
+        var catalogue = ExerciseCatalog.scan(REPO.resolve("exercises"));
+        int tested = 0;
+        for (String group : java.util.List.of("5.3", "6.2")) {
+            for (var entry : catalogue.sousGroupe(group).exercices()) {
+                if (!entry.id().equals("5.3.1") && !group.equals("6.2")) continue;
+                Path dest = tmp.resolve(entry.id());
+                Files.createDirectories(dest);
+                for (Path path : StudentSources.files(entry, entry.exerciseDir())) {
+                    var old = Files.readString(entry.exerciseDir().resolve(path))
+                        .replace("{@code split(\",\", -1)}", "{@code split(\",\")}")
+                        .replace("String stderr) { }", "String stderr) {}")
+                        .replace("\r\n", "\n").replace("\n", "\r\n");
+                    Files.createDirectories(dest.resolve(path).getParent());
+                    Files.writeString(dest.resolve(path), old);
+                }
+                assertThat(StudentSources.untouched(entry, dest)).as(entry.id()).isTrue();
+                Path file = StudentSources.files(entry, dest).stream().filter(p ->
+                    java.util.Set.of("ImportCsv.java", "GitCommandes.java").contains(p.getFileName().toString()))
+                    .findFirst().orElseThrow();
+                Files.writeString(dest.resolve(file), "// mon essai\n", java.nio.file.StandardOpenOption.APPEND);
+                assertThat(StudentSources.untouched(entry, dest)).as(entry.id()).isFalse();
+                tested++;
+            }
+        }
+        assertThat(tested).isEqualTo(4);
+    }
 
     @Test
     void module4_collection_solution_passe_publics_et_prives(@TempDir Path tmp) throws IOException {

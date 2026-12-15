@@ -47,7 +47,8 @@ $env:PISCINE_HOME = Join-Path $env:TEMP ("piscine-demo-" + [guid]::NewGuid())
 Le dossier par défaut est `%USERPROFILE%\PiscineJava\workspace`. Gardez une
 copie du dossier avant une mise à jour. L’application complète les anciens espaces
 avec les sujets, les tests publics et les ateliers manquants. Les fichiers de
-travail existants sont conservés. Une ancienne copie annotée du sujet peut donc
+travail existants sont conservés. Les anciens départs intacts de 5.3.1 et 6.2
+sont reconnus par leur empreinte après normalisation des fins de ligne. Une ancienne copie annotée du sujet peut donc
 différer de l’énoncé actualisé affiché dans l’application. Les rapports et
 les sauvegardes H2 se trouvent dans le dossier du stagiaire.
 
