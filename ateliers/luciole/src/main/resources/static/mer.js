@@ -5,6 +5,8 @@
   const mode = new URLSearchParams(location.search).get("mode");
   const demo = mode === "essai" || location.protocol === "file:" || document.body.hasAttribute("data-demo");
   const java = !demo && mode === "java";
+  const stage = java ? Number(new URLSearchParams(location.search).get("mission")) || 4 : 0;
+  const works = ["","Nom et énergie","Déplacements","Phares","Traversée","Records","Fichier CSV","Requête SQL"];
   const live = !demo && !java;
   const beacons = {15:"A",2:"B",19:"C"};
   const arrows = {ArrowUp:"N",ArrowDown:"S",ArrowLeft:"O",ArrowRight:"E"};
@@ -123,31 +125,47 @@
 
   const initial = () => ({pseudo:"",bateau:"Brise",position:22,energie:20,phares:"",finie:false,gagnee:false,points:0});
 
-  // Aperçu instantané avant d’avoir un compilateur. Les modes Java et Spring calculent leurs propres coups.
+  // Les trois premières missions remplacent les règles de découverte une par une.
   function preview(cap) {
     const pos = game.position;
     if ((cap === "O" && pos%5 === 0) || (cap === "E" && pos%5 === 4)) return game;
     const dest = pos + ({N:-5,S:5,E:1,O:-1})[cap];
     if (dest < 0 || dest > 24 || dest === 11 || dest === 13) return game;
+    return completeMove(dest);
+  }
+
+  function completeMove(dest, lights) {
+    if (dest===game.position) return game;
     const next = {...game,position:dest,energie:game.energie-1};
     const beacon = beacons[dest];
-    if (beacon && !next.phares.includes(beacon)) next.phares += beacon;
+    if (lights!==undefined) next.phares=lights;
+    else if (beacon && !next.phares.includes(beacon)) next.phares += beacon;
     next.gagnee = dest === 22 && next.phares.length === 3;
     next.finie = next.gagnee || next.energie === 0;
     next.points = next.gagnee ? 100 + 5 * next.energie : 0;
     return next;
   }
 
-  async function local(route) {
+  async function terminal(cmd) {
     const result = await fetch("/api/terminal",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({cmd:"luciole trajet " + route})});
+      body:JSON.stringify({cmd})});
     if (!result.ok) throw new Error("Rouvrez le plateau depuis votre projet.");
     const value = await result.json();
     if (value.exitCode) throw new Error(value.output);
-    const [line,bateau] = value.output.split(/\r?\n/);
+    return value.output;
+  }
+
+  async function local(route) {
+    if (stage===1 && route) return preview(route.at(-1));
+    const output = await terminal("luciole pont "+stage+" "+route);
+    const [line,bateau] = output.split(/\r?\n/);
     const [position,energie,phares,gagnee,finie,points] = line.split("|");
     if (!/^\d+$/.test(position) || Number(position)>24 || !/^\d+$/.test(energie) || !/^[ABC]*$/.test(phares) ||
-        !/^\d+$/.test(points) || !bateau) throw new Error("État inattendu. Relancez les tests de la mission 4.");
+        (stage>=4 && !/^\d+$/.test(points)) || !bateau) throw new Error("État inattendu. Relancez les tests de la mission "+stage+".");
+    if (stage<4) {
+      if (!route) return {...initial(),bateau,energie:Number(energie)};
+      return completeMove(Number(position),stage===3 ? phares : undefined);
+    }
     return {position:Number(position),energie:Number(energie),phares,gagnee:gagnee==="true",
       finie:finie==="true",points:Number(points),bateau};
   }
@@ -194,7 +212,8 @@
     $("helm").hidden = !game || finie;
     $("change").hidden = !game;
     $("end").hidden = !game || !finie;
-    $("chapter").textContent = (java?"Votre code Java":demo?"Découverte":"Spring Boot") + " · " + (game ? "Carte 01":"Au port");
+    $("chapter").textContent = java ? "Mission "+stage+" · "+works[stage]
+      : (demo?"Découverte":"Spring Boot") + " · " + (game ? "Carte 01":"Au port");
     $("title").textContent = finie ? (gagnee ? "Mission accomplie" : "En panne en mer")
       : phares.length === 3 ? "Cap sur le port" : "Rallumez les trois phares";
     $("goal").textContent = finie ? (gagnee ? "Les trois lumières veillent sur l’archipel." : "Votre prochain trajet peut être plus court.")
@@ -208,7 +227,46 @@
         $("record").textContent = "Record de cette session · " + record + " points";
       }
     }
+    if (java && stage>=5) prepareRace(gagnee);
   }
+
+  function prepareRace(won) {
+    $("regatta").hidden = false;
+    $("standings").hidden = true;
+    $("compare").hidden = false;
+    $("compare").textContent = stage===6 && won ? "Inscrire ma victoire dans le CSV" :
+      stage===7 ? "Lancer ma requête SQL" : "Comparer les records";
+    $("regattaInfo").textContent = {
+      5:"Vous êtes Nova. Lise a 110 points, Noa et Nova ont 100. "+(won
+        ? "Prévoyez votre place avec cette victoire." : "Observez le classement, puis essayez de battre votre record."),
+      6:won ? "Gardez ce score sous le pseudo Nova, puis retrouvez-le à la prochaine partie."
+        : "Comparez le carnet des victoires de Nova aux trois scores de départ. Le fichier est conservé sur ce poste.",
+      7:"Votre base d’essai contient les trois scores de départ, le carnet CSV et deux parties sans victoire. "+
+        (won?"Votre victoire est aussi incluse. ":"")+"Quels pilotes resteront après la sélection ?"
+    }[stage];
+  }
+
+  $("compare").onclick = ()=>once(async()=>{
+    const route = game?.gagnee ? path : "";
+    const output = await terminal("luciole regate "+stage+" "+route);
+    const [raw,csv] = output.replace(/\r/g,"").split("\n---\n");
+    const [total,...rows] = raw.trim().split("\n");
+    $("summary").textContent = stage===7 ?
+      "SQL · "+total+" victoires retenues sur "+(Number(total)+2)+" lignes" :
+      total+" victoires · "+compte(rows.length,"pilote");
+    $("rankLocal").replaceChildren();
+    for (const row of rows) {
+      const [name,score] = row.split(",");
+      const item = document.createElement("li");
+      item.textContent = name+" · "+score+" points";
+      $("rankLocal").append(item);
+    }
+    $("standings").hidden = false;
+    $("compare").hidden = true;
+    $("fileData").hidden = stage!==6;
+    $("csvLocal").textContent = csv || "";
+    $("standings").scrollIntoView({block:"nearest"});
+  });
 
   async function once(action) {
     if (busy) return;
@@ -336,6 +394,9 @@
   $("change").onclick = $("retry").onclick = $("again").onclick = restart;
   $("mode").textContent = demo ? "Découverte" : java ? "Votre Java" : "Serveur Spring Boot";
   $("manualMode").textContent = demo ? "Mode découverte. Vous pouvez jouer sans écrire de code. Votre prochaine mission sera de créer votre version en Java."
+    : java && stage<4 ? ["","Votre Java fournit le nom du bateau et sa réserve. Le plateau simule la navigation.",
+      "Votre Java décide aussi des déplacements. Le plateau gère les phares et la fin de partie.",
+      "Votre Java décide des déplacements et des phares à rallumer. Le plateau gère la réserve et la fin de partie."][stage]
     : java ? "Chaque déplacement est recalculé par votre projet Java compilé. Pour appliquer un changement, relancez les tests depuis la fiche."
     : "Le serveur reçoit vos coups et calcule le score. Les parties de la huitième mission restent en mémoire. La neuvième mission utilise un fichier local.";
   $("live").hidden = !live;

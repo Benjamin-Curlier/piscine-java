@@ -1,4 +1,4 @@
-# Mettre le jeu en ligne locale
+# Piloter le bateau avec Spring Boot
 
 Le navigateur envoie une demande de partie, puis un cap à chaque tour. Spring Boot relie ces requêtes aux méthodes Java.
 

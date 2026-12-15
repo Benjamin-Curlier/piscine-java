@@ -8,13 +8,12 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/** Étapes 1 à 6. Les classes des missions suivantes et les outils Spring ne sont pas nécessaires. */
+/** Étapes 1 à 6. Le travail en cours sur les missions suivantes n’est jamais évalué. */
 public final class EarlyCheck {
     private EarlyCheck() {}
 
@@ -32,8 +31,17 @@ public final class EarlyCheck {
                 tests.add("fr.piscine.luciole.Etape" + step + "Test");
             }
             Path classes = project.resolve("src/main/java/" + Mission.PACKAGE);
-            if (mission.step() >= 4) sources.add(classes.resolve("Itineraire.java"));
-            if (mission.step() >= 5) sources.add(classes.resolve("Resultat.java"));
+            if (mission.step() < 4) {
+                sources.add(classes.resolve("PremiersCaps.java"));
+                completeWithStarters(mission, reference, sources, 3);
+            } else {
+                sources.add(classes.resolve("Itineraire.java"));
+            }
+            if (mission.step() >= 5) {
+                sources.add(classes.resolve("Resultat.java"));
+                sources.add(classes.resolve("Regate.java"));
+                completeWithStarters(mission, reference, sources, 7);
+            }
         } else {
             Path testDir = reference.resolve("src/test/java");
             sources.add(project.resolve("src/main/java"));
@@ -56,25 +64,20 @@ public final class EarlyCheck {
             if (!result.success()) {
                 return CommandResult.error(result.stdout() + "Comparez le premier cas en échec au sujet.\n");
             }
-            if (mission.game() && mission.step() >= 4) {
-                // Seulement le moteur testé. Le plateau n'évalue pas les fichiers d'une étape ultérieure.
-                Path runtime = project.resolve("target/classes/" + Mission.PACKAGE);
-                Files.createDirectories(runtime);
-                for (String name : List.of("Depart", "Navigation", "Eclairage", "Traversee", "Itineraire")) {
-                    Path folder = output.resolve(Mission.PACKAGE);
-                    try (var files = Files.list(folder)) {
-                        for (Path file : files.filter(p -> p.getFileName().toString()
-                            .matches(name + "(\\$.*)?\\.class")).toList()) {
-                            Files.copy(file, runtime.resolve(file.getFileName()), StandardCopyOption.REPLACE_EXISTING);
-                        }
-                    }
-                }
-            }
+            if (mission.game()) BoardRunner.keep(workspace, output, mission.step());
             return CommandResult.ok(result.stdout());
         } finally {
             try (var files = Files.walk(output)) {
                 for (Path file : files.sorted(Comparator.reverseOrder()).toList()) Files.deleteIfExists(file);
             }
+        }
+    }
+
+    // Une faute de frappe dans une mission future du stagiaire ne doit pas bloquer celle du jour.
+    // Les signatures non encore utilisées par le plateau viennent des fichiers de départ fournis.
+    private static void completeWithStarters(Mission mission, Path reference, List<Path> sources, int end) {
+        for (int i = mission.step() + 1; i <= end; i++) {
+            sources.add(reference.resolve(new Mission("luciole", i).gameFile()));
         }
     }
 }

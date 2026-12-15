@@ -156,12 +156,22 @@ const Cap = (() => {
   function projectActions(id) {
     if (!matches(id) || kind(id) !== "luciole") return "";
     const n = stage(id);
-    const ready = book.missions.some(item=>item.id.startsWith("luciole-") && stage(item.id)>=4 && item.achieved);
+    const ready = byId[id]?.achieved;
     let links = "";
-    if (n<4) links = navLink("Découvrir le jeu","/cap/index.html?mode=essai");
-    else if (n<8 && ready) links = navLink("Jouer avec mon Java","/cap/index.html?mode=java");
-    else if (n<8) links = "<small>Validez la mission 4 pour prendre la barre avec votre code.</small>";
-    if (n<8 && n>=4 && ready) links += "<small>Le plateau utilise le dernier moteur compilé avec succès.</small>";
+    if (n<8 && ready) {
+      const touch = ["","Votre nom de bateau et votre réserve apparaissent sur la carte.",
+        "Vos déplacements sont actifs. Les phares et la fin de partie sont encore simulés.",
+        "Vos phares sont actifs. La fin de partie est encore simulée.",
+        "Toutes les règles de la traversée utilisent maintenant votre Java.",
+        "Comparez les records de la régate avant et après votre victoire.",
+        "Enregistrez une victoire et rouvrez le plateau pour retrouver le fichier.",
+        "Lancez votre sélection SQL et comparez les lignes avec le classement."];
+      links = navLink("Jouer avec mon Java","/cap/index.html?mode=java&mission="+n) +
+        "<small>"+touch[n]+" Le plateau utilise la dernière version validée de cette mission.</small>";
+    } else if (n<8) {
+      links = navLink("Découvrir le jeu","/cap/index.html?mode=essai") +
+        "<small>Validez cette mission pour voir votre code sur la carte.</small>";
+    }
     if (n>=8) links = '<div id="server-tools" class="actions"></div>';
     return `<div id="luciole-tools" class="actions">${links}</div>`;
   }

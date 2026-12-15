@@ -16,7 +16,7 @@ Les cases 15, 2 et 19 correspondent à A, B et C. Les deux tableaux utilisent le
 
 ## Comment le vérifier
 
-Commencez par les tests de la mission 3. Les missions précédentes sont vérifiées avec elle. Les fichiers des neuf missions composent un seul projet.
+Lancez les tests des trois premières missions. Ouvrez **Jouer avec mon Java**. Depuis le port, essayez deux fois l’ouest, puis le nord. Quel phare s’allume ? Redescendez et revenez au même phare. Comparez le compteur avant et après.
 
 ## À essayer ensuite
 

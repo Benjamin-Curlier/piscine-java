@@ -28,6 +28,7 @@ async function test(page) {
     for (const [i,cap] of [...caps].entries()) await move(cap,i%2===0);
   }
   const spring = ["memoire","persistant"].includes(mode);
+  const stage = Number(new URL(url).searchParams.get("mission"));
   if (spring) {
     await page.fill("#pseudo","Nacre");
     if (reprise) {
@@ -39,6 +40,10 @@ async function test(page) {
     } else await click('#players [type="submit"]');
   }
   await page.locator("#helm").waitFor();
+  if (stage) {
+    assert.equal(await page.locator("#boatName").innerText(),"Éclair");
+    assert.match(await page.locator("#chapter").textContent(),new RegExp("Mission "+stage+" "));
+  }
   await click("#rules");
   await page.keyboard.press("ArrowUp");
   assert.equal(await power(),reprise?"16 / 20":"20 / 20");
@@ -61,6 +66,20 @@ async function test(page) {
       await click("#showRank");
       await page.getByText("Nacre · 120 points",{exact:true}).waitFor();
       assert.match(await page.locator("#log").textContent(),/PATCH .+ → 200/);
+    } else if (mode==="java" && stage>=5) {
+      await click("#compare");
+      await page.locator("#standings").waitFor();
+      const results = await page.locator("#rankLocal li").allTextContents();
+      assert.deepEqual(results,["Nova · 120 points","Lise · 110 points","Noa · 100 points"]);
+      if(stage===6) {
+        assert.match(await page.locator("#csvLocal").textContent(),/pseudo,points\nNova,120/);
+        await page.reload();
+        await page.locator("#helm").waitFor();
+        await click("#compare");
+        await page.locator("#standings").waitFor();
+        assert.deepEqual(await page.locator("#rankLocal li").allTextContents(),results);
+      }
+      if(stage===7) assert.match(await page.locator("#summary").innerText(),/5 victoires retenues sur 7 lignes/);
     } else if (mode==="essai") {
       await page.setViewportSize({width:360,height:800});
       await click("#again");
@@ -75,7 +94,7 @@ async function test(page) {
     }
   }
   assert.deepEqual(errors,[]);
-  console.log("Plateau vérifié",mode,reprise?"avec reprise":"");
+  console.log("Plateau vérifié",mode,stage||"",reprise?"avec reprise":"");
 }
 
 (async () => {

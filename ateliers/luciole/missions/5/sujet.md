@@ -16,7 +16,7 @@ Le tri décroissant des points puis alphabétique des pseudos est fourni. La lis
 
 ## Comment le vérifier
 
-Commencez par les tests de la mission 5. Les missions précédentes sont vérifiées avec elle. Les fichiers des neuf missions composent un seul projet.
+Lancez les tests puis ouvrez **Jouer avec mon Java**. Dans la régate, votre pseudo est Nova. Cliquez sur **Comparer les records**. Placez les trois pilotes sur le papier. Recommencez après une victoire. Retrouve-t-on deux lignes pour Nova ?
 
 ## À essayer ensuite
 

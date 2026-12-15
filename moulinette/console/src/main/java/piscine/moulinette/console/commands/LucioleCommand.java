@@ -1,17 +1,16 @@
 package piscine.moulinette.console.commands;
 
 import piscine.moulinette.console.ateliers.MavenTool;
+import piscine.moulinette.console.ateliers.BoardRunner;
 import piscine.moulinette.console.ateliers.EarlyCheck;
 import piscine.moulinette.console.ateliers.Mission;
 import piscine.moulinette.console.ateliers.PracticeServer;
 import piscine.moulinette.console.ateliers.WorkshopReport;
 import piscine.moulinette.console.repl.ReplContext;
-import piscine.moulinette.runner.ProcessRunner;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Duration;
 import java.util.List;
 
 /** Cap Luciole et les 18 escales partagent le Maven embarqué et le serveur des ateliers. */
@@ -30,17 +29,17 @@ public final class LucioleCommand implements Command {
 
     @Override public String shortHelp() {
         return "luciole 1 à 9, luciole enquete 1 à 9, luciole defi 1 à 9, luciole trajet NEO, "
-            + "luciole 8 demarrer, luciole 9 demarrer ou luciole arreter";
+            + "luciole pont 1 à 7, luciole regate 5 à 7, luciole 8 demarrer, luciole 9 demarrer ou luciole arreter";
     }
 
     @Override public CommandResult execute(ReplContext ctx, List<String> args) {
         Path root = ctx.repoRoot();
         try {
             if (args.equals(List.of("arreter"))) return server.stop();
-            if (args.isEmpty() || args.size() > 2) return CommandResult.error(shortHelp() + "\n");
-            if (args.getFirst().equals("trajet")) {
-                return travel(root, args.size() == 1 ? "" : args.get(1));
+            if (!args.isEmpty() && List.of("trajet", "pont", "regate").contains(args.getFirst())) {
+                return BoardRunner.run(root, maven, args);
             }
+            if (args.isEmpty() || args.size() > 2) return CommandResult.error(shortHelp() + "\n");
             boolean start = args.size() == 2 && args.getLast().equals("demarrer");
             boolean independent = args.size() == 2 && List.of("enquete", "defi").contains(args.getFirst());
             String number = independent ? args.getLast() : args.getFirst();
@@ -71,6 +70,9 @@ public final class LucioleCommand implements Command {
                         }
                     }
                 }
+                if (mission.game() && mission.step() == 7) {
+                    BoardRunner.keep(root, project.resolve("target/classes"), mission.step());
+                }
                 String note = switch (mission.type()) {
                     case "enquete" -> "Expliquez la cause et donnez un second exemple qui aurait échoué.";
                     case "defi" -> "Défi réussi. Inventez une variante et montrez-la au formateur.";
@@ -87,20 +89,5 @@ public final class LucioleCommand implements Command {
             Thread.currentThread().interrupt();
             return CommandResult.error("Mission interrompue.\n");
         }
-    }
-
-    /** Le navigateur ne fournit qu’une suite de caps. Le processus isolé exécute le moteur du stagiaire. */
-    private CommandResult travel(Path workspace, String route) throws IOException {
-        if (!route.matches("[NESO]{0,20}")) return CommandResult.error("Utilisez au plus vingt caps N, E, S ou O.\n");
-        Path project = new Mission("luciole", 4).folder(workspace);
-        Path classes = project.resolve("target/classes");
-        if (!Files.isRegularFile(classes.resolve(Mission.PACKAGE + "Itineraire.class"))) {
-            return CommandResult.error("Lancez les tests de la mission 4 avant de prendre la barre.\n");
-        }
-        var run = new ProcessRunner(Duration.ofSeconds(6)).run(project,
-            List.of(MavenTool.java(), "-Xmx96m", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8",
-                "-cp", classes.toString(), "fr.piscine.luciole.Itineraire", route));
-        if (run.timedOut()) return CommandResult.error("Le programme ne s’arrête pas. Revoyez vos boucles.\n");
-        return run.success() ? CommandResult.ok(run.stdout()) : CommandResult.error(run.stderr());
     }
 }

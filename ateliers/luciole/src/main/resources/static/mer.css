@@ -88,6 +88,13 @@ dialog form {float:right}
 dialog::backdrop {background:#05121cbb}
 footer {padding:14px 0 20px;gap:8px;flex-wrap:wrap;color:#a6c4d2}
 #record {color:var(--gold)}
+#regatta {margin-top:16px;padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:#113143;font-size:14px}
+#regattaInfo {color:var(--soft);margin:0 0 10px}
+#standings {margin-top:12px}
+#summary {color:var(--foam)}
+#rankLocal {padding-left:22px;margin:6px 0}
+#rankLocal li::marker {color:var(--gold)}
+#csvLocal {max-height:150px;overflow:auto}
 @media(min-width:901px) and (max-height:805px) {
   .mast,main,footer {width:min(94%,1030px)}
   .mast {padding:11px 0}

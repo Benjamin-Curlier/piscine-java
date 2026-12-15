@@ -63,6 +63,28 @@ public final class MavenTool {
         return new ProcessRunner(Duration.ofSeconds(offline ? 90 : 300)).run(project, cmd);
     }
 
+    /** Base éphémère pour explorer la requête SQL de l’étape 7 sans démarrer Spring. */
+    Path h2Driver(Path workspace) throws IOException {
+        Path archive = content.resolve("outils.zip");
+        Path repository;
+        if (Files.isRegularFile(archive)) {
+            if (tools == null) tools = extract(archive, workspace.resolve(".piscine"));
+            repository = tools.resolve("repository");
+        } else {
+            repository = Path.of(System.getProperty("maven.repo.local",
+                Path.of(System.getProperty("user.home"), ".m2", "repository").toString()));
+        }
+        Path drivers = repository.resolve("com/h2database/h2");
+        if (Files.isDirectory(drivers)) {
+            try (var jars = Files.walk(drivers, 2)) {
+                var match = jars.filter(f -> f.getFileName().toString().matches("h2-\\d+\\.\\d+\\.\\d+\\.jar"))
+                    .filter(Files::isRegularFile).max(Path::compareTo);
+                if (match.isPresent()) return match.get();
+            }
+        }
+        throw new IOException("Pilote H2 absent. Reprenez les tests SQL avec la version complète de la Piscine.");
+    }
+
     // Un cache par version de l'archive, sans toucher à ~/.m2 ni aux anciens espaces de travail.
     private static Path extract(Path archive, Path local) throws IOException {
         MessageDigest sha;

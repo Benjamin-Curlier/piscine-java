@@ -16,7 +16,7 @@ Les cases 11 et 13 sont des récifs. La première ligne va de 0 à 4, la derniè
 
 ## Comment le vérifier
 
-Commencez par les tests de la mission 2. Les missions précédentes sont vérifiées avec elle. Les fichiers des neuf missions composent un seul projet.
+Lancez les tests des deux premières missions. Ouvrez **Jouer avec mon Java** et essayez le sud au port, puis deux fois le nord et une fois l’ouest. Le dernier mouvement tente d’entrer sur le récif 11. Vérifiez que le bateau reste sur la case 12.
 
 ## À essayer ensuite
 

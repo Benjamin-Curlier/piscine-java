@@ -7,8 +7,11 @@ Une victoire rapporte 100 points plus cinq par unité restante.
 ## Construire son propre jeu
 
 Les neuf missions utilisent **le même dossier**. Les corrections sont cumulatives.
-Commencez par le sujet de la première mission dans le dossier du stagiaire.
-Le bouton pour tester une mission vérifie également les précédentes.
+Ouvrez **Cap Luciole** puis **Jouer en découverte** pour essayer la traversée.
+Ensuite choisissez **Baptême du bateau**. Faites une prédiction et modifiez le
+fichier indiqué. **Lancer les tests** vérifie aussi les missions précédentes.
+Jusqu’à la mission 7, **Jouer avec mon Java** rouvre la version validée de
+la fiche. Aux missions 8 et 9, utilisez **Démarrer le serveur** puis **Jouer sur mon serveur**.
 
 | Étape | Fichier à compléter | Résultat observable |
 | --- | --- | --- |
@@ -22,11 +25,39 @@ Le bouton pour tester une mission vérifie également les précédentes.
 | [8](missions/8/sujet.md) | `Capitainerie.java` | Création et déplacements par requêtes HTTP, base en mémoire. |
 | [9](missions/9/sujet.md) | `Archives.java` | Reprise après redémarrage, base H2 sur disque et export du classement. |
 
-Le mode découverte simule les règles dans le navigateur, sans sauvegarde. Dans
-le mode Java, le plateau appelle le programme `ConsoleLuciole` et rejoue les caps
-à partir du port. En mode Spring Boot, seul le serveur calcule le déplacement et
-le score, puis renvoie l’état. Le carnet CSV de la console et les parties Spring
-sont indépendants. La même méthode produit les exports dans les deux cas.
+Le mode découverte simule les règles dans le navigateur, sans sauvegarde. Aux
+missions 1 à 3, `PremiersCaps` lit les valeurs du bateau, puis utilise vos
+déplacements et enfin votre gestion des phares. Le plateau complète les règles
+manquantes. À la mission 4, `Itineraire` rejoue les caps à partir du port avec
+votre moteur complet. En mode Spring Boot, le serveur calcule le déplacement et
+le score à partir de la partie enregistrée.
+
+## Comparer les résultats
+
+1. **Mission 5.** Dans la régate, vous êtes Nova. Vous partez avec 100 points,
+   à égalité avec Noa. Lise a 110 points. Comparez les records avant et après
+   une victoire. Combien de fois Nova apparaît-elle ?
+2. **Mission 6.** Après une victoire, cliquez sur **Inscrire ma victoire dans le CSV**.
+   Dépliez le contenu du fichier puis rouvrez le plateau et comparez les records.
+   Le fichier `donnees/regate.csv` contient les victoires que vous avez inscrites.
+   Les trois scores de départ sont ajoutés lors de la comparaison.
+3. **Mission 7.** Cliquez sur **Lancer ma requête SQL**. La base H2 temporaire
+   contient aussi deux parties sans victoire. Retrouvez ce qui change entre les
+   parties, les victoires et les records. La base est recréée pour chaque essai.
+
+Les régates, les parties en console et les parties Spring ont des données
+séparées. Le même code classe les records. Les parties Spring utilisent le
+pseudo de votre choix.
+
+## Dans le terminal de Piscine Java
+
+Utilisez `luciole 1` à `luciole 9` pour vérifier le jeu. Les commandes
+`luciole enquete 1` et `luciole defi 1` vérifient les deux autres fiches de
+l’escale 1. Remplacez le dernier nombre pour changer d’escale. Essayez
+`luciole trajet OO` après la mission 4. La première ligne présente la case,
+la réserve, les phares, la victoire, la fin de partie et le score.
+Utilisez `luciole 8 demarrer` ou `luciole 9 demarrer` et
+`luciole arreter` pour le serveur local.
 
 ## Depuis un terminal avec Java 25 et Maven
 

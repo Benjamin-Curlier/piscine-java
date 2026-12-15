@@ -57,6 +57,18 @@
         <p id="result"></p>
         <button id="again" class="gold">Nouvelle traversée</button>
       </div>
+      <div id="regatta" hidden>
+        <p id="regattaInfo"></p>
+        <button type="button" class="ghost" id="compare">Comparer les records</button>
+        <div id="standings" hidden aria-live="polite">
+          <strong id="summary"></strong>
+          <ol id="rankLocal"></ol>
+          <details id="fileData" hidden>
+            <summary>Contenu de donnees/regate.csv</summary>
+            <pre id="csvLocal"></pre>
+          </details>
+        </div>
+      </div>
       <div id="live" hidden>
         <div class="links"><button id="showRank" class="ghost">Classement</button><a href="/api/classement.csv" download="cap-luciole.csv">Exporter le CSV</a><button type="button" id="change" class="ghost">Autre partie</button></div>
         <ol id="rank" hidden></ol>

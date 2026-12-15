@@ -16,7 +16,7 @@ La connexion et la fermeture des ressources sont fournies. Le tri est déjà en 
 
 ## Comment le vérifier
 
-Commencez par les tests de la mission 7. Les missions précédentes sont vérifiées avec elle. Les fichiers des neuf missions composent un seul projet.
+Après les tests, ouvrez **Jouer avec mon Java** puis **Lancer ma requête SQL**. La régate contient les trois scores de départ, les victoires enregistrées dans le CSV et deux parties sans victoire. Comparez le nombre de lignes, de victoires et de pilotes affichés.
 
 ## À essayer ensuite
 

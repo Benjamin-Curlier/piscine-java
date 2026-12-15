@@ -1,6 +1,6 @@
 # Retrouver sa traversée
 
-Un pilote revient le lendemain. Les parties sont maintenant enregistrées par Java Persistence API (JPA) dans un fichier H2 local.
+Un pilote revient le lendemain. Spring Data JPA enregistre maintenant les parties dans un fichier H2 local.
 
 ## Votre mission
 

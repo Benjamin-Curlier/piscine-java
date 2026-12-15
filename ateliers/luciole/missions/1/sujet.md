@@ -16,7 +16,7 @@ Dans ce fichier, `NOM` et `RESERVE` sont des valeurs partagées. Laissez les mot
 
 ## Comment le vérifier
 
-Commencez par les tests de la mission 1. Les fichiers des neuf missions composent un seul projet.
+Ouvrez **Essai libre** et cliquez sur **Essayer mon programme**. Comparez les trois lignes à votre prédiction. Ensuite cliquez sur **Lancer les tests** puis **Jouer avec mon Java**. Votre nom apparaît au-dessus de la carte. Pour le moment, le plateau simule la navigation.
 
 ## À essayer ensuite
 

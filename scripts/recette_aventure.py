@@ -46,7 +46,10 @@ def exercise(api, kind, step):
     for answer in lesson['answers']:
         filename = answer['path'].split('/')[-1]
         target = next(item for item in lesson['files'] if item['path'].split('/')[-1] == filename)
-        result = api('save', id=name, path=target['path'], initial=target['content'], content=answer['content'])
+        content = answer['content']
+        if name == 'luciole-1':
+            content = content.replace('"Brise"', '"Éclair"')
+        result = api('save', id=name, path=target['path'], initial=target['content'], content=content)
         check(result['ok'], name)
     green = api('terminal', cmd=command)
     check(not green['exitCode'] and 'tests réussis' in green['output'], (name, green))
@@ -84,11 +87,17 @@ def verify(api, address, workspace, interface):
         for kind in ('luciole', 'enquete', 'defi'):
             exercise(api, kind, step)
             verified += 1
-            if step == 4 and kind == 'luciole':
-                actual = api('terminal', cmd='luciole trajet OONNNNEEEESSSSOO')
-                check('22|4|ABC|true|true|120' in actual['output'], actual)
+            if kind == 'luciole' and step <= 7:
+                cmd = 'luciole trajet' if step == 4 else f'luciole pont {step}'
+                actual = api('terminal', cmd=cmd + ' OONNNNEEEESSSSOO')
+                check(actual['exitCode'] == 0 and 'Éclair' in actual['output'], actual)
+                expected = ['22|20|', '22|20|', '22|20|ABC'][step-1] if step < 4 else '22|4|ABC|true|true|120'
+                check(expected == actual['output'].splitlines()[0], actual)
                 if interface:
-                    plateau(address + 'cap/index.html?mode=java', 'java')
+                    plateau(address + f'cap/index.html?mode=java&mission={step}', 'java')
+                elif step >= 5:
+                    podium = api('terminal', cmd=f'luciole regate {step} OONNNNEEEESSSSOO')
+                    check('Nova,120' in podium['output'] and 'Ali' not in podium['output'], podium)
         if step >= 8:
             server(api, step, interface)
     check(verified == 27, verified)
