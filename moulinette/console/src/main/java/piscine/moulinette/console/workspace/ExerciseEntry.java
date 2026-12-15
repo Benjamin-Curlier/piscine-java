@@ -9,6 +9,7 @@ import java.util.Objects;
  *
  * @param id          id canonique ("1.1.1")
  * @param slug        slug humain ("hello-world")
+ * @param title       intitulé pédagogique
  * @param module      numéro de module (1..6)
  * @param sousGroupe  id du sous-groupe ("1.1")
  * @param position    rang dans le sous-groupe (1 = plus facile)
@@ -16,7 +17,7 @@ import java.util.Objects;
  * @param exerciseDir dossier source dans le repo Piscine (exercises/.../1.1.1-hello-world)
  */
 public record ExerciseEntry(
-        String id, String slug, int module, String sousGroupe,
+        String id, String slug, String title, int module, String sousGroupe,
         int position, List<String> notions, Path exerciseDir
 ) {
     public ExerciseEntry {

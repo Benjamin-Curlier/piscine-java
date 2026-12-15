@@ -1,0 +1,73 @@
+package piscine.moulinette.console.commands;
+
+import piscine.moulinette.console.ateliers.MavenTool;
+import piscine.moulinette.console.ateliers.PracticeServer;
+import piscine.moulinette.console.ateliers.WorkshopReport;
+import piscine.moulinette.console.repl.ReplContext;
+import piscine.moulinette.runner.ProcessRunner;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+/** Exercices du fil rouge. Ils ne modifient ni les branches Git ni les points des 66 exercices. */
+public final class AtelierCommand implements Command {
+    private final MavenTool maven;
+    private final PracticeServer server = new PracticeServer();
+
+    public AtelierCommand(Path contentRoot) { maven = new MavenTool(contentRoot); }
+
+    @Override public String name() { return "atelier"; }
+
+    @Override public String shortHelp() {
+        return "atelier <1 à 9> — exécuter ou vérifier un atelier. Serveur local avec atelier 8 demarrer, "
+            + "atelier 9 demarrer ou atelier arreter";
+    }
+
+    @Override
+    public CommandResult execute(ReplContext ctx, List<String> args) {
+        try {
+            if (args.equals(List.of("arreter"))) return server.stop();
+            if (args.isEmpty() || !args.getFirst().matches("[1-9]")) return CommandResult.error(shortHelp() + "\n");
+            int number = Integer.parseInt(args.getFirst());
+            boolean start = args.size() == 2 && number >= 8 && args.getLast().equals("demarrer");
+            if (args.size() > 1 && !start) return CommandResult.error(shortHelp() + "\n");
+            Path project = folder(ctx.repoRoot(), number);
+            if (project == null) return CommandResult.error("Atelier introuvable. Vérifiez le dossier ateliers.\n");
+            CommandResult result;
+            if (number == 1) {
+                var run = new ProcessRunner().run(project, List.of(MavenTool.java(), "MesTaches.java"));
+                result = run.success() ? CommandResult.ok(run.stdout()) : CommandResult.error(run.stderr());
+            } else {
+                if (number >= 8 && server.running()) {
+                    return CommandResult.error("Arrêtez d’abord l’application avec atelier arreter.\n");
+                }
+                var run = maven.run(ctx.repoRoot(), project, start);
+                if (start) return run.success() ? server.start(project) : WorkshopReport.diagnostic(run);
+                result = WorkshopReport.summarize(project, run);
+            }
+            Path history = ctx.repoRoot().resolve(".piscine/ateliers");
+            Files.createDirectories(history);
+            Files.writeString(history.resolve(number + ".txt"), result.output());
+            if (result.exitCode() == 0) Files.writeString(history.resolve(number + ".ok"), "ok");
+            else Files.deleteIfExists(history.resolve(number + ".ok"));
+            return result;
+        } catch (IOException e) {
+            return CommandResult.error("Impossible de lancer l’atelier. " + e.getMessage() + "\n");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return CommandResult.error("Atelier interrompu.\n");
+        }
+    }
+
+    public static Path folder(Path root, int number) throws IOException {
+        Path dirs = root.resolve("ateliers");
+        if (!Files.isDirectory(dirs)) return null;
+        try (var stream = Files.list(dirs)) {
+            return stream.filter(Files::isDirectory)
+                .filter(p -> p.getFileName().toString().matches("0" + number + "-[a-z]+"))
+                .sorted().findFirst().orElse(null);
+        }
+    }
+}

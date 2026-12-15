@@ -11,6 +11,20 @@ Vous concevez ce logiciel **en binôme**, de A à Z. Le sujet impose **ce que** 
 programme doit faire ; vous restez libres du **comment** (noms de classes,
 signatures, découpage).
 
+## Variante individuelle du parcours Java vers Spring Boot
+
+Vous pouvez réaliser ce projet seul après l’atelier 6. Gardez les mêmes commandes,
+les mêmes règles et la démonstration ci-dessous. Le formateur tient le rôle de
+relecteur. Présentez-lui une modification courte, notez son retour, corrigez un
+point et montrez le changement dans votre historique Git. Pour le critère de
+collaboration (3 points), le formateur examine la clarté des commits, la prise
+en compte de sa remarque et les instructions de lancement, à raison d’un point
+chacun. Les autres critères restent identiques.
+
+L’atelier 6 apporte des tests pour la lecture du fichier. Il reste à assembler
+le menu, le service et la sauvegarde. Dans un dossier de travail distinct,
+reproduisez les cinq commandes avec un fichier vierge puis abîmé.
+
 ## Objectifs pédagogiques
 
 - Concevoir une petite application orientée objet appuyée sur une **collection**.

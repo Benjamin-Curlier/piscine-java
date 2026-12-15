@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mon client HTTP · Piscine Java</title>
+  <style>
+    * { box-sizing:border-box }
+    body { margin:0; background:#f6f7fa; color:#192943; font:16px/1.5 system-ui,sans-serif }
+    main { max-width:1100px; margin:auto; padding:clamp(16px,4vw,48px) }
+    small, label { font-weight:650; color:#526078 }
+    h1 { margin:.3em 0; font-size:clamp(26px,4vw,40px); letter-spacing:-.04em }
+    h2 { font-size:18px; margin:0 0 16px }
+    p { margin:0 0 1.5em }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:20px }
+    section { min-width:0; padding:23px; border:1px solid #d6deea; border-radius:16px; background:white }
+    label { display:grid; gap:5px; font-size:14px; margin-bottom:16px }
+    button,select,input,textarea { padding:10px 12px; color:inherit; font:inherit; border:1px solid #c8d1df;
+      border-radius:8px; background:white; min-width:0; width:100% }
+    textarea,pre,input { font:15px/1.6 Consolas,monospace }
+    button { font-weight:650; cursor:pointer; background:#0d675c; color:white; border:0 }
+    button:disabled { opacity:.55; cursor:progress }
+    pre { white-space:pre-wrap; overflow-wrap:anywhere; margin:0 }
+    .response { background:#15243b; color:#eff6ff; border:0 }
+    #statut { color:#8defcd }
+    #statut.erreur { color:#ffb79b }
+    #entetes { font-size:13px; margin:8px 0 22px; color:#bccce0 }
+    .aide { font-size:14px; color:#475e74; margin:16px 0 0 }
+    @media(max-width:720px) { .grid { grid-template-columns:1fr } section { padding:16px } }
+  </style>
+</head>
+<body>
+  <main>
+    <small>PISCINE JAVA &nbsp; / &nbsp; ATELIERS 8 ET 9</small>
+    <h1>Mon client HTTP</h1>
+    <p>Choisissez une requête. Prévoyez le code de réponse, puis interrogez votre application.</p>
+    <div class="grid">
+      <section>
+        <h2>Requête</h2>
+        <form id="formulaire">
+          <label>Exemple
+            <select id="exemple">
+              <option>Liste complète</option>
+              <option>Création</option>
+              <option>Lecture par numéro</option>
+              <option>Changement de statut</option>
+              <option>Titre blanc</option>
+              <option>Numéro inconnu</option>
+              <option>Filtre des tâches faites · atelier 9</option>
+              <option>Statut inconnu · atelier 9</option>
+            </select>
+          </label>
+          <label>Méthode
+            <select id="methode"><option>GET</option><option>POST</option><option>PATCH</option></select>
+          </label>
+          <label>Chemin<input id="chemin" required spellcheck="false" value="/taches"></label>
+          <label id="zone">Corps JSON<textarea id="corps" rows="3" spellcheck="false"></textarea></label>
+          <button type="submit">Envoyer la requête</button>
+        </form>
+        <p class="aide">Après une création, l’adresse donnée par <code>Location</code> est reprise dans les exemples de lecture et de modification.</p>
+      </section>
+      <section class="response" aria-live="polite">
+        <h2>Réponse</h2>
+        <pre id="statut">Aucune requête envoyée</pre>
+        <pre id="entetes"></pre>
+        <pre id="resultat"></pre>
+      </section>
+    </div>
+  </main>
+  <script>
+    const byId = id => document.getElementById(id);
+    const method = byId("methode"), path = byId("chemin"), body = byId("corps");
+    let locationTache = "/taches/1";
+    function update() { byId("zone").style.display = method.value === "GET" ? "none" : "grid"; }
+    method.onchange = update;
+    byId("exemple").onchange = e => {
+      const [verb, uri, data] = [
+        ["GET","/taches"], ["POST","/taches",{titre:"Lire le chapitre"}],
+        ["GET",locationTache], ["PATCH",locationTache,{statut:"FAITE"}],
+        ["POST","/taches",{titre:"   "}], ["GET","/taches/999999"],
+        ["GET","/taches?statut=FAITE"], ["GET","/taches?statut=INCONNU"]
+      ][e.target.selectedIndex];
+      method.value = verb;
+      path.value = uri;
+      body.value = data ? JSON.stringify(data, null, 2) : "";
+      update();
+    };
+    update();
+    byId("formulaire").onsubmit = async e => {
+      e.preventDefault();
+      const status = byId("statut"), detail = byId("entetes"), result = byId("resultat");
+      status.className = "";
+      detail.textContent = result.textContent = "";
+      const button = e.currentTarget.querySelector("button");
+      button.disabled = true;
+      try {
+        if (!/^\/taches(?:\/\d+)?(?:\?statut=[A-Z_]+)?$/.test(path.value)) {
+          throw new Error("Utilisez /taches, /taches/1 ou /taches?statut=FAITE.");
+        }
+        const options = { method:method.value, redirect:"error" };
+        if (options.method !== "GET") {
+          options.headers = {"Content-Type":"application/json"};
+          options.body = body.value;
+        }
+        const response = await fetch(path.value, options);
+        status.textContent = "HTTP " + response.status + " " + response.statusText;
+        status.className = response.ok ? "" : "erreur";
+        const addr = response.headers.get("Location");
+        if (addr && /^\/taches\/\d+$/.test(addr)) locationTache = addr;
+        detail.textContent = "Content-Type: " + (response.headers.get("Content-Type") || "absent")
+          + (addr ? "\nLocation: " + addr : "");
+        const text = await response.text();
+        try { result.textContent = JSON.stringify(JSON.parse(text), null, 2); }
+        catch { result.textContent = text || "(corps vide)"; }
+      } catch (error) {
+        status.textContent = "Requête impossible";
+        status.className = "erreur";
+        result.textContent = error.message + "\nVérifiez le chemin et le démarrage du serveur.";
+      } finally { button.disabled = false; }
+    };
+  </script>
+</body>
+</html>

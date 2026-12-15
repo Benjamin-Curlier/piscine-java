@@ -77,3 +77,8 @@ dist/
 .claude/settings.local.json
 .claude/launch.json
 
+
+# Données locales de l'atelier Spring Boot
+ateliers/*/donnees/
+*.mv.db
+*.trace.db

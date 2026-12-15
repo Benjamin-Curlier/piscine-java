@@ -6,6 +6,7 @@ import piscine.moulinette.console.checkers.MutationChecker;
 import piscine.moulinette.console.checkers.PrivateTestChecker;
 import piscine.moulinette.console.checkers.PublicTestChecker;
 import piscine.moulinette.console.checkers.StyleChecker;
+import piscine.moulinette.console.commands.AtelierCommand;
 import piscine.moulinette.console.commands.CommandRegistry;
 import piscine.moulinette.console.commands.CommandResult;
 import piscine.moulinette.console.git.ProcessGitClient;
@@ -56,7 +57,11 @@ public final class ConsoleSession {
         var runner = new MoulinetteRunner.Default(catalog, checkers, repo.resolve(".piscine/reports"));
         var trigger = new SubmissionTrigger(runner);
         var ctx = new ReplContext(repo, git, catalog, Mode.LOCAL);
-        return new ConsoleSession(ctx, CommandRegistry.defaults(trigger));
+        var registry = CommandRegistry.defaults(trigger);
+        if (java.nio.file.Files.isDirectory(piscineRepo.resolve("ateliers"))) {
+            registry.register(new AtelierCommand(piscineRepo));
+        }
+        return new ConsoleSession(ctx, registry);
     }
 
     /** Assemblage manuel (tests, fronts custom) : contexte et registry fournis par l'appelant. */
@@ -65,7 +70,7 @@ public final class ConsoleSession {
     }
 
     /** Tokenise (guillemets doubles respectés) puis dispatch une ligne de commande. */
-    public CommandResult execute(String line) {
+    public synchronized CommandResult execute(String line) {
         return registry.dispatch(ctx, tokenize(line));
     }
 

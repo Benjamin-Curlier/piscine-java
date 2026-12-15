@@ -17,7 +17,7 @@ def check(condition, message):
         raise AssertionError(message)
 
 
-def test_image(image, home, require_courses):
+def test_image(image, home, require_courses, require_labs):
     windows = os.name == 'nt'
     launcher = image / ('Piscine Java.exe' if windows else 'bin/Piscine Java')
     lib = image if windows else image / 'lib'
@@ -96,6 +96,27 @@ def test_image(image, home, require_courses):
             check(status(code) == 'done', f'{code} non validé')
             report = exercise(code) / '.piscine/reports' / (code + '.json')
             check(json.loads(report.read_text(encoding='utf-8'))['success'], 'Rapport incohérent')
+        lab = api('terminal', cmd='atelier 1')
+        check(lab['exitCode'] == 0 and '15' in lab['output'], lab)
+        check(not any((work.parent / 'ateliers').glob('*/solution')), 'Corrigé copié dans les ateliers')
+        if require_labs:
+            for number in (3, 7, 8, 9):
+                src = next((lib / 'app/piscine/ateliers').glob(f'0{number}-*'))
+                dest = work.parent / 'ateliers' / src.name
+                if number == 3:
+                    red = api('terminal', cmd='atelier 3')
+                    check(red['exitCode'] == 1 and '2/3 tests' in red['output'], red)
+                shutil.copytree(src / 'solution', dest / 'src/main/java', dirs_exist_ok=True)
+                result = api('terminal', cmd=f'atelier {number}')
+                print('Atelier', number, result['output'], flush=True)
+                check(result['exitCode'] == 0 and 'tests réussis' in result['output'], result)
+            launch = api('terminal', cmd='atelier 9 demarrer')
+            check(launch['exitCode'] == 0, launch)
+            try:
+                with urlopen('http://127.0.0.1:8080/', timeout=10) as page:
+                    check(b'Mon client HTTP' in page.read(), 'Client API absent')
+            finally:
+                check(api('terminal', cmd='atelier arreter')['exitCode'] == 0, 'Arrêt de l’API impossible')
         print('Image vérifiée.', flush=True)
     finally:
         # Le lanceur jpackage de Windows crée un deuxième processus pour la JVM.
@@ -114,6 +135,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('image', type=Path)
     parser.add_argument('--require-courses', action='store_true')
+    parser.add_argument('--require-labs', action='store_true')
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix='pj test ') as folder:
-        test_image(args.image.resolve(), Path(folder).resolve(), args.require_courses)
+        test_image(args.image.resolve(), Path(folder).resolve(), args.require_courses, args.require_labs)

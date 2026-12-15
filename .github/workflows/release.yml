@@ -41,6 +41,9 @@ jobs:
           npm ci
           npm run build
 
+      - name: Préparer et vérifier les ateliers hors connexion
+        run: python -X utf8 scripts/preparer-ateliers.py
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
@@ -56,7 +59,7 @@ jobs:
         run: |
           ./gradlew :gui:jpackageApp -PjpackageType=app-image
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          python -X utf8 ../scripts/test-image.py 'gui/build/jpackage/out/Piscine Java' --require-courses
+          python -X utf8 ../scripts/test-image.py 'gui/build/jpackage/out/Piscine Java' --require-courses --require-labs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Compress-Archive -Path 'gui/build/jpackage/out/Piscine Java' `
             -DestinationPath 'gui/build/jpackage/out/piscine-java-windows-portable.zip'
@@ -93,6 +96,9 @@ jobs:
           npm ci
           npm run build
 
+      - name: Préparer et vérifier les ateliers hors connexion
+        run: python -X utf8 scripts/preparer-ateliers.py
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
@@ -104,7 +110,7 @@ jobs:
         working-directory: moulinette
         run: |
           ./gradlew :gui:jpackageApp -PjpackageType=app-image
-          python3 ../scripts/test-image.py 'gui/build/jpackage/out/Piscine Java' --require-courses
+          python3 ../scripts/test-image.py 'gui/build/jpackage/out/Piscine Java' --require-courses --require-labs
           tar -czf gui/build/jpackage/out/piscine-java-linux-portable.tar.gz \
               -C gui/build/jpackage/out "Piscine Java"
 
@@ -134,18 +140,12 @@ jobs:
           fail_on_unmatched_files: false
           prerelease: true
           body: |
-            **Piscine Java 1.0.0-rc.1** — première *release candidate* de la v1.
+            **Piscine Java ${{ github.ref_name }}** — Du premier programme à une API Spring Boot.
 
-            Plateforme d'apprentissage du Java pour l'onboarding de nouveaux développeurs : **GUI de bureau**
-            (tableau de bord avec **gamification** — XP, niveaux, badges — + terminal git intégré) packagée en
-            **installeurs jpackage** — `.exe` Windows *par utilisateur* (sans droits admin), `.deb` et version
-            portable Linux.
+            Le parcours propose neuf ateliers autour d’un gestionnaire de tâches.
+            La sélection guidée comprend 40 exercices parmi les 66 du catalogue.
 
-            Cette RC consolide la v1 après un audit qualité : démarrage standalone corrigé, gamification rendue
-            visible dans le flux de rendu, idiomes **Java 25** (incl. `void main()` / `IO.println`), nombreuses
-            lacunes pédagogiques comblées, et **vérification à la compilation** des exemples de cours en CI.
+            Le paquet embarque le runtime Java 25 avec compilateur, les outils Maven et le site de cours.
+            Git est inclus sous Windows. Sous Linux, installez Git avant le lancement.
 
-            Tout est embarqué (JRE, git, moulinette, 66 exercices, site de cours) : double-clic, aucune
-            installation système, aucun réseau. Détail complet dans le [`CHANGELOG.md`](https://github.com/Benjamin-Curlier/piscine-java/blob/main/CHANGELOG.md).
-
-            > ⚠️ *Release candidate* : destinée aux tests de validation avant la 1.0.0 finale.
+            [Notes de version](https://github.com/Benjamin-Curlier/piscine-java/blob/main/CHANGELOG.md)

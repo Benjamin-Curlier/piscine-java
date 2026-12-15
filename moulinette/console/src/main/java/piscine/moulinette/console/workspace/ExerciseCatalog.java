@@ -13,8 +13,12 @@ public final class ExerciseCatalog {
     private static final Logger LOG = LoggerFactory.getLogger(ExerciseCatalog.class);
 
     private final Map<String, SousGroupe> bySousGroupe;
+    private final Path exercisesRoot;
 
-    private ExerciseCatalog(Map<String, SousGroupe> bySousGroupe) {
+    public Path contentRoot() { return exercisesRoot.getParent(); }
+
+    private ExerciseCatalog(Path root, Map<String, SousGroupe> bySousGroupe) {
+        this.exercisesRoot = root.toAbsolutePath().normalize();
         this.bySousGroupe = bySousGroupe;
     }
 
@@ -49,7 +53,7 @@ public final class ExerciseCatalog {
                 .toList();
             result.put(e.getKey(), new SousGroupe(e.getKey(), "", sorted));
         }
-        return new ExerciseCatalog(result);
+        return new ExerciseCatalog(exercisesRoot, result);
     }
 
     @SuppressWarnings("unchecked")
@@ -74,7 +78,8 @@ public final class ExerciseCatalog {
             int position = ((Number) m.get("position")).intValue();
             List<String> notions = (List<String>) m.getOrDefault("notions", List.of());
             String id = exoDir.getFileName().toString().split("-")[0]; // "1.1.1"
-            return Optional.of(new ExerciseEntry(id, slug, module, sousGroupe, position, notions, exoDir));
+            return Optional.of(new ExerciseEntry(id, slug, String.valueOf(m.getOrDefault("titre", slug)),
+                module, sousGroupe, position, notions, exoDir));
         } catch (Exception e) {
             LOG.warn("metadata.yml invalide ignoré : {} ({})", metadataYml, e.getMessage());
             return Optional.empty();

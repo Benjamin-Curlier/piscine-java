@@ -7,6 +7,7 @@ dependencies {
     implementation(project(":console"))
     implementation(project(":framework"))
     implementation(libs.slf4j.api)
+    implementation(libs.gson)
     runtimeOnly(libs.logback.classic)
 
     testImplementation(libs.junit.jupiter)
@@ -16,6 +17,13 @@ dependencies {
 
 application {
     mainClass = "piscine.moulinette.gui.Main"
+}
+
+tasks.processResources {
+    from(rootProject.projectDir.parentFile.resolve("ateliers")) {
+        include("parcours.json", "chapitres.json")
+        into("web")
+    }
 }
 
 tasks.shadowJar {
@@ -58,6 +66,16 @@ val jpackageStaging = tasks.register<Sync>("jpackageStaging") {
     from(rootProject.projectDir.parentFile.resolve("exercises")) {
         into("piscine/exercises")
         exclude("**/target/**", "**/.piscine/**")
+    }
+    from(rootProject.projectDir.parentFile.resolve("ateliers")) {
+        into("piscine/ateliers")
+        exclude("**/target/**", "**/donnees/**", "**/.piscine/**", "**/.idea/**", "**/*.iml")
+    }
+    val tools = layout.buildDirectory.file("ateliers/outils.zip").get().asFile
+    if (tools.isFile) {
+        from(tools) { into("piscine") }
+    } else {
+        logger.lifecycle("[jpackage] Pour les ateliers hors connexion, lancez scripts/preparer-ateliers.py")
     }
     val site = rootProject.projectDir.parentFile.resolve("courses/build")
     if (site.isDirectory) {

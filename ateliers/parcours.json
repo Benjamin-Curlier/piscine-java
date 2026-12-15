@@ -1,0 +1,226 @@
+[
+  {
+    "nom": "Mon premier programme",
+    "theme": "Lire et modifier",
+    "but": "Retrouver la ligne qui produit un message et savoir la modifier.",
+    "mission": "Ouvrez MesTaches.java et prévoyez les quatre lignes. Lancez le programme, changez le titre et la durée, puis enregistrez avant de relancer.",
+    "preuve": "Je peux changer le titre sans toucher aux instructions d’affichage. Je sais retrouver le fichier et la ligne d’une erreur de compilation.",
+    "variante": "Ajoutez le nom du responsable sur une cinquième ligne.",
+    "cours": [
+      "1-1",
+      "1-8",
+      "1-2",
+      "1-4"
+    ],
+    "exos": [
+      "1.1.1",
+      "1.1.2",
+      "1.1.3"
+    ],
+    "conseil": "Après l’essai sur les tâches, passez à 1.1.1. Lisez le chapitre sur les variables avant 1.1.2 et celui sur le clavier avant 1.1.3.",
+    "fichier": "MesTaches.java",
+    "dossier": "01-demarrage"
+  },
+  {
+    "nom": "Conditions et boucles",
+    "theme": "Conditions et boucles",
+    "but": "Expliquer comment le programme choisit une action et à quel moment il s’arrête.",
+    "mission": "Refusez les durées nulles ou négatives. Classez les durées de 1 à 15 minutes comme courtes et les autres comme longues.",
+    "preuve": "Je peux prévoir ce qui se passe pour 0, 15 et 16, puis expliquer pourquoi la boucle se termine.",
+    "variante": "Changez le seuil à 20 et proposez deux exemples qui encadrent la limite.",
+    "cours": [
+      "1-3",
+      "1-5",
+      "1-6",
+      "1-7"
+    ],
+    "exos": [
+      "1.2.1",
+      "1.2.2",
+      "1.2.3",
+      "1.3.1",
+      "1.3.2",
+      "1.3.3",
+      "1.3.4"
+    ],
+    "conseil": "Essayez une condition avant d’ajouter une boucle. Pour Fibonacci, suivez les deux valeurs précédentes sur papier.",
+    "fichier": "Durees.java",
+    "dossier": "02-durees"
+  },
+  {
+    "nom": "Méthodes et premier test",
+    "theme": "Méthodes et tests",
+    "but": "Séparer le calcul, la saisie et l’affichage. Vérifier une règle sans retaper toutes les données.",
+    "mission": "Séparez le calcul de l’affichage. Vérifiez la méthode titreValide sur trois chaînes et expliquez le premier test en échec.",
+    "preuve": "Un test échoue si j’accepte un titre uniquement composé d’espaces. Après correction, ce test et le cas normal passent.",
+    "variante": "Ajoutez un quatrième test pour un titre entouré d’espaces. Retrouvez ensuite le premier titre lisible dans un tableau.",
+    "cours": [
+      "2-1",
+      "2-3",
+      "2-4",
+      "1-9",
+      "6-1",
+      "6-2",
+      "6-6"
+    ],
+    "exos": [
+      "2.1.1",
+      "2.1.2",
+      "2.1.3",
+      "2.2.1",
+      "2.3.1",
+      "2.3.2",
+      "2.3.3"
+    ],
+    "conseil": "Commencez avec des titres non nuls. Comparez une chaîne vide à trois espaces. Repérez le compteur de tests avant de modifier le code.",
+    "fichier": "Titres.java",
+    "dossier": "03-titres"
+  },
+  {
+    "nom": "Une tâche avec un état",
+    "theme": "Objets et règles",
+    "but": "Distinguer ce que représente une tâche des actions que l’on peut effectuer dessus.",
+    "mission": "Construisez deux tâches de même titre avec des numéros différents. Terminez une tâche et vérifiez que l’autre est intacte.",
+    "preuve": "Je montre que terminer deux fois la même tâche ne crée aucun doublon. Je peux tester cette règle sans saisir de texte au clavier.",
+    "variante": "Ajoutez temporairement un état EN_COURS. Repérez les règles et les tests à reprendre.",
+    "cours": [
+      "3-1",
+      "3-2",
+      "3-3",
+      "3-4",
+      "3-5",
+      "3-9",
+      "3-10",
+      "6-4"
+    ],
+    "exos": [
+      "3.1.1",
+      "3.1.2",
+      "3.1.3",
+      "3.2.1",
+      "3.2.2",
+      "3.4.1",
+      "3.4.2",
+      "6.1.1"
+    ],
+    "conseil": "Étudiez une classe ordinaire puis la partie sur les records du chapitre 3-10. Dans 6.1.1, vous écrivez les tests. Gardez 3.1.4 pour l’étape suivante.",
+    "fichier": "Tache.java",
+    "dossier": "04-tache"
+  },
+  {
+    "nom": "Un gestionnaire en mémoire",
+    "theme": "Collections et interfaces",
+    "but": "Organiser une liste de tâches et retrouver la bonne tâche à partir de son identifiant.",
+    "mission": "Ajoutez, listez et terminez des tâches par numéro. Séparez les décisions du service des opérations de stockage et du menu.",
+    "preuve": "Je peux terminer la deuxième tâche sans modifier la première. Je sais expliquer ce qui se passe si l’identifiant est inconnu.",
+    "variante": "Ajoutez une liste des tâches à faire, d’abord avec une boucle puis avec un stream.",
+    "cours": [
+      "3-6",
+      "3-8",
+      "4-1",
+      "4-2",
+      "4-3",
+      "4-4",
+      "4-5",
+      "4-7",
+      "4-8"
+    ],
+    "exos": [
+      "3.1.4",
+      "4.1.1",
+      "4.1.2",
+      "4.1.3",
+      "4.3.1"
+    ],
+    "conseil": "Lisez 4-2 avant 3.1.4. Un dépôt est ici un objet chargé de ranger les tâches. L’interface décrit ce que le service peut lui demander.",
+    "fichier": "ServiceTaches.java",
+    "dossier": "05-service"
+  },
+  {
+    "nom": "Des tâches enregistrées",
+    "theme": "Fichiers et erreurs",
+    "but": "Conserver les tâches dans un fichier et aider l’utilisateur lorsqu’une donnée est incorrecte.",
+    "mission": "Lisez un fichier de tâches. Repérez les lignes incorrectes et gardez les autres. Réunissez ensuite les éléments dans le projet 2 individuel.",
+    "preuve": "Je relance le programme avec les identifiants 2 et 7 et une ligne incorrecte. Les deux tâches sont là. La tâche suivante reçoit un identifiant supérieur à 7.",
+    "variante": "Reproduisez un défaut de lecture avec un test. Corrigez-le et présentez les deux versions au formateur.",
+    "cours": [
+      "5-1",
+      "5-2",
+      "5-3",
+      "5-4",
+      "5-6",
+      "5-7",
+      "4-6",
+      "6-3",
+      "6-5",
+      "6-7",
+      "6-8",
+      "projet"
+    ],
+    "exos": [
+      "5.1.1",
+      "5.1.2",
+      "5.1.3",
+      "5.2.1",
+      "5.2.2",
+      "5.3.1",
+      "5.3.2",
+      "6.1.2",
+      "6.1.3",
+      "6.1.4"
+    ],
+    "conseil": "Le projet 2 continue après une ligne incorrecte. L’exercice 5.3.1 demande au contraire d’arrêter l’import. Relisez les deux contrats.",
+    "fichier": "FichierTaches.java",
+    "dossier": "06-fichier"
+  },
+  {
+    "nom": "SQL et JDBC",
+    "theme": "SQL et JDBC",
+    "but": "Savoir expliquer comment une tâche devient une ligne de table et comment retrouver cette ligne.",
+    "mission": "Lisez le schéma H2 et les deux tâches ajoutées par les tests. Complétez la requête de lecture et la mise à jour par numéro.",
+    "preuve": "Je retrouve une tâche par son identifiant et je peux montrer la ligne correspondante avec une requête SQL. Le titre L’équipe d’Ana et un titre avec une apostrophe simple restent lisibles.",
+    "variante": "Mettez à jour un numéro absent et expliquez le compteur de lignes modifiées.",
+    "cours": [
+      "7-2",
+      "sql",
+      "jdbc"
+    ],
+    "exos": [],
+    "conseil": "Commencez avec le schéma et deux lignes sur papier. Repérez quelle valeur remplace chaque point d’interrogation.",
+    "fichier": "DepotJdbc.java",
+    "dossier": "07-sql"
+  },
+  {
+    "nom": "Première API Spring Boot",
+    "theme": "HTTP et Spring Web",
+    "but": "Envoyer une demande à un serveur et expliquer sa réponse.",
+    "mission": "Lancez l’API en mémoire. Reliez la création, la lecture et le changement de statut au service Java. Vérifiez les réponses HTTP.",
+    "preuve": "Une création renvoie 201 et un identifiant. Je relis la tâche avec 200. Un titre vide donne 400 et une tâche absente donne 404. Je sais trouver le test de chaque cas.",
+    "variante": "Envoyez deux fois la même modification. Relisez l’adresse renvoyée lors de la création.",
+    "cours": [
+      "http",
+      "spring",
+      "mockmvc"
+    ],
+    "exos": [],
+    "conseil": "Prenez une seule requête à la fois. Le contrôleur traduit la demande, le service applique les règles et le dépôt conserve les tâches.",
+    "fichier": "ControleurTaches.java",
+    "dossier": "08-api"
+  },
+  {
+    "nom": "Persistance et évolution",
+    "theme": "JPA et autonomie",
+    "but": "Remplacer le stockage en mémoire et réaliser une petite évolution de bout en bout.",
+    "mission": "Conservez les tâches après redémarrage avec Spring Data JPA. Ajoutez le filtre GET /taches?statut=FAITE et faites relire la modification.",
+    "preuve": "Une tâche créée avant le redémarrage est encore lisible après. Le filtre renvoie uniquement les tâches demandées. Sans filtre, la liste complète reste disponible. Je peux suivre une demande de l’entrée HTTP à la base.",
+    "variante": "Avant de coder, testez un filtre sans résultat. Comparez la réponse à celle obtenue pour un statut inconnu.",
+    "cours": [
+      "jpa",
+      "livrer"
+    ],
+    "exos": [],
+    "conseil": "Testez une règle Java, une réponse HTTP puis une opération sur les données. Terminez par une démonstration reproductible.",
+    "fichier": "DepotJpa.java",
+    "dossier": "09-jpa"
+  }
+]

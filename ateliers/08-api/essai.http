@@ -1,0 +1,26 @@
+# Démarrez votre application. Remplacez le 1 par le numéro de la tâche créée.
+GET http://127.0.0.1:8080/taches
+
+###
+POST http://127.0.0.1:8080/taches
+Content-Type: application/json
+
+{"titre":"Lire l'article"}
+
+###
+GET http://127.0.0.1:8080/taches/1
+
+###
+PATCH http://127.0.0.1:8080/taches/1
+Content-Type: application/json
+
+{"statut":"FAITE"}
+
+###
+POST http://127.0.0.1:8080/taches
+Content-Type: application/json
+
+{"titre":"   "}
+
+###
+GET http://127.0.0.1:8080/taches/999999

@@ -1,0 +1,87 @@
+package fr.piscine.taches;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.startsWith;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class ApiTachesTest {
+    @Autowired MockMvc api;
+
+    @Test
+    void listeAccessibleEnJson() throws Exception {
+        api.perform(get("/taches"))
+            .andExpect(status().isOk())
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+            .andExpect(jsonPath("$").isArray());
+    }
+
+    @Test
+    void creationLectureEtModificationConserventLaMemeAdresse() throws Exception {
+        String adresse = api.perform(post("/taches").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"titre\":\"  Lire l'article  \"}"))
+            .andExpect(status().isCreated())
+            .andExpect(header().string("Location", startsWith("/taches/")))
+            .andExpect(jsonPath("$.id").isNumber())
+            .andExpect(jsonPath("$.statut").value("A_FAIRE"))
+            .andExpect(jsonPath("$.titre").value("Lire l'article"))
+            .andReturn().getResponse().getHeader("Location");
+
+        api.perform(get(adresse))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.titre").value("Lire l'article"));
+        for (int i = 0; i < 2; i++) {
+            api.perform(patch(adresse).contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"statut\":\"FAITE\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.statut").value("FAITE"));
+        }
+        api.perform(get(adresse))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.statut").value("FAITE"));
+    }
+
+    @Test
+    void unTitreBlancEstRefuseAvecUneExplication() throws Exception {
+        api.perform(post("/taches").contentType(MediaType.APPLICATION_JSON).content("{\"titre\":\"   \"}"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.detail").value(containsString("titre")));
+    }
+
+    @Test
+    void unTitreAbsentOuTropLongEstRefuse() throws Exception {
+        api.perform(post("/taches").contentType(MediaType.APPLICATION_JSON).content("{}"))
+            .andExpect(status().isBadRequest());
+        api.perform(post("/taches").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"titre\":\"" + "a".repeat(121) + "\"}"))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void numeroInconnuDonneUneReponse404() throws Exception {
+        api.perform(get("/taches/999999"))
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.detail").value(containsString("999999")));
+        api.perform(patch("/taches/999999").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"statut\":\"FAITE\"}"))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void statutAbsentOuInconnuDonneUneReponse400() throws Exception {
+        api.perform(patch("/taches/1").contentType(MediaType.APPLICATION_JSON).content("{}"))
+            .andExpect(status().isBadRequest());
+        api.perform(patch("/taches/1").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"statut\":\"INCONNU\"}"))
+            .andExpect(status().isBadRequest());
+    }
+}

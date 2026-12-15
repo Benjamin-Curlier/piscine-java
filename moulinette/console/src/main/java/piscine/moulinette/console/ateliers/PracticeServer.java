@@ -1,0 +1,75 @@
+package piscine.moulinette.console.ateliers;
+
+import piscine.moulinette.console.commands.CommandResult;
+
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.concurrent.TimeUnit;
+
+/** Un seul serveur d’entraînement à la fois. Seul le processus démarré ici peut être arrêté. */
+public final class PracticeServer {
+    private static final InetSocketAddress ADDRESS = new InetSocketAddress("127.0.0.1", 8080);
+    private Process process;
+
+    public boolean running() { return process != null && process.isAlive(); }
+
+    public synchronized CommandResult start(Path project) throws IOException, InterruptedException {
+        if (running()) return CommandResult.error("Un atelier tourne déjà. Tapez atelier arreter.\n");
+        Path jar;
+        try (var files = Files.list(project.resolve("target"))) {
+            jar = files.filter(path -> path.toString().endsWith(".jar")).findFirst()
+                .orElseThrow(() -> new IOException("Application introuvable dans target/"));
+        }
+        try (ServerSocket socket = new ServerSocket()) {
+            socket.bind(ADDRESS);
+        } catch (IOException e) {
+            return CommandResult.error("Le port 8080 est occupé. Fermez le serveur précédent et réessayez.\n");
+        }
+        Path log = project.resolve("target/serveur.log");
+        process = new ProcessBuilder(MavenTool.java(), "-jar", jar.toString(),
+            "--server.address=127.0.0.1", "--server.port=8080")
+            .directory(project.toFile()).redirectErrorStream(true).redirectOutput(log.toFile()).start();
+        Process started = process;
+        Thread shutdown = new Thread(() -> {
+            if (started.isAlive()) started.destroy();
+        }, "arret-atelier");
+        Runtime.getRuntime().addShutdownHook(shutdown);
+        process.onExit().thenRun(() -> {
+            try {
+                Runtime.getRuntime().removeShutdownHook(shutdown);
+            } catch (IllegalStateException ignored) {
+                // La fermeture de l'application a déjà commencé.
+            }
+        });
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(45);
+        try {
+            while (running() && System.nanoTime() < deadline) {
+                try (var probe = new Socket()) {
+                    probe.connect(ADDRESS, 300);
+                    return CommandResult.ok("Serveur prêt sur http://127.0.0.1:8080/ — arrêt avec atelier arreter.\n");
+                } catch (IOException notReady) {
+                    Thread.sleep(250);
+                }
+            }
+        } catch (InterruptedException interrupted) {
+            process.destroyForcibly();
+            throw interrupted;
+        }
+        stop();
+        return CommandResult.error("Le serveur n’a pas démarré. Consultez " + log + ".\n");
+    }
+
+    public synchronized CommandResult stop() throws InterruptedException {
+        if (running()) {
+            process.destroy();
+            if (!process.waitFor(5, TimeUnit.SECONDS)) {
+                process.destroyForcibly().waitFor(5, TimeUnit.SECONDS);
+            }
+        }
+        return CommandResult.ok("Serveur d’exercice arrêté.\n");
+    }
+}

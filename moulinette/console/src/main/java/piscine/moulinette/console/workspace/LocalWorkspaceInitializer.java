@@ -43,15 +43,17 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
                     copyPublicFiles(e.exerciseDir(), target);
                 }
             }
+            supplyWorkshops(repoRoot, cat.contentRoot());
             Files.writeString(repoRoot.resolve("README.md"),
                 "# Piscine Java — workspace de " + req.nom() + "\n\n"
-                + "Commencez par `exercises/1.1.1-hello-world/sujet.md`. Modifiez le fichier Java du dossier "
+                + "Ouvrez `ateliers/01-demarrage/MesTaches.java` et lancez `atelier 1` dans Piscine Java.\n\n"
+                + "Passez à `exercises/1.1.1-hello-world/sujet.md`. Modifiez le fichier Java du dossier "
                 + "`starter` et enregistrez-le. Dans Piscine Java, vérifiez le groupe avec `submit 1.1`.\n\n"
                 + "Les dossiers `tests` contiennent les exemples publics. En 6.1, écrivez vos propres tests "
                 + "dans `starter/src/test/java`.\n");
 
             // .piscine/ contient le remote bare et les rapports : jamais versionné
-            Files.writeString(repoRoot.resolve(".gitignore"), ".piscine/\ntarget/\n*.class\n.idea/\n*.iml\n.vscode/\n");
+            Files.writeString(repoRoot.resolve(".gitignore"), ".piscine/\ntarget/\n*.class\n.idea/\n*.iml\n.vscode/\ndonnees/\n*.mv.db\n*.trace.db\n");
 
             check(git.run(repoRoot, List.of("add", ".")), "add");
             check(git.run(repoRoot, List.of("commit", "-m", "piscine: setup")), "commit initial");
@@ -67,6 +69,7 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
     public static void supplyPublicFiles(Path root, ExerciseCatalog catalog) {
         if (!Files.isDirectory(root.resolve(".piscine/remote.git"))) return;
         try {
+            supplyWorkshops(root, catalog.contentRoot());
             for (SousGroupe group : catalog.sousGroupes()) {
                 for (ExerciseEntry entry : group.exercices()) {
                     Path dest = root.resolve("exercises").resolve(entry.exerciseDir().getFileName());
@@ -78,10 +81,38 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
         }
     }
 
+    /** Seuls les fichiers de départ et les tests publics entrent dans le dépôt de travail. */
+    private static void supplyWorkshops(Path root, Path content) throws IOException {
+        Path source = content.resolve("ateliers");
+        if (!Files.isDirectory(source)) return;
+        Path workshops = root.resolve("ateliers");
+        Files.createDirectories(workshops);
+        copyMissing(source.resolve("pom.xml"), workshops.resolve("pom.xml"));
+        copyTree(source.resolve("client"), workshops.resolve("client"));
+        try (Stream<Path> dirs = Files.list(source)) {
+            for (Path dir : dirs.filter(Files::isDirectory).toList()) {
+                if (!dir.getFileName().toString().matches("0[1-9]-[a-z]+")) continue;
+                Path dest = workshops.resolve(dir.getFileName());
+                Files.createDirectories(dest);
+                for (String file : List.of("pom.xml", "sujet.md", "MesTaches.java", "essai.http")) {
+                    copyMissing(dir.resolve(file), dest.resolve(file));
+                }
+                // Une mise à jour ne recrée pas une classe que l'apprenant a renommée.
+                if (Files.notExists(dest.resolve("src"))) copyTree(dir.resolve("src"), dest.resolve("src"));
+            }
+        }
+        Path project = content.resolve("exercises/projets-binome/projet-2-persistance/sujet.md");
+        copyMissing(project, workshops.resolve("projet-2.md"));
+    }
+
+    private static void copyMissing(Path src, Path target) throws IOException {
+        if (Files.isRegularFile(src) && Files.notExists(target)) Files.copy(src, target);
+    }
+
     private static void copyPublicFiles(Path src, Path target) throws IOException {
         Path subject = src.resolve("sujet.md");
         Path dest = target.resolve("sujet.md");
-        if (Files.isRegularFile(subject) && Files.notExists(dest)) Files.copy(subject, dest);
+        copyMissing(subject, dest);
         copyTree(src.resolve("tests/src/test"), target.resolve("tests/src/test"));
     }
 
