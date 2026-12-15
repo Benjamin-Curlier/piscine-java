@@ -59,7 +59,11 @@ public final class ConsoleSession {
         var ctx = new ReplContext(repo, git, catalog, Mode.LOCAL);
         var registry = CommandRegistry.defaults(trigger);
         if (java.nio.file.Files.isDirectory(piscineRepo.resolve("ateliers"))) {
-            registry.register(new AtelierCommand(piscineRepo));
+            var workshop = new AtelierCommand(piscineRepo);
+            registry.register(workshop);
+            if (java.nio.file.Files.isDirectory(piscineRepo.resolve("ateliers/luciole"))) {
+                registry.register(workshop.gameCommand(piscineRepo));
+            }
         }
         return new ConsoleSession(ctx, registry);
     }
@@ -76,6 +80,11 @@ public final class ConsoleSession {
 
     public boolean serverRunning() {
         return registry.all().stream().anyMatch(c -> c instanceof AtelierCommand lab && lab.serverRunning());
+    }
+
+    public String activeLesson() {
+        return registry.all().stream().filter(AtelierCommand.class::isInstance)
+            .map(AtelierCommand.class::cast).map(AtelierCommand::activeLesson).findFirst().orElse("");
     }
 
     public String currentBranch() { return ctx.currentBranch(); }

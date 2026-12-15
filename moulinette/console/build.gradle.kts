@@ -9,6 +9,7 @@ dependencies {
     implementation(project(":reports"))
     implementation(libs.slf4j.api)
     implementation(libs.snakeyaml)
+    implementation(libs.gson)
     runtimeOnly(libs.logback.classic)
 
     // Outillage d'évaluation : shadé dans l'uber-jar, invoqué en sous-processus

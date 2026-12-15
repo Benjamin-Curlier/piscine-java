@@ -29,6 +29,11 @@ public final class MavenTool {
     }
 
     public ProcessResult run(Path workspace, Path project, boolean packageJar) throws IOException {
+        return run(workspace, project, packageJar, null);
+    }
+
+    /** Le jeu est un seul projet Maven, vérifié jusqu’à la mission demandée. */
+    public ProcessResult run(Path workspace, Path project, boolean packageJar, String tests) throws IOException {
         var cmd = new ArrayList<>(List.of(java(), "--enable-native-access=ALL-UNNAMED", "-Dfile.encoding=UTF-8",
             "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8"));
         Path archive = content.resolve("outils.zip");
@@ -52,6 +57,7 @@ public final class MavenTool {
         }
         cmd.addAll(List.of("-B", "-ntp", "-DfailIfNoTests=true", "-f", project.resolve("pom.xml").toString(),
             "clean"));
+        if (tests != null) cmd.add("-Dtest=" + tests);
         if (packageJar) cmd.addAll(List.of("-DskipTests", "package"));
         else cmd.add("test");
         return new ProcessRunner(Duration.ofSeconds(offline ? 90 : 300)).run(project, cmd);

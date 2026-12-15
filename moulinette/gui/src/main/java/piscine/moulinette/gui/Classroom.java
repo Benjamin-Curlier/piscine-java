@@ -3,6 +3,7 @@ package piscine.moulinette.gui;
 import com.google.gson.JsonParser;
 import piscine.moulinette.console.ConsoleSession;
 import piscine.moulinette.console.ateliers.ConsoleProject;
+import piscine.moulinette.console.ateliers.Mission;
 import piscine.moulinette.console.commands.AtelierCommand;
 import piscine.moulinette.console.commands.CommandResult;
 import piscine.moulinette.console.workspace.ExerciseEntry;
@@ -62,6 +63,20 @@ final class Classroom {
         if (id == null || session.catalog() == null) throw new NoSuchElementException();
         Path root = session.repoRoot();
         Path content = session.catalog().contentRoot();
+        if (Mission.accepts(id)) {
+            var mission = Mission.of(id);
+            Path dir = mission.folder(content);
+            Path brief = mission.brief(content).resolve("sujet.md");
+            if (!Files.isRegularFile(brief)) throw new NoSuchElementException();
+            String title = text(brief).lines().findFirst().orElse(id).replaceFirst("^# ", "");
+            List<Path> files = mission.game() ? List.of(mission.gameFile()) :
+                javaFiles(dir.resolve("src/main/java")).stream().map(dir::relativize)
+                .filter(name -> !name.endsWith("Avis.java") && (!name.endsWith("TableAvis.java") || id.equals("defi-9")))
+                .toList();
+            var history = mission.read(root);
+            Path tests = mission.game() ? dir.resolve(mission.gameTest()) : dir.resolve("src/test/java");
+            return new Material(title, dir, mission.folder(root), files, tests, history.attempts() > 0, history.output());
+        }
         if (id.matches("atelier-[1-9]")) {
             int number = Character.digit(id.charAt(8), 10);
             Path dir = AtelierCommand.folder(content, number);
@@ -135,7 +150,8 @@ final class Classroom {
 
     /** Seuls les programmes avec une méthode main fournie dans le départ sont proposés. */
     private static Path mainSource(Material item, String id) throws IOException {
-        if (!id.equals("atelier-2") && !id.matches("[12]\\.\\d+\\.\\d+")) return null;
+        if (Mission.accepts(id) && Mission.of(id).step() != 1) return null;
+        if (!Mission.accepts(id) && !id.equals("atelier-2") && !id.matches("[12]\\.\\d+\\.\\d+")) return null;
         for (Path path : item.files()) {
             if (text(item.reference().resolve(path)).contains("public static void main(")) return path;
         }
@@ -163,12 +179,22 @@ final class Classroom {
         }
         files.sort(Comparator.comparing(Source::priority).reversed());
         var resources = new ArrayList<Source>();
-        var paths = id.startsWith("atelier-")
+        var mission = Mission.accepts(id) ? Mission.of(id) : null;
+        var paths = id.startsWith("atelier-") || (mission != null && mission.step() >= 7)
             ? List.of("src/main/resources/schema.sql", "src/main/resources/application.properties", "essai.http", "pom.xml")
             : List.of("starter/pom.xml");
         for (String path : paths) {
             Path file = item.reference().resolve(path);
             if (Files.isRegularFile(file)) resources.add(new Source(path, text(file), false));
+        }
+        if (mission != null) {
+            for (String name : supportingClasses(mission)) {
+                Path rel = Path.of("src/main/java/fr/piscine", mission.game() ? "luciole" : "escale", name + ".java");
+                Path file = item.workspace().resolve(rel);
+                if (Files.isRegularFile(file) && !item.files().contains(rel)) {
+                    resources.add(new Source(name + ".java", text(safeFile(file)), false));
+                }
+            }
         }
         Path main = mainSource(item, id);
         boolean solo = id.equals("projet-2") && !item.files().isEmpty();
@@ -178,11 +204,34 @@ final class Classroom {
         }
         boolean show = item.attempted() && reveal && !solo;
         String subject = solo ? "projet/sujet.md" : "sujet.md";
-        return new Lesson(item.title(), item.workspace().toString(), text(item.reference().resolve(subject)),
-            files, examples(item.tests()), resources, item.attempted(),
-            show ? text(item.reference().resolve("correction.md")) : "",
-            show && id.startsWith("atelier-") ? examples(item.reference().resolve("solution")) : List.of(),
+        Path brief = mission == null ? item.reference() : mission.brief(session.catalog().contentRoot());
+        List<Source> tests = mission != null && mission.game() ? List.of(single(item.tests())) : examples(item.tests());
+        List<Source> answers = List.of();
+        if (show && (id.startsWith("atelier-") || mission != null)) {
+            Path solution = item.reference().resolve("solution");
+            answers = mission != null && mission.game()
+                ? List.of(single(solution.resolve(Mission.PACKAGE).resolve(mission.gameFile().getFileName())))
+                : examples(solution);
+        }
+        return new Lesson(item.title(), item.workspace().toString(), text(brief.resolve(subject)),
+            files, tests, resources, item.attempted(),
+            show ? text(brief.resolve("correction.md")) : "", answers,
             item.lastResult(), main != null, main != null && text(item.reference().resolve(main)).contains("System.in"));
+    }
+
+    private static Source single(Path file) throws IOException {
+        return new Source(file.getFileName().toString(), text(file), false);
+    }
+
+    private static List<String> supportingClasses(Mission mission) {
+        if (!mission.game()) return mission.step() == 9 ? List.of("Avis", "TableAvis") : List.of();
+        return switch (mission.step()) {
+            case 4 -> List.of("Depart", "Navigation", "Eclairage", "ConsoleLuciole");
+            case 5, 6, 7 -> List.of("Resultat");
+            case 8 -> List.of("ServiceJeu", "Partie", "Registre");
+            case 9 -> List.of("TableParties", "Partie", "Registre", "ServiceJeu");
+            default -> List.of();
+        };
     }
 
     private static Path selected(Material item, String path) {

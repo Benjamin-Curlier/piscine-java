@@ -11,12 +11,7 @@ public class ConsoleLuciole {
     public static void main(String[] args) throws IOException {
         Traversee jeu = Traversee.depart();
         if (args.length == 2 && "--trajet".equals(args[0])) {
-            for (char cap : args[1].toCharArray()) {
-                jeu = jeu.avancer(String.valueOf(cap));
-            }
-            System.out.println(jeu.position() + "|" + jeu.energie() + "|" + jeu.phares() + "|"
-                + jeu.gagnee() + "|" + jeu.finie() + "|" + jeu.points());
-            System.out.println(Depart.NOM);
+            Itineraire.main(new String[] {args[1]});
             return;
         }
         System.out.println("Cap Luciole · " + Depart.NOM);

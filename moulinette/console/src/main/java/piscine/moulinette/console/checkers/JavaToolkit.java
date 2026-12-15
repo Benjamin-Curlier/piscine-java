@@ -65,10 +65,16 @@ public final class JavaToolkit {
 
     /** JVM séparée. Le verdict est indépendant de la sortie du programme du stagiaire. */
     public ProcessResult runJUnit(Path workDir, String classpath, List<String> selectClasses) throws IOException {
+        return runJUnit(workDir, classpath, selectClasses, false);
+    }
+
+    /** Le bilan chiffré est réservé aux missions. Les rapports du catalogue conservent leur protocole. */
+    public ProcessResult runJUnit(Path workDir, String classpath, List<String> selectClasses, boolean counts) throws IOException {
         Path result = Files.createTempFile(workDir, "junit-", ".txt");
         try {
             List<String> cmd = new ArrayList<>(List.of(javaExe(), "-Xmx192m", "-cp", classpath,
                 TestLauncher.class.getName(), result.toAbsolutePath().toString()));
+            if (counts) cmd.add("--bilan");
             cmd.addAll(selectClasses);
             // Les exercices 6.2 appellent « git » eux-mêmes, dans la JVM de test.
             Path git = Path.of(ProcessGitClient.gitExecutable()).toAbsolutePath();
@@ -83,6 +89,7 @@ public final class JavaToolkit {
                     + CompileChecker.tronquer(run.stderr()));
             }
             String text = Files.readString(result);
+            if (counts && text.startsWith("OK\n")) return new ProcessResult(0, text.substring(3), "");
             if (text.equals("OK")) return new ProcessResult(0, "", "");
             if (text.equals("EMPTY")) return new ProcessResult(2, "Aucun test exécuté.", "");
             return new ProcessResult(1, text, "");
@@ -107,6 +114,10 @@ public final class JavaToolkit {
     static List<String> javaFiles(List<Path> srcDirs) {
         List<String> out = new ArrayList<>();
         for (Path dir : srcDirs) {
+            if (Files.isRegularFile(dir) && dir.toString().endsWith(".java")) {
+                out.add(dir.toAbsolutePath().toString());
+                continue;
+            }
             if (!Files.isDirectory(dir)) continue;
             try (Stream<Path> walk = Files.walk(dir)) {
                 walk.filter(p -> p.getFileName().toString().endsWith(".java"))

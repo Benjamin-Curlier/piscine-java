@@ -19,8 +19,9 @@ public final class TestLauncher {
     private TestLauncher() {}
 
     public static void main(String[] args) throws IOException {
+        boolean counts = args.length > 1 && args[1].equals("--bilan");
         var request = LauncherDiscoveryRequestBuilder.request().selectors(
-            Arrays.stream(args).skip(1).map(DiscoverySelectors::selectClass).toList()).build();
+            Arrays.stream(args).skip(counts ? 2 : 1).map(DiscoverySelectors::selectClass).toList()).build();
         var listener = new SummaryGeneratingListener();
         LauncherFactory.create().execute(request, listener);
         var summary = listener.getSummary();
@@ -33,6 +34,14 @@ public final class TestLauncher {
             verdict = text.toString();
         } else {
             verdict = summary.getTestsSucceededCount() > 0 ? "OK" : "EMPTY";
+        }
+        if (counts) {
+            long passed = summary.getTestsSucceededCount();
+            long total = summary.getTestsFoundCount();
+            String message = passed + "/" + total + " tests réussis.\n";
+            if ("OK".equals(verdict) && passed == total) verdict = "OK\n" + message;
+            else if ("EMPTY".equals(verdict) || "OK".equals(verdict)) verdict = message + "Des tests manquent.\n";
+            else verdict = message + verdict;
         }
         Files.writeString(Path.of(args[0]), verdict);
     }

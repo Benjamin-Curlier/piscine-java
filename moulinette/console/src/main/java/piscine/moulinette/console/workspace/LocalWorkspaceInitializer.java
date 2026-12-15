@@ -127,6 +127,29 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
                 if (Files.notExists(dest.resolve("projet"))) copyTree(dir.resolve("projet"), dest.resolve("projet"));
             }
         }
+        Path game = source.resolve("luciole");
+        if (Files.isDirectory(game)) {
+            Path dest = workshops.resolve("luciole");
+            Files.createDirectories(dest);
+            for (String file : List.of("pom.xml", "README.md", "essai.http")) {
+                copyMissing(game.resolve(file), dest.resolve(file));
+            }
+            if (Files.notExists(dest.resolve("src"))) copyTree(game.resolve("src"), dest.resolve("src"));
+            for (int step = 1; step <= 9; step++) {
+                Path brief = Path.of("missions", String.valueOf(step), "sujet.md");
+                Files.createDirectories(dest.resolve(brief).getParent());
+                copyMissing(game.resolve(brief), dest.resolve(brief));
+            }
+        }
+        for (var mission : piscine.moulinette.console.ateliers.Mission.all()) {
+            if (mission.game()) continue;
+            Path dir = mission.folder(content);
+            if (!Files.isDirectory(dir)) continue;
+            Path dest = mission.folder(root);
+            Files.createDirectories(dest);
+            for (String file : List.of("pom.xml", "sujet.md")) copyMissing(dir.resolve(file), dest.resolve(file));
+            if (Files.notExists(dest.resolve("src"))) copyTree(dir.resolve("src"), dest.resolve("src"));
+        }
         Path project = content.resolve("exercises/projets-binome/projet-2-persistance/sujet.md");
         copyMissing(project, workshops.resolve("projet-2.md"));
     }

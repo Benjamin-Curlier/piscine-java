@@ -210,11 +210,11 @@ public final class GuiServer {
         sendJson(ex, result);
     }
 
-    private record State(String branch, String repoRoot, String coursesUrl, boolean serverRunning) {}
+    private record State(String branch, String repoRoot, String coursesUrl, boolean serverRunning, String activeLesson) {}
 
     private void handleState(HttpExchange ex) throws IOException {
         sendJson(ex, new State(session.currentBranch(), session.repoRoot().toString(), coursesUrl,
-            session.serverRunning()));
+            session.serverRunning(), session.activeLesson()));
     }
 
     /** Profil de jeu (XP, niveau, progression, badges) calculé à partir de progress.json. */

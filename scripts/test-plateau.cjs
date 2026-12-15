@@ -33,6 +33,7 @@ async function test(page) {
     if (reprise) {
       await click("#resume");
       await click("#saved button");
+      await page.locator("#helm").waitFor();
       assert.equal(await power(),"16 / 20");
       assert.equal(await page.locator(".tower.on").count(),1);
     } else await click('#players [type="submit"]');

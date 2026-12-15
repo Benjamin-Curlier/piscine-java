@@ -20,6 +20,8 @@ public final class AtelierCommand implements Command {
     public AtelierCommand(Path contentRoot) { maven = new MavenTool(contentRoot); }
 
     public boolean serverRunning() { return server.running(); }
+    public String activeLesson() { return server.lesson(); }
+    public LucioleCommand gameCommand(Path content) { return new LucioleCommand(content, maven, server); }
 
     @Override public String name() { return "atelier"; }
 
@@ -59,7 +61,7 @@ public final class AtelierCommand implements Command {
                     return CommandResult.error("Arrêtez d’abord l’application avec atelier arreter.\n");
                 }
                 var run = maven.run(ctx.repoRoot(), project, start);
-                if (start) return run.success() ? server.start(project) : WorkshopReport.diagnostic(run);
+                if (start) return run.success() ? server.start(project, "atelier-" + number) : WorkshopReport.diagnostic(run);
                 result = WorkshopReport.summarize(project, run);
             }
             Path history = ctx.repoRoot().resolve(".piscine/ateliers");

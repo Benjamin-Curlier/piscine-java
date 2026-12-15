@@ -20,6 +20,9 @@ application {
 }
 
 tasks.processResources {
+    from(rootProject.projectDir.parentFile.resolve("ateliers/luciole/src/main/resources/static")) {
+        into("web/cap")
+    }
     from(rootProject.projectDir.parentFile.resolve("ateliers")) {
         include("parcours.json", "chapitres.json")
         into("web")
