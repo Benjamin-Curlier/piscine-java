@@ -1,30 +1,35 @@
-/**
- * Any CSS included here will be global. The classic template
- * bundles Infima by default. Infima is a CSS framework designed to
- * work well for content-centric websites.
- */
-
-/* You can override the default Infima variables here. */
 :root {
-  --ifm-color-primary: #2e8555;
-  --ifm-color-primary-dark: #29784c;
-  --ifm-color-primary-darker: #277148;
-  --ifm-color-primary-darkest: #205d3b;
-  --ifm-color-primary-light: #33925d;
-  --ifm-color-primary-lighter: #359962;
-  --ifm-color-primary-lightest: #3cad6e;
-  --ifm-code-font-size: 95%;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+  --ifm-color-primary: #07695e;
+  --ifm-color-primary-dark: #06594f;
+  --ifm-color-primary-darker: #05544b;
+  --ifm-color-primary-darkest: #06443f;
+  --ifm-color-primary-light: #09766a;
+  --ifm-color-primary-lighter: #087c71;
+  --ifm-color-primary-lightest: #078679;
+  --ifm-font-color-base: #1c354c;
+  --ifm-line-height-base: 1.7;
+  --ifm-font-family-base: "Segoe UI", system-ui, sans-serif;
+  --ifm-font-family-monospace: Consolas, "Liberation Mono", monospace;
+  --ifm-code-font-size: 94%;
+  --ifm-code-border-radius: 6px;
+  --ifm-navbar-shadow: 0 1px 0 #738da32e;
+  --docusaurus-highlighted-code-line-bg: rgba(15, 62, 84, 0.1);
 }
-
-/* For readability concerns, you should choose a lighter palette in dark mode. */
 [data-theme='dark'] {
-  --ifm-color-primary: #25c2a0;
-  --ifm-color-primary-dark: #21af90;
-  --ifm-color-primary-darker: #1fa588;
-  --ifm-color-primary-darkest: #1a8870;
-  --ifm-color-primary-light: #29d5b0;
-  --ifm-color-primary-lighter: #32d8b4;
-  --ifm-color-primary-lightest: #4fddbf;
+  --ifm-color-primary: #72e0c6;
+  --ifm-color-primary-dark: #52dab8;
+  --ifm-color-primary-darker: #40d6b1;
+  --ifm-color-primary-darkest: #26c09b;
+  --ifm-color-primary-light: #8ce7d1;
+  --ifm-color-primary-lighter: #9debd9;
+  --ifm-color-primary-lightest: #c1f3e7;
+  --ifm-font-color-base: #e4eef8;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
 }
+.footer--dark { --ifm-footer-background-color: #11283d; }
+.navbar__title {letter-spacing: -.025em;}
+.markdown h1:first-child {font-size: clamp(2rem, 3vw, 2.7rem); letter-spacing: -.036em;}
+.markdown h2 {font-size: 1.65rem; letter-spacing: -.023em;}
+.markdown a {text-underline-offset: .15em;}
+.markdown blockquote {border-left: 4px solid var(--ifm-color-primary); color: inherit;}
+.menu__link {font-size: .94rem; line-height: 1.42;}

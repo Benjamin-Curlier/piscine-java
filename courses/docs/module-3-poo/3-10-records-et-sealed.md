@@ -25,7 +25,7 @@ Un **record** déclare une classe dont le seul rôle est de regrouper des donné
 
 ### Exemple
 
-```java
+```java compile
 public record Point(int x, int y) {}
 ```
 
@@ -68,7 +68,7 @@ Une interface (ou classe) **`sealed`** restreint la liste de ses sous-types : se
 
 ### Exemple
 
-```java
+```java compile
 public sealed interface Figure permits Cercle, Carre {}
 
 public record Cercle(double rayon) implements Figure {}
@@ -124,7 +124,7 @@ Indices :
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 public record Point(int x, int y) {}
 
 public sealed interface Figure permits Cercle, Carre {}
@@ -166,4 +166,4 @@ public class Demo {
 
 ## Prochain chapitre
 
-→ **[Module 4 — Collections, génériques, lambdas](../module-4-collections-generiques-lambdas/4-1-list-arraylist)**
+→ **[Module 4 — Collections, génériques, lambdas](../module-4-collections-generiques-lambdas/4-1-list-arraylist.md)**

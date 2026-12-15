@@ -1,0 +1,11 @@
+{
+  "label": "Du projet Java à Spring Boot",
+  "position": 9,
+  "collapsible": true,
+  "collapsed": true,
+  "link": {
+    "type": "generated-index",
+    "title": "Du projet Java à Spring Boot",
+    "description": "Une application console, des requêtes SQL, un serveur HTTP et une évolution à livrer."
+  }
+}

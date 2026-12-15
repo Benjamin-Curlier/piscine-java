@@ -195,4 +195,4 @@ Points à noter :
 
 ## Prochain chapitre
 
-→ **[Chapitre 6-7 — Git : branches et collaboration](6-7-git-branches-collaboration)**
+→ **[Chapitre 6-7 — Git : branches et collaboration](6-7-git-branches-collaboration.md)**

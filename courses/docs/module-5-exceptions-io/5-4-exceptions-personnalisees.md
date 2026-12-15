@@ -59,7 +59,7 @@ Si vous héritiez de `Exception` (sans passer par `RuntimeException`), votre exc
 
 Voici la structure recommandée :
 
-```java
+```java compile
 public class SoldeInsuffisantException extends RuntimeException {
 
     // Constructeur avec un message explicatif
@@ -238,7 +238,7 @@ La ligne `Caused by:` est l'empreinte du chaînage. Elle vous mène directement 
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 // Fichier : SoldeInsuffisantException.java
 public class SoldeInsuffisantException extends RuntimeException {
 
@@ -326,4 +326,4 @@ public class DemoCompte {
 
 ## Prochain chapitre
 
-→ **[Chapitre 5-5 — I/O classique](5-5-io-classique)**
+→ **[Chapitre 5-5 — I/O classique](5-5-io-classique.md)**

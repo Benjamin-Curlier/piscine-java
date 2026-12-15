@@ -11,7 +11,7 @@ description: "Répéter des instructions avec while, do-while et for, maîtriser
 
 Recopier dix fois la même instruction serait absurde. Quand une action doit se répéter — afficher les nombres de 1 à 100, additionner une série de valeurs, redemander une saisie tant qu'elle est invalide — on utilise une **boucle**.
 
-Ce chapitre présente les trois boucles de Java (`while`, `do-while`, `for`), les mots-clés `break` et `continue`, et surtout comment **choisir** la bonne boucle selon la situation. Les conditions du [chapitre 1.5](1-5-conditions) en sont le cœur : une boucle tourne tant qu'une condition reste vraie.
+Ce chapitre présente les trois boucles de Java (`while`, `do-while`, `for`), les mots-clés `break` et `continue`, et surtout comment **choisir** la bonne boucle selon la situation. Les conditions du [chapitre 1.5](1-5-conditions.md) en sont le cœur : une boucle tourne tant qu'une condition reste vraie.
 
 ## Ce que vous saurez faire à la fin
 
@@ -149,7 +149,7 @@ Indices :
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 public class SommeCumulee {
     public static void main(String[] args) {
         int n = 10;
@@ -189,4 +189,4 @@ public class SommeCumulee {
 
 ## Prochain chapitre
 
-→ **[Chapitre 1.7 — Bonnes pratiques de lisibilité](1-7-bonnes-pratiques-lisibilite)**
+→ **[Chapitre 1.7 — Bonnes pratiques de lisibilité](1-7-bonnes-pratiques-lisibilite.md)**

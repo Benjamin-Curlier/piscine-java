@@ -25,7 +25,7 @@ Bien comprendre cette distinction évite des erreurs de conception fréquentes e
 
 ### Exemple
 
-```java
+```java compile
 public class Livre {
     private String titre;
 
@@ -57,7 +57,7 @@ Une **variable `static`** est commune à toutes les instances : modifiée via un
 
 ### Exemple
 
-```java
+```java compile
 public class Compteur {
     private static int total = 0;   // partagé par toutes les instances
 
@@ -88,7 +88,7 @@ Une valeur fixe et partagée se déclare `static final` : `static` car commune �
 
 ### Exemple
 
-```java
+```java compile
 public class Cercle {
     public static final double PI = 3.14159;   // constante de classe
 
@@ -140,7 +140,7 @@ Indices :
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 public class Ticket {
     private static int dernierId = 0;   // partagé par tous les tickets
     private int id;                     // propre à chaque ticket
@@ -181,4 +181,4 @@ public class Ticket {
 
 ## Prochain chapitre
 
-→ **[Chapitre 3.5 — Héritage](3-5-heritage)**
+→ **[Chapitre 3.5 — Héritage](3-5-heritage.md)**

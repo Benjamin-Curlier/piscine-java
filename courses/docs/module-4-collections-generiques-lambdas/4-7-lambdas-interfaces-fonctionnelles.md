@@ -31,7 +31,7 @@ L'annotation `@FunctionalInterface` n'est pas obligatoire, mais elle est recomma
 
 ### Exemple
 
-```java
+```java compile
 // Voici une interface fonctionnelle maison (pour comprendre le principe) :
 @FunctionalInterface
 interface Testeur {
@@ -72,7 +72,7 @@ Java reconnaît que `valeur -> valeur > 0` a la bonne forme (un paramètre entie
 
 Une lambda s'écrit : `(paramètres) -> corps`. Le corps peut être une expression ou un bloc.
 
-```java
+```java compile
 import java.util.function.BinaryOperator;
 import java.util.function.IntUnaryOperator;
 import java.util.function.Supplier;
@@ -104,7 +104,7 @@ public class FormesLambda {
 
 ### Exemple
 
-```java
+```java compile
 import java.util.ArrayList;
 import java.util.List;
 
@@ -148,7 +148,7 @@ Le JDK (Java Development Kit) fournit dans le package `java.util.function` des i
 
 `Predicate<T>` représente un test booléen sur un objet de type `T`. Sa méthode abstraite est `boolean test(T t)`.
 
-```java
+```java compile
 import java.util.function.Predicate;
 
 public class PredicateDemo {
@@ -172,7 +172,7 @@ public class PredicateDemo {
 
 `Function<T,R>` transforme un objet de type `T` en un objet de type `R`. Sa méthode abstraite est `R apply(T t)`.
 
-```java
+```java compile
 import java.util.function.Function;
 
 public class FunctionDemo {
@@ -192,7 +192,7 @@ public class FunctionDemo {
 
 `Consumer<T>` effectue une action sur un objet de type `T` et ne renvoie rien. Sa méthode abstraite est `void accept(T t)`. C'est ce que `forEach` utilise en interne.
 
-```java
+```java compile
 import java.util.function.Consumer;
 
 public class ConsumerDemo {
@@ -210,7 +210,7 @@ public class ConsumerDemo {
 
 `Supplier<T>` produit une valeur de type `T` sans recevoir de paramètre. Sa méthode abstraite est `T get()`.
 
-```java
+```java compile
 import java.util.function.Supplier;
 
 public class SupplierDemo {
@@ -245,7 +245,7 @@ public class SupplierDemo {
 
 Quand une lambda ne fait qu'appeler une méthode existante, Java propose une écriture encore plus courte : la **référence de méthode** (en anglais *method reference*), avec la syntaxe `Classe::methode` ou `objet::methode`.
 
-```java
+```java compile
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -264,7 +264,7 @@ public class ReferenceMethodeDemo {
 
 ### Exemple
 
-```java
+```java compile
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
@@ -301,7 +301,7 @@ public class ReferenceMethodeExemple {
 
 Une lambda peut lire des variables du contexte qui l'entoure (variables locales de la méthode enclosante). Mais ces variables doivent être **effectively final** (effectivement finales) : leur valeur ne doit jamais changer après leur initialisation.
 
-```java
+```java compile
 import java.util.function.Predicate;
 
 public class CaptureDemo {
@@ -325,7 +325,7 @@ Une lambda peut être exécutée après que la méthode qui l'a créée soit ter
 
 ### Exemple
 
-```java
+```java compile
 import java.util.function.Function;
 
 public class CapturePrefixeDemo {
@@ -377,7 +377,7 @@ public class CapturePrefixeDemo {
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
@@ -470,4 +470,4 @@ public class ExerciceLambda {
 
 ## Prochain chapitre
 
-→ **[Chapitre 4-8 — Streams et Optional](4-8-streams-optional)**
+→ **[Chapitre 4-8 — Streams et Optional](4-8-streams-optional.md)**

@@ -155,7 +155,7 @@ Pour voir le contenu, Java fournit l'outil `Arrays.toString`. Il faut d'abord l'
 
 ### Exemple
 
-```java
+```java compile
 import java.util.Arrays;   // en haut du fichier
 
 public class AffichageTableau {
@@ -182,7 +182,7 @@ La classe `Arrays` ne sert pas qu'à afficher. Elle regroupe des méthodes utili
 
 ### Exemple
 
-```java
+```java compile
 import java.util.Arrays;
 
 public class OutilsArrays {
@@ -228,7 +228,7 @@ Indices :
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 import java.util.Arrays;
 
 public class SommeEffectifs {
@@ -263,4 +263,4 @@ public class SommeEffectifs {
 
 ## Prochain chapitre
 
-→ **[Chapitre 2.2 — Tableaux 2D](2-2-tableaux-2d)**
+→ **[Chapitre 2.2 — Tableaux 2D](2-2-tableaux-2d.md)**

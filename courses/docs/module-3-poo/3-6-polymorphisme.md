@@ -9,7 +9,7 @@ description: "Traiter uniformément des objets via leur type parent : type stati
 
 ## Pourquoi ce chapitre
 
-Au [chapitre 3.5](3-5-heritage), `Chien` et `Chat` héritaient d'`Animal` et redéfinissaient `crier()`. Mais à quoi bon, si l'on doit traiter chaque type séparément ? Le **polymorphisme** est ce qui donne sa vraie puissance à l'héritage : manipuler des objets de types différents **à travers un type commun**, et laisser chacun réagir à sa manière.
+Au [chapitre 3.5](3-5-heritage.md), `Chien` et `Chat` héritaient d'`Animal` et redéfinissaient `crier()`. Mais à quoi bon, si l'on doit traiter chaque type séparément ? Le **polymorphisme** est ce qui donne sa vraie puissance à l'héritage : manipuler des objets de types différents **à travers un type commun**, et laisser chacun réagir à sa manière.
 
 C'est ce qui permet d'écrire une seule boucle qui fait « crier » un troupeau hétérogène, sans savoir à l'avance qui est chien et qui est chat.
 
@@ -115,7 +115,7 @@ Si le test échoue, la variable `c` n'est pas définie et le bloc est ignoré : 
 
 **Objectif** : exploiter le polymorphisme sur un tableau hétérogène.
 
-En réutilisant `Animal`, `Chien` et `Chat` du [chapitre 3.5](3-5-heritage), remplissez un tableau `Animal[]` avec un `Chien` et un `Chat`, puis parcourez-le en appelant `crier()` sur chaque élément. Constatez que chacun crie à sa façon **sans** test de type.
+En réutilisant `Animal`, `Chien` et `Chat` du [chapitre 3.5](3-5-heritage.md), remplissez un tableau `Animal[]` avec un `Chien` et un `Chat`, puis parcourez-le en appelant `crier()` sur chaque élément. Constatez que chacun crie à sa façon **sans** test de type.
 
 Indices :
 - Le tableau est de type `Animal[]`, mais ses cases contiennent des objets enfants.
@@ -159,4 +159,4 @@ public class Demo {
 
 ## Prochain chapitre
 
-→ **[Chapitre 3.7 — Classes abstraites](3-7-classes-abstraites)**
+→ **[Chapitre 3.7 — Classes abstraites](3-7-classes-abstraites.md)**

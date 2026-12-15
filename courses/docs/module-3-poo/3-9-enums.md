@@ -25,7 +25,7 @@ Un `enum` déclare la liste exhaustive de ses valeurs possibles. Chacune est une
 
 ### Exemple
 
-```java
+```java compile
 public enum JourSemaine {
     LUNDI, MARDI, MERCREDI, JEUDI, VENDREDI, SAMEDI, DIMANCHE
 }
@@ -49,7 +49,7 @@ Un `enum` est plus qu'une liste : c'est un type à part entière, qui peut porte
 
 ### Exemple
 
-```java
+```java compile
 public enum JourSemaine {
     LUNDI, MARDI, MERCREDI, JEUDI, VENDREDI, SAMEDI, DIMANCHE;
 
@@ -77,7 +77,7 @@ Chaque constante peut porter des **données** associées, via un attribut et un 
 
 ### Exemple
 
-```java
+```java compile
 public enum Planete {
     MERCURE(3.30e23), TERRE(5.97e24), JUPITER(1.90e27);
 
@@ -149,7 +149,7 @@ Indices :
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 public enum JourSemaine {
     LUNDI, MARDI, MERCREDI, JEUDI, VENDREDI, SAMEDI, DIMANCHE;
 
@@ -184,4 +184,4 @@ public class Demo {
 
 ## Prochain chapitre
 
-→ **[Chapitre 3.10 — Records et sealed](3-10-records-et-sealed)**
+→ **[Chapitre 3.10 — Records et sealed](3-10-records-et-sealed.md)**

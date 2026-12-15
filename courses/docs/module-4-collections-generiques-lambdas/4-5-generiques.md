@@ -26,7 +26,7 @@ Avant les génériques (Java 1 et 2), on stockait tout dans des collections d'`O
 
 ### Exemple
 
-```java
+```java compile
 import java.util.ArrayList;
 import java.util.List;
 
@@ -46,7 +46,7 @@ public class AncienneApproche {
 
 Avec un type paramétré, l'erreur est **signalée à la compilation** — le compilateur refuse d'insérer un entier dans une `List<String>` :
 
-```java
+```java compile
 import java.util.ArrayList;
 import java.util.List;
 
@@ -74,7 +74,7 @@ La lettre `T` est une convention (Type) ; `E` est souvent utilisé pour un élé
 
 ### Exemple
 
-```java
+```java compile
 // Une boîte qui contient exactement un élément de type T.
 public class Boite<T> {
 
@@ -133,7 +133,7 @@ C'est utile pour des méthodes utilitaires statiques qui opèrent sur un type qu
 
 ### Exemple
 
-```java
+```java compile
 import java.util.List;
 
 public class Utilitaires {
@@ -181,7 +181,7 @@ La borne `<T extends Interface>` (ou `<T extends ClasseAbstraite>`) garantit que
 
 ### Exemple
 
-```java
+```java compile
 import java.util.List;
 
 public class Extremes {
@@ -239,7 +239,7 @@ Les wildcards (caractère joker `?`) apparaissent dans les **types déclarés**,
 
 ### Exemple
 
-```java
+```java compile
 import java.util.List;
 
 public class Calculs {
@@ -336,7 +336,7 @@ Elle renvoie le premier élément, ou `null` si la liste est vide.
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 // Boite.java
 public class Boite<T> {
 
@@ -361,7 +361,7 @@ public class Boite<T> {
 }
 ```
 
-```java
+```java compile
 // Utilitaires.java
 import java.util.List;
 
@@ -420,4 +420,4 @@ public class Demo {
 
 ## Prochain chapitre
 
-→ **[Chapitre 4.6 — Comparable et Comparator](4-6-comparable-comparator)**
+→ **[Chapitre 4.6 — Comparable et Comparator](4-6-comparable-comparator.md)**

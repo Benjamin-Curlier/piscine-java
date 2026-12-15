@@ -11,7 +11,7 @@ description: "Manipuler des matrices avec int[][], parcourir en boucles imbriqu�
 
 Un tableau à une dimension range des valeurs en ligne. Mais beaucoup de données s'organisent en **grille** : un damier, une image, un plan quadrillé, un tableur. Pour cela, Java propose le **tableau à deux dimensions**, ou **matrice**.
 
-Ce chapitre prolonge le [chapitre 2.1](2-1-tableaux-1d) : une matrice n'est rien d'autre qu'un tableau dont chaque case est elle-même un tableau. Vous apprendrez à la créer, à accéder à une case par sa ligne et sa colonne, et à la parcourir avec deux boucles imbriquées.
+Ce chapitre prolonge le [chapitre 2.1](2-1-tableaux-1d.md) : une matrice n'est rien d'autre qu'un tableau dont chaque case est elle-même un tableau. Vous apprendrez à la créer, à accéder à une case par sa ligne et sa colonne, et à la parcourir avec deux boucles imbriquées.
 
 ## Ce que vous saurez faire à la fin
 
@@ -143,7 +143,7 @@ Pour une matrice, Java fournit `Arrays.deepToString`, qui descend **en profondeu
 
 ### Exemple
 
-```java
+```java compile
 import java.util.Arrays;
 
 public class AffichageMatrice {
@@ -192,7 +192,7 @@ Indices :
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 public class SommeLigne {
     public static void main(String[] args) {
         int[][] grille = {
@@ -235,4 +235,4 @@ public class SommeLigne {
 
 ## Prochain chapitre
 
-→ **[Chapitre 2.3 — Chaînes de caractères](2-3-chaines-de-caracteres)**
+→ **[Chapitre 2.3 — Chaînes de caractères](2-3-chaines-de-caracteres.md)**

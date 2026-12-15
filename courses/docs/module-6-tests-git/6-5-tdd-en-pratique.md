@@ -69,7 +69,7 @@ class PgcdTest {
 
 ### Exemple
 
-```java
+```java compile
 // ÉTAPE GREEN — le code minimal qui fait passer PgcdTest.
 class Pgcd {
     static int de(int a, int b) {
@@ -146,7 +146,7 @@ class PgcdTest {
 
 **Le code (écrit pour faire passer les tests) :**
 
-```java
+```java compile
 class Pgcd {
     static int de(int a, int b) {
         return b == 0 ? a : de(b, a % b); // Euclide : le cas b == 0 gère aussi pgcd(7, 0)
@@ -176,4 +176,4 @@ Points à noter :
 
 ## Prochain chapitre
 
-→ **[Chapitre 6-6 — Git : les fondamentaux](6-6-git-fondamentaux)**
+→ **[Chapitre 6-6 — Git : les fondamentaux](6-6-git-fondamentaux.md)**

@@ -252,7 +252,7 @@ Cette remontée s'appelle la **propagation** de l'exception.
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 public class DivisionProtegee {
 
     // Méthode qui protège la division entière contre le zéro
@@ -307,4 +307,4 @@ public class DivisionProtegee {
 
 ## Prochain chapitre
 
-→ **[Chapitre 5-3 — try-with-resources](5-3-try-with-resources)**
+→ **[Chapitre 5-3 — try-with-resources](5-3-try-with-resources.md)**

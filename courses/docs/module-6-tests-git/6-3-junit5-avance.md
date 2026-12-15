@@ -164,7 +164,7 @@ Pas besoin de bibliothèque (comme Mockito) pour débuter : il suffit d'**implé
 
 On veut tester un `Bonjour` qui salue différemment selon l'heure. Il dépend d'une `Horloge` — qu'on ne veut surtout pas faire dépendre de l'heure réelle.
 
-```java
+```java compile
 // L'interface dont dépend le code testé
 interface Horloge {
     int heure(); // 0 à 23
@@ -242,7 +242,7 @@ On veut tester une méthode `versFahrenheit(int celsius)` d'une classe `Converti
 
 **Étape 2** — Écrivez un `@ParameterizedTest` avec `@CsvSource` couvrant au moins : 0 °C → 32 °F, 100 °C → 212 °F, −40 °C → −40 °F.
 
-```java
+```java compile
 // Code fourni (ne pas modifier)
 public class Convertisseur {
     public int versFahrenheit(int celsius) {
@@ -305,4 +305,4 @@ Points à noter :
 
 ## Prochain chapitre
 
-→ **[Chapitre 6-4 — AssertJ](6-4-assertj)**
+→ **[Chapitre 6-4 — AssertJ](6-4-assertj.md)**

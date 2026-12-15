@@ -147,7 +147,7 @@ Plus un bloc est long, plus il est difficile à suivre. Quand une suite d'instru
 
 Voici un extrait volontairement mal écrit. Il calcule une prime (20 % du salaire) et affiche un message si l'ancienneté dépasse 20 ans. **Réécrivez-le** : indentation correcte, noms parlants, constantes nommées pour `0.2` et `20`.
 
-```java
+```java compile
 public class P{
 public static void main(String[] a){
 double s=2000;int an=25;
@@ -165,7 +165,7 @@ Indices :
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 public class Prime {
 
     public static void main(String[] args) {
@@ -202,4 +202,4 @@ Même comportement, mais on comprend immédiatement ce que fait le code et où c
 
 ## Prochain chapitre
 
-→ **[Module 2 — Tableaux 1D](../module-2-tableaux-chaines-methodes/2-1-tableaux-1d)**
+→ **[Module 2 — Tableaux 1D](../module-2-tableaux-chaines-methodes/2-1-tableaux-1d.md)**

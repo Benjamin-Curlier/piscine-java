@@ -174,10 +174,11 @@ Points à noter :
 - [Pro Git — Contribuer à un projet](https://git-scm.com/book/fr/v2/GitHub-Contribuer-%C3%A0-un-projet) (version française) — le workflow fork / branche / Pull Request en détail.
 - [About pull requests](https://docs.github.com/fr/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests) (documentation GitHub) — le fonctionnement des PR, côté forge.
 
-## Félicitations — vous avez terminé la Piscine
+## Mettre ces acquis en pratique
 
-Vous savez désormais écrire du code orienté objet, gérer les erreurs et les fichiers, **tester** votre travail et **collaborer avec Git**. La moulinette qui vous accompagnait n'a plus de secret : c'est un harnais de tests et une séquence Git, exactement ce que vous maîtrisez maintenant.
+Choisissez une modification de votre gestionnaire de tâches. Créez une branche locale,
+écrivez un test qui décrit le résultat attendu, puis faites relire la modification au
+formateur. En binôme, vous pouvez aussi réaliser le projet de mini-moulinette.
 
-La suite n'est plus un chapitre, mais la mise en pratique : les **projets en binôme**. Le **projet final** réunit tout ce parcours — conception orientée objet, persistance fichier, tests automatisés et Git collaboratif — pour construire une **mini-moulinette pédagogique**. Vous serez de l'autre côté de l'outil : c'est vous qui le construirez.
-
-→ **[Revenir à l'accueil de la Piscine](../intro)**
+Pour poursuivre vers une API, ouvrez [le projet de tâches en individuel](../cap-spring/projet.md).
+Vous réutiliserez ses règles en passant du fichier à la base de données puis au navigateur.

@@ -31,7 +31,7 @@ On crée un stream depuis une `List` (ou n'importe quelle `Collection`) avec la 
 
 ### Exemple
 
-```java
+```java compile
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -68,7 +68,7 @@ Les opérations intermédiaires transforment ou filtrent le flux. Elles renvoien
 
 ### Exemple
 
-```java
+```java compile
 import java.util.List;
 
 public class PipelineDemo {
@@ -102,7 +102,7 @@ Une opération terminale **déclenche** le pipeline et produit un résultat. Apr
 
 ### Exemple
 
-```java
+```java compile
 import java.util.List;
 
 public class TerminalesDemo {
@@ -149,7 +149,7 @@ public class TerminalesDemo {
 
 ### 4.1 `toList` et `joining`
 
-```java
+```java compile
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -180,7 +180,7 @@ public class CollecteursDemo {
 
 `groupingBy` regroupe les éléments dans une `Map` selon une **clé** calculée à la volée. `partitioningBy` est un cas particulier qui sépare en exactement **deux** groupes (`true` / `false`).
 
-```java
+```java compile
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -220,7 +220,7 @@ public class GroupesDemo {
 
 ### 5.1 Créer et interroger un Optional
 
-```java
+```java compile
 import java.util.Optional;
 
 public class OptionalDemo {
@@ -252,7 +252,7 @@ public class OptionalDemo {
 
 Plusieurs opérations terminales de stream renvoient un `Optional` parce que la collection source peut être vide.
 
-```java
+```java compile
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -301,7 +301,7 @@ Les streams et les boucles `for` produisent souvent le même résultat. Quand pr
 
 > ⚠️ Vous croiserez `parallelStream()`, qui répartit le travail sur plusieurs cœurs. **N'y touchez pas pour l'instant** : c'est un outil avancé, piégeux (ordre, état partagé, opérations qui doivent être associatives) et qui ralentit souvent plus qu'il n'accélère sur des collections normales. Un `stream()` séquentiel est le bon choix par défaut.
 
-```java
+```java compile
 import java.util.ArrayList;
 import java.util.List;
 
@@ -371,7 +371,7 @@ Indications :
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 import java.util.List;
 import java.util.Optional;
 
@@ -421,4 +421,4 @@ public class ExerciceMots {
 
 ## Prochain chapitre
 
-→ **[Module 5 · Chapitre 5-1 — Hiérarchie des exceptions](../module-5-exceptions-io/5-1-hierarchie-exceptions)**
+→ **[Module 5 · Chapitre 5-1 — Hiérarchie des exceptions](../module-5-exceptions-io/5-1-hierarchie-exceptions.md)**

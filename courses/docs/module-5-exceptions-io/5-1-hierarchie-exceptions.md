@@ -220,7 +220,7 @@ Vous allez observer trois exceptions levées par le JDK et, pour chacune, répon
 
 **Étape 1** — Provoquez une `NumberFormatException` :
 
-```java
+```java compile
 public class CartographieExceptions {
     public static void main(String[] args) {
         // Provoquer une NumberFormatException
@@ -323,4 +323,4 @@ Message précis : `Index 10 out of bounds for length 3` — la JVM indique l'ind
 
 ## Prochain chapitre
 
-→ **[Chapitre 5-2 — try, catch, finally](5-2-try-catch-finally)**
+→ **[Chapitre 5-2 — try, catch, finally](5-2-try-catch-finally.md)**

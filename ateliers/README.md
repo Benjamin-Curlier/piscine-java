@@ -1,6 +1,6 @@
 # Un gestionnaire de tâches en neuf étapes
 
-Ouvrez l’onglet **Parcours** dans Piscine Java. Commencez par `MesTaches.java`,
+Ouvrez **Mon parcours** dans Piscine Java. Commencez par `MesTaches.java`,
 même si vous n’avez encore jamais écrit de programme. La commande `atelier 1`
 exécute le fichier tel qu’il est enregistré dans votre espace de travail.
 
@@ -13,7 +13,7 @@ correction permet de comparer votre démarche. Le formateur vérifie les démons
 |---|---|---|
 | [1. Affichage](01-demarrage/sujet.md) | Où changer la tâche du jour ? | `MesTaches.java` |
 | [2. Conditions et boucles](02-durees/sujet.md) | Quand arrêter de redemander une durée ? | `Durees.java` |
-| [3. Premier test](03-titres/sujet.md) | Pourquoi trois espaces passent-ils ? | `TitresTest.java` |
+| [3. Premier test](03-titres/sujet.md) | Pourquoi trois espaces passent-ils ? | `Titres.java` |
 | [4. Objet](04-tache/sujet.md) | Comment terminer une tâche en gardant son numéro ? | `Tache.java` |
 | [5. Service](05-service/sujet.md) | Comment retrouver la bonne tâche parmi deux titres identiques ? | `ServiceTaches.java` |
 | [6. Fichier](06-fichier/sujet.md) | Que garder si une ligne est illisible ? | `FichierTaches.java` |
@@ -60,6 +60,8 @@ les tests séparément. Arrêtez le serveur en console avec `Ctrl+C`.
 
 ## Pour les contributeurs
 
+- `ateliers/parcours.json` décrit les étapes. Mettez à jour le catalogue avec
+  `python scripts/sync-parcours.py` (PyYAML requis) et vérifiez-le avec `--check`.
 - `src/main` et `src/test` contiennent le départ et les tests. `solution/` contient uniquement
   les fichiers à remplacer sous `src/main/java` dans une **copie**.
 - `python scripts/test-ateliers.py` vérifie les départs et les corrigés, reconstruit les deux

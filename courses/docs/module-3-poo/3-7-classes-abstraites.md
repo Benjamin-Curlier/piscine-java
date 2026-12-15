@@ -23,7 +23,7 @@ La **classe abstraite** répond exactement à ce besoin : une classe qui sert de
 
 Une classe déclarée `abstract` ne peut pas être créée avec `new` : elle n'existe que pour être **héritée**. Elle représente un concept général dont seules les versions spécialisées sont concrètes.
 
-```java
+```java compile
 public abstract class Paiement {
     // ...
 }
@@ -42,7 +42,7 @@ Une **méthode abstraite** est déclarée sans corps : seule sa signature est do
 
 ### Exemple
 
-```java
+```java compile
 public abstract class Paiement {
     // Pas de corps : chaque moyen de paiement calcule son montant à sa façon.
     public abstract double montant();
@@ -62,7 +62,7 @@ Tout l'intérêt : une classe abstraite peut contenir à la fois des méthodes *
 
 ### Exemple
 
-```java
+```java compile
 public abstract class Paiement {
     protected String libelle;
 
@@ -127,7 +127,7 @@ Indices :
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 public abstract class Paiement {
     protected String libelle;
 
@@ -195,4 +195,4 @@ public class Demo {
 
 ## Prochain chapitre
 
-→ **[Chapitre 3.8 — Interfaces](3-8-interfaces)**
+→ **[Chapitre 3.8 — Interfaces](3-8-interfaces.md)**

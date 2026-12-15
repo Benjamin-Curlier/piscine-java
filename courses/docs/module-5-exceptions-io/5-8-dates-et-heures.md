@@ -95,7 +95,7 @@ C'est le piège le plus fréquent : si vous ignorez la valeur de retour, votre d
 
 ### Exemple
 
-```java
+```java compile
 import java.time.LocalDate;
 
 public class CalculerDates {
@@ -136,7 +136,7 @@ Pour un simple nombre de jours (ou de mois, d'heures…) entre deux dates, `Chro
 
 ### Exemple
 
-```java
+```java compile
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.Period;
@@ -264,7 +264,7 @@ C'est une rupture nette avec l'ancien `java.text.SimpleDateFormat`, qui était *
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -334,4 +334,4 @@ Départ   : 01/01/2026
 
 ## Prochain chapitre
 
-→ **[Module 6 · Chapitre 6-1 — Pourquoi tester](../module-6-tests-git/6-1-pourquoi-tester)**
+→ **[Module 6 · Chapitre 6-1 — Pourquoi tester](../module-6-tests-git/6-1-pourquoi-tester.md)**

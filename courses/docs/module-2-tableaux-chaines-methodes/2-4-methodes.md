@@ -11,7 +11,7 @@ description: "Écrire ses propres méthodes : signature, paramètres, type de re
 
 Vous avez déjà **appelé** des méthodes : `System.out.println(...)`, `Arrays.toString(...)`, `message.toUpperCase()`. Quelqu'un les a écrites pour vous. Il est temps d'écrire les **vôtres**.
 
-Une **méthode** est un bloc de code nommé, que l'on peut appeler à volonté. Elle évite de répéter les mêmes instructions, donne un nom clair à une opération, et découpe un programme en morceaux compréhensibles. C'est l'aboutissement du conseil « gardez des blocs courts » vu au [chapitre 1.7](../module-1-fondamentaux/1-7-bonnes-pratiques-lisibilite). Ce chapitre vous apprend à les écrire.
+Une **méthode** est un bloc de code nommé, que l'on peut appeler à volonté. Elle évite de répéter les mêmes instructions, donne un nom clair à une opération, et découpe un programme en morceaux compréhensibles. C'est l'aboutissement du conseil « gardez des blocs courts » vu au [chapitre 1.7](../module-1-fondamentaux/1-7-bonnes-pratiques-lisibilite.md). Ce chapitre vous apprend à les écrire.
 
 ## Ce que vous saurez faire à la fin
 
@@ -88,7 +88,7 @@ Pour appeler une méthode, on écrit son nom suivi des **arguments** entre paren
 
 ### Exemple
 
-```java
+```java compile
 public class Demo {
 
     static int somme(int a, int b) {
@@ -114,7 +114,7 @@ Les valeurs `3` et `4` sont les **arguments** ; à l'intérieur de `somme`, elle
 
 En Java, les arguments sont passés **par valeur** : la méthode reçoit une **copie**. Modifier un paramètre de type primitif (`int`, `double`, `boolean`…) à l'intérieur de la méthode **ne change pas** la variable d'origine.
 
-```java
+```java compile
 static void tenterDeModifier(int x) {
     x = 999;   // modifie seulement la copie locale
 }
@@ -172,7 +172,7 @@ Parfois, on ignore combien de valeurs seront fournies à l'appel : la somme de d
 
 ### Exemple
 
-```java
+```java compile
 public class Varargs {
 
     // int... valeurs : zéro, un ou plusieurs entiers à l'appel.
@@ -233,7 +233,7 @@ Indices :
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 public class Maximum {
 
     static int max(int a, int b) {
@@ -269,4 +269,4 @@ public class Maximum {
 
 ## Prochain chapitre
 
-→ **[Chapitre 2.5 — Récursivité](2-5-recursivite)**
+→ **[Chapitre 2.5 — Récursivité](2-5-recursivite.md)**

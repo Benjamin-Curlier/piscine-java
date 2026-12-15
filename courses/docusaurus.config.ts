@@ -6,15 +6,16 @@ import type * as Preset from '@docusaurus/preset-classic';
 
 const config: Config = {
   title: 'Piscine Java',
-  tagline: 'Apprendre Java en autonomie, du premier programme aux tests',
-  favicon: 'img/favicon.ico',
+  tagline: 'De votre première ligne de Java à une API Spring Boot',
+  favicon: 'img/logo.svg',
 
   future: {
     v4: true,
   },
 
-  // URL de production à ajuster lors du déploiement
-  url: 'https://piscine-java.example.com',
+  // Les liens internes sont relatifs à la racine du serveur local.
+  url: process.env.COURSES_URL || 'http://127.0.0.1:8800',
+  trailingSlash: true,
   baseUrl: '/',
 
   // Configuration GitHub Pages — utile pour la phase de dev/preview
@@ -25,7 +26,7 @@ const config: Config = {
 
   markdown: {
     hooks: {
-      onBrokenMarkdownLinks: 'warn',
+      onBrokenMarkdownLinks: 'throw',
     },
   },
 
@@ -40,12 +41,8 @@ const config: Config = {
       {
         docs: {
           sidebarPath: './sidebars.ts',
-          editUrl:
-            'https://github.com/Benjamin-Curlier/piscine-java/tree/main/courses/',
-          showLastUpdateAuthor: true,
-          showLastUpdateTime: true,
         },
-        // Blog désactivé pour le moment — réactiver pour des annonces de promo si besoin
+        sitemap: false,
         blog: false,
         theme: {
           customCss: './src/css/custom.css',
@@ -55,7 +52,6 @@ const config: Config = {
   ],
 
   themeConfig: {
-    image: 'img/docusaurus-social-card.jpg',
     colorMode: {
       respectPrefersColorScheme: true,
     },
@@ -73,57 +69,37 @@ const config: Config = {
           label: 'Cours',
         },
         {
-          href: 'https://github.com/Benjamin-Curlier/piscine-java',
-          label: 'GitHub',
+          to: '/docs/parcours/',
+          label: 'Les neuf étapes',
+          position: 'left',
+        },
+        {
+          to: '/docs/lancer-la-piscine/',
+          label: 'Mode d’emploi',
           position: 'right',
         },
       ],
     },
     footer: {
       style: 'dark',
-      links: [
-        {
-          title: 'Cours',
-          items: [
-            {
-              label: 'Introduction',
-              to: '/docs/intro',
-            },
-          ],
-        },
-        {
-          title: 'Projet',
-          items: [
-            {
-              label: 'Référentiel pédagogique',
-              href: 'https://github.com/Benjamin-Curlier/piscine-java/blob/main/docs/referentiel.md',
-            },
-            {
-              label: 'Format d\'exercice',
-              href: 'https://github.com/Benjamin-Curlier/piscine-java/blob/main/docs/format-exercice.md',
-            },
-            {
-              label: 'Charte de rédaction',
-              href: 'https://github.com/Benjamin-Curlier/piscine-java/blob/main/docs/charte-redaction.md',
-            },
-          ],
-        },
-        {
-          title: 'Liens',
-          items: [
-            {
-              label: 'GitHub',
-              href: 'https://github.com/Benjamin-Curlier/piscine-java',
-            },
-          ],
-        },
-      ],
-      copyright: `Piscine Java © ${new Date().getFullYear()} — Piscine Java. Projet à vocation pédagogique.`,
+      links: [{
+        title: 'Piscine Java',
+        items: [
+          {label: 'Premier essai', to: '/docs/demarrage-rapide/'},
+          {label: 'Les neuf étapes', to: '/docs/parcours/'},
+          {label: 'Retrouver mon travail', to: '/docs/lancer-la-piscine/'},
+        ],
+      }, {
+        title: 'Pour le formateur · en ligne',
+        items: [
+          {label: 'Dépôt GitHub', href: 'https://github.com/Benjamin-Curlier/piscine-java'},
+        ],
+      }],
     },
     prism: {
       theme: prismThemes.github,
       darkTheme: prismThemes.dracula,
-      additionalLanguages: ['java', 'bash', 'yaml', 'properties'],
+      additionalLanguages: ['java', 'bash', 'yaml', 'properties', 'sql', 'http'],
     },
   } satisfies Preset.ThemeConfig,
 };

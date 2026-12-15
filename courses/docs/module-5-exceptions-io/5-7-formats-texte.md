@@ -38,7 +38,7 @@ La première ligne est l'**en-tête** : elle nomme les colonnes. Les lignes suiv
 
 Pour écrire ce fichier depuis Java, vous assemblez chaque ligne avec `String.join` puis vous écrivez l'ensemble avec `Files.writeString` (chapitre 5-6) :
 
-```java
+```java compile
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -65,7 +65,7 @@ public class EcritureCsv {
 
 Pour **lire** le fichier et accéder à chaque champ, vous utilisez `String.split(",")` sur chaque ligne :
 
-```java
+```java compile
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -152,7 +152,7 @@ Java propose la classe `java.util.Properties` pour lire ce format directement, s
 
 ### Exemple
 
-```java
+```java compile
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.FileInputStream;
@@ -282,7 +282,7 @@ langue=fr
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -354,4 +354,4 @@ public class BibliothequeApp {
 
 ## Prochain chapitre
 
-→ **[Module 6 · Chapitre 6-1 — Pourquoi tester](../module-6-tests-git/6-1-pourquoi-tester)**
+→ **[Module 6 · Chapitre 6-1 — Pourquoi tester](../module-6-tests-git/6-1-pourquoi-tester.md)**

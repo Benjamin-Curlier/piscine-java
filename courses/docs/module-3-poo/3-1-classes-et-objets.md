@@ -41,7 +41,7 @@ Une classe regroupe deux choses :
 
 ### Exemple
 
-```java
+```java compile
 public class Livre {
     // Attributs : l'état d'un livre.
     String titre;
@@ -158,7 +158,7 @@ Indices :
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 public class Livre {
     String titre;
     int pages;
@@ -198,4 +198,4 @@ public class Livre {
 
 ## Prochain chapitre
 
-→ **[Chapitre 3.2 — Encapsulation](3-2-encapsulation)**
+→ **[Chapitre 3.2 — Encapsulation](3-2-encapsulation.md)**

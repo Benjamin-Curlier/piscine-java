@@ -11,7 +11,7 @@ description: "Prendre des décisions avec if / else if / else, le switch express
 
 Un programme utile ne fait pas toujours la même chose : il **prend des décisions**. Si l'utilisateur est majeur, on l'autorise ; sinon, on le refuse. Si la note dépasse un seuil, on affiche une mention ; sinon, une autre.
 
-Ce chapitre vous apprend à exprimer ces décisions en Java, avec `if` / `else`, le `switch` moderne, et un raccourci pratique, l'opérateur ternaire. Vous vous appuierez sur les opérateurs de comparaison et logiques vus au [chapitre 1.3](1-3-operateurs).
+Ce chapitre vous apprend à exprimer ces décisions en Java, avec `if` / `else`, le `switch` moderne, et un raccourci pratique, l'opérateur ternaire. Vous vous appuierez sur les opérateurs de comparaison et logiques vus au [chapitre 1.3](1-3-operateurs.md).
 
 ## Ce que vous saurez faire à la fin
 
@@ -36,7 +36,7 @@ if (age >= 18) {
 }
 ```
 
-La condition entre parenthèses doit produire un `boolean` (cf. [chapitre 1.3](1-3-operateurs)). **Mettez toujours les accolades `{ }`**, même pour une seule instruction : c'est plus sûr et plus lisible.
+La condition entre parenthèses doit produire un `boolean` (cf. [chapitre 1.3](1-3-operateurs.md)). **Mettez toujours les accolades `{ }`**, même pour une seule instruction : c'est plus sûr et plus lisible.
 
 ### À retenir
 
@@ -168,12 +168,12 @@ if (reponse.equals("oui")) {           // CORRECT : compare le contenu
 
 Indices :
 - Allez du seuil le plus haut au plus bas.
-- Pour le bonus, `note / 2` est une division entière (cf. [chapitre 1.2](1-2-variables-types-primitifs)).
+- Pour le bonus, `note / 2` est une division entière (cf. [chapitre 1.2](1-2-variables-types-primitifs.md)).
 
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 public class Mention {
     public static void main(String[] args) {
         int note = 13;
@@ -217,4 +217,4 @@ public class Mention {
 
 ## Prochain chapitre
 
-→ **[Chapitre 1.6 — Boucles](1-6-boucles)**
+→ **[Chapitre 1.6 — Boucles](1-6-boucles.md)**

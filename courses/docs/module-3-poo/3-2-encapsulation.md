@@ -9,7 +9,7 @@ description: "Protéger l'état d'un objet avec private, exposer getters/setters
 
 ## Pourquoi ce chapitre
 
-Au [chapitre 3.1](3-1-classes-et-objets), n'importe qui pouvait écrire `livre.pages = -50`. Un livre de −50 pages n'a aucun sens, mais rien ne l'empêchait. C'est le problème d'un objet « ouvert » : son état peut devenir incohérent.
+Au [chapitre 3.1](3-1-classes-et-objets.md), n'importe qui pouvait écrire `livre.pages = -50`. Un livre de −50 pages n'a aucun sens, mais rien ne l'empêchait. C'est le problème d'un objet « ouvert » : son état peut devenir incohérent.
 
 L'**encapsulation** consiste à fermer cette boîte : cacher les attributs et n'autoriser leur modification que par des opérations contrôlées. L'objet devient alors maître de son propre état.
 
@@ -23,7 +23,7 @@ L'**encapsulation** consiste à fermer cette boîte : cacher les attributs et n'
 
 Un attribut déclaré `private` n'est visible **que** dans sa propre classe. Le code extérieur ne peut plus le lire ni le modifier directement. On « ferme la boîte » qu'on avait laissée ouverte au chapitre précédent.
 
-```java
+```java compile
 public class CompteBancaire {
     private double solde;   // inaccessible directement de l'extérieur
 }
@@ -42,7 +42,7 @@ Une classe bien conçue **cache ses données** (`private`) et **expose des opér
 
 ### Exemple
 
-```java
+```java compile
 public class CompteBancaire {
     private double solde;             // donnée cachée
 
@@ -65,7 +65,7 @@ Pour lire ou modifier un attribut de façon contrôlée, on écrit des méthodes
 
 ### Exemple
 
-```java
+```java compile
 public class Personne {
     private String nom;
 
@@ -92,7 +92,7 @@ L'intérêt d'un setter n'est pas de recopier bêtement une valeur : c'est de la
 
 ### Exemple
 
-```java
+```java compile
 public class CompteBancaire {
     private double solde;
 
@@ -124,7 +124,7 @@ Ici l'invariant « solde ≥ 0 » est protégé : un retrait trop grand est simp
 - **Tout laisser `public`** : si les attributs sont `public`, l'encapsulation est cassée — n'importe qui peut mettre l'objet dans un état incohérent. Symptôme : un objet « impossible » (solde négatif, âge négatif). Correction : passer les attributs en `private` et exposer des opérations.
 - **Setter sans validation** : un setter qui se contente d'`attribut = valeur` n'apporte rien de plus qu'un attribut `public`. Mettez-y la vérification de l'invariant.
 - **Getter qui expose une référence interne modifiable** : renvoyer directement un tableau interne permet à l'extérieur de le modifier dans le dos de l'objet. À signaler ; on y reviendra avec les collections.
-- **Confondre `private` et la portée locale** : `private` concerne la visibilité d'un **attribut** entre classes ; la portée locale (vue au [chapitre 2.4](../module-2-tableaux-chaines-methodes/2-4-methodes)) concerne une variable dans une méthode. Ce ne sont pas les mêmes notions.
+- **Confondre `private` et la portée locale** : `private` concerne la visibilité d'un **attribut** entre classes ; la portée locale (vue au [chapitre 2.4](../module-2-tableaux-chaines-methodes/2-4-methodes.md)) concerne une variable dans une méthode. Ce ne sont pas les mêmes notions.
 
 ## Exercice guidé
 
@@ -139,7 +139,7 @@ Indices :
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 public class Temperature {
     private double celsius;
 
@@ -181,4 +181,4 @@ public class Temperature {
 
 ## Prochain chapitre
 
-→ **[Chapitre 3.3 — Constructeurs](3-3-constructeurs)**
+→ **[Chapitre 3.3 — Constructeurs](3-3-constructeurs.md)**

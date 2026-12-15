@@ -11,7 +11,7 @@ description: "Comprendre une méthode qui s'appelle elle-même : cas de base, ca
 
 Vous savez maintenant écrire des méthodes et les appeler. Voici une idée qui surprend au premier abord : une méthode peut **s'appeler elle-même**. C'est la **récursivité**.
 
-Bien utilisée, elle exprime certains problèmes plus clairement qu'une boucle — surtout ceux qui se définissent « en fonction d'eux-mêmes ». Ce chapitre s'appuie directement sur les méthodes du [chapitre 2.4](2-4-methodes). Vous y verrez les deux ingrédients indispensables d'une récursion correcte, comment elle se déroule en mémoire, et quand la préférer à une boucle.
+Bien utilisée, elle exprime certains problèmes plus clairement qu'une boucle — surtout ceux qui se définissent « en fonction d'eux-mêmes ». Ce chapitre s'appuie directement sur les méthodes du [chapitre 2.4](2-4-methodes.md). Vous y verrez les deux ingrédients indispensables d'une récursion correcte, comment elle se déroule en mémoire, et quand la préférer à une boucle.
 
 ## Ce que vous saurez faire à la fin
 
@@ -116,7 +116,7 @@ Indices :
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 public class SommeRecursive {
 
     static int somme(int n) {
@@ -148,4 +148,4 @@ public class SommeRecursive {
 
 ## Prochain chapitre
 
-→ **[Module 3 — Classes et objets](../module-3-poo/3-1-classes-et-objets)**
+→ **[Module 3 — Classes et objets](../module-3-poo/3-1-classes-et-objets.md)**
