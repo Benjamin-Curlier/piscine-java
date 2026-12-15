@@ -87,11 +87,15 @@ jobs:
           node scripts/guide-formateur.cjs "$env:RUNNER_TEMP/Guide-formateur.html"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node scripts/test-guide.cjs "$env:RUNNER_TEMP/Guide-formateur.html"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node scripts/demo-luciole.cjs "$env:RUNNER_TEMP/Cap-Luciole.html"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node scripts/test-plateau.cjs "$env:RUNNER_TEMP/Cap-Luciole.html" essai
       - name: Tester le premier rendu, l’éditeur, JUnit, MinGit et Spring Boot
         run: |
           $env:NODE_PATH = "$env:RUNNER_TEMP/pj-ui/node_modules"
           $env:PISCINE_BROWSER = "msedge"
-          python -X utf8 scripts/test-image.py 'moulinette/gui/build/jpackage/out/Piscine Java' --require-labs --require-courses --interface --catalogue
+          python -X utf8 scripts/test-image.py 'moulinette/gui/build/jpackage/out/Piscine Java' --require-labs --require-courses --interface --catalogue --aventure
 
   lint-exercices:
     name: Lint exercices

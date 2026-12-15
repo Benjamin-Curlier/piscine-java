@@ -44,6 +44,10 @@ def main():
         test = [sys.executable, str(ROOT / 'scripts/test-ateliers.py')]
         subprocess.run(test, env=env, check=True, cwd=ROOT)
         subprocess.run(test + ['--offline', '--solutions-only'], env=env, check=True, cwd=ROOT)
+        # Le jeu et les escales réutilisent les dépendances des ateliers, même sur un poste vierge.
+        for name in ('test-luciole.py', 'test-escales.py'):
+            subprocess.run([sys.executable, '-B', str(ROOT / 'scripts' / name), '--offline', '--solutions-only'],
+                           env=env, check=True, cwd=ROOT)
         with ZipFile(OUT / 'outils.zip', 'w', compression=ZIP_DEFLATED, compresslevel=2) as bundle:
             for folder, target in [(home, 'maven'), (repository, 'repository')]:
                 for item in sorted(folder.rglob('*')):

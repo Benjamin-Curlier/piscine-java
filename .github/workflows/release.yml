@@ -59,18 +59,21 @@ jobs:
         run: |
           ./gradlew :gui:jpackageApp -PjpackageType=app-image
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          python -X utf8 ../scripts/test-image.py 'gui/build/jpackage/out/Piscine Java' --require-courses --require-labs
+          python -X utf8 ../scripts/test-image.py 'gui/build/jpackage/out/Piscine Java' --require-courses --require-labs --aventure
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -X utf8 ../scripts/emballer-windows.py 'gui/build/jpackage/out/Piscine Java' `
             'gui/build/jpackage/out/piscine-java-windows-portable.zip'
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node ../scripts/guide-formateur.cjs 'gui/build/jpackage/out/Guide-formateur.html'
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node ../scripts/demo-luciole.cjs 'gui/build/jpackage/out/Cap-Luciole.html'
 
       - uses: actions/upload-artifact@v4
         with:
           name: piscine-java-windows
           path: |
             moulinette/gui/build/jpackage/out/Guide-formateur.html
+            moulinette/gui/build/jpackage/out/Cap-Luciole.html
             moulinette/gui/build/jpackage/out/*.exe
             moulinette/gui/build/jpackage/out/*.zip
             moulinette/gui/build/jpackage/out/*.zip.sha256
@@ -114,7 +117,7 @@ jobs:
         working-directory: moulinette
         run: |
           ./gradlew :gui:jpackageApp -PjpackageType=app-image
-          python3 ../scripts/test-image.py 'gui/build/jpackage/out/Piscine Java' --require-courses --require-labs
+          python3 ../scripts/test-image.py 'gui/build/jpackage/out/Piscine Java' --require-courses --require-labs --aventure
           tar -czf gui/build/jpackage/out/piscine-java-linux-portable.tar.gz \
               -C gui/build/jpackage/out "Piscine Java"
 
@@ -148,6 +151,9 @@ jobs:
 
             Le parcours propose neuf ateliers autour d’un gestionnaire de tâches.
             La sélection guidée comprend 40 exercices parmi les 66 du catalogue.
+            Avec Cap Luciole, programmez un bateau en neuf missions, résolvez des enquêtes
+            et retrouvez une partie après le redémarrage de votre serveur Spring Boot.
+            Ouvrez Cap-Luciole.html pour jouer ou Guide-formateur.html pour lire un bilan local.
 
             Le paquet embarque le runtime Java 25 avec compilateur, les outils Maven et le site de cours.
             Git est inclus sous Windows. Sous Linux, installez Git avant le lancement.

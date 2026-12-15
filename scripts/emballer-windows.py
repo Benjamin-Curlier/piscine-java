@@ -11,6 +11,10 @@ REQUIRED = (
     "runtime/bin/java.exe", "runtime/bin/javac.exe", "app/piscine/site/docs/parcours/index.html",
     "app/piscine/site/docs/cap-spring/jpa/index.html", "app/piscine/outils.zip",
     "app/piscine/ateliers/06-fichier/projet/scenario.txt", "app/piscine/ateliers/09-jpa/pom.xml",
+    "app/piscine/ateliers/indices.json", "app/piscine/ateliers/revisions.json",
+    "app/piscine/ateliers/luciole/pom.xml", "app/piscine/ateliers/luciole/src/main/resources/static/mer.js",
+    "app/piscine/ateliers/luciole/src/main/java/fr/piscine/luciole/PremiersCaps.java",
+    "app/piscine/ateliers/luciole/src/main/java/fr/piscine/luciole/Regate.java",
 )
 
 
@@ -25,9 +29,22 @@ def sha256(file):
 def pack(image, output):
     if image == output or image in output.parents:
         raise SystemExit("Placez l’archive en dehors de l’image.")
-    for name in REQUIRED:
+    briefs = [f"app/piscine/ateliers/{directory}/{file}"
+              for n in range(1, 10)
+              for directory in (f"luciole/missions/{n}", f"escales/enquete-{n}", f"escales/defi-{n}")
+              for file in ("sujet.md", "correction.md")]
+    for name in (*REQUIRED, *briefs):
         if not (image / name).is_file():
             raise SystemExit("Image incomplète. Fichier introuvable " + name)
+    with ZipFile(image / "app/moulinette-gui.jar") as gui:
+        for item in ("aventure.js", "aventure.css", "archipel.svg", "jeux.js", "revisions.js",
+                     "cap/index.html", "cap/mer.js", "cap/mer.css"):
+            if "web/" + item not in gui.namelist():
+                raise SystemExit("Interface incomplète. Ressource absente " + item)
+        for resource in ("index.html", "mer.js", "mer.css"):
+            original = image / "app/piscine/ateliers/luciole/src/main/resources/static" / resource
+            if gui.read("web/cap/" + resource) != original.read_bytes():
+                raise SystemExit("Versions différentes du plateau " + resource)
     checksum = output.with_suffix(output.suffix + ".sha256")
     if checksum.exists() or output.exists():
         raise SystemExit("Choisissez une nouvelle destination pour préserver le paquet existant.")
