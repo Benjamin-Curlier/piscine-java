@@ -21,6 +21,14 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
             Path repoRoot = root;
             Path bareRoot = root.resolve(".piscine/remote.git");
             Files.createDirectories(repoRoot);
+            try (var existing = Files.list(repoRoot)) {
+                if (existing.findAny().isPresent()) {
+                    throw new IllegalStateException("Le dossier " + repoRoot
+                        + " contient déjà des fichiers. Choisissez un dossier vide pour le nouvel espace.");
+                }
+            }
+            var cat = ExerciseCatalog.scan(req.piscineRepo().resolve("exercises"));
+            if (cat.sousGroupes().isEmpty()) throw new IllegalStateException("Catalogue d’exercices vide.");
             Files.createDirectories(bareRoot);
 
             // remote bare (chemin en slashes pour git, cohérent multi-plateforme)
@@ -32,7 +40,6 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
             check(git.run(repoRoot, List.of("config", "user.name", req.nom())), "config name");
             check(git.run(repoRoot, List.of("checkout", "-b", "main")), "checkout main");
 
-            ExerciseCatalog cat = ExerciseCatalog.scan(req.piscineRepo().resolve("exercises"));
             Path exosDest = repoRoot.resolve("exercises");
             Files.createDirectories(exosDest);
             for (SousGroupe sg : cat.sousGroupes()) {
@@ -69,6 +76,7 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
     public static void supplyPublicFiles(Path root, ExerciseCatalog catalog) {
         if (!Files.isDirectory(root.resolve(".piscine/remote.git"))) return;
         try {
+            ignoreGeneratedFiles(root);
             supplyWorkshops(root, catalog.contentRoot());
             for (SousGroupe group : catalog.sousGroupes()) {
                 for (ExerciseEntry entry : group.exercices()) {
@@ -79,6 +87,23 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
         } catch (IOException e) {
             throw new java.io.UncheckedIOException("Impossible de compléter les sujets et les tests publics", e);
         }
+    }
+
+    /** Les anciens espaces ne doivent pas envoyer les bases H2 et les sorties Maven dans les rendus. */
+    private static void ignoreGeneratedFiles(Path root) throws IOException {
+        Path info = root.resolve(".git/info");
+        if (!Files.isDirectory(root.resolve(".git"))) return;
+        var rules = List.of(".piscine/", "target/", "*.class", "donnees/", "*.mv.db", "*.trace.db");
+        var already = new java.util.HashSet<String>();
+        Path exclude = info.resolve("exclude");
+        for (Path file : List.of(root.resolve(".gitignore"), exclude)) {
+            if (Files.isRegularFile(file)) already.addAll(Files.readAllLines(file));
+        }
+        List<String> missing = rules.stream().filter(s -> !already.contains(s)).toList();
+        if (missing.isEmpty()) return;
+        Files.createDirectories(info);
+        Files.writeString(exclude, "\n# Fichiers générés par Piscine Java\n" + String.join("\n", missing) + "\n",
+            StandardOpenOption.CREATE, StandardOpenOption.APPEND);
     }
 
     /** Seuls les fichiers de départ et les tests publics entrent dans le dépôt de travail. */

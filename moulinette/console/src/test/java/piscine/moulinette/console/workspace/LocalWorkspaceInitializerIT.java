@@ -55,15 +55,33 @@ class LocalWorkspaceInitializerIT {
         Files.delete(test);
         Files.writeString(dir.resolve("sujet.md"), "notes");
         Files.writeString(dir.resolve("starter/src/main/java/Hello.java"), "travail");
+        Files.writeString(dest.resolve(".gitignore"), ".piscine/\n# notes du stagiaire\n");
         LocalWorkspaceInitializer.supplyPublicFiles(dest, cat);
+        Path exclude = dest.resolve(".git/info/exclude");
+        String once = Files.readString(exclude);
+        assertThat(once).contains("target/", "*.mv.db", "donnees/");
+        assertThat(Files.readString(dest.resolve(".gitignore"))).isEqualTo(".piscine/\n# notes du stagiaire\n");
         assertThat(test).hasContent("tests");
         Files.writeString(test, "test annoté");
         LocalWorkspaceInitializer.supplyPublicFiles(dest, cat);
+        assertThat(Files.readString(exclude)).isEqualTo(once);
         assertThat(test).hasContent("test annoté");
         assertThat(dir.resolve("sujet.md")).hasContent("notes");
         assertThat(dir.resolve("starter/src/main/java/Hello.java")).hasContent("travail");
         // remote origin = file:// vers le bare
         String config = Files.readString(ws.repoRoot().resolve(".git/config"));
         assertThat(config).contains(ws.bareRemote().toString().replace('\\', '/'));
+    }
+
+    @Test
+    void conserve_les_fichiers_si_destination_non_vide(@TempDir Path existing) throws IOException {
+        Path notes = Files.writeString(existing.resolve("README.md"), "travail personnel");
+        var req = new InitRequest("dev", existing, existing.resolve("piscine-java"), "module-1-fondamentaux");
+        org.assertj.core.api.Assertions.assertThatThrownBy(() ->
+            new LocalWorkspaceInitializer(new ProcessGitClient()).init(req))
+            .isInstanceOf(IllegalStateException.class).hasMessageContaining("dossier vide");
+        assertThat(notes).hasContent("travail personnel");
+        assertThat(existing.resolve(".git")).doesNotExist();
+        assertThat(existing.resolve(".piscine")).doesNotExist();
     }
 }

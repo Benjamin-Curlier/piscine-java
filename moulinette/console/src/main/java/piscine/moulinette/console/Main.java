@@ -46,7 +46,7 @@ public final class Main {
         var init = new LocalWorkspaceInitializer(new ProcessGitClient());
         Workspace ws = init.init(new InitRequest(nom, dest, piscine, "module-1-fondamentaux"));
         System.out.println("[console] Workspace prêt : " + ws.repoRoot());
-        System.out.println("[console] Lance le REPL avec :");
+        System.out.println("[console] Lancez la console avec la commande suivante.");
         System.out.println("  java -jar moulinette-console.jar repl --repo " + ws.repoRoot()
             + " --piscine-repo " + piscine.toAbsolutePath().normalize());
         return 0;

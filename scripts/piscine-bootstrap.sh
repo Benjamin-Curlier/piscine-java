@@ -19,8 +19,8 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-if [[ -z "$NOM" ]]; then
-    echo "Erreur : --nom est obligatoire." >&2
+if [[ ! "$NOM" =~ ^[a-zA-Z0-9][a-zA-Z0-9_-]*$ ]]; then
+    echo "Erreur : --nom doit être un identifiant simple." >&2
     exit 2
 fi
 
@@ -40,7 +40,7 @@ command -v "$JAVA_BIN" >/dev/null 2>&1 || { echo "java introuvable. Voir docs/se
 JAVA_MAJOR="$("$JAVA_BIN" -version 2>&1 | head -1 | sed -n 's/.*version "\([0-9]*\).*/\1/p')"
 if [[ -z "$JAVA_MAJOR" || "$JAVA_MAJOR" -lt 25 ]]; then
     echo "Java 25+ requis (détecté : ${JAVA_MAJOR:-inconnu}). Voir docs/setup-dev.md." >&2
-    echo "Astuce : exporte JAVA_HOME vers un JDK 25." >&2
+    echo "Astuce : exportez JAVA_HOME vers un JDK 25." >&2
     exit 1
 fi
 
@@ -48,14 +48,17 @@ JAR="$REPO_ROOT/moulinette/console/build/libs/moulinette-console.jar"
 
 if [[ -d "$DEST" && "$FORCE" -eq 0 ]]; then
     echo "Workspace déjà présent : $DEST"
-    echo "Relance avec --force pour réinitialiser, ou démarre le REPL :"
+    echo "Utilisez --force pour créer un autre espace, ou reprenez la console avec la commande suivante."
     echo "  \"$JAVA_BIN\" -jar \"$JAR\" repl --repo \"$DEST\" --piscine-repo \"$REPO_ROOT\""
     exit 0
 fi
 
 if [[ -d "$DEST" && "$FORCE" -eq 1 ]]; then
-    echo "[bootstrap] Suppression du workspace existant : $DEST"
-    rm -rf "$DEST"
+    PRECEDENT="$(cd "$DEST" && pwd)"
+    [[ "$PRECEDENT" != "/" ]] || { echo "Choisissez un sous-dossier." >&2; exit 1; }
+    DEST="$(mktemp -d "${PRECEDENT}-XXXXXXXX")"
+    echo "[bootstrap] Espace précédent conservé dans $PRECEDENT"
+    echo "[bootstrap] Nouvel espace dans $DEST"
 fi
 
 echo "[bootstrap] Build moulinette-console (via gradlew) ..."
@@ -67,5 +70,5 @@ echo "[bootstrap] Initialisation du workspace stagiaire ..."
 "$JAVA_BIN" -jar "$JAR" init --nom "$NOM" --dest "$DEST" --piscine-repo "$REPO_ROOT"
 
 echo ""
-echo "[bootstrap] ✓ Prêt. Lance le REPL :"
+echo "[bootstrap] ✓ Prêt. Lancez la console avec la commande suivante."
 echo "  \"$JAVA_BIN\" -jar \"$JAR\" repl --repo \"$DEST\" --piscine-repo \"$REPO_ROOT\""
