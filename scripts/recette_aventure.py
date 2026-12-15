@@ -16,6 +16,11 @@ def plateau(url, mode, reprise=False):
     subprocess.run(cmd, check=True, timeout=100)
 
 
+def navigateur(url, workspace, fin=False):
+    cmd = ['node', str(Path(__file__).with_name('test-aventure.cjs')), url, str(workspace)]
+    subprocess.run(cmd + (['--fin'] if fin else []), check=True, timeout=160)
+
+
 def exercise(api, kind, step):
     name = f'{kind}-{step}'
     card = 'lesson?id=' + name
@@ -65,6 +70,7 @@ def verify(api, address, workspace, interface):
     check(not list(root.rglob('correction.md')) and not list(root.rglob('solution')), 'Corrigés dans le dépôt stagiaire')
     check((root / 'luciole/src/main/resources/static/mer.js').is_file(), 'Plateau absent')
     if interface:
+        navigateur(address, workspace)
         plateau(address + 'cap/index.html?mode=essai', 'essai')
     verified = 0
     for step in range(1, 10):
@@ -79,4 +85,10 @@ def verify(api, address, workspace, interface):
         if step >= 8:
             server(api, step, interface)
     check(verified == 27, verified)
+    book = api('aventure')
+    check(len(book['hints']) == 103 and len(book['cards']) == 36, 'Carnet incomplet')
+    check(len(book['missions']) == 27 and all(m['attempts'] == 2 and m['passed'] and m['achieved']
+                                            for m in book['missions']), 'Historique incomplet')
+    if interface:
+        navigateur(address, workspace, fin=True)
     print(f'{verified} activités vérifiées, du départ au corrigé.', flush=True)

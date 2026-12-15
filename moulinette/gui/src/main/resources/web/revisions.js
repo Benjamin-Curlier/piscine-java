@@ -1,0 +1,131 @@
+/* Quatre cartes à la fois. Les cartes à revoir passent avant les nouvelles. */
+"use strict";
+const Recall = (() => {
+  const formatDay = iso => new Date(iso+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long"});
+  function mix(values) {
+    const a = [...values];
+    for (let i=a.length-1;i>0;i--) {
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]]=[a[j],a[i]];
+    }
+    return a;
+  }
+
+  function ordered(set) {
+    const {reviews} = Cap.book;
+    const due = mix(set.filter(Cap.isDue)).sort((a,b)=>reviews[a.id].due.localeCompare(reviews[b.id].due));
+    const unseen = mix(set.filter(c=>!reviews[c.id]));
+    const other = mix(set.filter(c=>reviews[c.id] && !Cap.isDue(c)));
+    return [...due,...unseen,...other].slice(0,4);
+  }
+
+  function hub() {
+    const {cards,reviews} = Cap.book;
+    const studied = Cap.studied();
+    const available = cards.filter(c=>studied.includes(c.step));
+    const due = Cap.due().length;
+    const next = Object.values(reviews).map(r=>r.due).filter(d=>d>Cap.book.today).sort()[0];
+    const remaining = available.filter(c=>!reviews[c.id]).length;
+    const total = Object.values(reviews).filter(r=>r.lastOk).length;
+    const summary = due ? `${due} carte${due>1?"s":""} à revoir aujourd’hui` :
+      remaining ? "Un rappel en quatre cartes" : "Vos rappels sont à jour";
+    $("page").innerHTML = `<h1>Révisions</h1>
+      <p class="intro">Prévoyez le résultat avant de répondre. Une explication et une fiche de code accompagnent chaque carte.</p>
+      <section class="review-banner panel pad">
+        <div><span class="eyebrow">${icon("review")} Rappel du jour</span><h2>${summary}</h2>
+          <p>Les cartes à reprendre passent en premier. La série se complète avec les étapes que vous avez déjà essayées.</p>
+          <a class="primary" href="#revisions/rappel">Commencer la série ${icon("next")}</a>
+        </div><div class="card-count"><strong>${total}<small> / ${cards.length}</small></strong><span>Cartes réussies</span>
+        <span>${next?"Prochaine échéance le "+formatDay(next):"4 cartes par étape"}</span></div>
+      </section>
+      <section class="panel pad review-info"><h2>Choisir une étape</h2>
+        <p>Une erreur remet la carte dans les révisions du jour. Une réussite espace les rappels de 1, 3, 7, 14 puis 30 jours. Rejouer plus tôt reste libre. Aucune réponse ne retire de points.</p>
+        <div class="review-list">${stages.map((s,i)=>{
+          const row = cards.filter(c=>c.step===i+1);
+          const again = row.filter(Cap.isDue).length;
+          const ok = row.filter(c=>reviews[c.id]?.lastOk).length;
+          return `<a href="#revisions/${i+1}" class="review-step">
+            <span class="tiny">Étape ${num(i+1)} · ${ok}/${row.length}</span>
+            <strong>${html(s.theme)}</strong>
+            <span class="textlink">${again ? again+" à revoir" : ok?"Rejouer":"Découvrir"} ${icon("right")}</span></a>`;
+        }).join("")}</div>
+      </section>`;
+  }
+
+  function series(key) {
+    let index = 0, correct = 0;
+    const previous = [];
+    const scope = key==="rappel" ? Cap.studied() : [Number(key)];
+    const queue = ordered(Cap.book.cards.filter(c=>scope.includes(c.step)));
+    const main = $("page");
+    function question() {
+      const card = queue[index];
+      if (!card) {
+        const mistakes = previous.filter(r=>!r.ok);
+        main.innerHTML = `<section class="panel pad quiz finished-set"><span class="eyebrow">${icon("check")} Série terminée</span>
+          <h1>${correct} sur ${queue.length} bonnes réponses</h1>
+          <p>${mistakes.length?"Rouvrez la fiche correspondant à une erreur et modifiez un exemple avant de réessayer.":
+            "Vous pouvez maintenant expliquer une réponse sans regarder le code."}</p>
+          <div class="recap">${previous.map(({q,ok,review})=>`<a href="#fiche/${q.lesson}">
+            <span class="tiny">${ok?"À revoir le "+formatDay(review.due):"À reprendre aujourd’hui"}</span>
+            <strong>${html(q.title)}</strong> ${icon("right")}</a>`).join("")}</div>
+          <div class="actions"><a href="#revisions" class="primary">Mes révisions</a>
+          ${Cap.link("#parcours","Continuer le parcours")}</div></section>`;
+        return;
+      }
+      const last = Cap.book.reviews[card.id];
+      main.innerHTML = `<div class="quiz">
+        <div class="heading"><span class="overline">Carte ${index+1} sur ${queue.length} · Étape ${card.step}</span>
+          ${Cap.link("#revisions","Quitter la série")}</div>
+        <progress value="${index}" max="${queue.length}" aria-label="Cartes terminées"></progress>
+        <section class="panel pad">
+          <span class="eyebrow">${icon("review")} ${html(card.title)} · ${!last?"Nouvelle carte":Cap.isDue(card)?"Rappel":"Entraînement"}</span>
+          <h1>${html(card.prompt)}</h1>
+          ${card.code?`<pre class="quiz-code">${html(card.code)}</pre>`:""}
+          <div class="choices">${mix(card.choices.map((choice,i)=>({choice,i}))).map(({choice,i},j)=>
+            `<button type="button" class="choice" data-choice="${i}"><span>${String.fromCharCode(65+j)}</span>${html(choice)}</button>`).join("")}</div>
+          <div id="quiz-explain" role="status"></div>
+        </section></div>`;
+      const group = main.querySelector(".choices");
+      const buttons = group.querySelectorAll("button");
+      for (const b of buttons) b.onclick = async () => {
+        for (const x of buttons) x.disabled = true;
+        try {
+          const result = await Cap.practice("review",card.id,Number(b.dataset.choice));
+          if (!group.isConnected) return;
+          const {ok,answer,why,review} = result;
+          if (ok) correct++;
+          previous.push({q:card,ok,review});
+          if (!ok) b.classList.add("mistake");
+          const right = group.querySelector('[data-choice="'+answer+'"]');
+          right.classList.add("right-choice");
+          right.insertAdjacentHTML("beforeend",icon("check"));
+          $("quiz-explain").innerHTML = `<div class="explanation ${ok?"good":"retry"}">
+            <strong>${ok?"Bien vu":"La bonne réponse est "+html(card.choices[answer])}</strong>
+            <p>${html(why)}</p><small>${ok?"Prochain rappel le "+formatDay(review.due):"À reprendre à la prochaine série."}</small>
+            </div><div class="actions"><button type="button" class="primary" id="next-card">${index+1===queue.length?"Voir le bilan":"Carte suivante"} ${icon("next")}</button>
+              ${Cap.link("#fiche/"+card.lesson,"Revoir la fiche")}</div>`;
+          main.querySelector("progress").value = index+1;
+          $("next-card").onclick=()=>{index++;question();window.scrollTo(0,0);};
+          $("next-card").focus({preventScroll:true});
+          $("quiz-explain").scrollIntoView({block:"nearest"});
+        } catch (error) {
+          for (const x of buttons) x.disabled = false;
+          notify(error.message);
+        }
+      };
+    }
+    question();
+  }
+
+  async function render(key) {
+    const currentRoute = route;
+    await Cap.refreshBook();
+    if (route!==currentRoute) return;
+    $("breadcrumb").innerHTML = `<a href="#revisions">Révisions</a>${key?icon("right")+" Série":""}`;
+    if (!Cap.book.cards.length) { $("page").innerHTML = Cap.unready(); return; }
+    if (key==="rappel" || /^[1-9]$/.test(key)) series(key);
+    else hub();
+  }
+  return {render,mix};
+})();

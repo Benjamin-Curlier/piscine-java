@@ -5,6 +5,14 @@ const $ = id => document.getElementById(id);
 const html = value => String(value ?? "").replace(/[&<>"']/g, c =>
   ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"}[c]));
 const icons = {
+  ship:"M2 16h20l-4 5H6Zm9-14v11H4Zm3 3v8h6Z",
+  search:"M16 10a6 6 0 1 1-12 0 6 6 0 1 1 12 0ZM15 15l6 6",
+  flag:"M5 22V3m0 1c6-4 8 4 15 0v10c-7 4-9-4-15 0",
+  medal:"M18 9a6 6 0 1 1-12 0 6 6 0 0 1 12 0ZM8 14l-2 8 6-4 6 4-2-8",
+  game:"M9 6h6q4 0 5 5l1 6c0 3-2 4-4 2l-3-3h-4l-3 3q-5 3-4-2l1-6Q5 6 9 6M7 11h4m-2-2v4m6-1h.1m2-2h.1",
+  review:"M3 11a9 9 0 1 1 2 7M3 4v7h6m3-4v5l3 2",
+  download:"M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5",
+  bulb:"M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9Zm0 4h6",
   route: "M5 8a3 3 0 1 1 0-6 3 3 0 1 1 0 6Zm14 14a3 3 0 1 1 0-6 3 3 0 1 1 0 6ZM8 5h8a3.5 3.5 0 0 1 0 7H8a3.5 3.5 0 0 0 0 7h8",
   grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
   list: "M4 5l1 1 2-2m4 1h9M4 12l1 1 2-2m4 1h9M4 19l1 1 2-2m4 1h9",
@@ -74,13 +82,13 @@ $("btn-shell").onclick = () => openFolder(undefined, "terminal");
 const done = id => exercises[id]?.status === "done";
 const finished = n => labs[n - 1]?.done && stages[n - 1].exos.every(done);
 const num = n => String(n).padStart(2, "0");
-const folderOf = id => id === "projet-2" ? 6 : id.startsWith("atelier-") ? Number(id.slice(8))
+const folderOf = id => Cap.matches(id) ? Cap.stage(id) : id === "projet-2" ? 6 : id.startsWith("atelier-") ? Number(id.slice(8))
   : stages.findIndex(stage => stage.exos.includes(id)) + 1;
 const navLink = (title, href) => `<a target="_blank" rel="noopener" href="${html(href)}">${html(title)} ${icon("external")}</a>`;
 
 async function refresh() {
   const [snapshot, progress, points] = await Promise.all([
-    request("/api/state"), request("/api/progress"), request("/api/profil")
+    request("/api/state"), request("/api/progress"), request("/api/profil"), Cap.refreshBook()
   ]);
   state = snapshot;
   modules = progress.modules;
@@ -175,6 +183,7 @@ function renderStage(n) {
       ${lab?.done ? `<span class="ok">${icon("check")} ${n===1 ? "Programme exécuté" : "Tests réussis"}</span>` : ""}
       ${target === next ? `<a class="textlink" href="#fiche/atelier-${n}">Revoir l’atelier</a>` : ""}</div>
     </div>${bannerArt(n)}</section>
+    ${Cap.home(n)}
     <div class="columns"><div class="stack">
     ${stage.exos.length ? `<section class="panel"><div class="panel-head"><h2>Exercices</h2>
       <span class="pill">${count} / ${stage.exos.length}</span></div>
@@ -233,6 +242,7 @@ async function results() {
     <p class="muted">Les validations d’exercices restent acquises. Les ateliers indiquent le dernier essai. La démonstration est à faire avec le formateur.</p>
     ${profile.badges.length ? `<div class="badges">${profile.badges.map(b =>
       `<span class="level" title="${html(b.description)}">${icon("star")} ${html(b.nom)}</span>`).join("")}</div>` : ""}
+    ${Cap.results()}
     <h2>Rapports des exercices</h2>
     ${reports.length ? `<div class="report-grid"><div class="report-list panel">${reports.map((name,i) => {
       const [group,year,month,day,hour] = name.slice(0,-3).split("-");
@@ -241,6 +251,7 @@ async function results() {
     }).join("")}</div><article id="report" class="panel pad doc"></article></div>`
     : `<section class="panel pad">Après la première vérification, retrouvez ici les résultats de chaque groupe.
       <p><a class="textlink" href="#fiche/1.1.1">Ouvrir Hello World ${icon("next")}</a></p></section>`}`;
+  Cap.resetResults();
   for (const button of document.querySelectorAll("[data-index]")) {
     button.onclick = async () => {
       document.querySelectorAll("[data-index]").forEach(b => b.classList.remove("active"));
@@ -381,6 +392,7 @@ async function showTab(tab) {
     const first = output.querySelector("details");
     if (first) first.open = true;
   }
+  if (tab === "hints") Cap.hintTab(local);
   if (tab === "solution") {
     if (!lesson.attempted) {
       output.innerHTML = "<h3>Faites un premier essai</h3><p>Modifiez votre code puis lancez la vérification. Revenez ici pour demander le corrigé.</p>";
@@ -426,7 +438,11 @@ async function action(command) {
       $("feedback").scrollIntoView({block:"nearest"});
       return;
     }
-    message(id === "projet-2" ? "Compilation et lecture du scénario…" : command.startsWith("atelier") ? "Exécution en cours… Le premier lancement de Maven peut prendre un moment." :
+    const extra = Cap.matches(id);
+    const hadFlag = extra && Cap.won(Cap.stage(id));
+    message(extra ? (Cap.stage(id) < 7 ? "Compilation et vérification de votre Java…" :
+      "Vérification en cours… Le démarrage de Maven et de Spring peut prendre un moment.") :
+      id === "projet-2" ? "Compilation et lecture du scénario…" : command.startsWith("atelier") ? "Exécution en cours… Le premier lancement de Maven peut prendre un moment." :
       "Vérification du groupe… Les exercices intacts seront laissés à faire.", "working");
     const result = await request("/api/terminal", {cmd:command});
     await refresh();
@@ -436,7 +452,12 @@ async function action(command) {
     const lab = id.startsWith("atelier-");
     const success = !result.exitCode && (lab || (latest.attempted && latest.lastResult === "Tests réussis.") || done(id));
     let feedback = result.output;
-    if (id === "projet-2") {
+    if (extra) {
+      message(feedback,result.exitCode?"error":"success");
+      if (hadFlag === false && Cap.won(Cap.stage(id))) notify("Fanion de l’escale "+Cap.stage(id)+" obtenu. Les trois activités sont réussies.");
+      if ($("mission-banner")) $("mission-banner").innerHTML = Cap.situation(id);
+      if ($("luciole-tools")) $("luciole-tools").outerHTML = Cap.projectActions(id);
+    } else if (id === "projet-2") {
       message(feedback, result.exitCode ? "error" : "neutral");
     } else if (!lab && !result.exitCode) {
       const line = result.output.split("\n").find(l => l.includes("Exo " + id + "  "));
@@ -449,7 +470,7 @@ async function action(command) {
     if ($("server-tools")) serverTools();
     if ($("next-move")) $("next-move").innerHTML = followLink(id);
     if (document.querySelector('[data-tab="solution"][aria-pressed="true"]')) await showTab("solution");
-    rail($("breadcrumb").querySelector("a")?.hash.startsWith("#parcours") ? "parcours" : "catalogue", folderOf(id));
+    rail(extra ? "escales" : folderOf(id) ? "parcours" : "catalogue", folderOf(id));
     if (window.innerWidth < 950 || $("feedback").getBoundingClientRect().top > window.innerHeight - 80) {
       $("feedback").scrollIntoView({block:"nearest"});
     }
@@ -459,10 +480,16 @@ async function action(command) {
 }
 
 function serverTools() {
-  const n = folderOf(editor.id);
+  const id = editor.id;
+  const n = folderOf(id);
+  const isGame = Cap.matches(id);
+  const path = "http://127.0.0.1:8080/" + (id === "luciole-8" ? "?mode=memoire" : "");
+  const open = state.activeLesson === id ? navLink(isGame?"Jouer sur mon serveur":"Ouvrir le client HTTP",path) :
+    `<small>Le serveur actif est celui de ${html(state.activeLesson || "l’autre atelier")}.</small>`;
   $("server-tools").innerHTML = state.serverRunning ?
-    `${navLink("Ouvrir le client HTTP","http://127.0.0.1:8080/")}<button class="outline" data-run="atelier arreter">${icon("stop")}Arrêter le serveur</button>` :
-    `<button class="outline" data-run="atelier ${n} demarrer">${icon("play")}Démarrer le serveur</button><small>Application locale · port 8080</small>`;
+    `${open}<button class="outline" data-run="atelier arreter">${icon("stop")}Arrêter le serveur</button>` :
+    `<button class="outline" data-run="${isGame?"luciole":"atelier"} ${n} demarrer">${icon("play")}Démarrer le serveur</button>
+    <small>Port 8080 · ${n===8?"données en mémoire":"données sur disque"}</small>`;
 }
 function trialPane(id, lesson) {
   if (!lesson.runnable) return "";
@@ -477,6 +504,7 @@ function trialPane(id, lesson) {
   </details>`;
 }
 function followLink(id) {
+  if (Cap.matches(id)) return Cap.returnLink(id);
   const n = folderOf(id);
   if (!n) return '<a class="textlink" href="#catalogue">Retour au catalogue</a>';
   if (id === "projet-2") return '<a class="textlink" href="#parcours/6">Retour à l’étape 6</a>';
@@ -492,14 +520,15 @@ async function showLesson(id) {
   if (route !== snapshot) return;
   const n = folderOf(id);
   const lab = id.startsWith("atelier-");
-  const back = n ? `<a href="#parcours/${n}">Étape ${n}</a>` : '<a href="#catalogue">Catalogue</a>';
-  const type = lab ? "Atelier " + n : exercises[id] ? "Exercice " + id : "Projet";
+  const extra = Cap.matches(id);
+  const back = extra ? `<a href="#escales/${n}">Cap Luciole</a>` : n ? `<a href="#parcours/${n}">Étape ${n}</a>` : '<a href="#catalogue">Catalogue</a>';
+  const type = extra ? Cap.label(id) : lab ? "Atelier " + n : exercises[id] ? "Exercice " + id : "Projet";
   const title = lab ? stages[n-1].nom : projectNames[id] || lesson.title;
   $("breadcrumb").innerHTML = back + icon("right") + `<strong>${html(type)}</strong>`;
   if (!lesson.files.length) {
     $("page").innerHTML = `<article class="panel pad doc" id="project"></article>`;
     $("project").append(markdown(lesson.subject));
-    if (lab || exercises[id] || id === "projet-2") {
+    if (extra || lab || exercises[id] || id === "projet-2") {
       const warning = document.createElement("p");
       warning.textContent = "Le fichier Java est introuvable. Vérifiez le dossier " + lesson.directory;
       $("project").prepend(warning);
@@ -509,15 +538,17 @@ async function showLesson(id) {
   const sources = lesson.files.map(f => f.content.replace(/\r\n?/g,"\n"));
   editor = {id,lesson,index:0,drafts:[...sources],originals:[...sources]};
   const solo = id === "projet-2";
-  const command = solo ? "atelier projet" : lab ? "atelier " + n : "submit " + exercises[id].group;
-  const runTitle = solo ? "Exécuter le scénario" : lab ? (n === 1 ? "Exécuter" : "Lancer les tests") : "Vérifier le groupe " + exercises[id].group;
+  const command = extra ? Cap.command(id) : solo ? "atelier projet" : lab ? "atelier " + n : "submit " + exercises[id].group;
+  const runTitle = extra ? "Lancer les tests" : solo ? "Exécuter le scénario" : lab ? (n === 1 ? "Exécuter" : "Lancer les tests") : "Vérifier le groupe " + exercises[id].group;
   $("page").innerHTML = `<div class="heading lesson-title"><h1>${html(title)}</h1>
     <div id="next-move">${followLink(id)}</div></div>
+    ${extra?`<div id="mission-banner">${Cap.situation(id)}</div>`:""}
     <div class="workbench">
       <section class="panel instructions">
         <div class="tabs">
           <button data-tab="subject">Sujet</button>
           ${lesson.tests.length ? '<button data-tab="tests">Tests publics</button>' : ""}
+          ${Cap.hints(id)?'<button data-tab="hints">Indices</button>':""}
           ${solo ? '<button data-tab="brief">Consignes</button>' : '<button data-tab="solution">Correction</button>'}
           ${(n || recommended[id]) && state.coursesUrl ? '<button data-tab="course">Cours</button>' : ""}
         </div>
@@ -544,10 +575,11 @@ async function showLesson(id) {
           <div class="feedback-head"><strong>Résultat</strong><code id="feedback-command">${command}</code></div>
           <pre id="feedback-text"></pre>
         </div>
+        ${Cap.projectActions(id)}
         ${lab && n >= 8 ? '<div id="server-tools" class="actions"></div>' : ""}
         <details class="file-note"><summary>Fichier et enregistrement</summary>
           <p>Les actions enregistrent le code dans votre dossier avant l’exécution.
-          ${solo ? "Le projet est relu avec le formateur." : lab ? "Les résultats d’ateliers sont séparés des exercices." : "La vérification crée un commit local des modifications du dossier et évalue le groupe."}</p>
+          ${solo ? "Le projet est relu avec le formateur." : extra ? "Les résultats de l’activité restent dans votre carnet local." : lab ? "Les résultats d’ateliers sont séparés des exercices." : "La vérification crée un commit local des modifications du dossier et évalue le groupe."}</p>
           <p id="filepath" class="path"></p></details>
       </section>
     </div>`;
@@ -604,6 +636,10 @@ async function navigate() {
     $("contenu").focus();
     return;
   }
+  if (hash === "escales") {
+    hash = "escales/"+Cap.stage(Cap.first());
+    history.replaceState(null,"","#" + hash);
+  }
   if (hash === "parcours") {
     hash = "parcours/" + current;
     history.replaceState(null,"","#" + hash);
@@ -611,9 +647,9 @@ async function navigate() {
   route = hash;
   editor = null;
   let [view,key] = route.split("/");
-  if (!["parcours","catalogue","rapports","terminal","fiche"].includes(view)) view = "parcours";
-  const n = view === "fiche" ? folderOf(key || "") : view === "parcours" ? (/^[1-9]$/.test(key) ? Number(key) : current) : 0;
-  rail(view === "fiche" ? (n ? "parcours" : "catalogue") : view,n);
+  if (!["parcours","catalogue","rapports","terminal","fiche","escales","revisions","jeux"].includes(view)) view = "parcours";
+  const n = view === "fiche" ? folderOf(key || "") : ["parcours","escales"].includes(view) ? (/^[1-9]$/.test(key) ? Number(key) : current) : 0;
+  rail(view === "fiche" ? (Cap.matches(key) ? "escales" : n ? "parcours" : "catalogue") : view,n);
   $("page").setAttribute("aria-busy","true");
   $("view-terminal").hidden = view !== "terminal";
   $("page").hidden = view === "terminal";
@@ -623,6 +659,9 @@ async function navigate() {
   window.scrollTo(0,0);
   try {
     if (view === "parcours") renderStage(n);
+    else if (view === "escales") Cap.deck(n);
+    else if (view === "revisions") await Recall.render(key);
+    else if (view === "jeux") Arcade.render(key);
     else if (view === "catalogue") catalogue();
     else if (view === "rapports") await results();
     else if (view === "fiche") await showLesson(key);

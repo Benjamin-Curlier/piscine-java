@@ -17,7 +17,7 @@ def check(condition, message):
         raise AssertionError(message)
 
 
-def test_image(image, home, require_courses, require_labs, interface, catalogue):
+def test_image(image, home, require_courses, require_labs, interface, catalogue, aventure):
     windows = os.name == 'nt'
     launcher = image / ('Piscine Java.exe' if windows else 'bin/Piscine Java')
     lib = image if windows else image / 'lib'
@@ -181,6 +181,9 @@ def test_image(image, home, require_courses, require_labs, interface, catalogue)
             check(not failures and not pending and total == 66,
                   f'{total} exercices, rapports en erreur {failures}, non validés {pending}')
             print(f'Catalogue vérifié. {total} exercices et {len(groups)} groupes validés.', flush=True)
+        if aventure:
+            from recette_aventure import verify
+            verify(api, f'http://127.0.0.1:{port}/', work.parent, interface)
         print('Image vérifiée.', flush=True)
     finally:
         # Le lanceur jpackage de Windows crée un deuxième processus pour la JVM.
@@ -202,7 +205,8 @@ if __name__ == '__main__':
     parser.add_argument('--require-labs', action='store_true')
     parser.add_argument('--catalogue', action='store_true', help='Soumettre les 66 solutions depuis le produit fini')
     parser.add_argument('--interface', action='store_true', help='Scénario navigateur avec playwright-core')
+    parser.add_argument('--aventure', action='store_true', help='Tester Cap Luciole, les enquêtes, les défis et le carnet')
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix='pj test ') as folder:
         test_image(args.image.resolve(), Path(folder).resolve(), args.require_courses, args.require_labs,
-                   args.interface, args.catalogue)
+                   args.interface, args.catalogue, args.aventure)

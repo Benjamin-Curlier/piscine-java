@@ -8,9 +8,13 @@
   <link rel="icon" href="/marque.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/vendor/xterm.min.css">
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/aventure.css">
   <script defer src="/vendor/xterm.min.js"></script>
   <script defer src="/vendor/marked.min.js"></script>
   <script defer src="/app.js"></script>
+  <script defer src="/aventure.js"></script>
+  <script defer src="/revisions.js"></script>
+  <script defer src="/jeux.js"></script>
   <script defer src="/dashboard.js"></script>
 </head>
 <body>
@@ -20,6 +24,9 @@
       <a href="#parcours" class="brand"><img src="/marque.svg" width="36" height="36" alt="">Piscine Java</a>
       <nav class="major" aria-label="Navigation">
         <a href="#parcours" data-page="parcours"><span data-icon="route"></span>Mon parcours</a>
+        <a href="#escales" data-page="escales"><span data-icon="ship"></span>Cap Luciole</a>
+        <a href="#jeux" data-page="jeux"><span data-icon="game"></span>Mini-jeux</a>
+        <a href="#revisions" data-page="revisions"><span data-icon="review"></span>Révisions <span hidden id="due-badge"></span></a>
         <a href="#catalogue" data-page="catalogue"><span data-icon="grid"></span>Catalogue</a>
         <a href="#rapports" data-page="rapports"><span data-icon="list"></span>Mes résultats</a>
         <a href="#terminal" data-page="terminal"><span data-icon="terminal"></span>Terminal</a>
