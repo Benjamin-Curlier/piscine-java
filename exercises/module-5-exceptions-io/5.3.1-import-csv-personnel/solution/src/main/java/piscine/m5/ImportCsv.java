@@ -33,7 +33,7 @@ public class ImportCsv {
      * <ul>
      *   <li>la 1re ligne (en-tête) est sautée ;</li>
      *   <li>les lignes blanches (isBlank) sont ignorées ;</li>
-     *   <li>chaque ligne de données est découpée par {@code split(",")} en
+     *   <li>chaque ligne de données est découpée par {@code split(",", -1)} en
      *       exactement 3 champs (sinon IllegalArgumentException) ;</li>
      *   <li>le niveau est converti via {@code Niveau.valueOf} (échec : niveau
      *       inconnu → IllegalArgumentException, cause chaînée) ;</li>
@@ -66,7 +66,7 @@ public class ImportCsv {
             }
 
             // CSV simple : on découpe sur la virgule. On attend exactement 3 champs.
-            String[] champs = ligne.split(",");
+            String[] champs = ligne.split(",", -1);
             if (champs.length != 3) {
                 throw new IllegalArgumentException(
                         "ligne CSV invalide (3 champs attendus) : " + ligne);

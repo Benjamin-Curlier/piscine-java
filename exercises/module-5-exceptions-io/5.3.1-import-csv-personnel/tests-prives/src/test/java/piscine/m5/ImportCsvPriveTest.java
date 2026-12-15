@@ -19,6 +19,24 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class ImportCsvPriveTest {
 
     @Test
+    void uneVirguleFinaleAjouteUnQuatriemeChamp(@TempDir Path tempDir) throws Exception {
+        Path csv = tempDir.resolve("personnel.csv");
+        Files.writeString(csv, "nom,niveau,anciennete\nMartin,SENIOR,5,\n");
+        assertThatThrownBy(() -> ImportCsv.importer(csv))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Martin,SENIOR,5,");
+    }
+
+    @Test
+    void ancienneteVideEstUnEntierInvalide(@TempDir Path tempDir) throws Exception {
+        Path csv = tempDir.resolve("personnel.csv");
+        Files.writeString(csv, "nom,niveau,anciennete\nMartin,SENIOR,\n");
+        assertThatThrownBy(() -> ImportCsv.importer(csv))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasCauseInstanceOf(NumberFormatException.class);
+    }
+
+    @Test
     @DisplayName("niveau inconnu : la cause chaînée est l'IllegalArgumentException de Niveau.valueOf")
     void niveau_inconnu_cause_est_iae(@TempDir Path tempDir) throws Exception {
         Path csv = tempDir.resolve("personnel.csv");

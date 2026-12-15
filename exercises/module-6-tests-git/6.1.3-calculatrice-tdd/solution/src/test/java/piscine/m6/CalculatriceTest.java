@@ -6,9 +6,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Suite MODÈLE. Couvre les quatre opérations et la division par zéro. Tue les trois mutants :
- * {@code addition-en-soustraction}, {@code multiplication-en-addition},
- * {@code division-avale-le-zero} (qui renvoie au lieu de lever).
+ * Suite MODÈLE. Couvre les quatre opérations et la division par zéro. Détecte les cinq erreurs
+ * de calcul ou de gestion du zéro proposées dans le dossier mutants.
  */
 class CalculatriceTest {
 

@@ -26,7 +26,9 @@ public static double perimetre(double largeur, double hauteur)
 
 **Règle de garde** : chaque méthode doit lever une
 `IllegalArgumentException` si une dimension est **strictement négative** (`< 0`).
-Le zéro est autorisé (aire et périmètre nuls, valide géométriquement).
+Le zéro est autorisé. Appliquez les mêmes formules dans ce cas.
+Un cercle de rayon 0 a une aire et un périmètre nuls. Un rectangle de côtés
+0 et 5 a une aire de 0 et un périmètre de `2 × (0 + 5) = 10`.
 
 **Le message de l'exception doit nommer le paramètre fautif** :
 `"rayon"`, `"largeur"` ou `"hauteur"` selon le cas.

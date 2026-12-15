@@ -1,5 +1,8 @@
 # Exercice 3.1.4 — Égalité de valeur (equals / hashCode)
 
+> **Parcours débutant** — Lisez le chapitre 4-2 sur les ensembles avant cet exercice.
+> Revenez ici après 3.1.3 et avant de travailler sur les doublons en 4.1.2.
+
 ## Contexte
 
 Dans un jeu de cartes, deux exemplaires du « 7 de Cœur » désignent **la même

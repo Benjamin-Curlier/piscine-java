@@ -9,7 +9,7 @@ prerequis: []
 objectifs_pedagogiques:
   - "Lire un fichier CSV simple avec Files.readAllLines (NIO.2, UTF-8 explicite)"
   - "Sauter la ligne d'en-tête et ignorer les lignes blanches"
-  - "Découper une ligne en champs avec String.split(\",\") et nettoyer avec trim()"
+  - "Découper une ligne en champs avec String.split(\",\", -1) et nettoyer avec trim()"
   - "Convertir un champ texte en constante enum (Niveau.valueOf) et en entier (Integer.parseInt)"
   - "Lever une IllegalArgumentException sur entrée invalide en chaînant la cause d'origine"
   - "Construire une liste de records Personnel à partir des lignes valides"
