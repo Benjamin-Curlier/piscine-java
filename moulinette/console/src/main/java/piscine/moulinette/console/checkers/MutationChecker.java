@@ -77,17 +77,19 @@ public final class MutationChecker implements Checker {
             // 3. Les tests du stagiaire DOIVENT passer sur l'implémentation correcte.
             String cpCorrect = tooling + File.pathSeparator + classesCorrect + File.pathSeparator + classesTest;
             ProcessResult runCorrect = toolkit.runJUnit(classesTest, cpCorrect, testClasses);
+            if (runCorrect.timedOut()) return AbstractTestChecker.timeout(runCorrect);
             if (runCorrect.exitCode() != 0) {
                 return CheckResult.fail(
                     "Tes tests ne passent pas sur une implémentation correcte — ils sont faux, "
                         + "trop stricts, ou tu n'as écrit aucun test :\n"
-                        + AbstractTestChecker.extraitEchecs(runCorrect.stdout()),
+                        + runCorrect.stdout(),
                     "Un test juste accepte une implémentation correcte. Vérifie tes valeurs attendues "
                         + "et qu'au moins une méthode @Test existe.");
             }
 
             // 4. Les tests du stagiaire DOIVENT échouer (tuer) sur chaque mutant.
             List<String> mutantIds = sousDossiers(mutantsRoot);
+            if (mutantIds.isEmpty()) return CheckResult.error("Aucun mutant dans cet exercice.");
             List<String> survivants = new ArrayList<>();
             for (String mid : mutantIds) {
                 Path classesMut = build.resolve("classes-mut-" + mid);
@@ -98,6 +100,9 @@ public final class MutationChecker implements Checker {
                 }
                 String cpMut = tooling + File.pathSeparator + classesMut + File.pathSeparator + classesTest;
                 ProcessResult runMut = toolkit.runJUnit(classesTest, cpMut, testClasses);
+                if (runMut.timedOut()) return AbstractTestChecker.timeout(runMut);
+                if (runMut.exitCode() == 2) return CheckResult.fail("Aucun test exécuté pour " + mid + ".",
+                    "Vérifiez les annotations et conditions de vos tests.");
                 if (runMut.exitCode() == 0) {
                     survivants.add(mid); // aucun test n'a détecté ce mutant : il survit
                 }

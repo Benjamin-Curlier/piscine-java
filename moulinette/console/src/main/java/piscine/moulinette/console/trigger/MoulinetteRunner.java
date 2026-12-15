@@ -3,6 +3,7 @@ package piscine.moulinette.console.trigger;
 import piscine.moulinette.console.workspace.ExerciseCatalog;
 import piscine.moulinette.console.workspace.ExerciseEntry;
 import piscine.moulinette.console.workspace.SousGroupe;
+import piscine.moulinette.console.workspace.StudentSources;
 import piscine.moulinette.framework.CheckResult;
 import piscine.moulinette.framework.Checker;
 import piscine.moulinette.framework.CheckerContext;
@@ -36,7 +37,22 @@ public interface MoulinetteRunner {
 
     record GroupReport(String sousGroupeId, List<ExoOutcome> outcomes, boolean tousReussis, Path reportPath) {}
 
-    record ExoOutcome(String exoId, boolean ok, String message) {}
+    enum Outcome {
+        TODO("À FAIRE"), FAIL("✗ ÉCHEC"), ERROR("ERREUR TECHNIQUE — prévenez le formateur"),
+        PENDING("Tests réussis — terminez d’abord les exercices précédents du groupe"), OK("✓ OK");
+
+        final String label;
+        Outcome(String label) { this.label = label; }
+    }
+
+    record ExoOutcome(String exoId, Outcome status, String message) {
+        public ExoOutcome(String id, boolean ok, String message) {
+            this(id, ok ? Outcome.OK : Outcome.FAIL, message);
+        }
+
+        public boolean ok() { return status == Outcome.OK || status == Outcome.PENDING; }
+        public String label() { return status.label; }
+    }
 
     /**
      * Implémentation par défaut : exécute une liste de {@link Checker} sur chaque exercice du groupe,
@@ -45,7 +61,7 @@ public interface MoulinetteRunner {
      */
     final class Default implements MoulinetteRunner {
         private static final Logger LOG = LoggerFactory.getLogger(Default.class);
-        private static final DateTimeFormatter TS = DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmm");
+        private static final DateTimeFormatter TS = DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmmss-SSS");
 
         private final ExerciseCatalog catalog;
         private final List<Checker> checkers;
@@ -61,34 +77,40 @@ public interface MoulinetteRunner {
         public GroupReport runGroup(String sgId, Path repoRoot) {
             SousGroupe sg = catalog.sousGroupe(sgId);
             List<ExoOutcome> outcomes = new ArrayList<>();
+            boolean previousPassed = true;
             for (ExerciseEntry e : sg.exercices()) {
                 Path renduDir = repoRoot.resolve("exercises").resolve(e.exerciseDir().getFileName());
+                if (StudentSources.untouched(e, renduDir)) {
+                    var todo = new CheckResult(CheckResult.Status.TODO, List.of(), List.of());
+                    ecrireRapportExo(renduDir, e.id(), Map.of("preparation", todo));
+                    outcomes.add(new ExoOutcome(e.id(), Outcome.TODO, ""));
+                    previousPassed = false;
+                    continue;
+                }
                 nettoyerBuildDir(renduDir);
                 Map<String, CheckResult> parChecker = new LinkedHashMap<>();
-                boolean ok = true;
+                Outcome status = previousPassed ? Outcome.OK : Outcome.PENDING;
                 StringBuilder msg = new StringBuilder();
                 CheckerContext ctx = new CheckerContext(e.id(), renduDir, e.exerciseDir());
-                for (Checker c : checkers) {
-                    if (!c.appliesTo(ctx)) continue; // ex. MutationChecker hors exos « écriture de tests »
-                    CheckResult r = c.check(ctx);
-                    parChecker.put(c.id(), r == null ? CheckResult.error("résultat null") : r);
-                    boolean nonOk = (r == null || r.status() != CheckResult.Status.OK);
-                    if (nonOk && r != null) {
-                        msg.append(c.id()).append(c.isBlocking() ? " : " : " (conseil) : ")
-                           .append(String.join(" / ", r.messages())).append('\n');
+                for (Checker checker : checkers) {
+                    if (!checker.appliesTo(ctx)) continue;
+                    CheckResult result = checker.check(ctx);
+                    if (result == null) result = CheckResult.error("Le contrôle n’a renvoyé aucun résultat.");
+                    if (result.status() != CheckResult.Status.OK && !checker.isBlocking()) {
+                        result = new CheckResult(CheckResult.Status.ADVICE, result.messages(), result.suggestions());
                     }
-                    // Un Checker advisory (ex. style en beta, isBlocking()==false) est rapporté
-                    // mais ne fait pas échouer l'exo et n'arrête pas la chaîne. Voir backlog #53.
-                    if (nonOk && (r == null || c.isBlocking())) {
-                        ok = false;
+                    parChecker.put(checker.id(), result);
+                    if (result.status() == CheckResult.Status.OK) continue;
+                    msg.append(String.join("\n", result.messages())).append('\n');
+                    for (String suggestion : result.suggestions()) msg.append(suggestion).append('\n');
+                    if (result.status() != CheckResult.Status.ADVICE) {
+                        status = result.status() == CheckResult.Status.ERROR ? Outcome.ERROR : Outcome.FAIL;
+                        previousPassed = false;
                         break;
                     }
                 }
                 ecrireRapportExo(renduDir, e.id(), parChecker);
-                outcomes.add(new ExoOutcome(e.id(), ok, msg.toString()));
-                // On NE s'arrête PLUS au premier échec : tous les exos du groupe sont notés et
-                // rapportés (le stagiaire voit l'ensemble). Le gating séquentiel est appliqué
-                // par persisterProgression (seul le préfixe d'exos réussis est validé).
+                outcomes.add(new ExoOutcome(e.id(), status, msg.toString()));
             }
             boolean tousReussis = outcomes.stream().allMatch(ExoOutcome::ok);
             Path report = writeReport(sgId, outcomes, tousReussis);
@@ -122,7 +144,9 @@ public interface MoulinetteRunner {
                 }
                 sb.append("}\n");
                 Files.writeString(file, sb.toString());
-            } catch (IOException ignore) { /* progression best-effort, comme les rapports */ }
+            } catch (IOException e) {
+                throw new UncheckedIOException("Impossible d’enregistrer la progression", e);
+            }
         }
 
         /** Ids d'exos marqués {@code true} dans le fichier de progression (absent ⇒ vide). */
@@ -155,7 +179,9 @@ public interface MoulinetteRunner {
                 var gen = new ReportGenerator();
                 Files.writeString(dir.resolve(exoId + ".md"), gen.toMarkdown(report));
                 Files.writeString(dir.resolve(exoId + ".json"), gen.toJson(report));
-            } catch (IOException ignore) { /* rapport best-effort */ }
+            } catch (IOException e) {
+                throw new UncheckedIOException("Impossible d’enregistrer le rapport de " + exoId, e);
+            }
         }
 
         private Path writeReport(String sgId, List<ExoOutcome> outcomes, boolean tousReussis) {
@@ -166,16 +192,16 @@ public interface MoulinetteRunner {
                 sb.append("# Rapport moulinette — sous-groupe ").append(sgId).append("\n\n");
                 for (ExoOutcome o : outcomes) {
                     sb.append("## Exo ").append(o.exoId()).append(" — ")
-                      .append(o.ok() ? "✓ OK" : "✗ ÉCHEC").append("\n\n");
-                    if (!o.ok() && !o.message().isBlank()) {
+                      .append(o.label()).append("\n\n");
+                    if (!o.message().isBlank()) {
                         sb.append("```\n").append(o.message()).append("```\n\n");
                     }
                 }
                 if (tousReussis) {
-                    sb.append("> 🎉 Sous-groupe complet — tous les exercices passent. Bravo !\n");
+                    sb.append("> Groupe complet. Tous les exercices passent.\n");
                 } else {
-                    sb.append("> Corrige les exercices marqués **✗ ÉCHEC** ci-dessus, puis re-pousse "
-                            + "la branche. Les exercices se valident dans l'ordre.\n");
+                    sb.append("> Enregistrez votre travail puis relancez `submit " + sgId + "`. "
+                            + "La validation suit l’ordre des exercices de ce groupe.\n");
                 }
                 Files.writeString(out, sb.toString());
                 LOG.info("Rapport écrit : {}", out);

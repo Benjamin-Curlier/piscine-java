@@ -21,7 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Validation RC du chemin de notation « console » — celui du <strong>bundle standalone</strong>
- * (javac + JUnit ConsoleLauncher, <em>sans Maven</em>) — sur de VRAIS exercices des modules 4 à 6,
+ * (javac + JUnit Platform, <em>sans Maven</em>) — sur de VRAIS exercices des modules 4 à 6,
  * jamais exercés en standalone avant cette RC. On simule un rendu parfait (la solution de
  * référence injectée dans le starter) et on vérifie que la moulinette le note OK.
  *

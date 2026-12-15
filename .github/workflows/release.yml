@@ -55,6 +55,9 @@ jobs:
         working-directory: moulinette
         run: |
           ./gradlew :gui:jpackageApp -PjpackageType=app-image
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -X utf8 ../scripts/test-image.py 'gui/build/jpackage/out/Piscine Java' --require-courses
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Compress-Archive -Path 'gui/build/jpackage/out/Piscine Java' `
             -DestinationPath 'gui/build/jpackage/out/piscine-java-windows-portable.zip'
 
@@ -101,6 +104,7 @@ jobs:
         working-directory: moulinette
         run: |
           ./gradlew :gui:jpackageApp -PjpackageType=app-image
+          python3 ../scripts/test-image.py 'gui/build/jpackage/out/Piscine Java' --require-courses
           tar -czf gui/build/jpackage/out/piscine-java-linux-portable.tar.gz \
               -C gui/build/jpackage/out "Piscine Java"
 

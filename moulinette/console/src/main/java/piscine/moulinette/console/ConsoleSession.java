@@ -13,6 +13,7 @@ import piscine.moulinette.console.repl.ReplContext;
 import piscine.moulinette.console.trigger.MoulinetteRunner;
 import piscine.moulinette.console.trigger.SubmissionTrigger;
 import piscine.moulinette.console.workspace.ExerciseCatalog;
+import piscine.moulinette.console.workspace.LocalWorkspaceInitializer;
 import piscine.moulinette.framework.Checker;
 import piscine.moulinette.runner.ProcessRunner;
 
@@ -38,8 +39,12 @@ public final class ConsoleSession {
 
     /** Câblage complet sur un workspace réel (extrait de Main.runRepl). */
     public static ConsoleSession open(Path repo, Path piscineRepo) {
+        // Les processus javac/JUnit changent de dossier de travail.
+        repo = repo.toAbsolutePath().normalize();
+        piscineRepo = piscineRepo.toAbsolutePath().normalize();
         var git = new ProcessGitClient();
         ExerciseCatalog catalog = ExerciseCatalog.scan(piscineRepo.resolve("exercises"));
+        LocalWorkspaceInitializer.supplyPublicFiles(repo, catalog);
         var toolkit = new JavaToolkit(new ProcessRunner());
         Path styleConfig = StyleChecker.extractBundledConfig();
         List<Checker> checkers = List.of(

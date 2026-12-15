@@ -42,6 +42,10 @@ public final class SubmitCommand implements Command {
             return CommandResult.error("format de sous-groupe invalide : " + group
                 + " — attendu sous la forme X.Y (ex: 1.1, 2.3)\n");
         }
+        if (args.size() > 1 || (ctx.catalog() != null
+                && ctx.catalog().sousGroupes().stream().noneMatch(sg -> sg.id().equals(group)))) {
+            return CommandResult.error("Groupe inconnu. Indiquez un seul groupe du catalogue, par exemple submit 1.1.\n");
+        }
         String branche = "rendu/" + group;
 
         GitResult co = ctx.git().run(ctx.repoRoot(), List.of("checkout", "-B", branche));

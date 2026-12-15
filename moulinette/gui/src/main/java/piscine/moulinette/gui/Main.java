@@ -60,7 +60,8 @@ public final class Main {
 
         int port = Integer.parseInt(optional(a, "--port", "0"));
         String siteArg = optional(a, "--site", null);
-        Path site = siteArg != null ? Paths.get(siteArg) : appDir().resolve("piscine/site");
+        Path site = siteArg != null ? Paths.get(siteArg)
+            : Files.isDirectory(piscine.resolve("site")) ? piscine.resolve("site") : piscine.resolve("courses/build");
         if (!Files.isDirectory(site)) {
             if (siteArg != null) {
                 System.out.println("[gui] Site de cours introuvable (" + site + ") — démarrage sans cours.");
@@ -79,8 +80,9 @@ public final class Main {
         }));
 
         System.out.println("[gui] Piscine Java : " + server.url());
-        tryOpenBrowser(server.url().toString());
-        if (!installTrayIcon(server)) {
+        boolean headless = a.contains("--headless");
+        if (!headless) tryOpenBrowser(server.url().toString());
+        if (headless || !installTrayIcon(server)) {
             // pas de zone de notification (Linux headless…) : on reste vivant en console
             System.out.println("[gui] Ctrl-C pour quitter.");
         }
@@ -176,7 +178,7 @@ public final class Main {
 
             Usage :
               moulinette-gui                                  # mode installé : workspace auto (~/PiscineJava)
-              moulinette-gui --repo <workspace> [--piscine-repo <chemin>] [--site <dossier-site>] [--port <n>]
+              moulinette-gui --repo <workspace> [--piscine-repo <chemin>] [--site <dossier-site>] [--port <n>] [--headless]
             """);
     }
 }

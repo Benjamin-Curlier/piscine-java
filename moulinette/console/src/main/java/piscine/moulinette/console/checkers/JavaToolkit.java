@@ -3,15 +3,19 @@ package piscine.moulinette.console.checkers;
 import piscine.moulinette.runner.ProcessResult;
 import piscine.moulinette.runner.ProcessRunner;
 
+import piscine.moulinette.console.git.ProcessGitClient;
+
+import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
-/** Façade d'outillage Java (javac / JUnit ConsoleLauncher / Checkstyle) au-dessus de {@link ProcessRunner}. */
+/** Façade d'outillage Java (javac / JUnit Platform / Checkstyle) au-dessus de {@link ProcessRunner}. */
 public final class JavaToolkit {
 
     private final ProcessRunner runner;
@@ -58,22 +62,32 @@ public final class JavaToolkit {
         return runner.run(outDir, cmd);
     }
 
-    /**
-     * Lance JUnit via le ConsoleLauncher.
-     * {@code java -cp classpath org.junit.platform.console.ConsoleLauncher execute
-     *        --disable-banner --details=summary --fail-if-no-tests (--select-class=<fqcn>)+}
-     */
+    /** JVM séparée. Le verdict est indépendant de la sortie du programme du stagiaire. */
     public ProcessResult runJUnit(Path workDir, String classpath, List<String> selectClasses) throws IOException {
-        List<String> cmd = new ArrayList<>();
-        cmd.add(javaExe());
-        cmd.add("-cp"); cmd.add(classpath);
-        cmd.add("org.junit.platform.console.ConsoleLauncher");
-        cmd.add("execute");
-        cmd.add("--disable-banner");
-        cmd.add("--details=summary");
-        cmd.add("--fail-if-no-tests");
-        for (String fqcn : selectClasses) cmd.add("--select-class=" + fqcn);
-        return runner.run(workDir, cmd);
+        Path result = Files.createTempFile(workDir, "junit-", ".txt");
+        try {
+            List<String> cmd = new ArrayList<>(List.of(javaExe(), "-Xmx192m", "-cp", classpath,
+                TestLauncher.class.getName(), result.toAbsolutePath().toString()));
+            cmd.addAll(selectClasses);
+            // Les exercices 6.2 appellent « git » eux-mêmes, dans la JVM de test.
+            Path git = Path.of(ProcessGitClient.gitExecutable()).toAbsolutePath();
+            Map<String, String> env = Files.isRegularFile(git)
+                ? Map.of("PATH", git.getParent() + File.pathSeparator + System.getenv("PATH"))
+                : Map.of();
+            ProcessResult run = runner.run(workDir, cmd, env);
+            if (run.timedOut()) return run;
+            if (!run.success() || Files.size(result) == 0) {
+                throw new IOException("Les tests se sont arrêtés avant le verdict. "
+                    + "Vérifiez les appels à System.exit et les erreurs de mémoire.\n"
+                    + CompileChecker.tronquer(run.stderr()));
+            }
+            String text = Files.readString(result);
+            if (text.equals("OK")) return new ProcessResult(0, "", "");
+            if (text.equals("EMPTY")) return new ProcessResult(2, "Aucun test exécuté.", "");
+            return new ProcessResult(1, text, "");
+        } finally {
+            Files.deleteIfExists(result);
+        }
     }
 
     /** {@code java -cp <toolingClasspath> com.puppycrawl.tools.checkstyle.Main -c config <fichiers>}. */

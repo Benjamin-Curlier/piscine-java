@@ -9,6 +9,10 @@ package piscine.moulinette.runner;
  */
 public record ProcessResult(int exitCode, String stdout, String stderr) {
 
+    static final int TIMEOUT = -1;
+
+    public boolean timedOut() { return exitCode == TIMEOUT; }
+
     public ProcessResult {
         stdout = stdout == null ? "" : stdout;
         stderr = stderr == null ? "" : stderr;

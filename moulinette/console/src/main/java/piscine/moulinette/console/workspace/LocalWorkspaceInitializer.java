@@ -40,14 +40,18 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
                     Path target = exosDest.resolve(e.exerciseDir().getFileName());
                     copyTree(e.exerciseDir().resolve("starter"), target.resolve("starter"));
                     Files.copy(e.exerciseDir().resolve("metadata.yml"), target.resolve("metadata.yml"));
+                    copyPublicFiles(e.exerciseDir(), target);
                 }
             }
             Files.writeString(repoRoot.resolve("README.md"),
                 "# Piscine Java — workspace de " + req.nom() + "\n\n"
-                + "Voir docs/piscine-stagiaire.md dans le repo Piscine Java.\n");
+                + "Commencez par `exercises/1.1.1-hello-world/sujet.md`. Modifiez le fichier Java du dossier "
+                + "`starter` et enregistrez-le. Dans Piscine Java, vérifiez le groupe avec `submit 1.1`.\n\n"
+                + "Les dossiers `tests` contiennent les exemples publics. En 6.1, écrivez vos propres tests "
+                + "dans `starter/src/test/java`.\n");
 
             // .piscine/ contient le remote bare et les rapports : jamais versionné
-            Files.writeString(repoRoot.resolve(".gitignore"), ".piscine/\n");
+            Files.writeString(repoRoot.resolve(".gitignore"), ".piscine/\ntarget/\n*.class\n.idea/\n*.iml\n.vscode/\n");
 
             check(git.run(repoRoot, List.of("add", ".")), "add");
             check(git.run(repoRoot, List.of("commit", "-m", "piscine: setup")), "commit initial");
@@ -57,6 +61,28 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
         } catch (IOException ioe) {
             throw new IllegalStateException("init workspace échoué", ioe);
         }
+    }
+
+    /** Complète les espaces RC1, y compris si un sujet a déjà été annoté par le stagiaire. */
+    public static void supplyPublicFiles(Path root, ExerciseCatalog catalog) {
+        if (!Files.isDirectory(root.resolve(".piscine/remote.git"))) return;
+        try {
+            for (SousGroupe group : catalog.sousGroupes()) {
+                for (ExerciseEntry entry : group.exercices()) {
+                    Path dest = root.resolve("exercises").resolve(entry.exerciseDir().getFileName());
+                    if (Files.isDirectory(dest.resolve("starter"))) copyPublicFiles(entry.exerciseDir(), dest);
+                }
+            }
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException("Impossible de compléter les sujets et les tests publics", e);
+        }
+    }
+
+    private static void copyPublicFiles(Path src, Path target) throws IOException {
+        Path subject = src.resolve("sujet.md");
+        Path dest = target.resolve("sujet.md");
+        if (Files.isRegularFile(subject) && Files.notExists(dest)) Files.copy(subject, dest);
+        copyTree(src.resolve("tests/src/test"), target.resolve("tests/src/test"));
     }
 
     private static void check(GitResult r, String label) {
@@ -71,10 +97,11 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
             for (Path p : walk.toList()) {
                 Path rel = src.relativize(p);
                 Path target = dst.resolve(rel);
+                if (rel.startsWith("target") || rel.startsWith(".piscine")) continue;
                 if (Files.isDirectory(p)) Files.createDirectories(target);
                 else {
                     Files.createDirectories(target.getParent());
-                    Files.copy(p, target, StandardCopyOption.REPLACE_EXISTING);
+                    if (Files.notExists(target)) Files.copy(p, target);
                 }
             }
         }

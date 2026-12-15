@@ -73,7 +73,7 @@ class SubmissionTriggerTest {
         String s = SubmissionTrigger.resumeGamification(avant, apres);
         assertThat(s)
             .contains("+15 XP (total 25)")
-            .contains("Tape `profil`")
+            .contains("Tapez `profil`")
             .doesNotContain("Niveau")
             .doesNotContain("Nouveau badge");
     }

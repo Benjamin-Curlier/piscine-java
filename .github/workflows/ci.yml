@@ -53,6 +53,22 @@ jobs:
         run: ./gradlew :console:testE2e
         working-directory: moulinette
 
+  portable:
+    name: Premier rendu sans JDK ni Git dans le PATH
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Construire l’image portable
+        run: ./gradlew :gui:jpackageApp -PjpackageType=app-image
+        working-directory: moulinette
+      - name: Tester le premier rendu, une erreur, JUnit et MinGit
+        run: python -X utf8 scripts/test-image.py 'moulinette/gui/build/jpackage/out/Piscine Java'
+
   lint-exercices:
     name: Lint exercices
     runs-on: ubuntu-latest

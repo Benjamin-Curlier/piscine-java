@@ -27,6 +27,13 @@ class LocalWorkspaceInitializerIT {
             """);
         Files.writeString(exoDir.resolve("starter/src/main/java/Hello.java"), "class Hello{}");
 
+        Files.writeString(exoDir.resolve("sujet.md"), "Sujet");
+        for (String folder : java.util.List.of("tests", "tests-prives", "solution")) {
+            Files.createDirectories(exoDir.resolve(folder + "/src/test/java"));
+            Files.writeString(exoDir.resolve(folder + "/src/test/java/HelloTest.java"), folder);
+        }
+        Files.createDirectories(exoDir.resolve("starter/target"));
+        Files.writeString(exoDir.resolve("starter/target/fichier"), "à exclure");
         Path dest = tmp.resolve("piscine-curlier");
         var init = new LocalWorkspaceInitializer(new ProcessGitClient());
 
@@ -37,6 +44,24 @@ class LocalWorkspaceInitializerIT {
         assertThat(ws.repoRoot().resolve(".git")).exists();
         assertThat(ws.repoRoot().resolve("exercises/1.1.1-hello-world/starter/src/main/java/Hello.java"))
             .exists();
+        Path dir = dest.resolve("exercises/1.1.1-hello-world");
+        Path test = dir.resolve("tests/src/test/java/HelloTest.java");
+        assertThat(test).hasContent("tests");
+        assertThat(dir.resolve("sujet.md")).hasContent("Sujet");
+        for (String folder : java.util.List.of("tests-prives", "solution", "starter/target")) {
+            assertThat(dir.resolve(folder)).doesNotExist();
+        }
+        var cat = ExerciseCatalog.scan(piscine.resolve("exercises"));
+        Files.delete(test);
+        Files.writeString(dir.resolve("sujet.md"), "notes");
+        Files.writeString(dir.resolve("starter/src/main/java/Hello.java"), "travail");
+        LocalWorkspaceInitializer.supplyPublicFiles(dest, cat);
+        assertThat(test).hasContent("tests");
+        Files.writeString(test, "test annoté");
+        LocalWorkspaceInitializer.supplyPublicFiles(dest, cat);
+        assertThat(test).hasContent("test annoté");
+        assertThat(dir.resolve("sujet.md")).hasContent("notes");
+        assertThat(dir.resolve("starter/src/main/java/Hello.java")).hasContent("travail");
         // remote origin = file:// vers le bare
         String config = Files.readString(ws.repoRoot().resolve(".git/config"));
         assertThat(config).contains(ws.bareRemote().toString().replace('\\', '/'));

@@ -49,7 +49,7 @@ val downloadMinGit = tasks.register("downloadMinGit") {
     }
 }
 
-val jpackageStaging = tasks.register<Copy>("jpackageStaging") {
+val jpackageStaging = tasks.register<Sync>("jpackageStaging") {
     dependsOn(tasks.shadowJar, downloadMinGit)
     val staging = layout.buildDirectory.dir("jpackage/staging")
     into(staging)
@@ -76,7 +76,7 @@ val jpackageType = providers.gradleProperty("jpackageType")
 
 tasks.register<Exec>("jpackageApp") {
     dependsOn(jpackageStaging)
-    val outDir = layout.buildDirectory.dir("jpackage/out")
+    val outDir = layout.buildDirectory.dir(providers.gradleProperty("packageOutput").orElse("jpackage/out"))
     // pas de purge du dossier de sortie : le CI release y dépose plusieurs types (deb puis app-image)
     doFirst { outDir.get().asFile.mkdirs() }
     val javaHome = javaToolchains.launcherFor(java.toolchain).get().metadata.installationPath
@@ -84,6 +84,8 @@ tasks.register<Exec>("jpackageApp") {
         javaHome.file("bin/jpackage").asFile.absolutePath,
         "--type", jpackageType,
         "--name", "Piscine Java",
+        // jpackage retire les commandes natives par défaut. Les rendus ont besoin de java ET javac.
+        "--jlink-options", "--strip-debug --no-man-pages --no-header-files",
         "--app-version", appVersion,
         "--vendor", "Piscine Java",
         "--input", layout.buildDirectory.dir("jpackage/staging").get().asFile.absolutePath,

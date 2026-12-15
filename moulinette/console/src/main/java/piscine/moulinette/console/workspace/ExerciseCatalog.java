@@ -63,8 +63,8 @@ public final class ExerciseCatalog {
             // Les projets binôme (schéma distinct : binome:true, duree_estimee_h, sans position)
             // sont évalués par le formateur, pas notés par la console : on les ignore proprement
             // du catalogue (sans warning « metadata invalide », qui polluerait la console stagiaire).
-            if (Boolean.TRUE.equals(m.get("binome"))) {
-                LOG.debug("projet binôme ignoré du catalogue console (évalué par le formateur) : {}", metadataYml);
+            if (Boolean.TRUE.equals(m.get("binome")) || Boolean.TRUE.equals(m.get("projet"))) {
+                LOG.debug("projet ignoré du catalogue console (évalué par le formateur) : {}", metadataYml);
                 return Optional.empty();
             }
             Path exoDir = metadataYml.getParent();

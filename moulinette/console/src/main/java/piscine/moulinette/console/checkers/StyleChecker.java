@@ -30,9 +30,11 @@ public final class StyleChecker implements Checker {
 
     @Override
     public CheckResult check(CheckerContext ctx) {
-        Path mainSrc = ctx.renduPath().resolve("starter/src/main/java");
+        Path mainSrc = ctx.renduPath().resolve(MutationChecker.estEcritureDeTests(ctx)
+            ? "starter/src/test/java" : "starter/src/main/java");
         try {
             ProcessResult r = toolkit.checkstyle(ctx.renduPath(), config, List.of(mainSrc));
+            if (r.timedOut()) return CheckResult.error("Délai dépassé pendant le contrôle du style.");
             if (r.exitCode() == 0) return CheckResult.ok();
             List<String> violations = new ArrayList<>();
             for (String l : r.stdout().split("\n")) {
@@ -42,8 +44,7 @@ public final class StyleChecker implements Checker {
             String corps = violations.isEmpty() ? r.stdout() : String.join("\n", violations);
             return CheckResult.fail(
                 "Conseils de style (non bloquant) :\n" + corps,
-                "Tu peux améliorer l'indentation, les accolades et les imports inutilisés — "
-                + "ça ne bloque pas ta validation pendant la beta.");
+                "Vérifiez l’indentation, les accolades et les imports inutilisés.");
         } catch (IOException e) {
             return CheckResult.error("Échec technique de l'analyse de style : " + e.getMessage());
         }

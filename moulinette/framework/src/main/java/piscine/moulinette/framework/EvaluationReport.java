@@ -25,13 +25,13 @@ public record EvaluationReport(
     }
 
     /**
-     * Indique si tous les vérificateurs ont retourné {@link CheckResult.Status#OK}.
+     * Indique si tous les contrôles bloquants ont réussi.
      *
-     * @return {@code true} si et seulement si aucun résultat FAIL ou ERROR
+     * @return {@code true} si les seuls résultats sont OK ou ADVICE
      */
     public boolean isSuccess() {
         return results.values().stream()
-                .allMatch(r -> r.status() == CheckResult.Status.OK);
+                .allMatch(r -> r.status() == CheckResult.Status.OK || r.status() == CheckResult.Status.ADVICE);
     }
 
     /**
