@@ -26,6 +26,16 @@ essayé une conception différente à la précédente. Le passage entre les éta
 5 et 6 est l’occasion de réunir votre propre code dans le
 [projet 2](../exercises/projets-binome/projet-2-persistance/sujet.md).
 
+## Relier le projet individuel à l’atelier 6
+
+**Ouvrir le projet individuel** à l’étape 6 donne accès à `Main.java` et à `scenario.txt`.
+La commande `atelier projet` compile les sources de `06-fichier/src/main/java` avec le
+menu de `06-fichier/projet/src` puis rejoue ces lignes. Elle ne modifie aucun score.
+Les tests de l’atelier 6 restent indépendants du menu en cours de construction.
+
+Le formateur dispose d’un [exemple de réalisation](06-fichier/exemple-formateur/README.md).
+La démonstration porte sur les cinq commandes du [sujet complet](../exercises/projets-binome/projet-2-persistance/sujet.md).
+
 ## Essayer l’API sans installation supplémentaire
 
 Dans le terminal de Piscine Java, lancez `atelier 8 demarrer` ou `atelier 9 demarrer`.

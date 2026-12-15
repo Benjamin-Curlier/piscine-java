@@ -39,10 +39,16 @@ pourra alors être réutilisé depuis un serveur web.
 | `FichierTaches` | Charger et sauvegarder le CSV | Une mauvaise ligne est signalée |
 | `Main` | Lire et afficher | Après un numéro absent, le menu reste ouvert |
 
-Les sources des ateliers 4 à 6 sont des points de départ indépendants. Pour assembler
-votre projet, créez un dossier à part. Choisissez une seule version de chaque classe.
-Conservez les mêmes noms de paquet au sein d’un dossier. Si vous reprenez le service
-de l’atelier 5, remplacez son compteur initial fixe par la valeur issue du chargement.
+Dans **Mon parcours**, ouvrez le projet individuel de l’étape 6. Le dossier `projet`
+contient le début du menu et un fichier de commandes `scenario.txt`. Le lancement
+compile vos classes de l’atelier 6 avec celles du menu. Votre code de lecture CSV
+est donc partagé. Si vous reprenez les règles de l’atelier 5, remplacez son compteur
+initial fixe par le prochain identifiant issu du chargement.
+
+Dans le sélecteur au-dessus du code, choisissez `scenario.txt`. La commande `ajouter`
+prend le titre à la ligne suivante. Le bouton **Exécuter le scénario** rejoue les
+lignes comme si vous les aviez saisies. Gardez `quitter` sur la dernière ligne.
+Vous pouvez aussi concevoir votre propre projet sur un autre support.
 
 ## 3. Protéger les données valides
 
@@ -71,8 +77,21 @@ entier, signalez le problème et évitez d’écraser l’original avec une list
 ## Exercice guidé
 
 Dans l’atelier 6, terminez la lecture. Puis ouvrez le projet individuel de l’étape 6.
-Essayez `ajouter`, `lister`, `fait 2`, `sauver` et `quitter`. Redémarrez sur un autre
-fichier que celui des tests. Notez le résultat avant et après le redémarrage.
+Après avoir implémenté les commandes, essayez le scénario suivant avec un fichier neuf.
+
+```text
+ajouter
+Lire
+ajouter
+Relire
+fait 2
+lister
+sauver
+quitter
+```
+
+Pour le second lancement, gardez uniquement `lister` et `quitter`. Quelles tâches et quels
+statuts attendez-vous ? Comparez l’affichage au contenu de `donnees/taches.csv`.
 
 Pour pratiquer le développement piloté par les tests, choisissez une fonctionnalité
 absente. Écrivez un test qui demande la liste des tâches restantes après une validation.

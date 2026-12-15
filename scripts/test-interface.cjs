@@ -68,6 +68,16 @@ async function scenario(browser, url, workspace) {
     await click('[data-tab="course"]');
     assert.match(await page.locator("#doc").innerText(), /Récursivité/);
   }
+  await page.goto(url + "#parcours/6");
+  await click('a[href="#fiche/projet-2"]');
+  await page.waitForFunction(() => document.querySelector("#source")?.value.includes("class Main"));
+  await click('[data-tab="brief"]');
+  assert.match(await page.locator("#doc").innerText(), /Variante individuelle/);
+  const scenario = page.locator("#file option", {hasText:"scenario.txt"});
+  await page.locator("#file").selectOption(await scenario.getAttribute("value"));
+  await source.fill("ajouter\nÉcrire mon idée\nlister\nquitter\n");
+  await click(".savebar .primary");
+  await ready("Titre reçu : Écrire mon idée");
   await page.goto(url + "#fiche/atelier-7");
   await page.locator("#doc").getByText("schema.sql", {exact:true}).last().waitFor();
   await page.setViewportSize({width:360,height:800});

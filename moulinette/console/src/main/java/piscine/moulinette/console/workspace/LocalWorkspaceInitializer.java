@@ -124,6 +124,7 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
                 }
                 // Une mise à jour ne recrée pas une classe que l'apprenant a renommée.
                 if (Files.notExists(dest.resolve("src"))) copyTree(dir.resolve("src"), dest.resolve("src"));
+                if (Files.notExists(dest.resolve("projet"))) copyTree(dir.resolve("projet"), dest.resolve("projet"));
             }
         }
         Path project = content.resolve("exercises/projets-binome/projet-2-persistance/sujet.md");

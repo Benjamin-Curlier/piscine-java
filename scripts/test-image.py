@@ -117,7 +117,9 @@ def test_image(image, home, require_courses, require_labs, interface, catalogue)
               and 'Tâche du jour' in lab['output'], lab)
         check(not any((work.parent / 'ateliers').glob('*/solution')), 'Corrigé copié dans les ateliers')
         if require_labs:
-            for number in (3, 7, 8, 9):
+            check(not (work.parent / 'ateliers/06-fichier/exemple-formateur').exists(),
+                  'Exemple formateur copié dans le projet')
+            for number in (2, 3, 4, 5, 6, 7, 8, 9):
                 src = next((lib / 'app/piscine/ateliers').glob(f'0{number}-*'))
                 dest = work.parent / 'ateliers' / src.name
                 if number == 3:
@@ -127,6 +129,17 @@ def test_image(image, home, require_courses, require_labs, interface, catalogue)
                 result = api('terminal', cmd=f'atelier {number}')
                 print('Atelier', number, result['output'], flush=True)
                 check(result['exitCode'] == 0 and 'tests réussis' in result['output'], result)
+                if number == 6:
+                    teacher = Path(__file__).resolve().parents[1] / 'ateliers/06-fichier/exemple-formateur/src'
+                    shutil.copytree(teacher, dest / 'projet/src', dirs_exist_ok=True)
+                    scenario = dest / 'projet/scenario.txt'
+                    scenario.write_text("ajouter\nÉcrire une tâche\nfait 1\nquitter\n", encoding='utf-8')
+                    saved = api('terminal', cmd='atelier projet')
+                    check(saved['exitCode'] == 0 and 'Tâche 1 créée' in saved['output'], saved)
+                    scenario.write_text("lister\nquitter\n", encoding='utf-8')
+                    loaded = api('terminal', cmd='atelier projet')
+                    check(loaded['exitCode'] == 0 and '1 | Écrire une tâche | FAITE' in loaded['output'], loaded)
+                    print('Menu, création, sauvegarde automatique et relecture validés.', flush=True)
             launch = api('terminal', cmd='atelier 9 demarrer')
             check(launch['exitCode'] == 0, launch)
             try:

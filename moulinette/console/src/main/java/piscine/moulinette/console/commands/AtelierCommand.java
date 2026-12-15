@@ -1,6 +1,7 @@
 package piscine.moulinette.console.commands;
 
 import piscine.moulinette.console.ateliers.MavenTool;
+import piscine.moulinette.console.ateliers.ConsoleProject;
 import piscine.moulinette.console.ateliers.PracticeServer;
 import piscine.moulinette.console.ateliers.WorkshopReport;
 import piscine.moulinette.console.repl.ReplContext;
@@ -23,7 +24,7 @@ public final class AtelierCommand implements Command {
     @Override public String name() { return "atelier"; }
 
     @Override public String shortHelp() {
-        return "atelier <1 à 9> — exécuter ou vérifier un atelier. Serveur local avec atelier 8 demarrer, "
+        return "atelier <1 à 9> — exécuter ou vérifier un atelier. Menu CSV avec atelier projet. Serveur local avec atelier 8 demarrer, "
             + "atelier 9 demarrer ou atelier arreter";
     }
 
@@ -31,6 +32,17 @@ public final class AtelierCommand implements Command {
     public CommandResult execute(ReplContext ctx, List<String> args) {
         try {
             if (args.equals(List.of("arreter"))) return server.stop();
+            if (args.equals(List.of("projet"))) {
+                Path six = folder(ctx.repoRoot(), 6);
+                if (six == null || !Files.isDirectory(six.resolve("projet"))) {
+                    return CommandResult.error("Le dossier projet de l’atelier 6 est introuvable.\n");
+                }
+                CommandResult run = ConsoleProject.execute(six);
+                Path history = ctx.repoRoot().resolve(".piscine/ateliers");
+                Files.createDirectories(history);
+                Files.writeString(history.resolve("projet-2.txt"), run.output());
+                return run;
+            }
             if (args.isEmpty() || !args.getFirst().matches("[1-9]")) return CommandResult.error(shortHelp() + "\n");
             int number = Integer.parseInt(args.getFirst());
             boolean start = args.size() == 2 && number >= 8 && args.getLast().equals("demarrer");

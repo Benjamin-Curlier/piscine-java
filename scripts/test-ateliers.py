@@ -49,6 +49,35 @@ def verify_maven(lab, target, solution, offline):
         verify_server(project, lab.name.startswith('09-'))
 
 
+def verify_console(lab):
+    # La démonstration a lieu hors du dossier source, avec une vraie fermeture du programme.
+    with tempfile.TemporaryDirectory(prefix="pj menu ") as folder:
+        project = Path(folder)
+        for source in ("src/main/java", "solution", "exemple-formateur/src"):
+            shutil.copytree(lab / source, project, dirs_exist_ok=True)
+        data = project / "donnees/taches.csv"
+
+        def run(scenario):
+            process = subprocess.run(
+                ["java", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8", "fr/piscine/taches/Main.java"],
+                cwd=project, input=scenario.encode("utf-8"), capture_output=True, timeout=30)
+            check(process.returncode == 0, process.stderr.decode("utf-8", errors="replace"))
+            return process.stdout.decode("utf-8").splitlines()
+
+        first = run("ajouter\nÉcrire\nsauver\n")
+        check("Tâche 1 créée." in first and data.read_text(encoding="utf-8") == "1,Écrire,A_FAIRE\n", first)
+        data.write_text("7,Écrire,FAITE\n8,Erreur,\n2,Lire,A_FAIRE\n", encoding="utf-8")
+        lines = run("ajouter\n  \najouter\nA,B\najouter\nLire\nfait 999\nfait abc\nfait 2\nlister\nquitter\n")
+        for expected in ["Ligne 2 ignorée.", "Tâche 8 créée.", "Tâche introuvable pour le numéro 999.",
+                         "Indiquez un nombre après fait.", "2 | Lire | FAITE", "8 | Lire | A_FAIRE"]:
+            check(expected in lines, lines)
+        check(sum("Un titre est obligatoire" in line for line in lines) == 2, lines)
+        after = run("lister\nquitter\n")
+        check([line for line in after if " | " in line] == [
+            "7 | Écrire | FAITE", "2 | Lire | FAITE", "8 | Lire | A_FAIRE"], after)
+        print("Projet individuel vérifié sur trois lancements.", flush=True)
+
+
 def verify_server(project, persistent):
     jar = next((project / 'target').glob('*.jar'))
     with socket.socket() as sock:
@@ -132,6 +161,8 @@ def main():
             check(len(lines) == 4 and lines[-1] == '15' and lines[0] == 'Tâche du jour', 'Premier programme inattendu')
             print('01 — premier programme exécuté', flush=True)
             continue
+        if number == 6:
+            verify_console(lab)
         for solved in ([True] if options.solutions_only else [False, True]):
             with tempfile.TemporaryDirectory(prefix='pj atelier ') as folder:
                 target = Path(folder)

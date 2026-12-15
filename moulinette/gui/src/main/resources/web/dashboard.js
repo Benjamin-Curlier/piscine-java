@@ -74,7 +74,7 @@ $("btn-shell").onclick = () => openFolder(undefined, "terminal");
 const done = id => exercises[id]?.status === "done";
 const finished = n => labs[n - 1]?.done && stages[n - 1].exos.every(done);
 const num = n => String(n).padStart(2, "0");
-const folderOf = id => id.startsWith("atelier-") ? Number(id.slice(8))
+const folderOf = id => id === "projet-2" ? 6 : id.startsWith("atelier-") ? Number(id.slice(8))
   : stages.findIndex(stage => stage.exos.includes(id)) + 1;
 const navLink = (title, href) => `<a target="_blank" rel="noopener" href="${html(href)}">${html(title)} ${icon("external")}</a>`;
 
@@ -183,7 +183,7 @@ function renderStage(n) {
      : `<section class="panel pad"><h2>À essayer</h2><p>${html(stage.conseil)}</p>
         <a class="textlink" href="#fiche/atelier-${n}">Voir le sujet et les tests ${icon("right")}</a></section>`}
     ${n===6 ? `<section class="panel pad"><h2>Projet individuel</h2><p>Réunissez le menu, les tâches et la sauvegarde dans une application console.</p>
-    <a class="textlink" href="#fiche/projet-2">Ouvrir le projet 2 ${icon("right")}</a></section>`:""}
+    <a class="textlink" href="#fiche/projet-2">Ouvrir le projet individuel ${icon("right")}</a></section>`:""}
     <section class="panel pad"><h2>${icon("target")} À démontrer</h2><p>${html(stage.preuve)}</p>
      <details><summary>Variante à essayer seul</summary><p>${html(stage.variante)}</p></details></section>
     </div><div class="stack">
@@ -323,7 +323,11 @@ function syncScroll() {
 function sourceChanged() {
   editor.drafts[editor.index] = $("source").value;
   $("lines").textContent = Array.from({length: $("source").value.split("\n").length}, (_,i) => i+1).join("\n");
-  colorCode($("source").value);
+  if (editor.lesson.files[editor.index].path.endsWith(".java")) colorCode($("source").value);
+  else {
+    $("source").classList.remove("colored");
+    $("colors").replaceChildren();
+  }
   syncScroll();
   $("dirty").textContent = modified() ? "Modifications en attente" : "Enregistré";
   $("save").disabled = busy || !modified();
@@ -358,14 +362,18 @@ async function showTab(tab) {
   output.scrollTop = 0;
   if (tab === "subject") {
     output.append(markdown(lesson.subject));
-    if (lesson.resources?.length) {
+    if (local.id !== "projet-2" && lesson.resources?.length) {
       output.insertAdjacentHTML("beforeend", "<h3>Fichiers de référence</h3>" + codeExamples(lesson.resources));
     }
     const first = output.firstElementChild;
     if (first?.tagName === "H1" && first.textContent === $("page").querySelector("h1")?.textContent) first.remove();
   }
+  if (tab === "brief") {
+    const brief = lesson.resources.find(r => r.path === "Consignes du projet");
+    if (brief) output.append(markdown(brief.content));
+  }
   if (tab === "course") {
-    const links = recommended[local.id];
+    const links = local.id === "projet-2" ? ["projet", "5-6", "5-7", "6-6"] : recommended[local.id];
     output.innerHTML = readings(links ? {cours: links} : stages[folderOf(local.id)-1]);
   }
   if (tab === "tests") {
@@ -410,7 +418,7 @@ async function action(command) {
   try {
     await saveSources();
     if (!command) { notify("Fichiers enregistrés."); return; }
-    message(command.startsWith("atelier") ? "Exécution en cours… Le premier lancement de Maven peut prendre un moment." :
+    message(id === "projet-2" ? "Compilation et lecture du scénario…" : command.startsWith("atelier") ? "Exécution en cours… Le premier lancement de Maven peut prendre un moment." :
       "Vérification du groupe… Les exercices intacts seront laissés à faire.", "working");
     const result = await request("/api/terminal", {cmd:command});
     await refresh();
@@ -420,7 +428,9 @@ async function action(command) {
     const lab = id.startsWith("atelier-");
     const success = !result.exitCode && (lab || (latest.attempted && latest.lastResult === "Tests réussis.") || done(id));
     let feedback = result.output;
-    if (!lab && !result.exitCode) {
+    if (id === "projet-2") {
+      message(feedback, result.exitCode ? "error" : "neutral");
+    } else if (!lab && !result.exitCode) {
       const line = result.output.split("\n").find(l => l.includes("Exo " + id + "  "));
       feedback = (line || "").replace(/^\[console\]\s*▶\s*/, "") + "\n" +
         (latest.attempted ? latest.lastResult : "Votre fichier correspond au départ fourni. Modifiez le code, puis réessayez.");
@@ -449,6 +459,7 @@ function serverTools() {
 function followLink(id) {
   const n = folderOf(id);
   if (!n) return '<a class="textlink" href="#catalogue">Retour au catalogue</a>';
+  if (id === "projet-2") return '<a class="textlink" href="#parcours/6">Retour à l’étape 6</a>';
   const list = stages[n-1].exos;
   const next = list.find(ex => !done(ex));
   if (next && id !== next) return `<a class="textlink" href="#fiche/${next}">Exercice ${next} ${icon("next")}</a>`;
@@ -468,7 +479,7 @@ async function showLesson(id) {
   if (!lesson.files.length) {
     $("page").innerHTML = `<article class="panel pad doc" id="project"></article>`;
     $("project").append(markdown(lesson.subject));
-    if (lab || exercises[id]) {
+    if (lab || exercises[id] || id === "projet-2") {
       const warning = document.createElement("p");
       warning.textContent = "Le fichier Java est introuvable. Vérifiez le dossier " + lesson.directory;
       $("project").prepend(warning);
@@ -477,8 +488,9 @@ async function showLesson(id) {
   }
   const sources = lesson.files.map(f => f.content.replace(/\r\n?/g,"\n"));
   editor = {id,lesson,index:0,drafts:[...sources],originals:[...sources]};
-  const command = lab ? "atelier " + n : "submit " + exercises[id].group;
-  const runTitle = lab ? (n === 1 ? "Exécuter" : "Lancer les tests") : "Vérifier le groupe " + exercises[id].group;
+  const solo = id === "projet-2";
+  const command = solo ? "atelier projet" : lab ? "atelier " + n : "submit " + exercises[id].group;
+  const runTitle = solo ? "Exécuter le scénario" : lab ? (n === 1 ? "Exécuter" : "Lancer les tests") : "Vérifier le groupe " + exercises[id].group;
   $("page").innerHTML = `<div class="heading lesson-title"><h1>${html(title)}</h1>
     <div id="next-move">${followLink(id)}</div></div>
     <div class="workbench">
@@ -486,7 +498,7 @@ async function showLesson(id) {
         <div class="tabs">
           <button data-tab="subject">Sujet</button>
           ${lesson.tests.length ? '<button data-tab="tests">Tests publics</button>' : ""}
-          <button data-tab="solution">Correction</button>
+          ${solo ? '<button data-tab="brief">Consignes</button>' : '<button data-tab="solution">Correction</button>'}
           ${(n || recommended[id]) && state.coursesUrl ? '<button data-tab="course">Cours</button>' : ""}
         </div>
         <article class="doc" id="doc"></article>
@@ -514,7 +526,7 @@ async function showLesson(id) {
         ${lab && n >= 8 ? '<div id="server-tools" class="actions"></div>' : ""}
         <details class="file-note"><summary>Fichier et enregistrement</summary>
           <p>Les actions enregistrent le code dans votre dossier avant l’exécution.
-          ${lab ? "Les résultats d’ateliers sont séparés des exercices." : "La vérification crée un commit local des modifications du dossier et évalue le groupe."}</p>
+          ${solo ? "Le projet est relu avec le formateur." : lab ? "Les résultats d’ateliers sont séparés des exercices." : "La vérification crée un commit local des modifications du dossier et évalue le groupe."}</p>
           <p id="filepath" class="path"></p></details>
       </section>
     </div>`;
@@ -534,7 +546,8 @@ async function showLesson(id) {
     const run = event.target.closest("[data-run]");
     if (run) action(run.dataset.run);
   };
-  const initial = lab ? lesson.files.findIndex(f => f.path.endsWith("/" + stages[n-1].fichier)) : 0;
+  const initial = solo ? lesson.files.findIndex(f => f.path.endsWith("/Main.java"))
+    : lab ? lesson.files.findIndex(f => f.path.endsWith("/" + stages[n-1].fichier)) : 0;
   renderSource(Math.max(0,initial));
   if (lesson.lastResult) message(lesson.lastResult,"neutral");
   await showTab("subject");

@@ -32,6 +32,15 @@ public class ProcessRunner {
     public ProcessResult run(Path workDir, List<String> command, Map<String, String> env) throws IOException {
         ProcessBuilder builder = new ProcessBuilder(command).directory(workDir.toFile());
         builder.environment().putAll(env);
+        return run(builder);
+    }
+
+    /** Rejoue les saisies d'un fichier UTF-8 comme si elles venaient du clavier. */
+    public ProcessResult runWithInput(Path workDir, List<String> command, Path input) throws IOException {
+        return run(new ProcessBuilder(command).directory(workDir.toFile()).redirectInput(input.toFile()));
+    }
+
+    private ProcessResult run(ProcessBuilder builder) throws IOException {
         Process process = builder.start();
         try {
             process.getOutputStream().close();

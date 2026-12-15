@@ -69,6 +69,20 @@ final class Classroom {
             return new Material("Atelier " + number, dir, dest, files, dir.resolve("src/test/java"),
                 Files.isRegularFile(history), text(history));
         }
+        if (id.equals("projet-2")) {
+            Path dir = AtelierCommand.folder(content, 6);
+            if (dir != null && Files.isDirectory(dir.resolve("projet"))) {
+                Path dest = root.resolve("ateliers").resolve(dir.getFileName());
+                List<Path> files = new ArrayList<>();
+                files.add(Path.of("projet/scenario.txt"));
+                files.add(Path.of("projet/README.md"));
+                for (Path file : javaFiles(dir.resolve("projet/src"))) files.add(dir.relativize(file));
+                for (Path file : javaFiles(dir.resolve("src/main/java"))) files.add(dir.relativize(file));
+                Path history = root.resolve(".piscine/ateliers/projet-2.txt");
+                return new Material("Gestionnaire de tâches en console", dir, dest, files, dir.resolve("projet/tests"),
+                    Files.isRegularFile(history), text(history));
+            }
+        }
         if (id.matches("projet-[1-3]|jeu-[12]")) {
             Path folder = content.resolve("exercises").resolve(id.startsWith("projet")
                 ? "projets-binome" : "projets-jeux");
@@ -133,8 +147,14 @@ final class Classroom {
             Path file = item.reference().resolve(path);
             if (Files.isRegularFile(file)) resources.add(new Source(path, text(file), false));
         }
-        boolean show = item.attempted() && reveal;
-        return new Lesson(item.title(), item.workspace().toString(), text(item.reference().resolve("sujet.md")),
+        boolean solo = id.equals("projet-2") && !item.files().isEmpty();
+        if (solo) {
+            Path brief = session.catalog().contentRoot().resolve("exercises/projets-binome/projet-2-persistance/sujet.md");
+            resources.add(new Source("Consignes du projet", text(brief), false));
+        }
+        boolean show = item.attempted() && reveal && !solo;
+        String subject = solo ? "projet/sujet.md" : "sujet.md";
+        return new Lesson(item.title(), item.workspace().toString(), text(item.reference().resolve(subject)),
             files, examples(item.tests()), resources, item.attempted(),
             show ? text(item.reference().resolve("correction.md")) : "",
             show && id.startsWith("atelier-") ? examples(item.reference().resolve("solution")) : List.of(),

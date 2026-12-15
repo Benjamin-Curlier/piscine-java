@@ -69,7 +69,7 @@ val jpackageStaging = tasks.register<Sync>("jpackageStaging") {
     }
     from(rootProject.projectDir.parentFile.resolve("ateliers")) {
         into("piscine/ateliers")
-        exclude("**/target/**", "**/donnees/**", "**/.piscine/**", "**/.idea/**", "**/*.iml")
+        exclude("**/target/**", "**/donnees/**", "**/exemple-formateur/**", "**/.piscine/**", "**/.idea/**", "**/*.iml")
     }
     val tools = layout.buildDirectory.file("ateliers/outils.zip").get().asFile
     if (tools.isFile) {

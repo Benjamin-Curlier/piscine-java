@@ -22,8 +22,9 @@ en compte de sa remarque et les instructions de lancement, à raison d’un poin
 chacun. Les autres critères restent identiques.
 
 L’atelier 6 apporte des tests pour la lecture du fichier. Il reste à assembler
-le menu, le service et la sauvegarde. Dans un dossier de travail distinct,
-reproduisez les cinq commandes avec un fichier vierge puis abîmé.
+le menu, le service et la sauvegarde. Vous pouvez utiliser le dossier `projet`
+de l’atelier 6 et la commande `atelier projet` ou organiser un dossier de travail
+distinct. Reproduisez les cinq commandes avec un fichier vierge puis abîmé.
 
 ## Objectifs pédagogiques
 
