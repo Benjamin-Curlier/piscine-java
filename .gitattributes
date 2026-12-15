@@ -28,6 +28,9 @@
 *.svg   text eol=lf
 *.txt   text eol=lf
 *.kts   text eol=lf
+*.http  text eol=lf
+*.sql   text eol=lf
+ateliers/**/*.properties text eol=lf
 
 # Binaires : jamais de conversion
 *.jar   binary
