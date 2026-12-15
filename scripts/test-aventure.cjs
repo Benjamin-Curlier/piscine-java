@@ -202,7 +202,7 @@ async function scenario(browser, url, workspace, end) {
   page.on("pageerror",error=>errors.push(error.message));
   page.on("console",m=>{if(m.type()==="error") errors.push(m.text());});
   const get = async name=> (await page.request.get(url+"api/"+name)).json();
-  assert.equal(path.resolve((await get("state")).repoRoot),path.resolve(workspace));
+  assert.equal(fs.realpathSync.native((await get("state")).repoRoot),fs.realpathSync.native(workspace));
   const book = await get("aventure");
   assert.equal(book.cards.length,36);
   assert.equal(book.missions.length,27);
@@ -250,7 +250,8 @@ async function scenario(browser, url, workspace, end) {
 (async()=>{
   const [url,workspace,mode] = process.argv.slice(2);
   assert.match(url,/^http:\/\/127\.0\.0\.1:\d+\/$/);
-  const relative = path.relative(fs.realpathSync(os.tmpdir()),fs.realpathSync(workspace));
+  // TEMP peut utiliser un nom court Windows, alors que Python transmet le chemin long.
+  const relative = path.relative(fs.realpathSync.native(os.tmpdir()),fs.realpathSync.native(workspace));
   assert.ok(!path.isAbsolute(relative) && !relative.startsWith("..") && path.basename(relative)==="workspace");
   const browser = await chromium.launch({headless:true,channel:process.env.PISCINE_BROWSER || undefined});
   try { await scenario(browser,url,workspace,mode==="--fin"); }
