@@ -268,6 +268,19 @@ final class Classroom {
         }
     }
 
+    /** Un rendu de groupe peut générer un rapport sans tentative individuelle. */
+    boolean attempted(ExerciseEntry exercise) {
+        Path report = session.repoRoot().resolve("exercises").resolve(exercise.exerciseDir().getFileName())
+            .resolve(".piscine/reports/" + exercise.id() + ".json");
+        if (!Files.isRegularFile(report, LinkOption.NOFOLLOW_LINKS)) return false;
+        try {
+            var results = JsonParser.parseString(text(report)).getAsJsonObject().getAsJsonObject("results");
+            return results != null && !results.has("preparation");
+        } catch (IOException | RuntimeException e) {
+            return false;
+        }
+    }
+
     List<Map<String, Object>> progress() {
         var labs = new ArrayList<Map<String, Object>>();
         for (int n = 1; n <= 9; n++) {

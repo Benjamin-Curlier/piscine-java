@@ -47,14 +47,17 @@ public final class GuiServer {
     private static final Gson JSON = new GsonBuilder().serializeNulls().create();
     private final AtomicBoolean executing = new AtomicBoolean();
     private final Classroom classroom;
+    private final Notebook notebook;
     private final HttpServer server;
     private final ConsoleSession session;
     private final String coursesUrl; // URL du site de cours (serveur dédié), peut être null
 
-    private GuiServer(HttpServer server, ConsoleSession session, String coursesUrl) {
+    private GuiServer(HttpServer server, ConsoleSession session, String coursesUrl) throws IOException {
         this.server = server;
         this.session = session;
         this.classroom = new Classroom(session);
+        this.notebook = new Notebook(session.catalog() == null ? null : session.catalog().contentRoot(),
+            session.repoRoot(), java.time.Clock.systemDefaultZone());
         this.coursesUrl = coursesUrl;
     }
 
@@ -84,6 +87,8 @@ public final class GuiServer {
             gui.route("/api/lesson", gui::handleLesson);
             gui.route("/api/save", gui::handleSave);
             gui.route("/api/trial", gui::handleTrial);
+            gui.route("/api/aventure", ex -> sendJson(ex, gui.notebook.snapshot()));
+            gui.route("/api/pratique", gui::handlePractice);
             s.setExecutor(Thread::startVirtualThread);
             s.start();
             return gui;
@@ -114,7 +119,7 @@ public final class GuiServer {
                 return;
             }
             boolean write = path.equals("/api/save") || path.equals("/api/terminal")
-                || path.equals("/api/open") || path.equals("/api/trial");
+                || path.equals("/api/open") || path.equals("/api/trial") || path.equals("/api/pratique");
             if (!path.equals(ex.getRequestURI().getPath())) {
                 respond(ex, 404, "text/plain", "Ressource inconnue");
                 return;
@@ -169,6 +174,18 @@ public final class GuiServer {
             }
         }
         sendJson(ex, Map.of("ok", true));
+    }
+
+    private void handlePractice(HttpExchange ex) throws IOException {
+        if (!"application/json".equalsIgnoreCase(ex.getRequestHeaders().getFirst("Content-Type"))) {
+            respond(ex, 415, "text/plain", "JSON attendu");
+            return;
+        }
+        try {
+            sendJson(ex, notebook.apply(JSON.fromJson(body(ex), Notebook.Action.class)));
+        } catch (Notebook.StaleAttempt e) {
+            respond(ex, 409, "text/plain", "Cette activité a déjà été enregistrée. Actualisez la page.");
+        }
     }
 
     private void handleTrial(HttpExchange ex) throws IOException {
@@ -245,7 +262,8 @@ public final class GuiServer {
             for (ExerciseEntry e : group.exercices()) {
                 boolean done = valides.contains(e.id());
                 String status = done ? "done" : current ? "current" : "todo";
-                items.add(Map.of("id", e.id(), "slug", e.slug(), "title", e.title(), "status", status));
+                items.add(Map.of("id", e.id(), "slug", e.slug(), "title", e.title(), "status", status,
+                    "attempted", done || classroom.attempted(e)));
                 if (!done) current = false;
             }
             int module = group.exercices().getFirst().module();

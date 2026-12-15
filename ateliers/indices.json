@@ -1,0 +1,517 @@
+{
+  "1.1.1": [
+    "Votre programme doit écrire une seule ligne. Comparez surtout les majuscules et la ponctuation.",
+    "Repérez les accolades de main. C’est entre elles qu’il faut écrire l’affichage.",
+    "Utilisez System.out.println avec le texte attendu entre guillemets. Terminez l’instruction par un point-virgule."
+  ],
+  "1.1.2": [
+    "Sur une feuille, soulignez les trois valeurs qui peuvent changer.",
+    "Séparez les textes fixes des variables. Le signe + permet de les assembler.",
+    "Utilisez une ligne par affichage. Si l’écart est invisible, comptez les espaces avant chaque signe deux-points."
+  ],
+  "1.1.3": [
+    "Notez l’ordre des deux questions et le type de chaque réponse.",
+    "Un prénom peut contenir un espace. Lisez la première ligne entière.",
+    "Gardez le prénom avant de lire l’âge. Réutilisez les deux variables dans le message et vérifiez ses accents."
+  ],
+  "1.2.1": [
+    "Essayez d’abord 0 °C puis 100 °C. Que devez-vous lire dans les deux cas ?",
+    "Une division entre deux entiers perd la partie décimale. Le rapport 9 sur 5 doit rester précis.",
+    "Faites intervenir un nombre de type double avant la division. Gardez les unités et espaces du modèle."
+  ],
+  "1.2.2": [
+    "Distinguez le calcul de la surface de celui du tour du cercle.",
+    "La constante Math.PI est déjà disponible. Un seul des calculs multiplie deux fois par le rayon.",
+    "Gardez deux résultats distincts. Vérifiez le rayon 2 puis le rayon 3, car les deux formules coïncident pour 2."
+  ],
+  "1.2.3": [
+    "Classez 2024, 1900 et 2000 avant d’écrire votre condition.",
+    "Le reste de la division par quatre repère la plupart des années. Les siècles demandent une vérification de plus.",
+    "Un multiple de 400 est admis. Parmi les autres multiples de 4, écartez ceux qui sont divisibles par 100."
+  ],
+  "1.3.1": [
+    "Écrivez les quinze premières lignes sur papier. Qu’a de particulier la dernière ?",
+    "Le reste de la division par 3 ou par 5 indique les multiples. Un nombre peut vérifier les deux conditions.",
+    "Traitez le cas commun avant les cas simples. Chaque tour doit produire une seule ligne."
+  ],
+  "1.3.2": [
+    "Commencez par les rangs 0 et 1, puis écrivez les deux valeurs nécessaires pour le rang 2.",
+    "La somme des deux termes doit être calculée avant d’écraser la plus ancienne valeur.",
+    "Conservez deux variables long et une valeur temporaire. Vérifiez le nombre de décalages pour un rang de 0."
+  ],
+  "1.3.3": [
+    "Le nombre de la table reste fixe. Quelle valeur change à chaque ligne ?",
+    "Le multiplicateur avance d’une unité à chaque tour. Vérifiez la première et la dernière borne du sujet.",
+    "Séparez le calcul du produit de l’assemblage du message. Comparez les espaces autour des opérateurs."
+  ],
+  "1.3.4": [
+    "À chaque essai, comparez le nombre proposé au même secret. Le tirage est déjà fait.",
+    "Le compteur doit aussi inclure la bonne réponse. Faites-le progresser juste après la lecture.",
+    "Pour chaque valeur, choisissez un seul message. Sortez de la boucle dès que les deux nombres sont égaux."
+  ],
+  "2.1.1": [
+    "Essayez une série de nombres tous négatifs. Quel maximum obtiendriez-vous en partant de zéro ?",
+    "Initialisez les bornes à partir d’une vraie donnée. Ajoutez chaque valeur une seule fois à la somme.",
+    "Une division entière tronquerait la moyenne. Convertissez avant la division et vérifiez le format demandé."
+  ],
+  "2.1.2": [
+    "Dessinez trois cases numérotées à partir de zéro. Dans quel ordre les relire ?",
+    "Le premier indice à afficher est la longueur moins un.",
+    "Décrémentez l’indice jusqu’à zéro inclus. Évitez un séparateur en trop au début ou à la fin."
+  ],
+  "2.1.3": [
+    "Essayez une valeur présente deux fois puis une valeur absente.",
+    "Gardez un indice impossible pour représenter l’absence. Zéro peut être une vraie réponse.",
+    "Dès la première égalité, mémorisez la position et interrompez la recherche. Choisissez ensuite le bon affichage."
+  ],
+  "2.1.4": [
+    "Écrivez 1, 2 sur la première ligne, 3, 4 sur la seconde. Après rotation, quelle est la nouvelle première ligne ?",
+    "Lisez une colonne d’origine de bas en haut pour produire une ligne du résultat.",
+    "La colonne de départ devient la ligne d’arrivée. Utilisez la taille moins un pour parcourir les lignes de départ à rebours."
+  ],
+  "2.2.1": [
+    "Comparez le premier et le dernier caractère de Radar en ignorant les majuscules.",
+    "Faites avancer un indice depuis la gauche et reculer un autre depuis la droite.",
+    "Un désaccord suffit pour conclure. Arrêtez la comparaison lorsque les deux indices se rejoignent ou se croisent."
+  ],
+  "2.2.2": [
+    "Le texte complet et le caractère recherché sont deux entrées différentes.",
+    "Récupérez un seul caractère dans la deuxième entrée et parcourez chaque indice du texte.",
+    "Ajoutez une unité au compteur uniquement pour une égalité. Vérifiez aussi l’absence du caractère."
+  ],
+  "2.2.3": [
+    "Dessinez un triangle de hauteur 3. Notez le nombre d’étoiles de chaque ligne.",
+    "Le numéro de la ligne, en commençant à 1, indique le nombre d’étoiles.",
+    "Une boucle peut choisir la ligne et une autre produire les étoiles. Ne passez à la ligne suivante qu’après la dernière étoile."
+  ],
+  "2.3.1": [
+    "Traitez séparément le diviseur commun, le nombre premier et les chiffres. Chaque méthode rend une valeur.",
+    "Un reste de division permet de chercher un diviseur ou d’isoler le dernier chiffre.",
+    "Pour le PGCD, remplacez le couple par le second nombre et le reste. Pour la primalité, commencez à 2. Pour les chiffres, retirez les unités à chaque tour."
+  ],
+  "2.3.2": [
+    "Lisez le nombre et le type des paramètres de chaque méthode avant de commencer.",
+    "Résolvez le cas de deux entiers. Le résultat de cette méthode peut être comparé à un troisième entier.",
+    "Pour deux nombres décimaux, conservez leur type jusqu’au retour. Testez des valeurs négatives puis deux valeurs égales."
+  ],
+  "2.3.3": [
+    "Les méthodes portant le même nom n’attendent pas toujours la même forme géométrique.",
+    "Un paramètre indique le rayon. Deux paramètres indiquent les côtés du rectangle.",
+    "Distinguez la surface du tour. Utilisez Math.PI pour le cercle et vérifiez combien de fois chaque côté intervient dans le périmètre."
+  ],
+  "2.4.1": [
+    "Quelle valeur rend chaque méthode quand le nombre de facteurs est nul ?",
+    "L’appel suivant doit réduire le nombre de facteurs encore à traiter.",
+    "Renvoyez d’abord la valeur du cas de base. Dans l’autre cas, multipliez le facteur à traiter par le résultat de l’appel plus petit."
+  ],
+  "2.4.2": [
+    "Dessinez deux lignes de trois colonnes. À quelles coordonnées commence la ligne suivante ?",
+    "Choisissez une méthode auxiliaire avec des indices. Arrêtez lorsque toutes les lignes ont été parcourues.",
+    "En fin de ligne, revenez à la colonne zéro de la suivante. Pour une case ordinaire, additionnez sa valeur et le résultat du parcours restant."
+  ],
+  "3.1.1": [
+    "Dessinez les coordonnées avant et après un déplacement.",
+    "Dans le constructeur, utilisez this pour distinguer l’attribut du paramètre de même nom.",
+    "Pour la distance, calculez deux écarts, mettez-les au carré et prenez la racine de leur somme. Testez le triangle de côtés 3 et 4."
+  ],
+  "3.1.2": [
+    "Sur un relevé fictif, notez le solde de départ puis celui après un dépôt et un retrait.",
+    "Les opérations modifient le même champ. Le titulaire, lui, reste identique.",
+    "Vérifiez aussi l’affichage avec une somme ronde. Le nombre de décimales et le séparateur comptent."
+  ],
+  "3.1.3": [
+    "Notez ce qui change et ce qui reste identique lors d’un soin.",
+    "Évitez de faire passer la réserve de vie sous zéro même lors d’une forte diminution.",
+    "Déduisez estActif du nombre actuel de points. Vérifiez le cas où il reste exactement zéro point."
+  ],
+  "3.1.4": [
+    "Dressez la liste des deux informations qui déterminent l’égalité d’une carte.",
+    "Comparez les nombres par leur valeur et le texte par son contenu. Pensez à une valeur nulle ou d’un autre type.",
+    "Les mêmes attributs doivent intervenir dans equals et hashCode. Deux cartes égales doivent fournir le même code."
+  ],
+  "3.2.1": [
+    "Relisez séparément la règle de construction et celle qui accompagne une modification.",
+    "Un carré peut déléguer sa construction avec deux côtés de même longueur.",
+    "Traitez les dimensions indépendamment. Essayez une largeur invalide avec une hauteur valide, puis l’inverse."
+  ],
+  "3.2.2": [
+    "Avant chaque changement, écrivez quand le solde doit rester intact.",
+    "Pour un retrait, contrôlez le signe et la somme disponible avant toute soustraction.",
+    "Le retrait du solde exact est permis. Testez ensuite un retrait supplémentaire et un dépôt nul."
+  ],
+  "3.2.3": [
+    "Repérez les bornes du jour et du mois. L’année suit une autre règle.",
+    "Le constructeur ramène à la limite la plus proche. Un changement interdit laisse la valeur actuelle en place.",
+    "Vérifiez le résultat avec un jour à un chiffre et un mois à un chiffre. Comparez les zéros attendus au début de chaque nombre."
+  ],
+  "3.3.1": [
+    "Relisez les signatures de la classe abstraite avant de calculer quoi que ce soit.",
+    "Chaque forme conserve ses propres dimensions et fournit les méthodes attendues par la classe mère.",
+    "Placez @Override au-dessus des redéfinitions. Si le compilateur proteste, comparez le nom, les paramètres et le type rendu."
+  ],
+  "3.3.2": [
+    "Séparez ce qui appartient déjà au véhicule de ce qui distingue chaque sous-classe.",
+    "La marque et la vitesse maximale sont initialisées par le constructeur parent.",
+    "Appelez super avec les valeurs communes, puis initialisez les attributs particuliers. Vérifiez ensuite les textes fournis par les méthodes."
+  ],
+  "3.3.3": [
+    "Repérez les informations partagées puis la règle de calcul propre à chaque catégorie.",
+    "Le constructeur de la classe mère reçoit le nom. Chaque sous-classe définit les méthodes abstraites.",
+    "Traitez une catégorie à la fois et vérifiez le résultat avec des nombres simples avant d’enchaîner."
+  ],
+  "3.3.4": [
+    "Le calcul d’une aire existe déjà sur toutes les formes.",
+    "Pour choisir la plus grande, retenez la forme elle-même. La somme ne demande que les valeurs d’aire.",
+    "Prévoyez le tableau vide avant tout accès au premier élément. Le comptage des cercles peut s’appuyer sur instanceof."
+  ],
+  "3.4.1": [
+    "Écrivez les coordonnées après un décalage sur une paire de nombres simples.",
+    "La norme carrée n’a pas besoin d’une racine. Le déplacement doit laisser les deux coordonnées initiales intactes.",
+    "Créez un nouvel objet à partir des deux sommes. Vérifiez que le premier objet possède encore ses valeurs d’origine."
+  ],
+  "3.4.2": [
+    "Recopiez les cinq constantes et placez-les dans leurs trois catégories.",
+    "Le switch peut traiter plusieurs constantes dans une même branche.",
+    "Regroupez les cas qui rendent le même mot et couvrez toutes les constantes sans branche par défaut. Comparez les accents."
+  ],
+  "3.4.3": [
+    "Comparez les priorités de deux dossiers de même titre, puis de même priorité.",
+    "Seul le signe du résultat de la comparaison renseigne sur l’ordre.",
+    "Integer.compare évite un débordement lors d’une soustraction. Pour chercher le dossier choisi, vérifiez l’ordre attendu et le cas vide."
+  ],
+  "3.4.4": [
+    "Énumérez tous les types permis par l’interface scellée.",
+    "Chaque branche du switch peut nommer l’événement avec son type concret, puis utiliser ses accesseurs.",
+    "Rendez le texte propre à chaque cas et retirez la branche par défaut. Comparez soigneusement les espaces et la ponctuation du message d’erreur."
+  ],
+  "4.1.1": [
+    "L’indicatif doit retrouver un seul nom. Quel élément est la clé ?",
+    "Essayez la même clé deux fois pour savoir quelle valeur doit rester.",
+    "Les opérations put, get et remove correspondent aux trois premières actions. Vérifiez la réponse attendue quand la clé manque."
+  ],
+  "4.1.2": [
+    "Faites deux objets distincts qui portent les mêmes informations.",
+    "Le registre repose sur un ensemble. Pour éliminer un doublon, il faut une égalité et un code de hachage cohérents.",
+    "Utilisez les mêmes champs pour equals et hashCode. Le booléen que renvoie add indique si l’ensemble a changé."
+  ],
+  "4.1.3": [
+    "Imaginez deux tâches qui attendent au guichet. La première arrivée doit sortir en premier.",
+    "Les ajouts se font à une extrémité et les retraits à l’autre.",
+    "Distinguez le retrait de la consultation. Cherchez les variantes de Deque qui acceptent une file vide."
+  ],
+  "4.1.4": [
+    "Dessinez une ligne par niveau et une liste de noms sur chaque ligne.",
+    "À la première affectation seulement, créez la liste de ce niveau.",
+    "Vous pouvez utiliser computeIfAbsent pour obtenir la liste à compléter. Vérifiez aussi ce que doit rendre un niveau encore vide."
+  ],
+  "4.2.1": [
+    "Le dernier objet empilé est le premier retiré.",
+    "Conservez le type T dans le stockage et dans les signatures qui rendent un élément.",
+    "Les opérations de lecture et de retrait s’effectuent au même bout. L’une modifie la taille, l’autre la laisse intacte."
+  ],
+  "4.2.2": [
+    "Associez A au premier champ et B au second. Essayez un texte suivi d’un entier.",
+    "Les deux types peuvent être différents. Ne les remplacez pas par Object.",
+    "Pour échanger les valeurs, inversez également les paramètres de type de la paire rendue."
+  ],
+  "4.2.3": [
+    "Classez deux noms de même niveau, puis deux niveaux de même nom.",
+    "Le premier critère se compare dans l’ordre déclaré de l’énumération.",
+    "Si le résultat sur le niveau est nul, départagez les noms avec compareTo. L’ancienneté reste sans effet."
+  ],
+  "4.2.4": [
+    "Le tri doit laisser la liste de départ dans son ordre initial.",
+    "Triez une copie. Commencez par un comparateur sur une seule propriété.",
+    "thenComparing s’applique aux égalités. Vérifiez sur quel critère vous appliquez reversed pour le tri descendant."
+  ],
+  "4.3.1": [
+    "Notez ce qui doit rester après le filtre, avant de transformer les objets.",
+    "Le niveau minimal lui-même est admis. Comparez les valeurs de l’énumération dans l’ordre déclaré.",
+    "Filtrez pendant que le niveau est encore disponible. Appliquez ensuite map pour obtenir les noms, puis rassemblez-les dans l’ordre."
+  ],
+  "4.3.2": [
+    "Calculez à la main le résultat pour une liste vide et pour une liste de deux membres.",
+    "Un flux d’entiers obtenu avec mapToInt donne accès à la moyenne et au maximum.",
+    "Les deux agrégations peuvent être vides. Utilisez orElse avec la valeur du bon type prévue par le contrat."
+  ],
+  "4.3.3": [
+    "La clé commune aux membres d’un groupe est leur niveau.",
+    "Regroupez le flux avec groupingBy en utilisant l’accesseur du niveau.",
+    "Regardez le type demandé pour les valeurs de la table. Le collecteur de chaque groupe doit produire exactement ce type."
+  ],
+  "4.3.4": [
+    "Que doit rendre la recherche lorsqu’aucun membre ne convient ?",
+    "Combinez le filtre et findFirst pour la première recherche. Pour le meilleur niveau, comparez les niveaux.",
+    "Laissez Optional porter l’absence. Pour obtenir un nom, utilisez map sur le résultat, puis la valeur de secours prévue."
+  ],
+  "5.1.1": [
+    "Distinguez le texte absent, le texte illisible et un entier qui sort des limites.",
+    "Traitez null avant d’utiliser une méthode du texte. Enlevez ensuite les espaces extérieurs avant la conversion.",
+    "Testez les bornes seulement après une conversion réussie. Vérifiez le type d’exception attendu dans chacun des trois cas."
+  ],
+  "5.1.2": [
+    "Identifiez les deux façons de construire l’exception métier.",
+    "Un constructeur reçoit le message. L’autre reçoit aussi une cause, à transmettre au parent.",
+    "Limitez le bloc de conversion au texte illisible. Gardez l’exception d’origine en second argument lorsque vous traduisez l’erreur."
+  ],
+  "5.1.3": [
+    "Reprenez les quatre calculs géométriques. Une dimension nulle est admise.",
+    "Vérifiez les arguments avant le calcul. Pour deux côtés, un seul côté négatif suffit à refuser.",
+    "Testez un rectangle de largeur 0 et de hauteur 5. Son aire est nulle mais son périmètre reste 10."
+  ],
+  "5.2.1": [
+    "Distinguez toutes les lignes du fichier et celles qui satisfont le critère du sujet.",
+    "Un fichier vide doit avoir un total nul. Testez aussi une ligne ne contenant que des espaces.",
+    "Si vous utilisez Files.lines, fermez le flux avec try. Filtrez avant de compter lorsque le sujet le demande."
+  ],
+  "5.2.2": [
+    "Essayez un fichier sans saut de ligne final, puis un fichier vide.",
+    "Un passage par des lignes de texte risque de changer certains octets.",
+    "Une copie d’octets conserve aussi les fichiers binaires. Vérifiez dans la consigne le comportement si la destination existe."
+  ],
+  "5.2.3": [
+    "Simulez deux ajouts successifs. Le premier événement doit rester visible.",
+    "La création du fichier et l’ajout à la fin utilisent deux options différentes.",
+    "Associez CREATE et APPEND à l’écriture. Vérifiez le séparateur de lignes et le traitement d’un journal absent."
+  ],
+  "5.2.4": [
+    "Classez d’abord les lignes qui ne définissent aucune valeur.",
+    "Repérez le premier signe égal. La partie qui le suit peut en contenir un second.",
+    "Séparez la lecture de la table et la recherche avec valeur par défaut. Testez une même clé présente deux fois."
+  ],
+  "5.3.1": [
+    "Écartez l’en-tête et les lignes vides avant de traiter les fiches.",
+    "Une virgule finale modifie le nombre de champs. Conservez les champs vides avec une limite négative lors du découpage.",
+    "Contrôlez d’abord la longueur du tableau, puis le niveau et l’ancienneté. Vérifiez le type d’exception lors du premier défaut."
+  ],
+  "5.3.2": [
+    "Commencez par une copie de la liste et préparez l’en-tête même si elle est vide.",
+    "Le critère d’ancienneté est descendant. En cas d’égalité, le nom reste croissant.",
+    "Inversez uniquement le premier comparateur avant de chaîner le nom. Construisez les lignes dans l’ordre trié puis écrivez le fichier."
+  ],
+  "5.3.3": [
+    "Dans chaque exemple, soulignez le premier mot et comptez les arguments.",
+    "Les quatre commandes ne reçoivent pas toutes le même nombre de valeurs. Vérifiez ce nombre avant d’accéder aux cases.",
+    "Traitez le texte vide et les espaces répétés. Respectez l’ordre des validations du sujet avant la conversion et le calcul."
+  ],
+  "6.1.1": [
+    "Travaillez dans TemperatureTest. Testez la conversion et la décision sur le signe séparément.",
+    "La valeur zéro est déterminante pour distinguer strictement positif et positif ou nul.",
+    "Inscrivez les résultats attendus comme valeurs connues. Ajoutez une température non nulle pour révéler une formule qui renverrait toujours 32."
+  ],
+  "6.1.2": [
+    "Écrivez les notes juste avant et juste après chaque changement de mention.",
+    "Utilisez une ligne de CsvSource par couple note et mention. Un test paramétré lit ces couples.",
+    "Contrôlez notamment 9 et 10, 11 et 12, 13 et 14, 15 et 16. Comparez les libellés, espaces et accents compris."
+  ],
+  "6.1.3": [
+    "Choisissez des nombres différents qui ne donnent pas la même réponse à deux opérations.",
+    "Une soustraction de valeurs égales ne révèle pas une inversion des arguments.",
+    "Distinguez le résultat d’une division autorisée de l’exception attendue pour un diviseur nul. L’appel interdit doit être évalué dans l’assertion."
+  ],
+  "6.1.4": [
+    "Commencez par un rectangle dont largeur et hauteur sont différentes.",
+    "Une seule paire de valeurs peut masquer une confusion entre aire et périmètre.",
+    "Vérifiez également le comportement de chaque dimension invalide. Comparez les côtés mémorisés avant les calculs."
+  ],
+  "6.2.1": [
+    "Le dépôt est prêt. Dessinez les deux versions de l’historique à produire.",
+    "Pour chaque fichier, distinguez son écriture, sa préparation et son enregistrement dans Git.",
+    "Terminez le premier commit avant de créer le second fichier. Respectez exactement les deux messages demandés."
+  ],
+  "6.2.2": [
+    "Repérez les trois séparateurs du conflit et les deux contributions à conserver.",
+    "Filtrez seulement les lignes de marquage. Gardez le reste du document dans son ordre initial.",
+    "Après la réécriture, ajoutez le fichier résolu à l’index et terminez la fusion par un commit."
+  ],
+  "6.2.3": [
+    "Avant de créer le fichier, vérifiez sur quelle branche vous allez travailler.",
+    "La création et le changement de branche peuvent se faire ensemble avec switch et son option de création.",
+    "Respectez le nom demandé puis préparez et enregistrez le fichier sur cette branche. Relisez la consigne sur la branche finale."
+  ],
+  "atelier-1": [
+    "Lisez les quatre println dans l’ordre. Distinguez les textes entre guillemets des noms de variables.",
+    "Cherchez la première ligne qui donne une valeur à minutes. Le nombre affiché vient de cette ligne.",
+    "Gardez le point-virgule après le nouveau nombre. Pour le responsable, créez un texte avec un nom puis affichez ce nom sur une ligne supplémentaire."
+  ],
+  "atelier-2": [
+    "Testez séparément une saisie rejetée et les deux valeurs qui entourent le seuil.",
+    "Le programme doit lire une nouvelle durée à chaque passage quand la précédente est nulle ou négative.",
+    "Ne quittez la boucle qu’avec une durée positive. Une durée de 15 minutes appartient encore à la catégorie courte."
+  ],
+  "atelier-3": [
+    "Repérez le premier test qui échoue. Combien de caractères contient une chaîne de trois espaces ?",
+    "Une chaîne vide n’a aucun caractère. Une chaîne blanche peut contenir des espaces.",
+    "Comparez isEmpty et isBlank. Un titre entouré d’espaces doit rester valide s’il contient une lettre."
+  ],
+  "atelier-4": [
+    "Notez ce qui doit rester identique sur les deux versions de la tâche.",
+    "Le record porte le numéro, le titre et le statut. Un seul de ces trois composants doit changer.",
+    "Créez une tâche avec le numéro et le titre de la première. Seul le statut fourni au constructeur indique qu’elle est terminée."
+  ],
+  "atelier-5": [
+    "Deux tâches portent le même nom. Quel champ permet de choisir la bonne ?",
+    "Parcourez les tâches du dépôt et comparez leur numéro à celui demandé.",
+    "En cas de correspondance, enregistrez la tâche terminée et renvoyez vrai. Attendez la fin de la boucle pour répondre faux."
+  ],
+  "atelier-6": [
+    "Étudiez séparément la lecture d’une ligne, la conservation des lignes correctes et le choix du numéro suivant.",
+    "Un défaut dans une ligne ne doit pas faire oublier les autres. Repérez aussi les numéros déjà lus.",
+    "Suivez le plus grand numéro valide pendant la lecture. Le nombre de lignes ne suffit pas pour choisir le prochain numéro."
+  ],
+  "atelier-7": [
+    "Ouvrez schema.sql et repérez la clé qui distingue deux titres identiques.",
+    "La liste filtre par statut et suit les identifiants croissants. La mise à jour vise un seul numéro.",
+    "Les paramètres se numérotent à partir de 1. Une mise à jour sans correspondance doit laisser toutes les lignes intactes."
+  ],
+  "atelier-8": [
+    "Pour chaque test en échec, notez le verbe, l’adresse, la donnée reçue et le statut attendu.",
+    "Le contrôleur traduit les requêtes. Le service sait déjà comment chercher ou terminer une tâche.",
+    "Comparez l’identifiant du chemin et le contenu du corps. Une création réussie rend aussi une adresse de lecture. Une donnée invalide et un numéro inconnu demandent des réponses différentes."
+  ],
+  "atelier-9": [
+    "Suivez un changement de statut de la requête jusqu’à l’entité, puis faites une lecture séparée.",
+    "La modification doit concerner la ligne existante. Vérifiez la transaction et le moment où l’entité est transformée en tâche.",
+    "Ajoutez une requête de dépôt qui filtre et trie. Si le paramètre de statut est absent, conservez la liste complète."
+  ],
+  "defi-1": [
+    "Il faut écrire deux lignes. Faites-en afficher une avant d’ajouter l’autre.",
+    "Placez une variable sans guillemets entre les parenthèses de println.",
+    "Un calcul avec places et visiteurs peut être écrit directement dans le deuxième affichage."
+  ],
+  "defi-2": [
+    "Prévoyez les réserves successives sur une ligne.",
+    "Pour continuer, il faut à la fois un bidon disponible et de la place.",
+    "Retirez un bidon à chaque tour. Vérifiez aussi le dernier ajout, qui peut dépasser vingt."
+  ],
+  "defi-3": [
+    "Le résultat est la position de la mesure dans le tableau.",
+    "Parcourez les indices en commençant à zéro, même si le seuil vaut aussi zéro.",
+    "Interrompez la recherche avec return dès la première mesure suffisante. Gardez le retour −1 après la boucle."
+  ],
+  "defi-4": [
+    "Combien de places restent disponibles avant l’arrivée ?",
+    "Traitez les refus avant de créer le nouveau pont.",
+    "Lors d’un refus, this désigne le pont actuel. Lors d’un accord, fournissez la capacité et la nouvelle occupation au constructeur."
+  ],
+  "defi-5": [
+    "Une collection peut servir à la recherche et une autre à la restitution.",
+    "L’ensemble sait si une référence a déjà été rencontrée.",
+    "Consultez le résultat de vus.add pendant le parcours. La liste ne reçoit que les premières lectures."
+  ],
+  "defi-6": [
+    "Distinguez le problème qui concerne une ligne de celui qui concerne le fichier.",
+    "Utilisez strip avant de convertir chaque ligne. Les deux bornes sont admises.",
+    "Interceptez NumberFormatException dans la boucle. Le cumul reste accessible après la dernière ligne."
+  ],
+  "defi-7": [
+    "Identifiez la colonne à rendre, celle qui filtre, puis celle qui ordonne le résultat.",
+    "Préparez le filtre avec le paramètre ? et gardez le tri après le filtre.",
+    "Appelez setString avec le numéro de paramètre 1 et le port reçu avant executeQuery."
+  ],
+  "defi-8": [
+    "La lecture est déjà fournie. Regardez la collection qu’elle consulte.",
+    "Nettoyez le texte avant de mesurer sa taille. Le numéro suivant dépend du nombre de messages acceptés.",
+    "Utilisez put après validation puis ResponseEntity.created avec une URI formée du chemin et du numéro."
+  ],
+  "defi-9": [
+    "Commencez par écrire une phrase avec le filtre sur le port, le booléen publie et l’ordre sur id.",
+    "Prenez le nom de la méthode déjà fournie comme modèle. Insérez une condition avec And et le suffixe True.",
+    "Dans le service, parcourez le résultat du dépôt, puis ajoutez chaque getId à la liste déjà préparée."
+  ],
+  "enquete-1": [
+    "Comparez le nom affiché au texte entre guillemets dans le programme.",
+    "Un même mot peut être écrit comme du texte ou désigner une variable.",
+    "Gardez les guillemets qui définissent le nom. Le problème se trouve entre les parenthèses de println."
+  ],
+  "enquete-2": [
+    "Comparez une victoire avec une unité et une victoire sans unité.",
+    "Deux conditions sont vraies au dernier coup. Quel retour est exécuté le premier ?",
+    "Gardez les deux conditions mais donnez la priorité au retour réussi."
+  ],
+  "enquete-3": [
+    "Cherchez un cas où une seule lampe est allumée.",
+    "Écrivez les indices du tableau de longueur 3 et les valeurs prises par i.",
+    "L’indice 2 doit être visité. Comparez la borne de la boucle à la longueur totale."
+  ],
+  "enquete-4": [
+    "Repérez les deux valeurs qui caractérisent une balise.",
+    "L’une des deux valeurs doit rester identique avant et après l’appel.",
+    "Lisez le premier argument donné au constructeur. Quel champ du record peut le remplacer ?"
+  ],
+  "enquete-5": [
+    "Les deux textes ont la même apparence. Les deux variables désignent-elles forcément le même objet ?",
+    "Regardez la façon dont le test fabrique un deuxième texte avec new String.",
+    "Utilisez la méthode de String qui compare le contenu exact des deux textes."
+  ],
+  "enquete-6": [
+    "Le dernier champ peut être vide tout en occupant une colonne.",
+    "Regardez la taille du tableau découpé avant le contrôle des champs.",
+    "Le second paramètre de split permet de conserver les champs vides en fin de ligne. Cherchez une limite négative."
+  ],
+  "enquete-7": [
+    "Une requête de mise à jour touche toutes les lignes qui répondent au filtre.",
+    "Le filtre doit vérifier deux conditions indépendantes, le numéro et la disponibilité.",
+    "Ajoutez un emplacement ? pour le numéro, puis associez le premier paramètre entier avant l’exécution."
+  ],
+  "enquete-8": [
+    "Les deux branches de la méthode renvoient-elles le même statut ?",
+    "Séparez l’absence d’une ressource d’une lecture réussie.",
+    "ResponseEntity propose une fabrique notFound. Terminez ensuite la réponse sans corps."
+  ],
+  "enquete-9": [
+    "La méthode est-elle appelée sur le bon avis ? Observez le résultat d’une seconde lecture.",
+    "Un changement d’une entité détachée reste en mémoire. Identifiez la durée de la transaction.",
+    "Regroupez lecture et modification dans une méthode transactionnelle ou enregistrez explicitement l’objet modifié."
+  ],
+  "luciole-1": [
+    "Repérez les deux valeurs placées à droite du signe égal.",
+    "Un texte utilise des guillemets. Une quantité entière s’écrit directement avec des chiffres.",
+    "Relisez les trois appels à println. Le premier utilise NOM et le dernier RESERVE."
+  ],
+  "luciole-2": [
+    "Descendre ajoute une ligne de cinq cases. Un pas latéral vaut une seule case.",
+    "La colonne de gauche a un reste nul dans la division par 5. Quel reste obtient celle de droite ?",
+    "Testez chaque cap et son bord avant de changer cible. Laissez le contrôle commun des récifs à la fin."
+  ],
+  "luciole-3": [
+    "Cherchez l’indice de la case reçue dans le premier tableau.",
+    "À l’indice trouvé, lisez la lettre dans le second tableau. Testez sa présence avec contains.",
+    "Deux conditions permettent de rendre immédiatement une chaîne plus longue. Sinon, le retour après la boucle suffit."
+  ],
+  "luciole-4": [
+    "Repérez d’abord deux situations dans lesquelles le résultat doit rester this.",
+    "Pour un coup accepté, appelez Eclairage.apres avec les lettres actuelles et la nouvelle case.",
+    "Le constructeur de Traversee attend la future position, le nouveau niveau d’énergie et la chaîne obtenue. Gardez l’état initial intact."
+  ],
+  "luciole-5": [
+    "Placez une fiche par pseudo dans une table. Chaque nouveau score ne concerne qu’une fiche.",
+    "get rend null si le pseudo est nouveau. Testez ce cas avant d’accéder aux points.",
+    "Une seule écriture avec put suffit si la fiche manque ou si le nombre reçu dépasse le record."
+  ],
+  "luciole-6": [
+    "Utilisez le texte déjà préparé et complétez-le avant de le rendre.",
+    "Vérifiez la longueur du tableau avant le pseudo. Un champ vide à la fin compte aussi.",
+    "Entourez seulement la conversion et le contrôle du score par un bloc qui intercepte NumberFormatException. L’en-tête sera ignoré lui aussi."
+  ],
+  "luciole-7": [
+    "La table contient à la fois les départs et les retours réussis.",
+    "Un filtre SQL se place entre la table et le tri.",
+    "La colonne gagnee est booléenne. Vous pouvez la comparer au mot SQL TRUE."
+  ],
+  "luciole-8": [
+    "Comparez le chemin de lecture avec le chemin du déplacement. Seul le verbe diffère.",
+    "Construisez l’adresse depuis l’identifiant renvoyé par jeu.creer. ResponseEntity.created prépare le statut et l’en-tête.",
+    "Utilisez body pour joindre la vue. L’annotation du mouvement doit correspondre à PATCH. jeu.avancer prend le numéro, le cap et l’énergie."
+  ],
+  "luciole-9": [
+    "Demandez au dépôt les lignes du pseudo reçu. L’ordre est indiqué dans le nom de la méthode.",
+    "Le résultat du dépôt contient des entités. Interrogez l’état de chacune avec etat() puis finie().",
+    "Ajoutez la vue obtenue par vue() uniquement si la partie peut continuer. Une liste vide est une réponse correcte."
+  ],
+  "projet-2": [
+    "Essayez d’abord un scénario avec une création, une consultation et une sortie. Notez le fichier qui doit rester.",
+    "Séparez les commandes du menu et les décisions du service. Le lecteur de l’atelier 6 sert à restaurer les tâches.",
+    "Relancez le programme avec le seul scénario de lecture. Si une tâche disparaît, vérifiez l’écriture après modification et le dossier utilisé lors du démarrage suivant."
+  ]
+}
