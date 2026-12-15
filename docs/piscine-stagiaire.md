@@ -62,6 +62,12 @@ vingt unités d’énergie. Passez par les phares A, B et C puis revenez au port
 Vous pouvez toucher le bord de la carte sans perdre d’énergie. Essayez plusieurs
 trajets. Avec quatre unités restantes, vous gagnez 120 points.
 
+À la première victoire, un défi facultatif apparaît. Pouvez-vous visiter les
+phares dans les six ordres possibles ? Les meilleurs scores de chaque ordre
+restent visibles dans cet onglet jusqu’au rechargement. **Relire mon trajet**
+montre les déplacements acceptés. Après la mission 4, vous pourrez les rejouer
+dans le terminal de la Piscine.
+
 Revenez dans l’application et sélectionnez **Baptême du bateau**. Après les tests,
 cliquez sur **Jouer avec mon Java**. Votre nom de bateau s’affiche en haut de la
 carte. À chaque escale, votre code prend en charge une plus grande partie du jeu.

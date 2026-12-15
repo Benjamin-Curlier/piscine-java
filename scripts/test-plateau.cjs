@@ -62,6 +62,9 @@ async function test(page) {
     assert.equal(await title(),"Mission accomplie");
     assert.match(await page.locator("#result").textContent(),/120 points/);
     assert.equal(await page.locator(".tower.on").count(),3);
+    assert.equal(await page.locator("#orders .perfect").count(),1);
+    assert.equal(await page.locator("#caps").textContent(),reprise ? trajet.slice(4) : "luciole trajet "+trajet);
+    if(reprise) assert.match(await page.locator("#replayHelp").textContent(),/reprise/);
     if (spring) {
       await click("#showRank");
       await page.getByText("Nacre · 120 points",{exact:true}).waitFor();
@@ -91,6 +94,17 @@ async function test(page) {
       assert.equal(await title(),"Mission accomplie");
       assert.equal(await power(),"0 / 20");
       assert.match(await page.locator("#result").textContent(),/100 points/);
+      assert.equal(await page.locator("#orders .perfect").count(),1,"Le record de la première route est conservé");
+      for (const route of ["OONEEEEOONNNSSSS","NNNNOOSSSEEEEOOS","NNNNEESSSOOOOEES",
+                           "NEEOOOONNNEESSSS","NEEOONNNOOSSSEES"]) {
+        await click("#again");
+        assert.ok(await page.locator("#notebook").isHidden());
+        for (const c of route) await move(c,true);
+        assert.match(await page.locator("#result").textContent(),/120 points/);
+      }
+      assert.equal(await page.locator("#orders .perfect").count(),6);
+      assert.match(await page.locator("#nextOrder").textContent(),/Six routes à 120 points/);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     }
   }
   assert.deepEqual(errors,[]);

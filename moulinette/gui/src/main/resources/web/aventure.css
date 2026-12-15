@@ -69,6 +69,9 @@
 .mission-help { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:9px;
   background:#e6f1f9; color:#294e69; padding:12px 17px; margin:0 0 19px; font-size:14px; border-radius:10px }
 .mission-help.achieved { background:#d8f4eb; color:var(--deep) }
+.mission-help a[target],#luciole-tools>a { display:inline-flex; align-items:center; gap:7px; color:var(--deep); font-weight:650; font-size:14px }
+.mission-help a[target]:hover,#luciole-tools>a:hover { text-decoration:underline }
+.mission-help a[target] .icon,#luciole-tools>a .icon { width:16px;height:16px }
 #luciole-tools { padding:15px 20px; border-top:1px solid var(--line) }
 #luciole-tools .actions { padding:0; margin:0; border:0 }
 .tabs { padding-inline:9px; gap:3px; overflow:auto; scrollbar-width:thin }

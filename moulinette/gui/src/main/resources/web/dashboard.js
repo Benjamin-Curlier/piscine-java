@@ -471,7 +471,9 @@ async function action(command) {
     if ($("next-move")) $("next-move").innerHTML = followLink(id);
     if (document.querySelector('[data-tab="solution"][aria-pressed="true"]')) await showTab("solution");
     rail(extra ? "escales" : folderOf(id) ? "parcours" : "catalogue", folderOf(id));
-    if (window.innerWidth < 950 || $("feedback").getBoundingClientRect().top > window.innerHeight - 80) {
+    if (extra && !result.exitCode && $("luciole-tools")) {
+      $("luciole-tools").scrollIntoView({block:"nearest"});
+    } else if (window.innerWidth < 950 || $("feedback").getBoundingClientRect().top > window.innerHeight - 80) {
       $("feedback").scrollIntoView({block:"nearest"});
     }
   } catch (error) {

@@ -20,4 +20,9 @@ Commencez par les tests de la mission 4. Les missions précédentes sont vérifi
 
 ## À essayer ensuite
 
+Gagnez une traversée. Dans **Relire mon trajet**, retrouvez votre suite de caps.
+Recopiez la commande dans le terminal de la Piscine et comparez la position,
+l’énergie, l’ordre des trois phares et le score. Essayez ensuite une deuxième
+route qui commence par un autre phare.
+
 Jouez avec votre propre moteur. Parvenez-vous à rentrer avec au moins deux unités ?

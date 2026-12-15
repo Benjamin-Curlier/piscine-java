@@ -59,6 +59,11 @@ def console(project):
 
     print('Essai du trajet et du carnet en console.', flush=True)
     check('22|4|ABC|true|true|120' in play('', '--trajet', TRAJET), 'Rejeu incorrect')
+    for order, course in {'ACB': 'OONEEEEOONNNSSSS', 'BAC': 'NNNNOOSSSEEEEOOS',
+                          'BCA': 'NNNNEESSSOOOOEES', 'CAB': 'NEEOOOONNNEESSSS',
+                          'CBA': 'NEEOONNNOOSSSEES'}.items():
+        check(f'22|4|{order}|true|true|120' in play('', '--trajet', course), 'Route incorrecte ' + order)
+    print('Six ordres de visite vérifiés en seize coups chacun.', flush=True)
     for pseudo in ['Nova', 'Lise']:
         output = play('\n'.join('S' + TRAJET) + '\n', '--carnet', pseudo)
         check('Retour au port avec 120 points.' in output and 'Cap impossible' in output, output)

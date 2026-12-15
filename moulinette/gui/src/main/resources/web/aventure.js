@@ -189,9 +189,12 @@ const Cap = (() => {
         kind(id)==="defi" ? "Essayez une première fois en autonomie." : "Chaque mission conserve le code de la précédente.";
     }
     const next = items(n).find(m=>!m.passed && m.id!==id);
-    return `<div class="mission-help ${task?.passed?"achieved":""}"><span>${detail}</span>
+    const play = task?.passed && kind(id)==="luciole" && n<8 ?
+      navLink("Jouer avec mon Java","/cap/index.html?mode=java&mission="+n) : "";
+    return `<div class="mission-help ${task?.passed?"achieved":""}"><span>${detail}</span>${play}
       ${task?.passed && next ? link("#fiche/"+next.id,labelling[kind(next.id)]+" · "+next.title) :
-        task?.passed && n<9 ? link("#escales/"+(n+1),"Escale suivante"):""}</div>`;
+        task?.passed && n<9 ? link("#escales/"+(n+1),"Escale suivante") :
+        task?.passed ? link("#rapports","Voir mon bilan"):""}</div>`;
   }
 
   function results() {

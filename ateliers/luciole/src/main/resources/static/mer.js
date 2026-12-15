@@ -10,6 +10,8 @@
   const live = !demo && !java;
   const beacons = {15:"A",2:"B",19:"C"};
   const arrows = {ArrowUp:"N",ArrowDown:"S",ArrowLeft:"O",ArrowRight:"E"};
+  const orders = ["ABC","ACB","BAC","BCA","CAB","CBA"];
+  const routes = new Map();
   const xx = i => 50 + (i % 5) * 100;
   const yy = i => 50 + Math.floor(i / 5) * 100;
   let game, path = "", stops = [], busy = false, log = [], record = 0, sound, enabled = false;
@@ -192,6 +194,46 @@
 
   const compte = (n, mot) => n + " " + mot + (n > 1 ? "s" : "");
 
+  function showRoutes() {
+    if (game?.gagnee && orders.includes(game.phares)) {
+      routes.set(game.phares,Math.max(game.points,routes.get(game.phares) || 0));
+    }
+    if (!routes.size) return;
+    $("routes").hidden = false;
+    $("collected").textContent = routes.size+" / 6 dans cet onglet";
+    $("orders").replaceChildren();
+    for (const order of orders) {
+      const score = routes.get(order);
+      const item = document.createElement("li");
+      item.textContent = order;
+      item.className = score===120 ? "perfect" : score ? "won" : "";
+      const note = document.createElement("small");
+      note.textContent = score ? score+" pts" : "À faire";
+      item.append(note);
+      $("orders").append(item);
+    }
+    const target = orders.find(o=>!routes.has(o)) || orders.find(o=>routes.get(o)<120);
+    $("nextOrder").textContent = !target ? "Six routes à 120 points. Pouvez-vous expliquer pourquoi seize pas suffisent ?"
+      : (routes.has(target) ? "Essayez 120 points dans l’ordre " : "Défi facultatif · Rallumez les phares dans l’ordre ")+
+          [...target].join(" → ")+".";
+  }
+
+  function journal(value) {
+    $("notebook").hidden = !path;
+    if (!path) {
+      $("notebook").open = false;
+      return;
+    }
+    const partial = path.length !== 20-value.energie;
+    const order = [...value.phares].join(" → ");
+    $("routeDescription").textContent = (partial ? "Depuis la reprise" : "Depuis le port")+
+      " · "+compte(path.length,"déplacement")+" · "+(order ? "Phares "+order : "Aucun phare allumé");
+    $("caps").textContent = (partial ? "" : "luciole trajet ")+path;
+    $("replayHelp").textContent = partial ?
+      "Seuls les caps joués après la reprise figurent ici. L’ordre des phares tient compte de toute la partie." :
+      "Après la mission 4, saisissez cette commande dans le terminal de Piscine Java. Les caps refusés ne font pas partie du trajet.";
+  }
+
   function draw() {
     const value = game || initial();
     const {position,energie,phares,finie,gagnee} = value;
@@ -228,6 +270,8 @@
       }
     }
     if (java && stage>=5) prepareRace(gagnee);
+    journal(value);
+    showRoutes();
   }
 
   function prepareRace(won) {

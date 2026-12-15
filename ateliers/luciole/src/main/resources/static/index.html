@@ -57,6 +57,11 @@
         <p id="result"></p>
         <button id="again" class="gold">Nouvelle traversée</button>
       </div>
+      <div id="routes" hidden>
+        <div class="ribbon"><strong>Les six routes</strong><span id="collected"></span></div>
+        <ul id="orders" aria-label="Ordres des phares réussis dans cet onglet"></ul>
+        <p id="nextOrder"></p>
+      </div>
       <div id="regatta" hidden>
         <p id="regattaInfo"></p>
         <button type="button" class="ghost" id="compare">Comparer les records</button>
@@ -74,6 +79,12 @@
         <ol id="rank" hidden></ol>
         <details><summary>Journal HTTP</summary><pre id="log"></pre></details>
       </div>
+      <details id="notebook" hidden>
+        <summary>Relire mon trajet</summary>
+        <p id="routeDescription"></p>
+        <pre id="caps"></pre>
+        <p id="replayHelp"></p>
+      </details>
     </section>
   </main>
   <footer><span>Piscine Java &nbsp; / &nbsp; Atelier de navigation</span><span id="record"></span></footer>
@@ -84,6 +95,7 @@
     <p>Il suffit de visiter une fois chaque phare. La lumière reste allumée. Vous gagnez en revenant au port avec les trois lumières, même au dernier mouvement.</p>
     <p>Une victoire rapporte 100 points, plus 5 par unité restante. Un trajet de 16 mouvements vaut 120 points.</p>
     <p>Pour repérer une case, comptez de 0 à 24, ligne par ligne depuis le coin supérieur gauche. Le port est en 22. Les phares A, B et C sont en 15, 2 et 19. Les récifs sont en 11 et 13.</p>
+    <p>Après une victoire, essayez de gagner dans un autre ordre. Les six routes indiquent votre meilleur score pour chaque ordre de visite dans cet onglet. Recharger la page efface ces marques. Le classement du serveur est indépendant.</p>
     <details><summary>Un indice de navigation</summary><p>Suivez d’abord une côte jusqu’au phare A ou C. Pour économiser l’énergie, évitez de repasser sur vos pas.</p></details>
     <p id="manualMode"></p>
   </dialog>

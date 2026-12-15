@@ -4,6 +4,13 @@ Partez du port, allumez les trois phares et revenez avant la panne. La carte com
 25 cases. Les deux récifs sont en 11 et 13. Un déplacement permis coûte une unité.
 Une victoire rapporte 100 points plus cinq par unité restante.
 
+Après une première arrivée, **Les six routes** garde le meilleur score pour
+chaque ordre de passage dans cet onglet. Commencez par un autre phare.
+Pouvez-vous faire aussi court ? Ouvrez **Relire mon trajet** pour retrouver la
+suite de caps acceptés. Après la mission 4, vous pouvez la rejouer dans le
+terminal de Piscine Java. Pour une partie reprise, seuls les caps qui suivent
+la reprise sont affichés.
+
 ## Construire son propre jeu
 
 Les neuf missions utilisent **le même dossier**. Les corrections sont cumulatives.

@@ -88,6 +88,18 @@ dialog form {float:right}
 dialog::backdrop {background:#05121cbb}
 footer {padding:14px 0 20px;gap:8px;flex-wrap:wrap;color:#a6c4d2}
 #record {color:var(--gold)}
+#routes {margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.ribbon {display:flex;justify-content:space-between;align-items:center;font-size:14px}
+#collected {font-weight:650;color:var(--foam)}
+#orders {list-style:none;padding:0;margin:8px 0;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#orders li {display:grid;place-items:center;gap:4px;padding:7px 2px;background:#133449;
+  color:#aecad9;border-radius:8px;font:bold 14px/1.2 Consolas,monospace;letter-spacing:.07em}
+#orders li small {font:600 11px/1.3 "Segoe UI",sans-serif;letter-spacing:0}
+#orders .won {background:#164a4c;box-shadow:inset 0 0 0 1px #65cdb2;color:#96f6da}
+#orders .perfect {background:#ffda8b;color:#1c3143;box-shadow:none}
+#nextOrder,#notebook p {font-size:13px;color:var(--soft);margin:7px 0 4px;line-height:1.45}
+#caps {margin:8px 0;user-select:all;letter-spacing:.035em}
+#notebook summary {color:var(--foam)}
 #regatta {margin-top:16px;padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:#113143;font-size:14px}
 #regattaInfo {color:var(--soft);margin:0 0 10px}
 #standings {margin-top:12px}
@@ -136,6 +148,9 @@ footer {padding:14px 0 20px;gap:8px;flex-wrap:wrap;color:#a6c4d2}
   .nav button {font-size:12px}
 }
 @media(max-width:400px) {
+  #orders {gap:4px}
+  #orders li {font-size:12px}
+  #orders li small {font-size:10px}
   .brand svg {width:27px}
   .brand {font-size:18px}
   .kit {gap:8px}
