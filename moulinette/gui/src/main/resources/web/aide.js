@@ -36,6 +36,10 @@ const Rescue = (() => {
       advice:"Écrivez les réponses dans l’ordre des lectures. Une lecture d’entier attend des chiffres. Ajoutez une ligne par réponse.",
       quiz:["Le programme lit d’abord un prénom, puis un entier. Que faut-il saisir ?", ["17 puis Ana","Ana uniquement","Ana puis 17"], 2,
         "Saisissez Ana sur une ligne puis 17 sur la suivante. Vérifiez le nombre et l’ordre des lectures."]},
+    // Arrêt de Java pendant les tests (FailureText.stopped, avec ou sans Maven). La ligne « OutOfMemoryError: … »
+    // qui le précise contient « Error: » : sans cette règle, le conseil de compilation serait donné.
+    {pattern:/arrêtés avant leur verdict/i,
+      advice:"Votre code a arrêté Java avant la fin des tests. Cherchez System.exit dans vos fichiers : une méthode testée renvoie son résultat avec return, sans arrêter le programme. Si le message cite OutOfMemoryError, cherchez une boucle qui ajoute des éléments sans jamais s’arrêter."},
     {pattern:/délai.*dépassé|ne s’est pas arrêté|timed out/i,
       advice:"Notez deux tours de boucle. La variable de la condition doit évoluer vers la sortie. Vérifiez aussi si une lecture attend encore une ligne.",
       quiz:["Avec i = 0 et while (i < 3), quelle instruction rapproche de la sortie ?", ["i++;", "i--;", "i = 0;"], 0,
