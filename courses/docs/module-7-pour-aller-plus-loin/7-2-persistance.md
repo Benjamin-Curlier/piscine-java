@@ -40,12 +40,15 @@ CREATE TABLE membre (
     niveau VARCHAR(20) NOT NULL
 );
 
--- les 4 opérations « CRUD »
-INSERT INTO membre (nom, niveau) VALUES ('Martin', 'SENIOR');   -- Create
+-- les 4 opérations « CRUD », sur la table encore vide
+INSERT INTO membre (nom, niveau) VALUES ('Martin', 'SENIOR');   -- Create : Martin reçoit le numéro 1
 SELECT nom FROM membre WHERE niveau = 'SENIOR';                 -- Read
-UPDATE membre SET niveau = 'LEAD' WHERE nom = 'Martin';         -- Update
-DELETE FROM membre WHERE nom = 'Martin';                        -- Delete
+UPDATE membre SET niveau = 'LEAD' WHERE id = 1;                 -- Update
+DELETE FROM membre WHERE id = 1;                                -- Delete
 ```
+
+Pour modifier ou supprimer une ligne précise, la condition porte sur la **clé primaire** `id`,
+et non sur le nom : deux membres peuvent porter le même nom.
 
 La base s'occupe de la recherche rapide (index), de la cohérence (contraintes) et des accès
 concurrents — tout ce qui était pénible avec des fichiers.
