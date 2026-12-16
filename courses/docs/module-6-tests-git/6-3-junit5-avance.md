@@ -156,7 +156,7 @@ La solution : remplacer le vrai collaborateur par une doublure de test (*test do
 
 - **Stub** : il renvoie des réponses **fixées d'avance**. « Quand on te demande l'heure, réponds toujours 10 h. » On l'utilise pour **fournir une entrée** au code testé.
 - **Fake** : une implémentation **simplifiée mais réelle**, suffisante pour le test. Typiquement, un dépôt de données stocké dans une simple `Map` en mémoire au lieu d'une vraie base.
-- **Mock** : un objet qui **enregistre comment on l'a appelé**, pour qu'on puisse ensuite **vérifier les interactions** (« la méthode `envoyer` a-t-elle bien été appelée une fois ? »).
+- **Mock** : un objet qui **enregistre comment on l'a appelé**, pour qu'on puisse ensuite **vérifier les interactions** (« la méthode `envoyer` a-t-elle bien été appelée une fois ? »). Un mock écrit à la main s'appelle aussi un **espion** : il note les appels dans une liste que le test relit.
 
 Pas besoin de bibliothèque (comme Mockito) pour débuter : il suffit d'**implémenter l'interface du collaborateur** avec une petite classe écrite à la main. Pour cela, le code testé doit dépendre d'une **interface**, pas d'une classe concrète — on lui passe alors le vrai objet en production, et la doublure dans le test.
 
@@ -219,7 +219,7 @@ Le test est désormais **rapide, déterministe et indépendant** de l'heure rée
 
 > - Un *test double* remplace un collaborateur réel (lent, externe, imprévisible) le temps du test.
 > - **Stub** = réponses fixées d'avance ; **fake** = implémentation simplifiée réelle ; **mock** = enregistre les appels pour vérifier les interactions.
-> - On peut écrire un *stub* ou un *fake* **à la main** en implémentant une interface — aucune bibliothèque n'est nécessaire pour débuter.
+> - On peut écrire un *stub*, un *fake* ou un *mock* **à la main** en implémentant une interface — aucune bibliothèque n'est nécessaire pour débuter.
 > - Pour pouvoir substituer une doublure, faites dépendre votre code d'une **interface**, pas d'une classe concrète.
 
 ## Erreurs fréquentes
