@@ -1,4 +1,5 @@
-/* Clé de session de l’interface (cle.js) : capture de ?cle=, en-tête et refus. Lancé par WebScriptsTest. */
+/* Clé de session de l’interface (cle.js) : capture de ?cle=, en-tête, adresse du plateau et refus.
+ * Lancé par WebScriptsTest. */
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -40,6 +41,7 @@ assert.equal(page.store.get("piscine-cle"), KEY);
 assert.deepEqual(page.replaced, ["/#fiche/1.1.1"]);
 assert.deepEqual(page.headers({"Content-Type": "application/json"}),
   {"Content-Type": "application/json", "X-Piscine-Cle": KEY});
+assert.equal(page.Cle.query(), "", "Clé rangée : le plateau la relit, l’adresse ne la porte pas");
 assert.deepEqual(load("/index.html?mode=java&cle=" + KEY + "&mission=2").replaced, ["/index.html?mode=java&mission=2"]);
 
 // Un nouvel onglet ouvert au lancement suivant remplace la clé : les onglets déjà ouverts la relisent.
@@ -55,6 +57,18 @@ assert.deepEqual(page.headers(), {"X-Piscine-Cle": KEY});
 page = load("/?cle=" + KEY, {blocked: true});
 assert.deepEqual(page.replaced, []);
 assert.deepEqual(page.headers(), {"X-Piscine-Cle": KEY});
+// Le plateau ouvert dans un autre onglet ne peut pas la relire : son adresse la porte.
+assert.equal(page.Cle.query(), "&cle=" + KEY);
+assert.equal(load("/#parcours/2", {blocked: true}).Cle.query(), "");
+
+// Toute page de l’interface qui appelle /api/ (plateau en mode Java) reçoit Cle.query() dans son adresse.
+// mer.js range la clé ou la garde, puis la retire de sa barre d’adresse.
+const web = process.argv[2];
+const scripts = fs.readdirSync(web).filter(name => name.endsWith(".js"))
+  .map(name => fs.readFileSync(path.join(web, name), "utf8")).join("\n");
+const boards = scripts.match(/"\/cap\/index\.html\?mode=(?!essai")[^)]*\)/g) || [];
+assert.ok(boards.length >= 2, "Liens du plateau en mode Java introuvables");
+boards.forEach(link => assert.match(link, /\+Cle\.query\(\)$/, link));
 
 // Sans aucune clé, aucun en-tête : le serveur répond 403 et la page l’explique.
 page = load("/");
@@ -67,4 +81,4 @@ assert.equal(page.Cle.refused(403, REFUSAL), true);
 assert.equal(page.prepended.length, 1, "Un seul bandeau, même après plusieurs refus");
 assert.equal(page.prepended[0].textContent, REFUSAL);
 assert.equal(page.prepended[0].attributes.role, "alert");
-console.log("Clé de session vérifiée : capture, relecture, stockage refusé et message de refus.");
+console.log("Clé de session vérifiée : capture, relecture, stockage refusé, plateau et message de refus.");

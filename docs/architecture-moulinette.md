@@ -58,7 +58,9 @@ notification ou affichée dans la console porte `?cle=…`. `cle.js` range la cl
 avec un message que l’interface affiche en haut de la page. Les fichiers statiques restent
 publics. Aucun cookie ne porte la clé : un cookie ne dépend pas du port et partirait aussi
 vers le serveur Spring Boot de `127.0.0.1:8080`. Le plateau `/cap/` lit la même clé et ne
-l’envoie qu’à `/api/terminal`. Servi par Spring, il n’en a pas besoin.
+l’envoie qu’à `/api/terminal`. Si le navigateur refuse le stockage, la clé reste dans l’adresse
+de l’interface et `Cle.query()` l’ajoute aux liens du plateau en mode Java. Servi par Spring,
+le plateau n’en a pas besoin.
 
 Sous Windows, un compte standard ne lit pas la ligne de commande des processus d’un autre
 compte. Sous Linux, l’adresse complète passe dans celle du navigateur que l’application
