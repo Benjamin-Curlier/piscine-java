@@ -32,6 +32,7 @@ const samples = [
   "Main.java:5: error: incompatible types: String cannot be converted to int",
   "Le type de la saisie ne correspond pas à la lecture demandée.",
   "Le délai est dépassé. Revoyez la condition d’arrêt de la boucle.",
+  "Les tests se sont arrêtés avant leur verdict : votre code a arrêté Java (appel à System.exit, mémoire épuisée ou plantage).",
   "Première différence, ligne 2, colonne 7. Attendu une espace, obtenu « : ».",
   busy,
   "Arrêtez d’abord l’application avec atelier arreter.\n",
@@ -79,7 +80,7 @@ for (const output of [
 const previous = "Le serveur resté ouvert après une fermeture de l’application a été arrêté.\n";
 assert.equal(Rescue.advice(previous + "Main.java:12: error: missing return statement"), compileAdvice);
 assert.equal(Rescue.advice(previous + "Vérification interrompue. Lisez la première erreur. Vérifiez le fichier, le numéro de ligne et les outils disponibles.\n"
-  + "[ERROR] COMPILATION ERROR : \n[ERROR] /luciole/src/main/java/fr/piscine/luciole/Navire.java:[42,5] missing return statement"), compileAdvice);
+  + "[ERROR] COMPILATION ERROR :\n[ERROR] /luciole/src/main/java/fr/piscine/luciole/Navire.java:[42,5] missing return statement"), compileAdvice);
 assert.equal(Rescue.advice(previous + busy), portAdvice);
 assert.equal(Rescue.advice(previous + "Serveur prêt sur http://127.0.0.1:8080/?mode=memoire — arrêt avec atelier arreter.\n"), "");
 assert.equal(Rescue.advice(previous), "");
@@ -102,6 +103,29 @@ assert.equal(quiz(wrongValue), "");
 const missingSpace = "Première différence, ligne 1, colonne 2. Attendu une espace, obtenu « B ».";
 assert.match(Rescue.advice(missingSpace), /chaque espace/);
 assert.match(quiz(missingSpace), /« A  B »/);
+// Échecs des ateliers vérifiés par Maven (WorkshopReport) : le type de l’exception est nommé.
+const inputAdvice = Rescue.advice("Le type de la saisie ne correspond pas à la lecture demandée.");
+assert.equal(Rescue.advice("1/3 tests réussis.\n• lireLesDurees\n  a échoué : NoSuchElementException — No line found\n"), inputAdvice);
+assert.equal(Rescue.advice("1/3 tests réussis.\n• lireLesDurees\n  a échoué : NoSuchElementException\n"), inputAdvice);
+for (const output of ["2/3 tests réussis.\n• trouverUneTache\n  a échoué : NoSuchElementException — No value present\n",
+  "Exception in thread \"main\" java.util.NoSuchElementException: No value present"]) {
+  assert.notEqual(Rescue.advice(output), inputAdvice, output);
+}
+assert.equal(Rescue.advice("1/6 tests réussis.\n• creationLectureEtModificationConserventLaMemeAdresse\n"
+  + "  a échoué : AssertionError — Status expected:<201> but was:<405>\n"), Rescue.advice("Status expected:<404> but was:<500>"));
+// Arrêt de Java (FailureText.stopped) : la ligne de l’erreur de mémoire contient « Error: », mais ce n’est pas
+// une erreur de compilation. Le même conseil vaut avec Maven (ateliers) et sans Maven (escales, exercices).
+const stopped = "Les tests se sont arrêtés avant leur verdict : votre code a arrêté Java (appel à System.exit, mémoire épuisée ou plantage).\n";
+const stopAdvice = Rescue.advice(stopped);
+assert.match(stopAdvice, /System\.exit/);
+assert.notEqual(stopAdvice, compileAdvice);
+for (const output of [
+  stopped + "java.lang.OutOfMemoryError: Java heap space\nRetirez les appels à System.exit et vérifiez qu’aucune boucle ne remplit la mémoire, puis relancez.\n",
+  stopped + "Arrêt pendant les tests de la version fournie de TitresTest.java.\n",
+  "Les tests publics se sont arrêtés avant leur verdict : votre code a arrêté Java (appel à System.exit, mémoire épuisée ou plantage)."
+]) {
+  assert.equal(Rescue.advice(output), stopAdvice, output);
+}
 assert.equal(Rescue.advice(""), "");
 assert.equal(Rescue.advice(undefined), "");
 console.log("Règles de diagnostic vérifiées : " + samples.length + " messages réels.");

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="fr.piscine.taches.ReferenceTitresTest" time="0.058" tests="3" errors="0" skipped="0" failures="1" flakes="0">
+  <testcase name="accepteUnTitreLisible" classname="fr.piscine.taches.ReferenceTitresTest" time="0.001"/>
+  <testcase name="refuseUnTitreComposeDEspaces" classname="fr.piscine.taches.ReferenceTitresTest" time="0.03">
+    <failure message="Trois espaces ne décrivent aucune tâche ==&gt; expected: &lt;false&gt; but was: &lt;true&gt;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: Trois espaces ne décrivent aucune tâche ==> expected: <false> but was: <true>
+	at org.junit.jupiter.api.Assertions.assertFalse(Assertions.java:266)]]></failure>
+  </testcase>
+  <testcase name="refuseLeTexteVide" classname="fr.piscine.taches.ReferenceTitresTest" time="0.012"/>
+</testsuite>

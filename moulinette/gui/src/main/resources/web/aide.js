@@ -30,10 +30,16 @@ const Rescue = (() => {
       advice:"Identifiez le type attendu à gauche ou après return. Quel est le type réel de la valeur fournie ?",
       quiz:["Quelle ligne range un nombre dans une variable entière ?", ['int jour = "3";', "int jour = 3;", "int jour = 3.5;"], 1,
         "3 est un entier. Les guillemets formeraient un texte et le point donnerait ici un nombre de type double."]},
-    {pattern:/InputMismatch|type de la saisie|manque une saisie|NoSuchElementException/i,
+    // Les ateliers nomment maintenant l’exception (« a échoué : NoSuchElementException — … ») : celle d’un
+    // Optional vide (« No value present ») ne vient pas d’une saisie et ne reçoit pas ce conseil.
+    {pattern:/InputMismatch|type de la saisie|manque une saisie|NoSuchElementException(?!(?::| —) No value present)/i,
       advice:"Écrivez les réponses dans l’ordre des lectures. Une lecture d’entier attend des chiffres. Ajoutez une ligne par réponse.",
       quiz:["Le programme lit d’abord un prénom, puis un entier. Que faut-il saisir ?", ["17 puis Ana","Ana uniquement","Ana puis 17"], 2,
         "Saisissez Ana sur une ligne puis 17 sur la suivante. Vérifiez le nombre et l’ordre des lectures."]},
+    // Arrêt de Java pendant les tests (FailureText.stopped, avec ou sans Maven). La ligne « OutOfMemoryError: … »
+    // qui le précise contient « Error: » : sans cette règle, le conseil de compilation serait donné.
+    {pattern:/arrêtés avant leur verdict/i,
+      advice:"Votre code a arrêté Java avant la fin des tests. Cherchez System.exit dans vos fichiers : une méthode testée renvoie son résultat avec return, sans arrêter le programme. Si le message cite OutOfMemoryError, cherchez une boucle qui ajoute des éléments sans jamais s’arrêter."},
     {pattern:/délai.*dépassé|ne s’est pas arrêté|timed out/i,
       advice:"Notez deux tours de boucle. La variable de la condition doit évoluer vers la sortie. Vérifiez aussi si une lecture attend encore une ligne.",
       quiz:["Avec i = 0 et while (i < 3), quelle instruction rapproche de la sortie ?", ["i++;", "i--;", "i = 0;"], 0,

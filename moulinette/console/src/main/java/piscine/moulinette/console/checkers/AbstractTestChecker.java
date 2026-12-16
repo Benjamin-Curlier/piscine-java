@@ -91,8 +91,6 @@ abstract class AbstractTestChecker implements Checker {
     /** Le code testé a arrêté la JVM de test : c'est un échec du rendu, pas une panne de l'outil. */
     static CheckResult stopped(String tests, JavaToolkit.StoppedBeforeVerdictException e) {
         String details = e.details().isBlank() ? "" : "\n" + e.details().strip();
-        return CheckResult.fail(tests + " se sont arrêtés avant leur verdict : votre code a arrêté Java "
-                + "(appel à System.exit, mémoire épuisée ou plantage)." + details,
-            "Retirez les appels à System.exit et vérifiez qu’aucune boucle ne remplit la mémoire sans fin.");
+        return CheckResult.fail(FailureText.stoppedCause(tests) + details, FailureText.STOPPED_ADVICE);
     }
 }

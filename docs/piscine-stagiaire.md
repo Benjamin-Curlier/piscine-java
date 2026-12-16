@@ -148,7 +148,7 @@ ouvrez la fiche proposée. Rejouez le cas sans lire la solution et expliquez vot
 - Le nom de fichier au-dessus du code ouvre la liste des fichiers modifiables.
   Dans les exercices 6.1, vous écrivez les tests. Dans les autres, vous modifiez
   le programme. Dans les ateliers, vous pouvez également ajouter des cas de test.
-  Les tests fournis (« tests d’origine ») des ateliers, des missions de Cap Luciole
+  Les tests fournis des ateliers, des missions de Cap Luciole
   et des escales s’exécutent toujours, même si vous modifiez ou supprimez leur fichier.
   Dans les ateliers et les escales, vos propres tests comptent aussi, mais les tests
   fournis doivent réussir. À Cap Luciole, seuls les tests des missions (`Etape1Test`,

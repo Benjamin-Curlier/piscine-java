@@ -96,7 +96,7 @@ public final class ReferenceTests {
             for (var entry : new TreeMap<>(copies).entrySet()) {
                 String copy = simpleName(entry.getKey());
                 if (output.contains(copy + ".java")) {
-                    notes.append(copy).append(".java est la version d’origine de votre fichier ")
+                    notes.append(copy).append(".java est la version fournie de votre fichier ")
                         .append(simpleName(entry.getValue())).append(".java, ajoutée pour la vérification. ")
                         .append("Gardez les noms de classes et de méthodes demandés par le sujet.\n");
                 }
@@ -109,8 +109,8 @@ public final class ReferenceTests {
             if (restored.isEmpty()) return "";
             List<String> files = restored.stream().map(name -> name + ".java").toList();
             return files.size() == 1
-                ? "Le fichier " + files.getFirst() + " manquait. Sa version d’origine a été utilisée.\n"
-                : "Les fichiers " + enumerate(files) + " manquaient. Leur version d’origine a été utilisée.\n";
+                ? "Le fichier " + files.getFirst() + " manquait. Sa version fournie a été utilisée.\n"
+                : "Les fichiers " + enumerate(files) + " manquaient. Leur version fournie a été utilisée.\n";
         }
     }
 
