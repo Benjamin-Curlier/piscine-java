@@ -85,9 +85,12 @@ python -X utf8 scripts/emballer-windows.py "$image" "moulinette/gui/build/$sorti
 ```
 
 `preparer-ateliers.py` vérifie les départs et les corrigés des ateliers, essaie les
-deux modes de persistance et rejoue les corrigés des ateliers, du jeu, des enquêtes et
-des défis sans réseau. Il construit
-`moulinette/gui/build/ateliers/outils.zip`. Évitez `clean` entre cette étape et
+deux modes de persistance et construit `moulinette/gui/build/ateliers/outils.zip`.
+Il refuse un paquet sans dépendances ou sans pilote H2. Il extrait ensuite ce paquet
+et rejoue sans réseau les corrigés des ateliers, du jeu, des enquêtes, des défis et
+des épreuves. Le projet final y est aussi contrôlé avec un défaut de persistance
+introduit volontairement, que ses tests doivent refuser. Le même script tourne sous
+Windows et Linux. Évitez `clean` entre cette étape et
 `jpackageApp`. L’option `--maven-zip` accepte une copie locale du ZIP Maven 3.9.9
 dont l’empreinte est contrôlée par le script.
 
