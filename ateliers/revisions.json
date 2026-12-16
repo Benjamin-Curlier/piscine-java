@@ -1,0 +1,542 @@
+[
+  {
+    "id": "r1-1",
+    "step": 1,
+    "title": "Affichage",
+    "prompt": "Que produit la deuxième ligne ?",
+    "code": "String nom = \"Soleil\";\nSystem.out.println(nom);",
+    "choices": [
+      "Soleil",
+      "nom",
+      "\"Soleil\""
+    ],
+    "answer": 0,
+    "why": "Sans guillemets autour de nom, Java lit le contenu de la variable. Les guillemets qui délimitent le texte ne sont pas affichés.",
+    "lesson": "1.1.1"
+  },
+  {
+    "id": "r1-2",
+    "step": 1,
+    "title": "Texte ou calcul",
+    "prompt": "Que voyez-vous sur la ligne affichée ?",
+    "code": "System.out.println(\"2\" + 3);",
+    "choices": [
+      "5",
+      "2 + 3",
+      "23"
+    ],
+    "answer": 2,
+    "why": "Le premier élément est du texte. Le + assemble ici les deux éléments.",
+    "lesson": "1.1.2"
+  },
+  {
+    "id": "r1-3",
+    "step": 1,
+    "title": "Lire une erreur",
+    "prompt": "Quel est le premier endroit à inspecter si le compilateur indique qu’il attend un point-virgule ?",
+    "code": "int minutes = 20\nSystem.out.println(minutes);",
+    "choices": [
+      "Entre les parenthèses",
+      "Après 20",
+      "Avant le mot int"
+    ],
+    "answer": 1,
+    "why": "L’instruction qui donne sa valeur à minutes doit se terminer avant l’affichage.",
+    "lesson": "atelier-1"
+  },
+  {
+    "id": "r1-4",
+    "step": 1,
+    "title": "Saisie",
+    "prompt": "Quel appel lit le prénom composé « Marie Anne » sur sa ligne entière ?",
+    "code": "Scanner clavier = new Scanner(System.in);",
+    "choices": [
+      "clavier.nextLine()",
+      "clavier.next()",
+      "clavier.nextInt()"
+    ],
+    "answer": 0,
+    "why": "nextLine lit jusqu’à la fin de la ligne. next s’arrête au premier séparateur.",
+    "lesson": "1.1.3"
+  },
+  {
+    "id": "r2-1",
+    "step": 2,
+    "title": "Valeur limite",
+    "prompt": "Qu’affiche cette condition pour quinze minutes ?",
+    "code": "int m = 15;\nif (m <= 15) System.out.println(\"court\");\nelse System.out.println(\"long\");",
+    "choices": [
+      "court",
+      "long",
+      "Rien"
+    ],
+    "answer": 0,
+    "why": "Le signe inférieur ou égal inclut quinze. Pensez à tester aussi seize.",
+    "lesson": "atelier-2"
+  },
+  {
+    "id": "r2-2",
+    "step": 2,
+    "title": "Compteur",
+    "prompt": "Que vaut n en sortant de cette boucle ?",
+    "code": "int n = 2;\nwhile (n < 7) {\n    n = n + 2;\n}",
+    "choices": [
+      "6",
+      "7",
+      "8"
+    ],
+    "answer": 2,
+    "why": "Le compteur prend les valeurs 2, 4, 6 puis 8. La condition est testée avant le tour suivant.",
+    "lesson": "1.3.2"
+  },
+  {
+    "id": "r2-3",
+    "step": 2,
+    "title": "Conditions",
+    "prompt": "Quel texte est affiché pour quinze ?",
+    "code": "int n = 15;\nif (n % 3 == 0) System.out.println(\"A\");\nelse if (n % 5 == 0) System.out.println(\"B\");",
+    "choices": [
+      "B",
+      "A",
+      "A puis B"
+    ],
+    "answer": 1,
+    "why": "Les deux tests seraient vrais. La première branche suffit et la suivante est ignorée.",
+    "lesson": "1.3.1"
+  },
+  {
+    "id": "r2-4",
+    "step": 2,
+    "title": "Carte",
+    "prompt": "Quelle colonne occupe la case 19 sur une grille de cinq colonnes numérotées à partir de zéro ?",
+    "code": "int colonne = 19 % 5;",
+    "choices": [
+      "4",
+      "3",
+      "5"
+    ],
+    "answer": 0,
+    "why": "Le reste de la division de 19 par 5 vaut 4. C’est la colonne de droite.",
+    "lesson": "luciole-2"
+  },
+  {
+    "id": "r3-1",
+    "step": 3,
+    "title": "Indices",
+    "prompt": "Quel nombre cette méthode renvoie-t-elle ?",
+    "code": "int[] mesures = {4, 10, 7};\nreturn mesures[1];",
+    "choices": [
+      "10",
+      "4",
+      "7"
+    ],
+    "answer": 0,
+    "why": "Les indices commencent à zéro. L’indice 1 correspond à la deuxième mesure.",
+    "lesson": "2.1.3"
+  },
+  {
+    "id": "r3-2",
+    "step": 3,
+    "title": "Premier test",
+    "prompt": "Quel titre distingue isEmpty de isBlank ?",
+    "code": "",
+    "choices": [
+      "Un texte sans caractère",
+      "Le mot Port",
+      "Trois espaces"
+    ],
+    "answer": 2,
+    "why": "Trois espaces occupent trois caractères. Leur chaîne est blanche et sa longueur est supérieure à zéro.",
+    "lesson": "atelier-3"
+  },
+  {
+    "id": "r3-3",
+    "step": 3,
+    "title": "Retour",
+    "prompt": "Quel résultat obtient-on avec doubleDe(4) ?",
+    "code": "static int doubleDe(int n) {\n    return n + n;\n}",
+    "choices": [
+      "44",
+      "8",
+      "4"
+    ],
+    "answer": 1,
+    "why": "Les deux opérandes sont des entiers. Le résultat calculé est rendu à la personne qui appelle la méthode.",
+    "lesson": "2.3.1"
+  },
+  {
+    "id": "r3-4",
+    "step": 3,
+    "title": "Boucle",
+    "prompt": "Combien de fois le corps de la boucle est-il exécuté ?",
+    "code": "int[] feux = {2, 15, 19};\nfor (int i = 0; i < feux.length; i++) {\n    System.out.println(feux[i]);\n}",
+    "choices": [
+      "3",
+      "2",
+      "4"
+    ],
+    "answer": 0,
+    "why": "Les valeurs successives de i dans le corps sont 0, 1 et 2. La longueur elle-même est exclue.",
+    "lesson": "enquete-3"
+  },
+  {
+    "id": "r4-1",
+    "step": 4,
+    "title": "Construction",
+    "prompt": "Quel composant doit rester identique quand la tâche 7 est terminée ?",
+    "code": "",
+    "choices": [
+      "Son numéro",
+      "Son statut précédent",
+      "Son emplacement en mémoire"
+    ],
+    "answer": 0,
+    "why": "Le numéro représente l’identité de la tâche. Une nouvelle valeur peut garder le même numéro et un autre statut.",
+    "lesson": "atelier-4"
+  },
+  {
+    "id": "r4-2",
+    "step": 4,
+    "title": "Record",
+    "prompt": "Balise est un record. Que vaut le numéro de a après l’appel ?",
+    "code": "var a = new Balise(8, false);\nvar b = a.allumer(); // renvoie une nouvelle balise",
+    "choices": [
+      "0",
+      "Le numéro de la dernière balise créée",
+      "8"
+    ],
+    "answer": 2,
+    "why": "Les composants de ce record ne sont pas réaffectés. allumer construit une nouvelle valeur.",
+    "lesson": "enquete-4"
+  },
+  {
+    "id": "r4-3",
+    "step": 4,
+    "title": "Solde",
+    "prompt": "Un compte protégé contient 10. Que reste-t-il après une demande de retrait de 11 refusée ?",
+    "code": "",
+    "choices": [
+      "0",
+      "10",
+      "−1"
+    ],
+    "answer": 1,
+    "why": "Le service doit vérifier la demande avant de modifier le solde. Un refus laisse le compte intact.",
+    "lesson": "3.2.2"
+  },
+  {
+    "id": "r4-4",
+    "step": 4,
+    "title": "Égalité",
+    "prompt": "Quel résultat donne cette comparaison avec le record Coordonnees(int x, int y) sans redéfinition ?",
+    "code": "new Coordonnees(2, 7).equals(new Coordonnees(2, 7))",
+    "choices": [
+      "true",
+      "false",
+      "Une erreur de compilation"
+    ],
+    "answer": 0,
+    "why": "Pour ce record d’entiers, equals compare les valeurs de ses deux composants.",
+    "lesson": "3.4.1"
+  },
+  {
+    "id": "r5-1",
+    "step": 5,
+    "title": "File",
+    "prompt": "La file est vide au départ. Quelle tâche sort la première ?",
+    "code": "file.addLast(\"A\");\nfile.addLast(\"B\");\nfile.pollFirst();",
+    "choices": [
+      "A",
+      "B",
+      "Aucune"
+    ],
+    "answer": 0,
+    "why": "Les deux ajouts ont lieu à la fin et le retrait a lieu en tête. Le premier ajout ressort en premier.",
+    "lesson": "4.1.3"
+  },
+  {
+    "id": "r5-2",
+    "step": 5,
+    "title": "Ensemble",
+    "prompt": "Que rend le deuxième ajout dans un ensemble initialement vide ?",
+    "code": "vus.add(\"A\");\nvus.add(\"A\");",
+    "choices": [
+      "true",
+      "2",
+      "false"
+    ],
+    "answer": 2,
+    "why": "Le premier ajout rend vrai. L’ensemble ne change plus lorsqu’on lui présente la même référence de colis.",
+    "lesson": "defi-5"
+  },
+  {
+    "id": "r5-3",
+    "step": 5,
+    "title": "Clés",
+    "prompt": "Combien de clés contient la table après ces deux écritures ?",
+    "code": "Map<Integer,String> table = new HashMap<>();\ntable.put(7, \"A\");\ntable.put(7, \"B\");",
+    "choices": [
+      "2",
+      "1",
+      "0"
+    ],
+    "answer": 1,
+    "why": "Une seconde écriture sous la même clé remplace la valeur associée. La valeur de 7 est maintenant B.",
+    "lesson": "4.1.1"
+  },
+  {
+    "id": "r5-4",
+    "step": 5,
+    "title": "Comparer",
+    "prompt": "Quel appel teste l’égalité du contenu de deux textes non nuls ?",
+    "code": "",
+    "choices": [
+      "a.equals(b)",
+      "a == b",
+      "a.length() == b.length()"
+    ],
+    "answer": 0,
+    "why": "Deux objets String distincts peuvent contenir le même texte. Une longueur identique ne garantit pas les mêmes lettres.",
+    "lesson": "enquete-5"
+  },
+  {
+    "id": "r6-1",
+    "step": 6,
+    "title": "Fichier CSV",
+    "prompt": "Combien de champs sont conservés ?",
+    "code": "String[] champs = \"A,bleu,\".split(\",\", -1);",
+    "choices": [
+      "3",
+      "2",
+      "1"
+    ],
+    "answer": 0,
+    "why": "La virgule finale précède un champ vide. La limite négative empêche sa disparition.",
+    "lesson": "enquete-6"
+  },
+  {
+    "id": "r6-2",
+    "step": 6,
+    "title": "Numéro suivant",
+    "prompt": "Après le chargement, les seules tâches valides portent les numéros 7 et 2. Quel numéro vient ensuite ?",
+    "code": "",
+    "choices": [
+      "3",
+      "7",
+      "8"
+    ],
+    "answer": 2,
+    "why": "On augmente le plus grand identifiant valide. La dernière ligne et le nombre de tâches peuvent donner une autre valeur.",
+    "lesson": "atelier-6"
+  },
+  {
+    "id": "r6-3",
+    "step": 6,
+    "title": "Conversion",
+    "prompt": "Quel problème empêche la lecture du fichier entier, même si on sait ignorer les lignes mal formées ?",
+    "code": "",
+    "choices": [
+      "Une ligne contenant abc au lieu de 3",
+      "Un fichier illisible sur le disque",
+      "Une ligne vide"
+    ],
+    "answer": 1,
+    "why": "Une erreur de lecture peut concerner tout le fichier. Traitez les défauts de contenu ligne par ligne et laissez remonter les problèmes du disque.",
+    "lesson": "defi-6"
+  },
+  {
+    "id": "r6-4",
+    "step": 6,
+    "title": "Journal",
+    "prompt": "Quelle opération conserve les messages écrits la veille ?",
+    "code": "",
+    "choices": [
+      "Ajouter à la fin du fichier",
+      "Réécrire avec uniquement le dernier message",
+      "Ouvrir en lecture seule"
+    ],
+    "answer": 0,
+    "why": "APPEND ajoute à la suite. CREATE permet de commencer un nouveau journal si le fichier manque.",
+    "lesson": "5.2.3"
+  },
+  {
+    "id": "r7-1",
+    "step": 7,
+    "title": "Requête",
+    "prompt": "Quelle ligne sera mise à jour si les seuls numéros présents sont 2 et 7 ?",
+    "code": "UPDATE quai SET libre = FALSE WHERE numero = 8",
+    "choices": [
+      "Aucune",
+      "La ligne 7",
+      "Toutes"
+    ],
+    "answer": 0,
+    "why": "Le filtre ne correspond à aucune ligne. executeUpdate renvoie zéro.",
+    "lesson": "enquete-7"
+  },
+  {
+    "id": "r7-2",
+    "step": 7,
+    "title": "Paramètres",
+    "prompt": "Quel indice désigne le premier paramètre « ? » dans une requête préparée JDBC ?",
+    "code": "SELECT titre FROM tache WHERE id = ?",
+    "choices": [
+      "0",
+      "−1",
+      "1"
+    ],
+    "answer": 2,
+    "why": "Les indices des paramètres JDBC commencent à 1. Les tableaux Java commencent à zéro.",
+    "lesson": "atelier-7"
+  },
+  {
+    "id": "r7-3",
+    "step": 7,
+    "title": "Tri",
+    "prompt": "Quelle clause ordonne les départs du plus petit au plus grand numéro ?",
+    "code": "",
+    "choices": [
+      "WHERE numero ASC",
+      "ORDER BY numero ASC",
+      "ORDER BY numero DESC"
+    ],
+    "answer": 1,
+    "why": "WHERE choisit les lignes. ORDER BY les ordonne. ASC indique l’ordre croissant.",
+    "lesson": "defi-7"
+  },
+  {
+    "id": "r7-4",
+    "step": 7,
+    "title": "Portée",
+    "prompt": "Quel filtre garde seulement les parties gagnées ?",
+    "code": "",
+    "choices": [
+      "WHERE gagnee = TRUE",
+      "ORDER BY gagnee",
+      "SELECT gagnee"
+    ],
+    "answer": 0,
+    "why": "La sélection des colonnes et le tri n’excluent pas les parties perdues. La condition de WHERE le fait.",
+    "lesson": "luciole-7"
+  },
+  {
+    "id": "r8-1",
+    "step": 8,
+    "title": "Création",
+    "prompt": "Le serveur vient de créer une nouvelle partie. Quel statut annonce cette création ?",
+    "code": "",
+    "choices": [
+      "201",
+      "404",
+      "400"
+    ],
+    "answer": 0,
+    "why": "Le statut 201 confirme une création. L’en-tête Location indique ensuite où lire cette partie.",
+    "lesson": "luciole-8"
+  },
+  {
+    "id": "r8-2",
+    "step": 8,
+    "title": "Erreur",
+    "prompt": "Le numéro 75 est valide mais aucune station ne le porte. Quelle réponse convient ?",
+    "code": "",
+    "choices": [
+      "200",
+      "400",
+      "404"
+    ],
+    "answer": 2,
+    "why": "La requête est lisible. C’est la station demandée qui manque. Le statut 404 permet au client de faire la distinction.",
+    "lesson": "enquete-8"
+  },
+  {
+    "id": "r8-3",
+    "step": 8,
+    "title": "Mouvement",
+    "prompt": "Quelle donnée le serveur doit-il calculer après un déplacement demandé par le client ?",
+    "code": "",
+    "choices": [
+      "La touche appuyée sur le clavier",
+      "L’énergie réellement restante",
+      "Le pseudo choisi au départ"
+    ],
+    "answer": 1,
+    "why": "Le serveur calcule le nouvel état. La valeur reçue du client sert seulement à vérifier que la partie n’a pas changé entre-temps.",
+    "lesson": "luciole-8"
+  },
+  {
+    "id": "r8-4",
+    "step": 8,
+    "title": "En-têtes",
+    "prompt": "Dans quel en-tête lit-on l’adresse du message qui vient d’être créé ?",
+    "code": "",
+    "choices": [
+      "Location",
+      "Content-Type",
+      "Accept"
+    ],
+    "answer": 0,
+    "why": "Location porte l’adresse de la nouvelle ressource. Content-Type décrit le format du corps de réponse.",
+    "lesson": "defi-8"
+  },
+  {
+    "id": "r9-1",
+    "step": 9,
+    "title": "Persistance",
+    "prompt": "Quelle observation démontre qu’une partie survit à la fermeture du serveur ?",
+    "code": "",
+    "choices": [
+      "Un nouveau serveur retrouve le même état sur disque",
+      "La page reste visible dans un onglet",
+      "Une requête juste avant l’arrêt renvoie 200"
+    ],
+    "answer": 0,
+    "why": "Relancez le serveur dans le même dossier puis effectuez une nouvelle lecture. Une page déjà affichée peut contenir un ancien état.",
+    "lesson": "luciole-9"
+  },
+  {
+    "id": "r9-2",
+    "step": 9,
+    "title": "Transaction",
+    "prompt": "Pourquoi le test relit-il l’avis avec le dépôt après la publication ?",
+    "code": "",
+    "choices": [
+      "Pour donner un autre numéro à l’avis",
+      "Pour recommencer la publication",
+      "Pour vérifier que la modification a été enregistrée"
+    ],
+    "answer": 2,
+    "why": "Une méthode peut renvoyer vrai sans que le changement soit visible après l’appel. Une nouvelle lecture révèle cette différence.",
+    "lesson": "enquete-9"
+  },
+  {
+    "id": "r9-3",
+    "step": 9,
+    "title": "Dépôt",
+    "prompt": "Dans findByPortAndPublieTrueOrderByIdDesc, quel avis vient en premier ?",
+    "code": "",
+    "choices": [
+      "Le plus petit numéro publié de ce port",
+      "Le plus grand numéro publié de ce port",
+      "Un brouillon de ce port"
+    ],
+    "answer": 1,
+    "why": "Port et PublieTrue délimitent les lignes. IdDesc ordonne les identifiants du plus grand au plus petit.",
+    "lesson": "defi-9"
+  },
+  {
+    "id": "r9-4",
+    "step": 9,
+    "title": "Reprise",
+    "prompt": "Deux pilotes ont le même bateau. Quelle donnée permet de proposer les traversées en cours du premier ?",
+    "code": "",
+    "choices": [
+      "Son pseudo exact et un état non terminé",
+      "Le nom du bateau seul",
+      "Le premier résultat du classement"
+    ],
+    "answer": 0,
+    "why": "La reprise cible un pilote et exclut les victoires et les pannes. Le classement traite uniquement des victoires.",
+    "lesson": "luciole-9"
+  }
+]

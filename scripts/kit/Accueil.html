@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cap Luciole · Préparer la formation Java</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#112c42;--sea:#006a5d;--muted:#415f73;--line:#cfdfe7;--mint:#e1f6ee;--bg:#f4f8fa;--gold:#ffda8b;font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+body,h1,h2,h3,p,figure,blockquote{margin:0}
+body{line-height:1.55}
+.wrap{width:min(1140px,93%);margin:auto}
+header .wrap,nav,.identity,.actions,.topic,.arrows,.brow,.files,.bottom{display:flex;align-items:center;gap:14px}
+header .wrap,.topic,.brow,.files,.bottom{justify-content:space-between}
+header .wrap{min-height:77px}
+.identity{gap:10px;font-size:20px;letter-spacing:-.7px;font-weight:730}
+.identity span{color:var(--muted);font-size:14px;letter-spacing:0;border-left:1px solid #b1c6ce;padding-left:14px;margin-left:5px;font-weight:500}
+svg{display:block;flex:none}
+a,button{cursor:pointer;color:var(--sea);font:inherit;font-weight:650;text-underline-offset:4px}
+a:hover{text-decoration-thickness:2px}
+nav{gap:24px}
+nav a,.btn,.side-link{text-decoration:none;display:inline-flex;align-items:center;gap:9px}
+nav a{font-size:14px;color:var(--ink)}
+nav a:hover,.side-link:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #137de4;outline-offset:4px}
+.hero :focus-visible{outline-color:var(--gold)}
+h1,h2,h3{letter-spacing:-.04em;line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(43px,5vw,63px);color:white;margin:9px 0 11px;letter-spacing:-.047em}
+h2{font-size:clamp(24px,2.4vw,31px)}
+h3{font-size:22px}
+p{color:var(--muted)}
+.hero{padding:36px 44px;border-radius:22px;background:#112d46 url("Apercu/archipel.svg") no-repeat right bottom/auto 100%;box-shadow:0 6px 18px #133c4910}
+.tag{color:var(--sea);font-weight:700;font-size:12px;letter-spacing:.11em;text-transform:uppercase}
+.hero .tag{color:#8bf2da}
+.hero p{color:#edf5fb;max-width:48%;font-size:17px}
+.actions{flex-wrap:wrap;gap:14px 22px;margin-top:24px}
+.btn,.side-link{font-size:15px}
+.btn{color:var(--ink);padding:12px 19px;background:var(--gold);border-radius:11px}
+.btn:hover{background:#ffe5af}
+.side-link{color:white}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0 38px}
+.hand,.viewer,.files{background:white;border:1px solid var(--line);border-radius:18px}
+.hand{align-content:start;display:grid;grid-template-columns:51px 1fr;gap:16px;padding:24px 24px 22px}
+.medal{width:51px;height:51px;border-radius:14px;background:var(--mint);color:var(--sea);display:grid;place-items:center}
+.hand:nth-child(2) .medal{background:#e2edff;color:#255c94}
+.hand p{font-size:15px;margin-top:9px;max-width:48ch}
+.hand .actions{margin-top:15px;gap:13px 20px}
+.hand a{font-size:15px}
+.hand a.dim{color:var(--muted);font-size:13px}
+#visite,#seance,#ressources{scroll-margin:20px}
+.topic{margin-bottom:16px;flex-wrap:wrap}
+.topic p,.caption{font-size:14px}
+.topic p{margin-top:5px}
+select,button{background:white;border:1px solid var(--line);color:var(--ink);border-radius:10px;min-height:42px}
+select{max-width:100%;font:600 14px "Segoe UI",system-ui,sans-serif;padding:9px 13px}
+.viewer{display:grid;grid-template-columns:minmax(0,1.63fr) minmax(0,1fr);overflow:hidden}
+.frame{display:flex;align-items:center;justify-content:center;background:#e4edf3;padding:18px}
+.frame a{display:block;width:100%;border-radius:8px;cursor:zoom-in}
+.frame img{width:100%;height:auto;max-height:490px;display:block;object-fit:contain;box-shadow:0 4px 16px #0f304224;border-radius:8px}
+.description{display:flex;flex-direction:column;justify-content:center;align-items:stretch;padding:clamp(18px,2.8vw,33px)}
+.brow{margin-bottom:18px}
+.brow .tag{letter-spacing:.07em}
+#numbers{font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+#caption{font-size:15.5px;margin:12px 0 18px}
+#label{font-size:25px}
+blockquote{border-left:3px solid #38ad94;color:#0f554a;background:#edf9f5;padding:11px 15px;border-radius:0 10px 10px 0;font-weight:550;font-size:15px}
+.arrows{margin-top:21px;gap:8px}
+button{display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 13px;font-size:14px}
+button:last-of-type{background:var(--sea);color:white;border-color:var(--sea)}
+button:hover{border-color:var(--sea);box-shadow:0 0 0 1px var(--sea)}
+#seance{margin:40px 0 35px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:23px}
+.steps div{border-top:2px solid #80c4b8;padding-top:13px}
+.steps strong{display:block;font-size:17px;margin:4px 0}
+.steps p,.files p{font-size:15px}
+.files{gap:24px;padding:22px 26px;flex-wrap:wrap}
+.files h2{font-size:21px}
+.files p{max-width:68ch;margin-top:8px}
+.files a{font-size:14px}
+.files .actions{margin:0;gap:16px}
+.bottom{padding:22px 0 32px;color:var(--muted);font-size:13px;flex-wrap:wrap}
+code{font:95% Consolas,monospace;overflow-wrap:anywhere}
+@media(min-width:1051px) and (max-width:1180px){.hero{background-size:61% auto}}
+@media(max-width:1050px){
+ .hero{padding:30px;background-size:58% auto}
+ .hand{grid-template-columns:1fr;padding:20px}
+ .hand p{max-width:none}
+ .medal{width:41px;height:41px}
+ .viewer{grid-template-columns:minmax(0,1.34fr) minmax(0,1fr)}
+ .steps{grid-template-columns:1fr 1fr}
+ .hero p{max-width:55%}
+}
+@media(max-width:810px){
+ .identity span{display:none}
+ nav{gap:14px}
+ .viewer{display:flex;flex-direction:column}
+ .description{order:1}
+ .frame{order:2;padding:11px}
+ .description .brow{margin-bottom:9px}
+ .steps{gap:18px}
+ .hero{background-size:51% auto}
+ .hero p{max-width:60%}
+ .hero .actions{width:50%}
+}
+@media(max-width:610px){
+ header .wrap{min-height:64px}
+ .identity{font-size:17px}
+ nav a{font-size:13px}
+ nav a:last-child{display:none}
+ .hero{background-size:95% auto;padding:24px 19px max(162px,46vw)}
+ .hero .actions{width:auto;margin-top:17px;gap:10px 16px}
+ .btn,.side-link{font-size:14px}
+ .btn{padding:10px 13px}
+ .hero p{max-width:none;font-size:15px}
+ .hero .tag{font-size:10px;letter-spacing:.06em}
+ h1{font-size:40px}
+ .pair,.steps{grid-template-columns:1fr}
+ .pair{margin:15px 0 29px;gap:14px}
+ .hand{padding:17px;gap:8px}
+ .hand h3{font-size:19px}
+ .medal{display:none}
+ select{width:100%}
+ .files{padding:19px 16px;gap:13px}
+ .bottom{gap:4px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="identity"><svg width="35" height="35" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#112d46"/><path fill="#92f5d6" d="M21 5 10 24H21ZM24 11V24H33Z"/><path fill="#ffce73" d="M6 26h30l-5 6H12z"/><path stroke="#92f5d6" stroke-width="1.5" d="M8 35q4-3 7 0t7 0 7 0 5 0" fill="none"/></svg>Piscine Java <span>Espace formateur</span></div>
+    <nav aria-label="Dans cette page"><a href="#visite">Visite</a><a href="#seance">Séance 1</a><a href="#ressources">Fichiers</a></nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div class="tag">De la console à Spring Boot &nbsp;·&nbsp; 9 missions</div>
+    <h1>Cap Luciole</h1>
+    <p>Trois phares à rallumer, vingt unités d’énergie pour revenir au port. Le stagiaire choisit le nom du bateau, programme ses déplacements puis sauvegarde la partie sur son propre serveur.</p>
+    <div class="actions">
+      <a class="btn" target="_blank" rel="noopener" href="Cap-Luciole.html"><svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 2.5a1 1 0 0 1 1.6-.9l12 7.5a1 1 0 0 1 0 1.8l-12 7.5A1 1 0 0 1 4 17.5z"/></svg>Jouer en découverte</a>
+      <a class="side-link" target="_blank" rel="noopener" href="Fiche-de-bord.pdf"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.6h1.7"/></svg>Fiche de bord A4</a>
+    </div>
+  </section>
+  <div class="pair">
+    <section class="hand">
+      <div class="medal"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" fill="none" aria-hidden="true"><rect x="2.5" y="3" width="19" height="14" rx="2.5"/><path d="m8 8-2 2 2 2m8-4 2 2-2 2m-5 1 2-6M12 17v4M8 21h8"/></svg></div>
+      <div><h3>Pour le stagiaire</h3>
+        <p>Remettez le ZIP et son empreinte. Après extraction, ouvrez <strong>Piscine Java.exe</strong>. Le mode <strong>En autonomie</strong> est actif. Ouvrez <strong>Mon guide</strong> pour retrouver la prochaine action.</p>
+        <div class="actions"><a href="Piscine-Java-Windows-portable.zip" download>ZIP Windows x64 · @@TAILLE@@ Mio</a><a href="Piscine-Java-Windows-portable.zip.sha256" class="dim" download>SHA-256</a></div>
+      </div>
+    </section>
+    <section class="hand">
+      <div class="medal"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" fill="none" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7.5 16v-3m4.5 3V7.5m4.5 8.5v-6"/></svg></div>
+      <div><h3>Pour le formateur</h3>
+        <p>Préparez vos séances et comparez deux bilans. Pour essayer le tableau de bord sans données réelles, cliquez sur <strong>Voir un exemple fictif</strong>.</p>
+        <div class="actions"><a href="Guide-formateur.html" target="_blank" rel="noopener">Ouvrir le guide et le suivi ↗</a></div>
+      </div>
+    </section>
+  </div>
+  <section id="visite" aria-labelledby="galleryTitle">
+    <div class="topic">
+      <div><h2 id="galleryTitle">Visite guidée</h2><p>22 vues de l’application et une question à poser à chaque arrêt.</p></div>
+      <select id="jump" aria-label="Choisir une vue"></select>
+    </div>
+    <div class="viewer">
+      <figure class="frame"><a id="zoom" href="Apercu/01-Parcours.png" target="_blank" rel="noopener" aria-label="Ouvrir la capture en grand"><img src="Apercu/01-Parcours.png" id="photo" alt="Accueil du parcours Java"></a></figure>
+      <div class="description">
+        <div class="brow"><span id="group" class="tag"></span><span id="numbers"></span></div>
+        <div aria-live="polite" aria-atomic="true"><h3 id="label"></h3><p id="caption"></p><blockquote id="ask"></blockquote></div>
+        <div class="arrows"><button type="button" id="before" aria-label="Vue précédente">← Précédente</button><button type="button" id="after" aria-label="Vue suivante">Suivante →</button></div>
+      </div>
+    </div>
+  </section>
+  <section id="seance">
+    <h2>Première séance · 45 minutes</h2>
+    <div class="steps">
+      <div><span class="tag">0 à 5 min</span><strong>Faire une prédiction</strong><p>Ouvrez l’atelier « Lire et modifier ». Laissez le clavier au stagiaire. Demandez les quatre lignes que le programme va afficher.</p></div>
+      <div><span class="tag">5 à 15 min</span><strong>Modifier une valeur</strong><p>Exécutez le code. Faites passer la durée de 15 à 20, puis changez le titre et comparez les deux sorties.</p></div>
+      <div><span class="tag">15 à 35 min</span><strong>Réparer et expliquer</strong><p>Retirez un point-virgule. Faites retrouver la ligne signalée et réparer le programme. Si le rythme le permet, ajoutez le responsable.</p></div>
+      <div><span class="tag">35 à 45 min</span><strong>Baptiser le bateau</strong><p>Dans Cap Luciole, choisissez un nom et réglez la réserve à 20. Lancez les tests puis « Jouer avec mon Java ». Repérez le nom sur la carte.</p></div>
+    </div>
+  </section>
+  <section class="files" id="ressources">
+    <div><h2>Conserver le travail</h2>
+      <p>Gardez le dossier indiqué par « Mes fichiers ». Le stagiaire choisit de vous remettre son export depuis « Mes résultats ». Enregistrez vos notes séparément dans le guide avant de fermer l’onglet.</p>
+    </div>
+    <div class="actions"><a href="LIRE-MOI.md" target="_blank" rel="noopener">Notice et vérifications</a><a href="SHA256SUMS.txt" target="_blank" rel="noopener">Empreintes du kit</a></div>
+  </section>
+</main>
+<footer class="wrap bottom"><span>Piscine Java &nbsp; / &nbsp; Cap Luciole</span><span>Application non signée · Windows x64 · ZIP SHA-256 <code>@@EMPREINTE@@…</code></span></footer>
+<script>
+"use strict";
+const views=[
+  [
+    "01-Parcours",
+    "Première séance",
+    "Modifier une valeur",
+    "Ouvrez « Mon parcours » puis « Ouvrir l’atelier ». Faites lire les quatre lignes de sortie avant de passer la durée de 15 à 20.",
+    "Quelle ligne va changer ?"
+  ],
+  [
+    "19-Autonomie",
+    "Avancer seul",
+    "Reprendre après une difficulté",
+    "Lumi utilise les essais enregistrés sur le poste. Après deux difficultés sur une boucle, le guide propose une trace sur papier et un exemple court. Le plan conserve la première étape réussie.",
+    "Quelle valeur faut-il surveiller pour savoir si la boucle va s’arrêter ?"
+  ],
+  [
+    "20-Lumi",
+    "Avancer seul",
+    "Décoder la première erreur",
+    "L’onglet Lumi propose une explication, un raccourci vers la ligne et un essai à part. Son lexique donne un exemple pour chaque notion. Le stagiaire peut revenir à son brouillon.",
+    "Que manque-t-il à la fin de la ligne 6 ?"
+  ],
+  [
+    "02-Escale",
+    "Première séance",
+    "Choisir une escale",
+    "Chaque escale associe une mission du bateau, une enquête et un défi. Le fanion s’obtient après les trois réussites. Commencez par une seule activité.",
+    "Quel nom donnerais-tu à ton bateau ?"
+  ],
+  [
+    "03-Indice",
+    "Première séance",
+    "Prendre un indice",
+    "Trois indices sont disponibles sur chacune des 103 fiches. Laissez le temps d’essayer une modification avant de découvrir l’aide suivante.",
+    "Que vas-tu essayer avec ce premier indice ?"
+  ],
+  [
+    "04-Premier-jeu",
+    "Première séance",
+    "Voir son Java dans le jeu",
+    "Après avoir choisi un nom et réglé la réserve, le stagiaire lance les tests puis clique sur « Jouer avec mon Java ». Le premier résultat est visible sur la carte.",
+    "Où le plateau a-t-il trouvé le nom du bateau ?"
+  ],
+  [
+    "17-Enquete",
+    "Les activités",
+    "Enquêter sur une erreur",
+    "Les neuf enquêtes commencent par un programme qui échoue. Ici, la console affiche le nom de la variable. Lisez ensemble le premier écart signalé par le test.",
+    "Que devrait afficher le programme si on remplace Lune par Marin ?"
+  ],
+  [
+    "18-Defi",
+    "Les activités",
+    "Relever un défi seul",
+    "Neuf défis de fin d’escale vérifient le transfert. Le réservoir ne peut contenir que vingt unités. Demandez deux exemples avant le premier essai.",
+    "Quand peut-on arrêter la boucle sans examiner tous les bidons ?"
+  ],
+  [
+    "05-Mini-jeux",
+    "Les activités",
+    "Choisir un mini-jeu",
+    "Les quatre mini-jeux durent quatre manches sans chronomètre. Choisissez les signaux, le pilote, les caisses ou la radio selon la notion à retravailler.",
+    "Quelle erreur aimerais-tu savoir expliquer ?"
+  ],
+  [
+    "06-Pilote",
+    "Les activités",
+    "Préparer une boucle",
+    "Le programme de déplacement se prépare avant l’exécution. Faites décrire les positions intermédiaires et regrouper les caps identiques en répétitions.",
+    "Où sera le bateau après le premier pas ?"
+  ],
+  [
+    "07-Revisions",
+    "Les activités",
+    "Revoir au bon moment",
+    "Les 36 cartes reviennent selon les réponses. Le défi de la semaine mêle des questions sur les étapes abordées puis propose une démonstration au clavier.",
+    "Que peux-tu refaire sans rouvrir le corrigé ?"
+  ],
+  [
+    "08-Carte",
+    "Les activités",
+    "Justifier une prédiction",
+    "Chaque réponse est expliquée. Une erreur remet la carte dans les révisions du jour. Le lien vers la fiche permet de tester un autre exemple.",
+    "Si tu ajoutes des guillemets autour de nom, que verras-tu ?"
+  ],
+  [
+    "09-Traversee",
+    "Du jeu à Spring Boot",
+    "Tracer sa route",
+    "Le bateau quitte la case 22 avec vingt unités. Il faut visiter les trois phares et rentrer au port. Jusqu’à la mission 3, le plateau complète les règles encore à écrire.",
+    "Combien d’énergie restera-t-il au retour ?"
+  ],
+  [
+    "10-Victoire",
+    "Du jeu à Spring Boot",
+    "Rejouer les caps",
+    "À la mission 4, le moteur Java calcule la traversée. « Relire mon trajet » donne une commande à rejouer dans le terminal. Les six ordres de passage sont un bonus.",
+    "Quel autre ordre permettrait d’égaler ce score ?"
+  ],
+  [
+    "11-Regate",
+    "Du jeu à Spring Boot",
+    "Comprendre le classement",
+    "Aux missions 5, 6 et 7, le stagiaire calcule les records, conserve les scores en CSV, puis sélectionne les victoires avec SQL.",
+    "Pourquoi six lignes donnent-elles ici quatre victoires et trois pilotes ?"
+  ],
+  [
+    "16-Radio",
+    "Du jeu à Spring Boot",
+    "Prédire la réponse HTTP",
+    "La radio fait choisir un verbe et un statut. Reproduisez ensuite la situation dans le jeu. Le récif empêche le déplacement sans coûter d’énergie.",
+    "Comment distinguer un cap inconnu d’un cap bloqué ?"
+  ],
+  [
+    "13-Serveur-Spring",
+    "Du jeu à Spring Boot",
+    "Piloter son serveur",
+    "La mission 8 reçoit les coups en HTTP. La mission 9 utilise JPA et H2 pour conserver les parties. Arrêtez puis relancez le serveur avant de rechercher le même pseudo fictif.",
+    "Que retrouveras-tu après le redémarrage ?"
+  ],
+  [
+    "14-Requete",
+    "Du jeu à Spring Boot",
+    "Comparer les deux messages",
+    "Dans « Journal HTTP », ouvrez le dernier mouvement accepté. À gauche, le navigateur envoie le cap et l’énergie connue. À droite, le serveur calcule le nouvel état.",
+    "Quelle énergie présenterait le même message s’il arrivait deux fois ?"
+  ],
+  [
+    "15-Doublon",
+    "Du jeu à Spring Boot",
+    "Tester un doublon",
+    "« Renvoyer le même coup » réutilise la demande à l’identique. Après le refus 409, « Relire ma partie » vérifie le résultat sur le serveur.",
+    "Pourquoi appuyer à nouveau sur la flèche produit-il un autre résultat ?"
+  ],
+  [
+    "21-Livraison",
+    "Du jeu à Spring Boot",
+    "Livrer le bilan du port",
+    "Le projet final utilise l’API de l’atelier 9 et le contrôleur du bilan. « Évaluer mon API » vérifie le redémarrage avec H2. « Démarrer le serveur » permet de manipuler ses propres données dans le client HTTP.",
+    "Que doit afficher le bilan si on termine deux fois la même tâche ?"
+  ],
+  [
+    "22-Bilan",
+    "Avancer seul",
+    "Lire son bilan personnel",
+    "Dans « Mes compétences », chaque ligne ouvre une étape. On peut imprimer le bilan ou l’enregistrer en texte. Les épreuves et les deux projets restent à vérifier si leur code évolue.",
+    "Quelle étape peux-tu déjà refaire sans aide ?"
+  ],
+  [
+    "12-Tableau-de-bord",
+    "Accompagnement",
+    "Préparer le prochain échange",
+    "L’apprenant exporte son bilan depuis « Mes résultats ». Le guide ouvre ce fichier et peut le comparer au précédent. L’exemple ci-contre utilise des données fictives.",
+    "Quelle réussite aimerais-tu me montrer sur un autre exemple ?"
+  ]
+];
+const get=id=>document.getElementById(id);
+const number=n=>String(n).padStart(2,"0");
+let index=0,group;
+views.forEach(([,section,title],i)=>{
+  if(section!==group?.label){
+    group=document.createElement("optgroup");
+    group.label=section;
+    get("jump").append(group);
+  }
+  group.append(new Option(number(i+1)+" · "+title,i));
+});
+function show(i){
+  index=(i+views.length)%views.length;
+  const [file,area,title,caption,ask]=views[index];
+  get("label").textContent=title;
+  get("group").textContent=area;
+  get("numbers").textContent=number(index+1)+" / "+views.length;
+  get("caption").textContent=caption;
+  get("ask").textContent="« "+ask+" »";
+  get("jump").value=String(index);
+  get("photo").alt="Capture du parcours · "+title;
+  get("zoom").href=get("photo").src="Apercu/"+file+".png";
+}
+get("jump").onchange=e=>show(Number(e.target.value));
+get("before").onclick=()=>show(index-1);
+get("after").onclick=()=>show(index+1);
+get("visite").addEventListener("keydown",event=>{
+  if(event.target.id==="jump"||event.altKey||event.ctrlKey||event.metaKey)return;
+  if(event.key==="ArrowLeft"||event.key==="ArrowRight"){
+    event.preventDefault();
+    show(index+(event.key==="ArrowLeft"?-1:1));
+  }
+});
+show(0);
+</script>
+</body>
+</html>

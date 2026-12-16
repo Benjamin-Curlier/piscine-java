@@ -25,6 +25,10 @@ public record CheckResult(
     public enum Status {
         /** La vérification a réussi : aucun problème détecté. */
         OK,
+        /** Fichier de départ inchangé. Aucun contrôle exécuté. */
+        TODO,
+        /** Contrôle consultatif. Le résultat ne pénalise pas le stagiaire. */
+        ADVICE,
         /** Un ou plusieurs problèmes ont été détectés dans le rendu. */
         FAIL,
         /** Le vérificateur n'a pas pu s'exécuter (erreur interne, timeout, etc.). */

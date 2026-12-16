@@ -1,4 +1,4 @@
-# Correction — 6.1.3 Calculatrice en TDD
+# Correction — 6.1.3 Tester une calculatrice
 
 ## Démarche attendue
 
@@ -27,6 +27,8 @@ private final Calculatrice calc = new Calculatrice();
 |---|---|---|
 | `addition-en-soustraction` | `ajouter` renvoie `a - b` | `additionneDeuxEntiers` (attend 5, le mutant donne -1) |
 | `multiplication-en-addition` | `multiplier` renvoie `a + b` | `multiplieDeuxEntiers` (attend 42, le mutant donne 13) |
+| `soustraction-inversee` | `soustraire` renvoie `b - a` | `soustraitDeuxEntiers` (3 au lieu de -3) |
+| `division-en-multiplication` | `diviser` renvoie `a * b` | `diviseDeuxEntiers` (3 au lieu de 12) |
 | `division-avale-le-zero` | renvoie `0` au lieu de lever | `diviserParZeroLeveUneException` (le mutant ne lève pas) |
 
 > Le mutant `division-avale-le-zero` est instructif : sans un test qui **exige** la levée
@@ -37,8 +39,9 @@ private final Calculatrice calc = new Calculatrice();
 
 - `assertThatThrownBy(() -> ...).isInstanceOf(...)` teste qu'un bloc lève bien une exception.
 - Un comportement par test : quatre opérations + un cas d'erreur = cinq tests.
-- En TDD, on écrit chaque test avant de le voir vert — ici la classe est déjà correcte, mais
-  la discipline « un test par comportement » reste la même.
+- Pour découvrir le développement piloté par les tests (TDD), passez ensuite à une
+  fonctionnalité absente. Dans le projet 2, écrivez un test pour le filtre des tâches,
+  observez son échec, implémentez le filtre puis simplifiez en gardant les tests au vert.
 
 ## Erreurs fréquentes observées
 

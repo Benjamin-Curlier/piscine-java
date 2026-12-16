@@ -1,0 +1,567 @@
+{
+  "chapitres": {
+    "1-1": {
+      "title": "Comprendre son premier programme Java",
+      "url": "docs/module-1-fondamentaux/1-1-installer-java/"
+    },
+    "1-2": {
+      "title": "Variables et types primitifs",
+      "url": "docs/module-1-fondamentaux/1-2-variables-types-primitifs/"
+    },
+    "1-3": {
+      "title": "Opérateurs",
+      "url": "docs/module-1-fondamentaux/1-3-operateurs/"
+    },
+    "1-4": {
+      "title": "Entrées clavier",
+      "url": "docs/module-1-fondamentaux/1-4-entrees-clavier/"
+    },
+    "1-5": {
+      "title": "Conditions",
+      "url": "docs/module-1-fondamentaux/1-5-conditions/"
+    },
+    "1-6": {
+      "title": "Boucles",
+      "url": "docs/module-1-fondamentaux/1-6-boucles/"
+    },
+    "1-7": {
+      "title": "Bonnes pratiques de lisibilité",
+      "url": "docs/module-1-fondamentaux/1-7-bonnes-pratiques-lisibilite/"
+    },
+    "1-8": {
+      "title": "Lire une erreur et déboguer",
+      "url": "docs/module-1-fondamentaux/1-8-lire-une-erreur/"
+    },
+    "1-9": {
+      "title": "Comprendre le pom.xml (Maven)",
+      "url": "docs/module-1-fondamentaux/1-9-comprendre-le-pom-maven/"
+    },
+    "2-1": {
+      "title": "Tableaux 1D",
+      "url": "docs/module-2-tableaux-chaines-methodes/2-1-tableaux-1d/"
+    },
+    "2-2": {
+      "title": "Tableaux 2D",
+      "url": "docs/module-2-tableaux-chaines-methodes/2-2-tableaux-2d/"
+    },
+    "2-3": {
+      "title": "Chaînes de caractères",
+      "url": "docs/module-2-tableaux-chaines-methodes/2-3-chaines-de-caracteres/"
+    },
+    "2-4": {
+      "title": "Méthodes",
+      "url": "docs/module-2-tableaux-chaines-methodes/2-4-methodes/"
+    },
+    "2-5": {
+      "title": "Récursivité",
+      "url": "docs/module-2-tableaux-chaines-methodes/2-5-recursivite/"
+    },
+    "3-1": {
+      "title": "Classes et objets",
+      "url": "docs/module-3-poo/3-1-classes-et-objets/"
+    },
+    "3-10": {
+      "title": "Records et sealed",
+      "url": "docs/module-3-poo/3-10-records-et-sealed/"
+    },
+    "3-2": {
+      "title": "Encapsulation",
+      "url": "docs/module-3-poo/3-2-encapsulation/"
+    },
+    "3-3": {
+      "title": "Constructeurs",
+      "url": "docs/module-3-poo/3-3-constructeurs/"
+    },
+    "3-4": {
+      "title": "this et static",
+      "url": "docs/module-3-poo/3-4-this-et-static/"
+    },
+    "3-5": {
+      "title": "Héritage",
+      "url": "docs/module-3-poo/3-5-heritage/"
+    },
+    "3-6": {
+      "title": "Polymorphisme",
+      "url": "docs/module-3-poo/3-6-polymorphisme/"
+    },
+    "3-7": {
+      "title": "Classes abstraites",
+      "url": "docs/module-3-poo/3-7-classes-abstraites/"
+    },
+    "3-8": {
+      "title": "Interfaces",
+      "url": "docs/module-3-poo/3-8-interfaces/"
+    },
+    "3-9": {
+      "title": "Enums",
+      "url": "docs/module-3-poo/3-9-enums/"
+    },
+    "4-1": {
+      "title": "List et ArrayList",
+      "url": "docs/module-4-collections-generiques-lambdas/4-1-list-arraylist/"
+    },
+    "4-2": {
+      "title": "Set, HashSet, equals et hashCode",
+      "url": "docs/module-4-collections-generiques-lambdas/4-2-set-hashset-equals-hashcode/"
+    },
+    "4-3": {
+      "title": "Map et HashMap",
+      "url": "docs/module-4-collections-generiques-lambdas/4-3-map-hashmap/"
+    },
+    "4-4": {
+      "title": "Itération moderne",
+      "url": "docs/module-4-collections-generiques-lambdas/4-4-iteration-moderne/"
+    },
+    "4-5": {
+      "title": "Génériques",
+      "url": "docs/module-4-collections-generiques-lambdas/4-5-generiques/"
+    },
+    "4-6": {
+      "title": "Comparable et Comparator",
+      "url": "docs/module-4-collections-generiques-lambdas/4-6-comparable-comparator/"
+    },
+    "4-7": {
+      "title": "Lambdas et interfaces fonctionnelles",
+      "url": "docs/module-4-collections-generiques-lambdas/4-7-lambdas-interfaces-fonctionnelles/"
+    },
+    "4-8": {
+      "title": "Streams et Optional",
+      "url": "docs/module-4-collections-generiques-lambdas/4-8-streams-optional/"
+    },
+    "5-1": {
+      "title": "Hiérarchie des exceptions",
+      "url": "docs/module-5-exceptions-io/5-1-hierarchie-exceptions/"
+    },
+    "5-2": {
+      "title": "try, catch, finally",
+      "url": "docs/module-5-exceptions-io/5-2-try-catch-finally/"
+    },
+    "5-3": {
+      "title": "try-with-resources",
+      "url": "docs/module-5-exceptions-io/5-3-try-with-resources/"
+    },
+    "5-4": {
+      "title": "Exceptions personnalisées",
+      "url": "docs/module-5-exceptions-io/5-4-exceptions-personnalisees/"
+    },
+    "5-5": {
+      "title": "I/O classique",
+      "url": "docs/module-5-exceptions-io/5-5-io-classique/"
+    },
+    "5-6": {
+      "title": "NIO.2 : Path et Files",
+      "url": "docs/module-5-exceptions-io/5-6-nio2/"
+    },
+    "5-7": {
+      "title": "Formats texte : CSV et properties",
+      "url": "docs/module-5-exceptions-io/5-7-formats-texte/"
+    },
+    "5-8": {
+      "title": "Dates et heures (java.time)",
+      "url": "docs/module-5-exceptions-io/5-8-dates-et-heures/"
+    },
+    "6-1": {
+      "title": "Pourquoi tester",
+      "url": "docs/module-6-tests-git/6-1-pourquoi-tester/"
+    },
+    "6-2": {
+      "title": "JUnit 5 — les bases",
+      "url": "docs/module-6-tests-git/6-2-junit5-bases/"
+    },
+    "6-3": {
+      "title": "JUnit 5 — avancé",
+      "url": "docs/module-6-tests-git/6-3-junit5-avance/"
+    },
+    "6-4": {
+      "title": "AssertJ",
+      "url": "docs/module-6-tests-git/6-4-assertj/"
+    },
+    "6-5": {
+      "title": "TDD en pratique",
+      "url": "docs/module-6-tests-git/6-5-tdd-en-pratique/"
+    },
+    "6-6": {
+      "title": "Git — les fondamentaux",
+      "url": "docs/module-6-tests-git/6-6-git-fondamentaux/"
+    },
+    "6-7": {
+      "title": "Git — branches et collaboration",
+      "url": "docs/module-6-tests-git/6-7-git-branches-collaboration/"
+    },
+    "6-8": {
+      "title": "Git — le workflow Pull Request",
+      "url": "docs/module-6-tests-git/6-8-git-workflow-pr/"
+    },
+    "7-1": {
+      "title": "Découverte : la concurrence",
+      "url": "docs/module-7-pour-aller-plus-loin/7-1-concurrence/"
+    },
+    "7-2": {
+      "title": "Découverte : la persistance",
+      "url": "docs/module-7-pour-aller-plus-loin/7-2-persistance/"
+    },
+    "http": {
+      "title": "Comprendre HTTP et JSON",
+      "url": "docs/cap-spring/http/"
+    },
+    "jdbc": {
+      "title": "Utiliser JDBC depuis Java",
+      "url": "docs/cap-spring/jdbc/"
+    },
+    "jpa": {
+      "title": "Conserver les tâches avec Spring Data JPA",
+      "url": "docs/cap-spring/jpa/"
+    },
+    "livrer": {
+      "title": "Ajouter un filtre et présenter son travail",
+      "url": "docs/cap-spring/livrer/"
+    },
+    "mockmvc": {
+      "title": "Vérifier une API avec MockMvc",
+      "url": "docs/cap-spring/mockmvc/"
+    },
+    "projet": {
+      "title": "Le projet de tâches en individuel",
+      "url": "docs/cap-spring/projet/"
+    },
+    "spring": {
+      "title": "Relier Spring Boot au service Java",
+      "url": "docs/cap-spring/spring/"
+    },
+    "sql": {
+      "title": "Lire et modifier une table avec SQL",
+      "url": "docs/cap-spring/sql/"
+    }
+  },
+  "exercices": {
+    "1.1.1": [
+      "1-1",
+      "1-2",
+      "1-4",
+      "1-8"
+    ],
+    "1.1.2": [
+      "1-1",
+      "1-2",
+      "1-4",
+      "1-8"
+    ],
+    "1.1.3": [
+      "1-1",
+      "1-2",
+      "1-4",
+      "1-8"
+    ],
+    "1.2.1": [
+      "1-2",
+      "1-3",
+      "1-5"
+    ],
+    "1.2.2": [
+      "1-2",
+      "1-3",
+      "1-5"
+    ],
+    "1.2.3": [
+      "1-2",
+      "1-3",
+      "1-5"
+    ],
+    "1.3.1": [
+      "1-5",
+      "1-6",
+      "1-8"
+    ],
+    "1.3.2": [
+      "1-5",
+      "1-6",
+      "1-8"
+    ],
+    "1.3.3": [
+      "1-5",
+      "1-6",
+      "1-8"
+    ],
+    "1.3.4": [
+      "1-5",
+      "1-6",
+      "1-8"
+    ],
+    "2.1.1": [
+      "2-1",
+      "2-2"
+    ],
+    "2.1.2": [
+      "2-1",
+      "2-2"
+    ],
+    "2.1.3": [
+      "2-1",
+      "2-2"
+    ],
+    "2.1.4": [
+      "2-2"
+    ],
+    "2.2.1": [
+      "2-3",
+      "1-6"
+    ],
+    "2.2.2": [
+      "2-3",
+      "1-6"
+    ],
+    "2.2.3": [
+      "2-3",
+      "1-6"
+    ],
+    "2.3.1": [
+      "2-4",
+      "1-7"
+    ],
+    "2.3.2": [
+      "2-4",
+      "1-7"
+    ],
+    "2.3.3": [
+      "2-4",
+      "1-7"
+    ],
+    "2.4.1": [
+      "2-5",
+      "2-2"
+    ],
+    "2.4.2": [
+      "2-5",
+      "2-2"
+    ],
+    "3.1.1": [
+      "3-1",
+      "3-2",
+      "3-3",
+      "3-4"
+    ],
+    "3.1.2": [
+      "3-1",
+      "3-2",
+      "3-3",
+      "3-4"
+    ],
+    "3.1.3": [
+      "3-1",
+      "3-2",
+      "3-3",
+      "3-4"
+    ],
+    "3.1.4": [
+      "3-1",
+      "4-2"
+    ],
+    "3.2.1": [
+      "3-2",
+      "3-3",
+      "3-4"
+    ],
+    "3.2.2": [
+      "3-2",
+      "3-3",
+      "3-4"
+    ],
+    "3.2.3": [
+      "3-2",
+      "3-3",
+      "3-4"
+    ],
+    "3.3.1": [
+      "3-5",
+      "3-6",
+      "3-7",
+      "3-8"
+    ],
+    "3.3.2": [
+      "3-5",
+      "3-6",
+      "3-7",
+      "3-8"
+    ],
+    "3.3.3": [
+      "3-5",
+      "3-6",
+      "3-7",
+      "3-8"
+    ],
+    "3.3.4": [
+      "3-5",
+      "3-6",
+      "3-7",
+      "3-8"
+    ],
+    "3.4.1": [
+      "3-9",
+      "3-10"
+    ],
+    "3.4.2": [
+      "3-9",
+      "3-10"
+    ],
+    "3.4.3": [
+      "3-10",
+      "4-6"
+    ],
+    "3.4.4": [
+      "3-10",
+      "5-8"
+    ],
+    "4.1.1": [
+      "4-1",
+      "4-2",
+      "4-3",
+      "4-4"
+    ],
+    "4.1.2": [
+      "4-1",
+      "4-2",
+      "4-3",
+      "4-4"
+    ],
+    "4.1.3": [
+      "4-1",
+      "4-2",
+      "4-3",
+      "4-4"
+    ],
+    "4.1.4": [
+      "4-1",
+      "4-2",
+      "4-3",
+      "4-4"
+    ],
+    "4.2.1": [
+      "4-5",
+      "4-6"
+    ],
+    "4.2.2": [
+      "4-5",
+      "4-6"
+    ],
+    "4.2.3": [
+      "4-5",
+      "4-6"
+    ],
+    "4.2.4": [
+      "4-5",
+      "4-6"
+    ],
+    "4.3.1": [
+      "3-9",
+      "4-7",
+      "4-8"
+    ],
+    "4.3.2": [
+      "4-7",
+      "4-8"
+    ],
+    "4.3.3": [
+      "4-7",
+      "4-8"
+    ],
+    "4.3.4": [
+      "4-7",
+      "4-8"
+    ],
+    "5.1.1": [
+      "5-1",
+      "5-2",
+      "5-4"
+    ],
+    "5.1.2": [
+      "5-1",
+      "5-2",
+      "5-4"
+    ],
+    "5.1.3": [
+      "5-1",
+      "5-2",
+      "5-4"
+    ],
+    "5.2.1": [
+      "5-3",
+      "5-5",
+      "5-6",
+      "5-7"
+    ],
+    "5.2.2": [
+      "5-3",
+      "5-5",
+      "5-6",
+      "5-7"
+    ],
+    "5.2.3": [
+      "5-6",
+      "5-8"
+    ],
+    "5.2.4": [
+      "5-3",
+      "5-5",
+      "5-6",
+      "5-7"
+    ],
+    "5.3.1": [
+      "5-4",
+      "5-6",
+      "5-7"
+    ],
+    "5.3.2": [
+      "4-6",
+      "5-6",
+      "5-7"
+    ],
+    "5.3.3": [
+      "5-4",
+      "5-6",
+      "5-7"
+    ],
+    "6.1.1": [
+      "6-1",
+      "6-2",
+      "6-3",
+      "6-4",
+      "6-5"
+    ],
+    "6.1.2": [
+      "6-1",
+      "6-2",
+      "6-3",
+      "6-4",
+      "6-5"
+    ],
+    "6.1.3": [
+      "6-1",
+      "6-2",
+      "6-3",
+      "6-4",
+      "6-5"
+    ],
+    "6.1.4": [
+      "6-1",
+      "6-2",
+      "6-3",
+      "6-4",
+      "6-5"
+    ],
+    "6.2.1": [
+      "6-6",
+      "6-7",
+      "6-8"
+    ],
+    "6.2.2": [
+      "6-6",
+      "6-7",
+      "6-8"
+    ],
+    "6.2.3": [
+      "6-6",
+      "6-7",
+      "6-8"
+    ]
+  }
+}

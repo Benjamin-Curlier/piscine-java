@@ -51,7 +51,8 @@ public static List<Personnel> importer(Path csv) throws IOException
 Elle lit le fichier avec `Files.readAllLines(csv, StandardCharsets.UTF_8)`, saute
 l'en-tête, ignore les lignes blanches, puis pour chaque ligne de données :
 
-1. découpe la ligne avec `ligne.split(",")` ;
+1. découpe la ligne avec `ligne.split(",", -1)`. Le `-1` conserve les champs vides en fin de ligne.
+   Ainsi `Martin,SENIOR,5,` contient quatre champs et `Martin,SENIOR,` contient une ancienneté vide.
 2. si le nombre de champs n'est **pas 3** → lève
    `IllegalArgumentException("ligne CSV invalide (3 champs attendus) : " + ligne)` ;
 3. convertit le niveau avec `Niveau.valueOf(champs[1].trim())` ; si la constante
@@ -93,7 +94,7 @@ Dupont,SENIOR            → IllegalArgumentException (ligne CSV invalide)
   fichiers `Niveau.java` / `Personnel.java`.
 - Lecture en **NIO.2** : `Files.readAllLines` avec `StandardCharsets.UTF_8`
   explicite.
-- Découpage **à la main** : `split(",")` (aucune bibliothèque CSV).
+- Découpage **à la main** : `split(",", -1)` (aucune bibliothèque CSV).
 - **Toutes** les lignes de données invalides lèvent `IllegalArgumentException` ;
   pour le niveau et l'ancienneté, la **cause d'origine doit être chaînée**
   (2e argument du constructeur `IllegalArgumentException(message, cause)`).

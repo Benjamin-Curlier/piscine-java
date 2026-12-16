@@ -3,19 +3,15 @@ package piscine.moulinette.console.git;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.BufferedReader;
+import piscine.moulinette.runner.ProcessRunner;
+
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.*;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
 
 public class ProcessGitClient implements GitClient {
     private static final Logger LOG = LoggerFactory.getLogger(ProcessGitClient.class);
-    private static final long TIMEOUT_SECONDS = 30;
+    private final ProcessRunner runner = new ProcessRunner();
 
     private final Map<Path, List<RefUpdate>> lastPushByRepo = new HashMap<>();
 
@@ -43,39 +39,15 @@ public class ProcessGitClient implements GitClient {
         List<String> cmd = new ArrayList<>();
         cmd.add(gitExecutable());
         cmd.addAll(args);
-        ProcessBuilder pb = new ProcessBuilder(cmd).directory(repo.toFile());
-        pb.environment().put("LC_ALL", "C");
         try {
-            Process p = pb.start();
-            // On draine stderr dans un thread dédié : lire stdout jusqu'à EOF *puis* stderr
-            // peut interbloquer si git remplit le buffer du pipe stderr (ex. MinGit émet un
-            // avertissement CRLF par fichier sur `git add .`) pendant qu'on est bloqué sur stdout.
-            AtomicReference<String> stderrRef = new AtomicReference<>("");
-            Thread errDrain = new Thread(() -> {
-                try {
-                    stderrRef.set(readAll(p.getErrorStream()));
-                } catch (IOException ignored) {
-                    // flux fermé / process tué : stderr reste vide
-                }
-            }, "git-stderr-drain");
-            errDrain.setDaemon(true);
-            errDrain.start();
-            String stdout = readAll(p.getInputStream());
-            if (!p.waitFor(TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
-                p.destroyForcibly();
-                errDrain.join(1000);
-                return new GitResult(-1, stdout, "timeout après " + TIMEOUT_SECONDS + "s");
-            }
-            errDrain.join(1000);
-            String stderr = stderrRef.get();
-            GitResult res = new GitResult(p.exitValue(), stdout, stderr);
+            var output = runner.run(repo, cmd, Map.of("LC_ALL", "C", "GIT_TERMINAL_PROMPT", "0"));
+            GitResult res = new GitResult(output.exitCode(), output.stdout(), output.stderr());
             if (!args.isEmpty() && "push".equals(args.get(0)) && res.ok()) {
-                lastPushByRepo.put(repo.toAbsolutePath().normalize(), parsePushRefs(stdout));
+                lastPushByRepo.put(repo.toAbsolutePath().normalize(), parsePushRefs(output.stdout()));
             }
             LOG.debug("git {} -> exit={}", args, res.exitCode());
             return res;
-        } catch (IOException | InterruptedException e) {
-            if (e instanceof InterruptedException) Thread.currentThread().interrupt();
+        } catch (IOException e) {
             return new GitResult(-1, "", e.getMessage());
         }
     }
@@ -88,15 +60,6 @@ public class ProcessGitClient implements GitClient {
     @Override
     public List<RefUpdate> lastPushRefs(Path repo) {
         return lastPushByRepo.getOrDefault(repo.toAbsolutePath().normalize(), List.of());
-    }
-
-    private static String readAll(InputStream is) throws IOException {
-        try (var r = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
-            StringBuilder sb = new StringBuilder();
-            String line;
-            while ((line = r.readLine()) != null) sb.append(line).append('\n');
-            return sb.toString();
-        }
     }
 
     /**

@@ -4,6 +4,39 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 
 ## [Unreleased]
 
+### Apprendre en autonomie
+
+- Lumi propose une prochaine action hors connexion et aide à retrouver la première erreur dans le code.
+- Lexique de 43 notions, 13 exercices de dépannage, 27 prévisions expliquées et neuf épreuves en Java.
+- Quatre contrôles automatiques pour le menu en console. Projet final Spring Boot évalué par HTTP après redémarrage avec H2. Serveur de démonstration et client de test intégrés.
+- Bilan personnel imprimable et enregistrable en texte. Détection des modifications sur les sources déjà évaluées.
+- Mode accompagné toujours disponible. Les changements de mode conservent le travail du stagiaire.
+
+### Cap Luciole et accompagnement
+
+- Jeu évolutif en neuf missions, du nom du bateau à la reprise d’une partie avec Spring Boot et H2.
+- Neuf enquêtes, neuf défis et quatre mini-jeux. Trois indices sur 103 fiches.
+- Trente-six cartes de révision avec rappels espacés et démonstration de fin de semaine.
+- Export volontaire d’un bilan local et comparaison de deux bilans dans le guide du formateur.
+- Kit formateur avec le ZIP du stagiaire, une visite en 22 vues, une démo, une fiche A4 et les empreintes SHA-256.
+- Vérification complète du jeu, du plateau, des 27 activités et des bilans avec la version portable.
+
+### Du premier programme à une API Spring Boot
+
+- Neuf ateliers sur un gestionnaire de tâches, 40 exercices guidés parmi 66,
+  projet individuel sur CSV et huit chapitres supplémentaires.
+- SQL, JDBC, HTTP, Spring Boot, MockMvc et JPA. Client HTTP accessible dans le
+  navigateur et contrôle du redémarrage avec H2.
+- Éditeur web local, essais libres avec saisies, tests publics, lectures par exercice et correction
+  accessible après un essai. Guide pour la première séance et grille de suivi exportable.
+- Java et javac dans les images portables, MinGit sous Windows, distribution Maven
+  et dépendances des ateliers préparées avant l’emballage.
+- Exercices intacts à faire, cause et emplacement de la première différence,
+  détection des tests vides et conseils de style non bloquants. Contrôles de
+  cohérence des sujets, des mutations, du navigateur et des 66 rendus.
+- Reprise des anciens dossiers sans réécrire les fichiers personnels. Les options
+  `-Force` et `--force` du bootstrap créent un dossier voisin si nécessaire.
+
 ## [1.0.0-rc.1] — 2026-06-17
 
 Première **release candidate** de la v1, issue de la remédiation d'un audit qualité

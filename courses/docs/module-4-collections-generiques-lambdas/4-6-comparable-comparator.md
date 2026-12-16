@@ -26,7 +26,7 @@ Ce chapitre vous donne deux outils complémentaires : `Comparable<T>` pour décr
 
 En 3.4.3, vous avez fabriqué votre propre interface `Ordonnable` pour comparer des dossiers :
 
-```java
+```java compile
 // Ce que vous avez écrit en 3.4.3 — interface MAISON, sans générique
 public interface Ordonnable {
     int comparerA(Ordonnable autre); // le paramètre est de type Ordonnable
@@ -47,7 +47,7 @@ Le problème : le paramètre de type `Ordonnable` oblige à un **downcast manuel
 
 Le JDK fournit `java.lang.Comparable<T>`, qui résout exactement ce problème grâce aux génériques (chapitre 4-5) :
 
-```java
+```java compile
 // L'interface du JDK — version GENERIQUE
 public interface Comparable<T> {
     int compareTo(T autre); // T remplace Object : plus de downcast
@@ -82,7 +82,7 @@ L'ordre naturel d'une classe, c'est son ordre « par défaut » — celui qui s'
 
 ### Exemple
 
-```java
+```java compile
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

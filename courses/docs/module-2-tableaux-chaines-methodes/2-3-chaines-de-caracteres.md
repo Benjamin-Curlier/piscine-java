@@ -44,7 +44,7 @@ Retenez ce réflexe : pour profiter d'une transformation, **récupérez la valeu
 
 ## 2. Longueur et accès aux caractères
 
-`length()` donne le nombre de caractères. Attention : pour une chaîne, c'est une **méthode**, écrite **avec** parenthèses — contrairement au `length` des tableaux, vu au [chapitre 2.1](2-1-tableaux-1d), qui n'en a pas.
+`length()` donne le nombre de caractères. Attention : pour une chaîne, c'est une **méthode**, écrite **avec** parenthèses — contrairement au `length` des tableaux, vu au [chapitre 2.1](2-1-tableaux-1d.md), qui n'en a pas.
 
 `charAt(i)` renvoie le caractère (type `char`) à la position `i`. Comme pour les tableaux, les positions commencent à `0` et vont jusqu'à `length() - 1`.
 
@@ -216,7 +216,7 @@ Indices :
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 public class MiseEnForme {
     public static void main(String[] args) {
         String message = "bonne formation";
@@ -247,4 +247,4 @@ public class MiseEnForme {
 
 ## Prochain chapitre
 
-→ **[Chapitre 2.4 — Méthodes](2-4-methodes)**
+→ **[Chapitre 2.4 — Méthodes](2-4-methodes.md)**

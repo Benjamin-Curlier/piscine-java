@@ -1,0 +1,18 @@
+
+### Créez une partie et reprenez le numéro reçu dans Location.
+POST http://127.0.0.1:8080/api/parties
+Content-Type: application/json
+
+{"pseudo":"Nova"}
+
+### Dessinez un premier déplacement.
+PATCH http://127.0.0.1:8080/api/parties/1
+Content-Type: application/json
+
+{"cap":"N","energie":20}
+
+### Vérifiez la position après redémarrage.
+GET http://127.0.0.1:8080/api/parties?pseudo=Nova
+
+### Le meilleur résultat de chaque pilote.
+GET http://127.0.0.1:8080/api/classement

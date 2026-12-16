@@ -24,7 +24,7 @@ L'**interface** répond à ce besoin : elle décrit un **contrat** — un ensemb
 
 Une **interface** déclare un ensemble de méthodes **sans** les implémenter : c'est une liste d'engagements. Une classe qui « signe » ce contrat devra fournir toutes les méthodes annoncées.
 
-```java
+```java compile
 public interface Sonore {
     String son();   // contrat : « toute classe Sonore sait produire un son »
 }
@@ -103,7 +103,7 @@ Une interface peut aussi fournir des méthodes **déjà écrites** :
 
 ### Exemple
 
-```java
+```java compile
 public interface Sonore {
     String son();
 
@@ -129,7 +129,7 @@ public interface Sonore {
 Les deux organisent l'abstraction, mais répondent à des besoins différents :
 
 - une **interface** décrit un **contrat** (« sait faire ») ; elle s'implémente en **multiple** et ne porte pas d'état mutable ;
-- une **classe abstraite** ([chapitre 3.7](3-7-classes-abstraites)) est une **base partielle** (« est un ») avec attributs et méthodes concrètes ; l'héritage en est **unique**.
+- une **classe abstraite** ([chapitre 3.7](3-7-classes-abstraites.md)) est une **base partielle** (« est un ») avec attributs et méthodes concrètes ; l'héritage en est **unique**.
 
 En pratique : pour une capacité partagée par des classes sans parenté, choisissez une interface ; pour un socle commun avec du code et de l'état partagés, une classe abstraite.
 
@@ -158,7 +158,7 @@ Indices :
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 public interface Sonore {
     String son();
 }
@@ -205,4 +205,4 @@ public class Demo {
 
 ## Prochain chapitre
 
-→ **[Chapitre 3.9 — Enums](3-9-enums)**
+→ **[Chapitre 3.9 — Enums](3-9-enums.md)**

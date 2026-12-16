@@ -10,9 +10,10 @@
     <version>1.0.0</version>
     <packaging>jar</packaging>
 
-    <name>Calculatrice en TDD (starter)</name>
+    <name>Tester une calculatrice (starter)</name>
 
     <properties>
+        <failIfNoTests>true</failIfNoTests>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>25</maven.compiler.release>
         <junit.version>5.11.0</junit.version>

@@ -165,7 +165,7 @@ On dispose d'une classe `Palette` dont la méthode `couleursPrimaires()` renvoie
 
 **Étape 2** — Enchaînez `hasSize`, `contains` et `containsExactly` en une seule assertion fluide.
 
-```java
+```java compile
 // Code fourni (ne pas modifier)
 import java.util.List;
 
@@ -219,4 +219,4 @@ Points à noter :
 
 ## Prochain chapitre
 
-→ **[Chapitre 6-5 — TDD en pratique](6-5-tdd-en-pratique)**
+→ **[Chapitre 6-5 — TDD en pratique](6-5-tdd-en-pratique.md)**

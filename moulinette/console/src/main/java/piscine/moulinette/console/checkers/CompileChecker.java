@@ -31,6 +31,7 @@ public final class CompileChecker implements Checker {
         Path out = ctx.renduPath().resolve(".piscine/build/classes-main");
         try {
             ProcessResult r = toolkit.compile(List.of(mainSrc), out, toolkit.toolingClasspath());
+            if (r.timedOut()) return CheckResult.error("Délai dépassé pendant la compilation.");
             if (r.exitCode() == 0) return CheckResult.ok();
             return CheckResult.fail(
                 "Ton code ne compile pas :\n" + tronquer(r.stderr()),

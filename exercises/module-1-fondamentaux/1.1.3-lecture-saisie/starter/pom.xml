@@ -14,6 +14,7 @@
     <description>Squelette de l'exercice Lecture d'une saisie de la Piscine Java.</description>
 
     <properties>
+        <failIfNoTests>true</failIfNoTests>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>25</maven.compiler.release>
         <junit.version>5.11.0</junit.version>

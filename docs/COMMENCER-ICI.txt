@@ -1,0 +1,53 @@
+PISCINE JAVA    |    DU PREMIER PROGRAMME À SPRING BOOT
+
+1. Extrayez tout le ZIP dans un dossier court autorisé sur votre poste.
+   Exemple sous Windows  C:\Formation
+
+2. Ouvrez le dossier Piscine Java et double-cliquez sur Piscine Java.exe.
+   Gardez les dossiers app et runtime à côté du programme.
+
+3. Dans votre navigateur, ouvrez Mon parcours, puis Lire et modifier.
+   Cliquez sur Ouvrir l’atelier. Lisez les quatre instructions d’affichage
+   de MesTaches.java et prévoyez le résultat avant de cliquer sur Exécuter.
+
+4. Remplacez 15 par 20, puis cliquez sur Enregistrer et Exécuter.
+   Quelle ligne a changé ? Essayez de remplacer le titre.
+
+5. Revenez à l’étape 1. Ouvrez 1.1.1 et cliquez sur Vérifier le groupe 1.1
+   après avoir complété le code. Les deux exercices suivants restent à faire.
+
+AVANCER SEUL
+
+• Dans Mon guide, Lumi propose la suite selon vos essais. Aucune inscription
+  et aucune connexion ne sont nécessaires. Le mode autonome est déjà actif.
+• Un mot inconnu ? Dans la fiche, ouvrez Lumi puis Lexique.
+• En cas d’erreur, ouvrez Lumi dans la fiche. Essayez le conseil proposé
+  puis revenez au code. Si vous consultez un corrigé, refaites l’essai de mémoire.
+• À chaque étape, prévoyez deux résultats justes de suite et passez l’épreuve.
+  Testez aussi le menu à l’étape 6 puis l’API finale à l’étape 9.
+  Démarrez le serveur du projet final pour essayer le bilan dans le client HTTP.
+• Dans Mon guide, ouvrez Mes compétences pour retrouver ce qui reste à faire
+  ou pour imprimer votre bilan. Les résultats restent sur cet ordinateur.
+
+À VOUS DE JOUER
+
+• Ouvrez Cap Luciole puis Jouer en découverte. Rallumez les trois phares
+  et rentrez au port avec vingt unités d’énergie au départ.
+• Revenez dans l’application. Dans Baptême du bateau, choisissez un nom et
+  une réserve de 20. Lancez les tests puis cliquez sur Jouer avec mon Java.
+• Besoin d’un coup de pouce ? Dans la fiche, ouvrez Indices et essayez
+  le premier conseil. Vous conservez vos points.
+• Lors de la prochaine séance, essayez les quatre cartes de Révisions.
+
+LES BONS RÉFLEXES
+
+• Les cours, Java, Git et les outils de vérification sont fournis.
+• Le bouton Mes fichiers retrouve votre travail. Par défaut, sous Windows,
+  il est dans %USERPROFILE%\PiscineJava\workspace.
+• Enregistrez avant de fermer l’onglet. Pour revenir, utilisez l’icône
+  Piscine Java près de l’horloge. Son menu permet aussi de quitter.
+• Arrêtez le serveur Spring Boot avant de relancer les tests ou un autre serveur.
+• Si le poste bloque le programme, gardez le message pour le support informatique.
+
+Le guide du stagiaire et la licence du projet accompagnent l’application.
+Utilisez vos propres exemples et des données fictives.

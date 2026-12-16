@@ -39,7 +39,12 @@ public class ReportGenerator {
         StringBuilder sb = new StringBuilder();
         sb.append("# Résultat — Exercice ").append(report.exerciseId()).append("\n\n");
 
-        if (report.isSuccess()) {
+        if (report.results().values().stream().anyMatch(r -> r.status() == CheckResult.Status.TODO)) {
+            sb.append("**À faire.** Le code de départ est intact.\n\n");
+        } else if (report.isSuccess() && report.results().values().stream()
+                .anyMatch(r -> r.status() == CheckResult.Status.ADVICE)) {
+            sb.append("**Tests réussis.** Les conseils ci-dessous sont facultatifs.\n\n");
+        } else if (report.isSuccess()) {
             sb.append("✅ **Tous les contrôles ont réussi. Bravo !**\n\n");
         } else {
             sb.append("❌ **Des problèmes ont été détectés dans votre rendu.**\n\n");
@@ -52,7 +57,8 @@ public class ReportGenerator {
             sb.append("## ").append(checkerId).append("\n\n");
             sb.append("**Statut** : `").append(result.status()).append("`\n\n");
 
-            appendListSection(sb, "### Problèmes détectés", result.messages());
+            appendListSection(sb, result.status() == CheckResult.Status.ADVICE
+                ? "### Conseils" : "### Observations", result.messages());
             appendListSection(sb, "### Suggestions de correction", result.suggestions());
         }
         return sb.toString();

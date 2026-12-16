@@ -9,19 +9,19 @@ dependencies {
     implementation(project(":reports"))
     implementation(libs.slf4j.api)
     implementation(libs.snakeyaml)
+    implementation(libs.gson)
     runtimeOnly(libs.logback.classic)
 
     // Outillage d'évaluation : shadé dans l'uber-jar, invoqué en sous-processus
     // par les Checkers (l'uber-jar EST le classpath). Présent aussi au classpath
     // de test via testRuntimeClasspath (fallback java.class.path de JavaToolkit).
     runtimeOnly(libs.junit.jupiter)
-    runtimeOnly(libs.junit.platform.console)
+    implementation(libs.junit.platform.launcher)
     runtimeOnly(libs.assertj.core)
     runtimeOnly(libs.checkstyle)
 
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.assertj.core)
-    testRuntimeOnly(libs.junit.platform.launcher)
 }
 
 application {

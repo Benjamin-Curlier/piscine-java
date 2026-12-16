@@ -1,0 +1,269 @@
+/* Le projet et les jeux partagent la navigation et la typographie du parcours. */
+#due-badge { margin-left:auto; border-radius:20px; padding:0 7px; color:#152e43; background:#ffdf91; font-weight:700; font-size:12px }
+#rail .major { gap:2px }
+#rail .major a { min-height:36px; padding-block:6px }
+#rail .brand { margin-bottom:18px }
+#rail .rail-section { margin:16px 0; padding-top:14px }
+#rail #steps { gap:1px }
+#rail .rail-foot { padding-top:12px }
+#rail #steps a { min-height:34px; padding-block:4px }
+@media(max-height:820px) {
+  #rail .brand { margin-bottom:10px }
+  #rail .rail-section { margin-block:10px; padding-top:10px }
+  #rail .major a { min-height:32px; padding-block:4px }
+  #rail #steps a { min-height:29px; padding-block:3px }
+}
+.tiny { color:var(--muted); font-size:12.5px; font-weight:600 }
+.sea-strip,.sea-cover { color:white; background:#112d46; border-radius:var(--radius) }
+.sea-cover { padding:31px 36px; background:#112d46 url(archipel.svg) right center / auto 100% no-repeat }
+.sea-cover h1 { margin:7px 0 9px; font-size:clamp(34px,3.8vw,48px) }
+.sea-cover p { color:#e4eff7; font-size:16px; max-width:min(46%,445px) }
+.sea-cover .actions { margin-top:21px; gap:20px }
+.sea-label,.sea-name,.play-cap,.sea-open,.sea-links { display:inline-flex; align-items:center; gap:8px }
+.sea-label { display:flex; font-size:12px; color:#8cebd6; font-weight:700; letter-spacing:.075em; text-transform:uppercase }
+.sea-name { font-size:19px; font-weight:650; letter-spacing:-.02em; line-height:1.28; margin-top:6px }
+.sea-strip { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; padding:17px 24px; gap:14px 22px;
+  margin-top:21px; background:radial-gradient(ellipse at 75% 180%,#1f626b,transparent 71%),#112d46 }
+.sea-links { flex-wrap:wrap; gap:10px 20px }
+.play-cap,.sea-open { font-size:14px; font-weight:640; line-height:1.3; min-height:38px }
+.play-cap { padding:10px 15px; background:#8cebd6; color:#102f3c; border-radius:9px }
+.play-cap:hover { background:#bcffef }
+.sea-name:hover,.sea-open:hover { color:#baffee; text-decoration:underline }
+.sea-cover a:focus-visible,.sea-strip a:focus-visible { outline-color:#ffda8b }
+.voyage-steps { display:flex; padding-top:18px; margin-inline:2px }
+.voyage-steps a { display:flex; align-items:center; flex:1; position:relative }
+.voyage-steps a:last-child { flex:0 }
+.voyage-steps a:not(:last-child)::after { content:""; flex:1; border-top:2px dotted #b2c4cd }
+.voyage-steps span { background:white; border:1px solid #c9d8e2; color:#445a6f; border-radius:50%;
+  font-size:14px; font-weight:650; width:39px; height:39px; display:grid; place-items:center; transition:background .15s }
+.voyage-steps a:hover span,.voyage-steps .won span { border-color:#69b5a3; color:var(--teal); background:var(--light) }
+.voyage-steps a[aria-current] span { box-shadow:0 0 0 4px #d1efe7; background:var(--teal); border-color:var(--teal); color:white }
+.adventure-grid { margin-top:19px }
+.opportunities .panel-head h2 { margin-top:4px; font-size:21px }
+.opportunities .pill { white-space:nowrap }
+.challenge-row { display:flex; align-items:center; gap:16px; padding:18px 23px; border-top:1px solid var(--line) }
+.challenge-row:hover { background:#f5fbfa }
+.challenge-row:hover h3 { text-decoration:underline }
+.challenge-row>.icon { margin-left:auto; color:var(--quiet) }
+.challenge-row h3 { font-size:17px; font-weight:660; letter-spacing:-.02em; margin:1px 0 4px }
+.challenge-row p { font-size:14px; line-height:1.48 }
+.crest { flex:none; width:43px; height:43px; display:grid; place-items:center; border-radius:14px; background:#e1f3fc; color:#13618e }
+.crest .icon { width:23px; height:23px }
+.crest.enquete { background:#f0edff; color:#6346a1 }
+.crest.defi { background:#fff0d6; color:#99530a }
+.done .crest { color:var(--teal); background:var(--light) }
+.done .tiny { color:var(--teal) }
+.quick-play { background:linear-gradient(133deg,#f9fffd,#ddf7f1); border-color:#c1e1dc }
+.quick-play h2,.review-banner h2 { margin-top:9px; font-size:23px }
+.quick-play .actions,.review-banner .primary { margin-top:17px }
+.flags { display:flex; gap:5px; margin:16px 0 }
+.flags a { flex:1; display:grid; place-items:center; min-height:32px; max-width:32px; font-weight:600; color:#5f7083;
+  background:#f0f4f8; border-radius:7px; font-size:12px }
+.flags .won { color:#804506; background:#ffedc4 }
+.flags .won .icon { width:16px }
+.flags a:hover { outline:2px solid #459684 }
+.cap-review,.export-box { margin-top:19px; display:grid; grid-template-columns:1fr 1fr; gap:20px }
+.export-box { grid-template-columns:1fr auto; align-items:center }
+.export-box p,.cap-review p { margin-top:7px }
+.export-box small { display:block; margin-top:7px }
+.mission-help { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:9px;
+  background:#e6f1f9; color:#294e69; padding:12px 17px; margin:0 0 19px; font-size:14px; border-radius:10px }
+.mission-help.achieved { background:#d8f4eb; color:var(--deep) }
+.mission-help a[target],#luciole-tools>a { display:inline-flex; align-items:center; gap:7px; color:var(--deep); font-weight:650; font-size:14px }
+.mission-help a[target]:hover,#luciole-tools>a:hover { text-decoration:underline }
+.mission-help a[target] .icon,#luciole-tools>a .icon { width:16px;height:16px }
+#luciole-tools { padding:15px 20px; border-top:1px solid var(--line) }
+#luciole-tools .actions { padding:0; margin:0; border:0 }
+.tabs { padding-inline:9px; gap:3px; overflow:auto; scrollbar-width:thin }
+.tabs button { font-size:13px; padding-inline:5px }
+.doc .hint-box h3 { margin-top:7px; font-size:19px }
+.doc .clue { background:#edf9f5; border-left:3px solid #52b69f; border-radius:4px 10px 10px 4px;
+  padding:12px 14px; margin:13px 0 }
+.clue b { color:var(--teal); font-size:14px }
+.doc .clue p { margin:4px 0 0; line-height:1.5 }
+.doc .hint-box .hint-foot { margin-top:17px; color:var(--muted); font-size:13px }
+.doc #more-hints { margin-top:3px }
+
+/* Les séries de quatre cartes et les parties ont la même cadence. */
+.review-banner { display:grid; grid-template-columns:1fr auto; gap:30px; align-items:center;
+  padding:26px 30px; background:#e4f7f1; border-color:#bbded4; margin:18px 0 }
+.review-banner p { max-width:65ch; color:#3e575a; margin-top:7px }
+.card-count { display:grid; align-items:center; text-align:center; font-size:14px; padding:16px 21px; color:var(--deep);
+  font-weight:600; background:#ffffffc9; border-radius:12px; min-width:180px }
+.card-count strong { font-size:36px; letter-spacing:-.03em; line-height:1.28 }
+.card-count small { font-size:17px }
+.card-count span+span { color:var(--muted); font-weight:480; margin-top:8px; font-size:13px }
+.review-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:20px }
+.weekly { display:grid; grid-template-columns:1fr auto; align-items:center; gap:0 20px; margin-bottom:18px }
+.weekly h2 { margin-top:6px }
+.weekly p,.weekly-task p { margin-top:5px }
+.weekly details { grid-column:1/-1 }
+.weekly-task { background:#f0f7fc; color:var(--ink); margin-top:12px; padding:16px; border-radius:11px }
+.review-step { display:grid; justify-items:start; grid-template-rows:auto 1fr auto; gap:5px; border-radius:12px; padding:15px 17px;
+  border:1px solid var(--line) }
+.review-step .textlink { margin-top:8px }
+.review-step strong,.recap strong { font-weight:640; font-size:16px; line-height:1.3 }
+.game-shelf { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:19px }
+.game-box { padding:18px; display:grid; grid-template-columns:30% 1fr; gap:20px; align-items:stretch }
+.game-box h2 { margin:6px 0 }
+.game-box p { font-size:14px; line-height:1.48 }
+.game-box .textlink { margin-top:15px }
+.mini-art { display:flex; align-items:center; justify-content:center; border-radius:12px; min-height:130px;
+  background:radial-gradient(ellipse at 38% 30%,#2b7286,#132d4b 85%) }
+.mini-art.route { background:linear-gradient(155deg,#217a7b,#0d3b55) }
+.mini-art.cale { background:linear-gradient(140deg,#674e7a,#233250) }
+.mini-art.radio { background:radial-gradient(ellipse at 60% 100%,#35738b,#0f2a40) }
+.mini-art svg { width:min(92%,140px); height:auto }
+.quiz { max-width:775px; margin:0 auto }
+.quiz>.panel,.quiz.finished-set { padding:clamp(20px,3vw,32px); margin-top:13px }
+.quiz>.heading { margin-bottom:5px }
+.quiz h1 { margin:16px 0; font-size:clamp(22px,2.4vw,29px); line-height:1.3; letter-spacing:-.028em; overflow-wrap:anywhere }
+.quiz-code { color:#e7f1fa; background:#122d45; font-size:16px; border-radius:11px; padding:16px 20px; margin:15px 0; line-height:1.6 }
+.quiz-code span { color:#ffe295; font-weight:700 }
+.choices,.recap { display:grid; gap:11px; margin-top:18px }
+.choice,.recap a { display:flex; align-items:center; gap:14px; color:var(--ink); font-size:16px; text-align:left; font-weight:520;
+  padding:12px 15px; border:1px solid #cdd9e2; line-height:1.45; border-radius:11px; overflow-wrap:anywhere }
+.choice span { display:grid; place-items:center; min-width:30px; height:30px; font-size:13px; font-weight:700;
+  background:#ebf1f5; color:#466078; border-radius:8px }
+.choice .icon,.recap .icon { margin-left:auto; color:var(--teal) }
+.choice:enabled:hover,.review-step:hover,.recap a:hover,.game-box:hover { background:#f6fcfb; border-color:#6bbaaa }
+.choice.mistake,.choice.right-choice { opacity:1 }
+.choice.right-choice,.good { border-color:#7bc5af; color:var(--deep); background:#e6f8ef }
+.choice.mistake,.retry { border-color:#ebbf83; color:#8c4513; background:#fff3dd }
+.choice.right-choice span { background:var(--teal); color:white }
+.choice.mistake span { background:#9a5318; color:white }
+.explanation { margin:18px 0 14px; border-width:1px; border-style:solid; border-radius:11px; padding:14px 17px }
+.explanation p,.explanation small { display:block; margin-top:5px; color:inherit }
+.finished-set .actions { margin-top:22px }
+.finished-set .mini-art { width:125px; min-height:102px; margin-bottom:20px }
+.recap .tiny { min-width:164px }
+.mini-note { font-size:13px; margin:12px 8px }
+.mini-board h1 { margin:0 }
+.lanterns { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px }
+.lantern { display:grid; place-items:center; padding:9px 5px 15px; background:#133652; color:white;
+  border:3px solid transparent; border-radius:13px }
+.lantern:nth-child(2) { background:#13495b }
+.lantern:nth-child(3) { background:#304060 }
+.lantern:nth-child(4) { background:#244f63 }
+.lantern svg { width:min(90%,117px); height:auto; margin:4px 0 9px }
+.lantern svg path:first-child { opacity:.38 }
+.lantern:enabled:hover svg path:first-child,.lantern.on svg path:first-child { opacity:1 }
+.lantern code { background:#0003; font-size:19px; font-weight:650; padding:4px 12px }
+.lantern:enabled:hover,.lantern.on { opacity:1; border-color:#50c4a4; box-shadow:0 0 0 2px var(--teal) }
+.lantern.on code { color:#142a40; background:#ffdf91 }
+.quay,.pilot,.radio-screen { display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:center; margin:16px 0 }
+.quay p { font-size:14px; margin:4px 0 0 }
+.quay .quiz-code { margin:0; font-size:15px }
+.crates { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; justify-content:center; margin:22px 0 14px;
+  border-bottom:9px solid #385366; padding:8px 0 2px }
+.crate { width:min(19%,100px); aspect-ratio:1.26; color:#1e3442; font:700 21px/1 var(--mono); background:#ffce86;
+  border:4px solid #d89653; border-radius:7px; box-shadow:inset 0 0 0 4px #ffe2b1; transition:transform .18s }
+.crate:nth-child(even) { background:#9ce7d4; border-color:#56ac98; box-shadow:inset 0 0 0 4px #ccf9ec }
+.crate:enabled:hover,.crate.lift { opacity:1; transform:translateY(-13px); outline:2px solid #233d54; outline-offset:2px }
+.dock-story>div { display:flex; flex-wrap:wrap; align-items:center; gap:4px 17px; line-height:1.7; margin:3px 0 }
+.dock-story code { min-width:200px; font-size:13px }
+.dock-story span { font-size:14px; font-weight:600; color:var(--teal) }
+.radio-screen { grid-template-columns:min(24%,115px) 1fr; gap:22px; background:#123349; color:white; border-radius:12px; padding:17px 22px }
+.radio-screen strong { font-size:17px; font-weight:610 }
+.radio-screen code { display:block; color:#90f4d8; background:none; padding:0; margin-top:7px; font-size:16px }
+.tuner { border:0; padding:0; margin:16px 0; display:flex; gap:9px; flex-wrap:wrap; min-width:0 }
+.tuner legend { margin-bottom:5px; font-weight:625; font-size:14px }
+.tuner button { padding:11px 17px; background:#f4f8fc; border:1px solid #cbd9e4; border-radius:9px; font:650 16px/1.35 var(--mono) }
+.tuner button:hover { border-color:var(--teal) }
+.tuner button[aria-pressed=true] { color:white; background:var(--teal); border-color:var(--teal); opacity:1 }
+
+.pilot { grid-template-columns:minmax(0,1fr) 1.1fr; gap:26px }
+.water { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; background:#0f3045; padding:7px; border-radius:14px }
+.tile { background:linear-gradient(140deg,#276985,#1d4e66); aspect-ratio:1; border-radius:6px; position:relative;
+  display:grid; place-items:center; font-size:clamp(23px,3vw,34px); line-height:1 }
+.tile>span { position:absolute; top:5px; left:5px; color:#d5ebf5; font:12px var(--mono) }
+.tile.reef span { text-shadow:none }
+.tile.reef { color:#c3cdd5; background:#2b4157; text-shadow:6px 6px #748b9e }
+.tile.goal { background:#235458; color:#ffdf75; box-shadow:inset 0 0 0 2px #ffd97b }
+.token { position:absolute; inset:auto 16% 9%; width:68%; filter:drop-shadow(0 3px 1px #0f3045) }
+.commands { display:flex; gap:7px }
+.commands button { font-size:19px; line-height:1; padding:8px 14px; color:var(--ink) }
+#repeat { padding:7px 10px; min-height:38px; margin:7px 0 12px; background:white; border:1px solid #cdd9e2; border-radius:8px }
+.pilot-output { margin:13px 0; display:grid; gap:5px }
+#program { color:var(--deep); font:650 17px/1.3 var(--mono); background:var(--light); padding:9px 12px }
+#route-help:not(:empty) { padding:10px 0 0; color:#914812; font-weight:550; font-size:14px }
+@media(max-width:1260px) {
+  .game-box { padding:15px; gap:14px }
+  .sea-cover { padding:26px; background-size:auto 94%; background-position:right bottom }
+  .sea-cover p { max-width:49% }
+}
+@media(min-width:801px) and (max-width:1180px) {
+  .sea-cover { background-size:56% auto }
+  .game-box { grid-template-columns:1fr }
+  .mini-art { min-height:115px }
+  .challenge-row { gap:11px; padding:16px }
+  .quick-play .actions { gap:10px }
+  .review-list { gap:10px }
+}
+@media(max-width:800px) {
+  .sea-cover { background-size:55% auto }
+  .sea-cover p { max-width:60% }
+  .sea-cover .actions { flex-direction:column; align-items:start; gap:3px }
+  .game-shelf,.export-box,.cap-review,.weekly { grid-template-columns:1fr }
+  .weekly .outline { margin-top:13px; justify-self:start }
+  .review-list { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .export-box { justify-items:start }
+  .pilot { gap:16px }
+  .commands button { padding:7px 12px }
+}
+@media(max-width:620px) {
+  #breadcrumb a,.level { white-space:nowrap; flex-shrink:0 }
+  #breadcrumb { overflow:hidden }
+  .sea-cover { padding:22px 19px max(38vw,149px); background-size:89% auto; background-position:bottom right }
+  .sea-cover h1 { margin-bottom:5px }
+  .sea-cover p { max-width:none; font-size:15px; line-height:1.45 }
+  .sea-cover .actions { margin-top:13px; flex-direction:row; gap:3px 12px; align-items:center }
+  .sea-cover .play-cap { padding-inline:11px }
+  .sea-cover .sea-open { font-size:13px }
+  .sea-strip { padding:18px }
+  .sea-links { gap:6px 14px }
+  .sea-name { font-size:17px }
+  .voyage-steps span { width:clamp(26px,7vw,35px); height:clamp(26px,7vw,35px); font-size:12px }
+  .challenge-row { padding:15px; gap:9px; align-items:flex-start }
+  .challenge-row>.icon { display:none }
+  .challenge-row p { font-size:13px }
+  .crest { width:34px; height:34px; border-radius:10px }
+  .opportunities .panel-head { padding:15px; flex-wrap:wrap }
+  .opportunities .panel-head h2 { font-size:18px }
+  .game-box { gap:12px; grid-template-columns:29% 1fr; padding:12px }
+  .game-box h2 { font-size:18px }
+  .game-box p { line-height:1.36; font-size:13px }
+  .game-box .overline { font-size:10px; letter-spacing:.06em }
+  .review-list,.review-banner,.quay,.pilot { grid-template-columns:minmax(0,1fr); gap:12px }
+  .review-banner { padding:19px }
+  .card-count { display:flex; flex-wrap:wrap; gap:2px 6px; align-items:baseline; padding:8px 13px }
+  .card-count strong { font-size:21px }
+  .card-count span+span { margin-top:0 }
+  .quiz>.panel,.quiz.finished-set { padding:16px }
+  .choice { font-size:15px; padding:11px; gap:10px }
+  .recap a { display:grid; gap:3px; grid-template-columns:1fr auto }
+  .recap .tiny { grid-column:1/-1 }
+  .quiz-code { font-size:14px; padding:13px }
+  .lanterns { grid-template-columns:repeat(2,1fr); gap:11px }
+  .lantern { padding:3px 4px 10px }
+  .lantern svg { max-width:83px; margin-bottom:3px }
+  .lantern code { font-size:16px }
+  .radio-screen { gap:12px; padding:14px; grid-template-columns:20% 1fr }
+  .radio-screen strong,.radio-screen code { font-size:15px }
+  .tuner { gap:6px }
+  .tuner button { padding:10px 9px; font-size:14px }
+  .dock-story>div { display:grid; gap:2px }
+  .water { width:min(100%,276px); margin:auto }
+  .tile>span { font-size:10px }
+}
+@media(max-width:390px) {
+  .topbar { gap:9px }
+  .level { padding-inline:6px }
+}
+@media(prefers-reduced-motion:reduce) {
+  .crate,.voyage-steps span { transition:none }
+}
+@media(forced-colors:active) {
+  .tuner [aria-pressed=true],.right-choice,.lantern.on,.crate.lift,.voyage-steps [aria-current] span { outline:3px solid Highlight }
+  .tile { border:1px solid CanvasText }
+}

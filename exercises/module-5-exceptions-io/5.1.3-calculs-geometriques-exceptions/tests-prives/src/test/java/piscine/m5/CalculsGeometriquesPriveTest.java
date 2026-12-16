@@ -24,6 +24,7 @@ class CalculsGeometriquesPriveTest {
     @DisplayName("rectangle un côté nul : aire(0.0, 5.0) = 0.0")
     void rectangle_cote_nul_autorise() {
         assertThat(CalculsGeometriques.aire(0.0, 5.0)).isEqualTo(0.0);
+        assertThat(CalculsGeometriques.perimetre(0.0, 5.0)).isEqualTo(10.0);
     }
 
     @Test

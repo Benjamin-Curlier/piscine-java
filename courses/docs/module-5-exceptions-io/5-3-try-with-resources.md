@@ -56,7 +56,7 @@ Ce code a trois défauts.
 
 Java résout le problème avec l'interface `AutoCloseable` (automatiquement-fermable). Elle déclare une seule méthode :
 
-```java
+```java compile
 public interface AutoCloseable {
     void close() throws Exception;
 }
@@ -80,7 +80,7 @@ La ressource est **fermée dès la sortie du bloc**, dans tous les cas. Vous n'a
 
 ### Exemple
 
-```java
+```java compile
 class Chronometre implements AutoCloseable {
     Chronometre() { System.out.println("Démarrage"); }
 
@@ -129,7 +129,7 @@ L'ordre de **fermeture est l'inverse de l'ordre d'ouverture** : `tache2.close()`
 
 ### Exemple
 
-```java
+```java compile
 class TacheA implements AutoCloseable {
     TacheA() { System.out.println("Ouverture A"); }
 
@@ -211,7 +211,7 @@ Vous n'avez rien à coder pour que ce mécanisme fonctionne : il est entièremen
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 public class Minuteur implements AutoCloseable {
 
     public Minuteur() {
@@ -287,4 +287,4 @@ public class DemoMinuteur {
 
 ## Prochain chapitre
 
-→ **[Chapitre 5-4 — Exceptions personnalisées](5-4-exceptions-personnalisees)**
+→ **[Chapitre 5-4 — Exceptions personnalisées](5-4-exceptions-personnalisees.md)**

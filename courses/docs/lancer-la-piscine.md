@@ -1,99 +1,57 @@
 ---
 id: lancer-la-piscine
-sidebar_position: 2
-title: "Comment lancer la Piscine"
+sidebar_position: 1.25
+title: Ouvrir et retrouver mon travail
 slug: /lancer-la-piscine
 ---
 
-# Comment lancer la Piscine
+# Ouvrir et retrouver mon travail
 
-Il existe **deux façons** d'utiliser la Piscine. Tu n'en utilises **qu'une seule** — celle qui correspond à ce que ton formateur t'a remis.
+## Avec la version portable Windows
 
-| Tu as reçu… | Ton mode | Ce que tu fais |
-|-------------|----------|----------------|
-| un **installeur** (`.exe` Windows, `.deb`/portable Linux) | **Installeur** | Tu installes (aucun droit admin) et tu lances. **Rien d'autre à installer, aucune connexion.** |
-| un **accès au dépôt Git** | **Dépôt** | Tu installes Java 25 + git, tu clones, tu lances le bootstrap. |
+1. Sur le ZIP de la Piscine, choisissez **Extraire tout**. Sélectionnez un chemin
+   court et accessible, par exemple `C:\Formation`.
+2. Dans le dossier extrait **Piscine Java**, lancez **Piscine Java.exe**. Gardez les
+   dossiers `app` et `runtime` à côté du programme.
+3. Votre navigateur ouvre l’application sur une adresse locale qui commence par
+   `http://127.0.0.1:`. Ce nombre désigne votre propre ordinateur. Gardez l’application
+   ouverte le temps de travailler.
+4. [Faites votre premier essai](demarrage-rapide.md). L’éditeur, Java et les outils
+   de vérification sont inclus dans cette version.
 
-> Dans les deux cas, **la façon de travailler est identique** : tu édites un exercice, tu le rends via Git, et la moulinette te répond avec un rapport. Seule la mise en route change.
+## Revenir après une pause
 
-## Mode installeur (recommandé)
+**Enregistrer** ou `Ctrl + S` écrit vos changements sur le disque. Chaque exécution
+enregistre aussi les modifications en cours. **Mes fichiers** ouvre votre dossier
+de travail. Par défaut, sous Windows, vous pouvez également saisir
+`%USERPROFILE%\PiscineJava\workspace` dans la barre d’adresse de l’Explorateur.
 
-L'installeur embarque **tout** : Java, git, la moulinette, les exercices et le site de cours. Aucune autre installation, aucun réseau.
+- `ateliers` contient le code des neuf étapes, le jeu dans `luciole` et les enquêtes et défis dans `escales`.
+- `exercises` contient les exercices. Cherchez leur numéro puis le dossier `starter`.
+- **Mon guide** propose la prochaine action. Retrouvez vos épreuves dans `ateliers/autonomie`.
+  **Mes compétences** permet d’enregistrer un bilan personnel ou de l’imprimer.
+- **Mes résultats** regroupe les rapports et les fanions des escales. **Exporter le bilan**
+  prépare un fichier de progression à remettre au formateur si vous le souhaitez.
 
-1. **Windows** : double-clique sur `Piscine Java-<version>.exe` (installation par utilisateur, aucun droit admin). **Linux** : installe le `.deb` ou extrais l'archive portable.
-2. Lance « **Piscine Java** » depuis le menu Démarrer (ou ton lanceur d'applications).
-3. Au premier lancement, ton espace de travail est créé dans `~/PiscineJava` et **l'application s'ouvre dans ton navigateur** : tableau de bord (ta progression, tes badges, tes rapports), cours et terminal git intégré.
-4. Si le navigateur ne s'ouvre pas tout seul, ouvre l'adresse affichée par l'application.
+Vous avez fermé l’onglet ? Dans la zone de notification près de l’horloge, faites un
+clic droit sur l’icône **Piscine Java** puis choisissez **Ouvrir Piscine Java**. L’adresse
+peut changer à chaque lancement. Pour fermer l’application, utilisez **Quitter** dans le même
+menu. Aux étapes 8 et 9, utilisez d’abord **Arrêter le serveur**.
 
-Tout est embarqué (Java, git, cours, moulinette) : **aucune installation supplémentaire, aucun réseau**.
+## Si quelque chose ne fonctionne pas
 
-## Mode dépôt (clone du projet)
+| Symptôme | Premier geste |
+| --- | --- |
+| L’application ne s’ouvre pas | Vérifiez l’extraction complète du ZIP et la zone de notification. Demandez de l’aide si le poste bloque le lancement. |
+| Le fichier a changé dans un autre éditeur | Copiez votre version en attente avant de recharger le fichier du disque. Choisissez ensuite un seul éditeur. |
+| Le bouton de vérification semble lent | Laissez la première préparation de Maven se terminer. Elle décompresse les outils localement. |
+| Un test échoue dès l’ouverture d’un atelier | Lisez le nom du test et la valeur attendue. Les ateliers 2 à 9 contiennent volontairement une partie à compléter. |
+| Je bloque sur une mission | Ouvrez **Indices**. Testez le premier conseil sur un exemple avant de lire la suite. |
+| Mon bateau n’a pas changé | Validez de nouveau la mission concernée. Rouvrez **Jouer avec mon Java** depuis cette fiche. |
+| Je ne retrouve pas ma partie | La reprise correspond à la mission 9. Démarrez son serveur et utilisez le même pseudo, majuscules comprises. |
+| Le port 8080 est occupé | Vérifiez si un autre atelier tourne encore. Arrêtez votre propre serveur dans la Piscine. Si une autre application utilise ce port, laissez-la tourner et reprenez les tests sur une copie avec **Mon guide**. |
 
-1. Installe **Java 25** et **git** (voir le guide d'installation du dépôt).
-2. Clone le dépôt, puis lance le script de bootstrap qui prépare ton espace de travail.
-3. Lance la console de correction (REPL) avec la commande affichée par le bootstrap.
-
-Le détail pas-à-pas des deux modes est dans le **[guide stagiaire complet](https://github.com/Benjamin-Curlier/piscine-java/blob/main/docs/piscine-stagiaire.md)**.
-
-## La console reste ouverte
-
-⚠️ **Garde la fenêtre de la console ouverte pendant tout ton travail.** C'est elle qui sert le site de cours **et** qui lance la moulinette quand tu rends un exercice. Si tu la fermes, le site s'arrête et plus rien n'est corrigé. Pour quitter (en fin de session), tape `exit`.
-
-Tu tapes tes commandes Git **dans cette console** (l'invite `piscine[...]>`), pas dans un autre terminal : la console est un Git « encadré » qui ne connaît que les commandes utiles à la Piscine.
-
-## Rendre un exercice
-
-C'est **le geste central** de la Piscine. Le plus simple : **une seule commande**, `submit`.
-
-```text
-piscine[main]> submit 1.1
-```
-
-`submit 1.1` enregistre ton travail, le rend, et lance la moulinette sur le sous-groupe `1.1` — **sans que tu aies besoin de connaître Git**. Tu peux t'arrêter là pour démarrer ; la suite explique **ce que `submit` fait pour toi** (utile à savoir, et au programme du **module 6**).
-
-### En détail : ce que `submit` fait à ta place (Git encadré)
-
-Tu rends un **sous-groupe** d'exercices (ex. `1.1`) sur une branche dédiée `rendu/<sous-groupe>`. **C'est le `push` de cette branche qui déclenche la moulinette.** Étape par étape, `submit 1.1` revient à :
-
-```text
-piscine[main]> submit-start 1.1        # crée/rebascule sur la branche rendu/1.1
-piscine[rendu/1.1]> git add .          # indexe tes modifications
-piscine[rendu/1.1]> git commit -m "…"  # enregistre une version
-piscine[rendu/1.1]> git push origin rendu/1.1   # rend → déclenche la moulinette
-```
-
-Tu peux taper ces commandes une à une (c'est l'occasion d'apprendre Git), ou laisser `submit` tout enchaîner.
-
-### Ce qui se passe quand tu pousses
-
-```text
-[console] Push détecté sur rendu/1.1 → lancement moulinette sur sous-groupe 1.1
-[console] ▶ Exo 1.1.1  ✓ OK
-[console] ▶ Exo 1.1.2  ✗ ÉCHEC
-    ✗ affiche la fiche au format attendu
-       attendu : "=== Fiche membre ===\n..."
-       obtenu  : ""
-[console] Rapport : workspace/.piscine/reports/1.1-….md
-[console] Corrige les exos en ✗ ci-dessus puis re-pousse (la progression se débloque dans l'ordre).
-```
-
-- La console détecte que tu as poussé une branche **`rendu/<sous-groupe>`**.
-- Elle lance la **moulinette** sur **tous** les exercices de ce sous-groupe, **du plus simple au plus difficile**, et t'affiche le résultat de chacun. La **progression reste séquentielle** : un exo n'est validé que si **tous les précédents** passent — mais tu vois d'un coup d'œil où tu en es.
-- En cas d'échec, elle te montre **ce qui était attendu vs. obtenu** (pas une trace Java brute).
-- Elle écrit un **rapport pédagogique** dans `workspace/.piscine/reports/`.
-
-### Lire le rapport et recommencer
-
-Ouvre le fichier `.md` indiqué : pour chaque exo tu as le **statut**, les **messages d'erreur** et une **correction-type commentée**. Corrige l'exo qui a échoué, puis **refais `git add` / `git commit` / `git push origin rendu/1.1`**. La moulinette repart et avance tant que les exos passent.
-
-> 💡 **Pourquoi Git ?** Dans la vraie vie, on rend et on partage du code via Git. La Piscine t'y entraîne dès le premier exercice : `add` (je prépare), `commit` (j'enregistre une version), `push` (je publie — ici, je rends). Le détail complet est dans le **module 6 « Tests et Git »**.
-
-## En résumé, la boucle de travail
-
-1. Lis le chapitre de cours.
-2. Fais l'exercice.
-3. Rends-le : **`submit <sous-groupe>`** (ex. `submit 1.1`).
-4. Lis le **rapport** de la moulinette, corrige, re-`submit`.
-5. Passe au chapitre suivant.
-
-> Tout débutant·e peut s'en tenir à `submit`. Voir aussi le **[Démarrage rapide](demarrage-rapide.md)**.
+Pour travailler avec un éditeur externe ou depuis le terminal système, consultez
+[Installer Java et comprendre la compilation](module-1-fondamentaux/1-1-installer-java.md).
+Le terminal intégré comprend les commandes de la formation, par exemple `help`, `atelier 1`
+et `submit 1.1`.

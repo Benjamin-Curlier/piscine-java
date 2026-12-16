@@ -7,6 +7,7 @@ dependencies {
     implementation(project(":console"))
     implementation(project(":framework"))
     implementation(libs.slf4j.api)
+    implementation(libs.gson)
     runtimeOnly(libs.logback.classic)
 
     testImplementation(libs.junit.jupiter)
@@ -18,6 +19,16 @@ application {
     mainClass = "piscine.moulinette.gui.Main"
 }
 
+tasks.processResources {
+    from(rootProject.projectDir.parentFile.resolve("ateliers/luciole/src/main/resources/static")) {
+        into("web/cap")
+    }
+    from(rootProject.projectDir.parentFile.resolve("ateliers")) {
+        include("parcours.json", "chapitres.json")
+        into("web")
+    }
+}
+
 tasks.shadowJar {
     archiveFileName = "moulinette-gui.jar"
     // Mêmes règles que l'uber-jar console : l'uber-jar EST le classpath d'outillage
@@ -27,7 +38,7 @@ tasks.shadowJar {
 }
 
 // ── Installeur jpackage (chantier 6 v1) ──────────────────────────────────────
-// Staging : uber-jar + contenu piscine (exercises, site de cours construit) + MinGit (Windows).
+// Staging : application, exercices, ateliers, site de cours, Maven hors connexion et MinGit (Windows).
 // Le `Main` zéro-argument retrouve `piscine/` et `git/` à côté du jar dans l'app installée.
 
 val appVersion = "1.0.0" // jpackage Windows exige x.y.z numérique (pas de suffixe -rc)
@@ -49,7 +60,7 @@ val downloadMinGit = tasks.register("downloadMinGit") {
     }
 }
 
-val jpackageStaging = tasks.register<Copy>("jpackageStaging") {
+val jpackageStaging = tasks.register<Sync>("jpackageStaging") {
     dependsOn(tasks.shadowJar, downloadMinGit)
     val staging = layout.buildDirectory.dir("jpackage/staging")
     into(staging)
@@ -58,6 +69,16 @@ val jpackageStaging = tasks.register<Copy>("jpackageStaging") {
     from(rootProject.projectDir.parentFile.resolve("exercises")) {
         into("piscine/exercises")
         exclude("**/target/**", "**/.piscine/**")
+    }
+    from(rootProject.projectDir.parentFile.resolve("ateliers")) {
+        into("piscine/ateliers")
+        exclude("**/target/**", "**/donnees/**", "**/exemple-formateur/**", "**/.piscine/**", "**/.idea/**", "**/*.iml")
+    }
+    val tools = layout.buildDirectory.file("ateliers/outils.zip").get().asFile
+    if (tools.isFile) {
+        from(tools) { into("piscine") }
+    } else {
+        logger.lifecycle("[jpackage] Pour les ateliers hors connexion, lancez scripts/preparer-ateliers.py")
     }
     val site = rootProject.projectDir.parentFile.resolve("courses/build")
     if (site.isDirectory) {
@@ -76,7 +97,7 @@ val jpackageType = providers.gradleProperty("jpackageType")
 
 tasks.register<Exec>("jpackageApp") {
     dependsOn(jpackageStaging)
-    val outDir = layout.buildDirectory.dir("jpackage/out")
+    val outDir = layout.buildDirectory.dir(providers.gradleProperty("packageOutput").orElse("jpackage/out"))
     // pas de purge du dossier de sortie : le CI release y dépose plusieurs types (deb puis app-image)
     doFirst { outDir.get().asFile.mkdirs() }
     val javaHome = javaToolchains.launcherFor(java.toolchain).get().metadata.installationPath
@@ -84,6 +105,8 @@ tasks.register<Exec>("jpackageApp") {
         javaHome.file("bin/jpackage").asFile.absolutePath,
         "--type", jpackageType,
         "--name", "Piscine Java",
+        // jpackage retire les commandes natives par défaut. Les rendus ont besoin de java ET javac.
+        "--jlink-options", "--strip-debug --no-man-pages --no-header-files",
         "--app-version", appVersion,
         "--vendor", "Piscine Java",
         "--input", layout.buildDirectory.dir("jpackage/staging").get().asFile.absolutePath,

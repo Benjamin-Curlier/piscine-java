@@ -53,15 +53,15 @@ public final class SubmissionTrigger {
           .append(" → lancement moulinette sur sous-groupe ").append(sg).append("\n");
         for (ExoOutcome o : rep.outcomes()) {
             sb.append("[console] ▶ Exo ").append(o.exoId()).append("  ")
-              .append(o.ok() ? "✓ OK" : "✗ ÉCHEC").append("\n");
-            if (!o.ok() && !o.message().isBlank()) sb.append("    ").append(o.message());
+              .append(o.label()).append("\n");
+            if (!o.message().isBlank()) sb.append("    ").append(o.message());
         }
         sb.append("[console] Rapport : ").append(rep.reportPath()).append("\n");
         if (rep.tousReussis()) {
-            sb.append("[console] 🎉 Sous-groupe complet — bravo ! Tu peux passer au suivant.\n");
+            sb.append("[console] Sous-groupe complet. Vous pouvez passer au suivant.\n");
         } else {
-            sb.append("[console] Corrige les exos en ✗ ci-dessus puis re-pousse "
-                    + "(la progression se débloque dans l'ordre).\n");
+            sb.append("[console] Enregistrez votre travail puis relancez `submit " + sg + "`. "
+                    + "La validation suit l’ordre du groupe.\n");
         }
         return sb.toString();
     }
@@ -91,7 +91,7 @@ public final class SubmissionTrigger {
                   .append(" — ").append(b.description()).append('\n');
             }
         }
-        sb.append("[console] Tape `profil` pour voir ta progression complète.\n");
+        sb.append("[console] Tapez `profil` pour voir votre progression complète.\n");
         return sb.toString();
     }
 }

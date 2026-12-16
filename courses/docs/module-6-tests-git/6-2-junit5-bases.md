@@ -166,7 +166,7 @@ On vous donne une classe `Nombres` contenant une méthode `estPair(int n)` qui r
 
 **Étape 3** — Écrivez un second test : un nombre impair n'est pas détecté comme pair.
 
-```java
+```java compile
 // Code fourni (ne pas modifier)
 public class Nombres {
     public boolean estPair(int n) {
@@ -223,4 +223,4 @@ Points à noter :
 
 ## Prochain chapitre
 
-→ **[Chapitre 6-3 — JUnit 5, avancé](6-3-junit5-avance)**
+→ **[Chapitre 6-3 — JUnit 5, avancé](6-3-junit5-avance.md)**

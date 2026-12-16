@@ -44,7 +44,7 @@ public final class GitCommandes {
         return run("rev-parse", "--abbrev-ref", "HEAD").strip();
     }
 
-    public record Resultat(int code, String stdout, String stderr) {}
+    public record Resultat(int code, String stdout, String stderr) { }
 
     private Resultat executer(String... args) {
         List<String> cmd = new ArrayList<>();

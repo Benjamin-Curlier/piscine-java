@@ -50,7 +50,7 @@ class SubmissionTriggerTest {
     }
 
     private static final Badge PREMIER_SANG =
-        new Badge("premier-sang", "Premier sang", "Valider ton premier exercice.");
+        new Badge("premier-sang", "Premier rendu", "Valider votre premier exercice.");
     private static final Badge ASSIDU =
         new Badge("assidu", "Assidu·e", "Valider 10 exercices.");
 
@@ -73,7 +73,7 @@ class SubmissionTriggerTest {
         String s = SubmissionTrigger.resumeGamification(avant, apres);
         assertThat(s)
             .contains("+15 XP (total 25)")
-            .contains("Tape `profil`")
+            .contains("Tapez `profil`")
             .doesNotContain("Niveau")
             .doesNotContain("Nouveau badge");
     }
@@ -87,6 +87,6 @@ class SubmissionTriggerTest {
             .contains("+40 XP (total 125)")
             .contains("Niveau 2 : Apprenti débloqué !")
             .contains("Nouveau badge : Assidu·e")
-            .doesNotContain("Premier sang"); // badge déjà possédé, pas re-annoncé
+            .doesNotContain("Premier rendu"); // badge déjà possédé, pas re-annoncé
     }
 }

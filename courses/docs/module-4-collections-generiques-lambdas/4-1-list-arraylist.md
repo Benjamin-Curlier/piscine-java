@@ -47,7 +47,7 @@ Voici les méthodes incontournables, illustrées avec une liste de courses.
 
 ### Exemple
 
-```java
+```java compile
 import java.util.ArrayList;
 import java.util.List;
 
@@ -100,7 +100,7 @@ Pour créer rapidement une liste avec des valeurs, on utilise souvent `List.of(.
 
 ### Exemple
 
-```java
+```java compile
 import java.util.List;
 
 public class PiegeImmuable {
@@ -121,7 +121,7 @@ Le code **compile** sans erreur : `add` existe bien dans l'interface `List`. Le 
 
 Si vous avez besoin de modifier le contenu, copiez la liste immuable dans une `ArrayList` modifiable :
 
-```java
+```java compile
 import java.util.ArrayList;
 import java.util.List;
 
@@ -153,7 +153,7 @@ Il existe deux façons de parcourir une `List` : le **for indexé** (quand l'ind
 
 ### Exemple
 
-```java
+```java compile
 import java.util.ArrayList;
 import java.util.List;
 
@@ -195,7 +195,7 @@ public class ParcoursDemo {
 
 ### Exemple
 
-```java
+```java compile
 import java.util.ArrayList;
 import java.util.List;
 
@@ -236,7 +236,7 @@ Le JDK fournit plusieurs implémentations de `List`. Les deux plus courantes son
 
 ### Exemple
 
-```java
+```java compile
 import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
@@ -295,7 +295,7 @@ public class ChoixImplDemo {
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 import java.util.ArrayList;
 import java.util.List;
 
@@ -351,4 +351,4 @@ public class ListeDeCourses {
 
 ## Prochain chapitre
 
-→ **[Chapitre 4.2 — Set, HashSet, equals et hashCode](4-2-set-hashset-equals-hashcode)**
+→ **[Chapitre 4.2 — Set, HashSet, equals et hashCode](4-2-set-hashset-equals-hashcode.md)**

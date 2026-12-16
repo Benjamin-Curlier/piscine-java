@@ -18,7 +18,7 @@ public static List<Personnel> importer(Path csv) throws IOException {
             continue;
         }
 
-        String[] champs = ligne.split(",");
+        String[] champs = ligne.split(",", -1);
         if (champs.length != 3) { // 3) validation AVANT toute conversion
             throw new IllegalArgumentException(
                     "ligne CSV invalide (3 champs attendus) : " + ligne);
@@ -76,7 +76,7 @@ public static List<Personnel> importer(Path csv) throws IOException {
   le charset, l'encodage par défaut de la JVM (CP-1252 sur Windows) corromprait
   les noms accentués.
 
-- **`split(",")` — CSV simple.** On suppose qu'aucun champ ne contient de
+- **`split(",", -1)` — CSV simple.** Le second argument conserve les champs vides en fin de ligne. On suppose qu'aucun champ ne contient de
   virgule. C'est la **limite assumée** de l'exercice : un vrai parseur CSV gère
   les guillemets et les virgules échappées.
 
@@ -96,7 +96,7 @@ public static List<Personnel> importer(Path csv) throws IOException {
 - **Oublier `trim()`** : `Niveau.valueOf(" SENIOR")` échoue (espace de tête), et
   `Integer.parseInt(" 5 ")` lève une `NumberFormatException`.
 
-- **Ne pas ignorer les lignes blanches** : une ligne vide donne `split(",")` →
+- **Ne pas ignorer les lignes blanches** : une ligne vide donne `split(",", -1)` →
   `[""]` (1 champ) → `IllegalArgumentException` non désirée.
 
 ## Pour approfondir

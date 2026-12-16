@@ -150,4 +150,4 @@ Le point commun : chaque test décrit **un comportement attendu précis**, pour 
 
 ## Prochain chapitre
 
-→ **[Chapitre 6-2 — JUnit 5, les bases](6-2-junit5-bases)**
+→ **[Chapitre 6-2 — JUnit 5, les bases](6-2-junit5-bases.md)**

@@ -28,7 +28,7 @@ Avant de l'utiliser, il faut l'importer en haut du fichier.
 
 ### Exemple
 
-```java
+```java compile
 import java.util.Scanner;   // toujours en haut, avant la classe
 
 public class Saisie {
@@ -63,7 +63,7 @@ La `Scanner` propose une méthode par type de donnée :
 
 ### Exemple
 
-```java
+```java compile
 import java.util.Scanner;
 
 public class Age {
@@ -96,7 +96,7 @@ Voici l'erreur que tout le monde rencontre une fois. Quand vous tapez un nombre 
 
 ### Exemple
 
-```java
+```java compile
 import java.util.Scanner;
 
 public class Pieges {
@@ -166,7 +166,7 @@ Indices :
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 import java.util.Scanner;
 
 public class Double2 {
@@ -198,4 +198,4 @@ public class Double2 {
 
 ## Prochain chapitre
 
-→ **[Chapitre 1.5 — Conditions](1-5-conditions)**
+→ **[Chapitre 1.5 — Conditions](1-5-conditions.md)**

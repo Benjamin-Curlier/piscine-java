@@ -9,7 +9,7 @@ description: "Utiliser un Set pour garantir l'unicité des éléments, et écrir
 
 ## Pourquoi ce chapitre
 
-Au [chapitre 4.1](4-1-list-arraylist), vous avez vu qu'une `List` conserve chaque élément, même en double. Dans certains cas, on veut au contraire une collection qui **refuse les doublons** — comme une liste de tags : ajouter le tag « java » deux fois n'a pas de sens. C'est le rôle du `Set`.
+Au [chapitre 4.1](4-1-list-arraylist.md), vous avez vu qu'une `List` conserve chaque élément, même en double. Dans certains cas, on veut au contraire une collection qui **refuse les doublons** — comme une liste de tags : ajouter le tag « java » deux fois n'a pas de sens. C'est le rôle du `Set`.
 
 Mais pour qu'un `Set` reconnaisse deux objets comme « identiques », il faut que la classe de ces objets définisse ce que signifie l'égalité. Ce chapitre vous apprend à écrire cette définition à la main, en redéfinissant les méthodes `equals` et `hashCode`.
 
@@ -28,7 +28,7 @@ Un `Set` (ensemble, en anglais) est une collection qui garantit que chaque élé
 
 ### Exemple
 
-```java
+```java compile
 import java.util.HashSet;
 import java.util.Set;
 
@@ -70,7 +70,7 @@ Deux implémentations du JDK couvrent la plupart des besoins :
 
 ### Exemple
 
-```java
+```java compile
 import java.util.HashSet;
 import java.util.Set;
 import java.util.TreeSet;
@@ -105,7 +105,7 @@ La méthode `equals`, héritée de `Object`, compare deux objets selon leur **co
 
 ### Exemple
 
-```java
+```java compile
 public class ExempleEgalite {
     public static void main(String[] args) {
         String a = new String("bonjour");
@@ -132,7 +132,7 @@ Pour qu'un `HashSet` (ou une `HashMap` au prochain chapitre) reconnaisse deux ob
 
 ### Exemple
 
-```java
+```java compile
 import java.util.Objects;
 
 public class Couleur {
@@ -187,7 +187,7 @@ La façon la plus simple est d'utiliser `Objects.hash(...)` en lui passant exact
 
 ### Exemple
 
-```java
+```java compile
 import java.util.Objects;
 
 public class Couleur {
@@ -311,7 +311,7 @@ Créez une classe `Couleur(int rouge, int vert, int bleu)` avec `equals` et `has
 
 **Partie A**
 
-```java
+```java compile
 import java.util.HashSet;
 import java.util.Set;
 
@@ -337,7 +337,7 @@ public class UtilitaireTags {
 
 **Partie B**
 
-```java
+```java compile
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
@@ -404,4 +404,4 @@ public class Couleur {
 
 ## Prochain chapitre
 
-→ **[Chapitre 4.3 — Map et HashMap](4-3-map-hashmap)**
+→ **[Chapitre 4.3 — Map et HashMap](4-3-map-hashmap.md)**

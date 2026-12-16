@@ -1,69 +1,125 @@
-# Architecture de la moulinette Piscine Java (pour les développeurs)
+# Architecture de la moulinette
 
-## Vue d'ensemble
+## Du navigateur à l’évaluation
 
-Projet Gradle multi-module sous `moulinette/` (wrapper versionné `moulinette/gradlew` ; les exercices restent des projets Maven) :
+Le projet Gradle sous `moulinette/` fournit plusieurs modules.
 
 | Module | Rôle |
-|---|---|
-| `framework` | Contrats : `Checker`, `CheckerContext`, `CheckResult`, `EvaluationReport`. |
-| `runner` | `ProcessRunner` : exécution de commandes système en sous-processus (timeout 30 s). |
-| `reports` | `ReportGenerator` : rapport Markdown + JSON depuis un `EvaluationReport`. |
-| `cli` | Point d'entrée headless (CI interne uniquement, non livré au stagiaire) : `run --exo X --rendu Y`. |
-| `console` | Bibliothèque `ConsoleSession` (git sandbox + évaluation locale) + REPL terminal legacy. |
-| `gui` | Point d'entrée stagiaire v1 : serveur HTTP local (`127.0.0.1`) + terminal web xterm.js, client de `ConsoleSession`. |
+| --- | --- |
+| `framework` | Contrats de vérification, résultats et rapports. |
+| `runner` | Processus locaux, durée maximale, lecture parallèle et bornée des sorties. |
+| `reports` | Rapports JSON et Markdown d’un exercice. |
+| `cli` | Entrée de contrôle isolée pour l’intégration continue. |
+| `console` | Catalogue, dépôt Git du stagiaire, session, vérifications et ateliers. |
+| `gui` | Serveur local, éditeur, cours, rapports et terminal web. |
 
-Dépendances : `console`/`cli` → `framework` + `runner` + `reports`. Pas de cycle.
+`ConsoleSession.open` relie le catalogue, les commandes, les vérifications et Git.
+Le terminal et la GUI appellent `ConsoleSession.execute`. Les serveurs des cours et
+de l’interface utilisent deux ports locaux distincts. L’application Spring Boot
+d’exercice a son propre cycle de vie sur `127.0.0.1:8080`.
 
-## Deux points d'entrée
+## Un exercice du catalogue
 
-- **`cli`** : usage machine/CI, sans interaction.
-- **`console`** : REPL git sandbox pour le stagiaire (commandes `add/commit/push/...`, `submit-start`). Un `git push origin rendu/<sous-groupe>` déclenche l'évaluation.
+1. `Classroom` résout une fiche depuis le catalogue de référence. L’éditeur modifie
+   les fichiers de départ dans l’espace stagiaire. Il compare le contenu initial à
+   celui sur disque avant de remplacer le fichier. Un conflit renvoie HTTP 409.
+2. `submit 1.1` prépare la branche locale `rendu/1.1` et enregistre les changements.
+   L’envoi à l’origine du dépôt local déclenche `SubmissionTrigger`.
+3. `MoulinetteRunner.Default` examine tous les exercices du groupe dans l’ordre
+   de `position`. Un départ intact reste à faire. Pour les autres, un contrôle
+   bloquant en échec interrompt les contrôles de cet exercice. Les suivants sont
+   examinés. Les conseils de style apparaissent dans le résultat sans invalider
+   la réussite.
+4. Le rapport du groupe se trouve dans `.piscine/reports/` et les JSON par exercice
+   dans leur dossier `.piscine/reports/`. Les réussites consécutives depuis le début
+   du groupe sont ajoutées à `.piscine/progress.json`. Les réussites déjà acquises
+   restent enregistrées.
 
-La logique console est portée par la façade **`ConsoleSession`** (bibliothèque) :
-`ConsoleSession.open(repo, piscineRepo)` fait tout le câblage (git, catalogue, checkers,
-runner, trigger) et `execute(ligne) → CommandResult` tokenise puis dispatch. Le REPL
-terminal (`Repl`) n'est qu'un client ; la GUI v1 en sera un autre.
+Pour les premiers programmes autonomes, `/api/trial` permet de rejouer une entrée
+libre. Le chemin de la classe principale est déduit du départ du catalogue.
+L’essai est indépendant des rendus, du score et de l’accès aux corrections.
 
-## Flux d'évaluation (`console`)
+Les sources Java des exercices sont compilées avec `javac`. `JavaToolkit` utilise
+le JAR de l’application comme classpath pour JUnit, AssertJ et Checkstyle. Le
+`TestLauncher` exécute la JUnit Platform dans une autre JVM. Il rend le verdict
+dans un fichier séparé de la sortie du stagiaire. Il compare les chaînes et
+signale la première différence. Un ensemble vide de tests ne valide pas l’exercice.
 
-```
-ConsoleSession.execute("git push origin rendu/1.1")
-  → PushCommand → SubmissionTrigger.onPushSucceeded
-      → MoulinetteRunner.Default.runGroup("1.1", workspace)
-          pour chaque exo (difficulté croissante) :
-            checkers filtrés par Checker.appliesTo(ctx) (défaut true), puis :
-            CompileChecker → PublicTestChecker → PrivateTestChecker → MutationChecker → StyleChecker
-            (arrêt au 1er Checker BLOQUANT non-OK ; arrêt au 1er exo non-OK)
-            (le StyleChecker est advisory en beta : isBlocking()==false → rapporté mais ne bloque pas)
-            → EvaluationReport → ReportGenerator (md + json) dans .piscine/reports/
-```
+Pour le groupe 6.1, `StudentSources` sélectionne `starter/src/test/java`.
+`MutationChecker` vérifie que les tests passent sur le code correct puis échouent
+sur chacune des implémentations volontairement fautives de `mutants/`.
 
-### Exercices « écriture de tests » (sous-groupe 6.1)
+## Un atelier du parcours
 
-Pour ces exos, le livrable du stagiaire est **le test**, pas le code (cf. `format-exercice.md` §11bis). La sélection des checkers est **dépendante de l'exo** via `Checker.appliesTo(ctx)` :
+`ateliers/parcours.json` référence les dossiers d’étape et les exercices.
+`scripts/sync-parcours.py` produit `chapitres.json` et les deux index Markdown.
+Gradle embarque les deux fichiers JSON dans les ressources web.
 
-- Détection : présence d'un dossier `mutants/` dans l'exo de référence (`MutationChecker.estEcritureDeTests`).
-- Sur ces exos : seul le **`MutationChecker`** s'applique ; `CompileChecker`/`PublicTestChecker`/`PrivateTestChecker` renvoient `appliesTo == false`.
-- Le `MutationChecker` compile le **test du stagiaire** et l'exécute contre l'impl **correcte** de référence (doit passer) puis contre chaque impl **mutée** (`mutants/<id>/`, doit échouer = mutant « tué »). Verdict **binaire** (OK ssi tous les mutants tués) ; le détail proportionnel (`N/total`) vit dans le message.
+- L’atelier 1 lance un fichier Java. Le projet individuel compile le menu et le
+  lecteur CSV de l’atelier 6. Son scénario remplace les saisies au clavier.
+- Les ateliers 2 à 9 lancent Maven. `MavenTool` extrait la distribution et le cache
+  préparés dans l’espace de travail puis invoque Maven en mode hors connexion.
+  En mode dépôt, le wrapper fournit Maven. `WorkshopReport` lit les rapports Surefire.
+- `PracticeServer` lance une seule API locale à la fois, depuis le dossier de l’atelier
+  concerné. Le serveur exécute la dernière version compilée à son démarrage.
+- `.piscine/ateliers/` contient les derniers retours et marqueurs de réussite.
+  L’exécution du scénario du projet n’attribue aucun point.
 
-```
-      → récap console + chemin du rapport
-```
+Ces contrôles s’exécutent avec les droits de l’utilisateur. Le délai et la taille
+de sortie limitent certains incidents ordinaires. L’environnement convient à des
+programmes de formation de confiance sur un poste individuel.
 
-## L'astuce « l'uber-jar EST le classpath »
+## Guide local, contrôles et projet final
 
-La console est packagée en uber-jar (plugin Shadow, tâche `:console:shadowJar`) qui embarque JUnit, AssertJ et Checkstyle (déclarés en `runtimeOnly`). À l'exécution, les Checkers compilent et lancent le code stagiaire avec ce **même jar** comme classpath : aucune dépendance réseau, aucun Maven requis sur le PC stagiaire.
+- `OfflineGuide` lit les neuf étapes de `ateliers/autonomie/guide.json`. Le client
+  demande une question à `/api/autonomie`. La réponse attendue arrive après
+  `POST /api/accompagnement`. Le numéro de tentative empêche deux onglets de compter
+  deux fois la même prévision. `.piscine/autonomie-v1.json` conserve les séries, les
+  blocages et le mode de progression. Les recherches du lexique restent dans le navigateur.
+- `Assessment` assemble les sources dans un répertoire temporaire, utilise les tests
+  de la distribution, puis enregistre le dernier résultat et l’empreinte des fichiers Java
+  dans `.piscine/autonomie/`. Les six premières épreuves utilisent JUnit directement.
+  Les trois suivantes et le projet Spring Boot utilisent Maven. `MenuCheck` exécute
+  le menu sur un CSV isolé. Le contrôle final redémarre Spring et interroge H2 par HTTP.
+- `atelier final demarrer` assemble le contrôleur du bilan et les sources de l’atelier 9
+  avec le POM et le client HTTP de la distribution. Le JAR et la base H2 de démonstration
+  restent dans `ateliers/autonomie/final/target` et `donnees`. Un essai manuel ne change
+  ni les fichiers de l’atelier ni les tentatives d’évaluation.
+- `Mes compétences` produit un texte local ou une impression. Le format version 1 du
+  bilan JSON volontaire destiné au guide du formateur reste inchangé.
 
-- `JavaToolkit.toolingClasspath()` renvoie le chemin de l'uber-jar quand on tourne depuis un `.jar` ; sinon (dev/tests Gradle) il retombe sur `System.getProperty("java.class.path")`, qui contient déjà ces dépendances (`runtimeOnly` ⇒ présent au classpath de test).
-- Les outils sont invoqués par nom de classe : `org.junit.platform.console.ConsoleLauncher`, `com.puppycrawl.tools.checkstyle.Main`.
-- Le shade exclut les fichiers de signature des dépendances (`META-INF/*.SF|DSA|RSA`) : Checkstyle et ses transitives sont signées, et sans ce filtre le manifeste fusionné lève `Invalid signature file digest`.
+## Cap Luciole, carnet et bilan
+
+`Mission` porte les identifiants des neuf missions cumulatives et des 18 activités
+indépendantes. `Classroom` choisit le fichier à modifier, le sujet, les exemples
+et le test de l’étape. Après un premier essai, la correction peut être demandée
+explicitement. Les fichiers de solution restent dans la distribution de référence.
+
+- `EarlyCheck` compile les étapes 1 à 6 dans un répertoire temporaire, exécute
+  les tests JUnit puis conserve le moteur validé avec `BoardRunner`. Les signatures
+  des deux adaptateurs de jeu sont complétées avec les départs de référence pour
+  ne pas dépendre du futur code de l’apprenant.
+- À partir de l’étape 7, `LucioleCommand` utilise Maven. La régate SQL relit les
+  scores locaux dans une base H2 temporaire. `PracticeServer` est partagé avec
+  les ateliers. La mission 8 utilise la mémoire, la 9 une base fichier.
+- Le plateau est servi par la console graphique sous `/cap/` et par Spring à la
+  racine du serveur du jeu. Avant Spring Boot, les demandes passent par des
+  commandes qui rejouent les caps dans une JVM distincte. La version autonome
+  simule le jeu en JavaScript sans écrire de fichiers.
+- `Notebook` associe les cartes et indices à leurs fiches. `GET /api/aventure`
+  fournit les tentatives, les indices déjà ouverts et les questions. Le prochain
+  indice, la correction d’une carte et les records passent par `POST /api/pratique`.
+  Les tentatives concurrentes sont distinguées par un compteur.
+- `.piscine/carnet-v1.json` et `.piscine/luciole` restent dans le profil. Le navigateur
+  construit un export volontaire limité à des identifiants, dates et résultats.
+  `scripts/bilan.js` vérifie le format et les clés avant de remplacer le bilan
+  affiché par le guide. Les notes du formateur ont leur propre format.
 
 ## Ajouter un Checker
 
 1. Implémenter `framework.Checker` (méthode `id()` + `check(CheckerContext)`).
 2. Utiliser `JavaToolkit` pour compiler/exécuter au besoin ; renvoyer `CheckResult.ok()/fail(...)/error(...)`.
-3. L'enregistrer dans `Main.runRepl` (liste `checkers`, dans l'ordre voulu).
+3. L'enregistrer dans `ConsoleSession.open` (liste `checkers`, dans l'ordre voulu).
 4. Pour un Checker **non bloquant** (advisory), redéfinir `default boolean isBlocking()` à `false` : son échec est rapporté mais n'arrête pas la chaîne ni ne fait échouer l'exo (cas du `StyleChecker` en beta).
 5. Pour un Checker **spécifique à un type d'exo**, redéfinir `default boolean appliesTo(CheckerContext)` : `MoulinetteRunner.Default` filtre la liste dessus avant exécution (cas du `MutationChecker`, actif seulement sur les exos « écriture de tests »).
 

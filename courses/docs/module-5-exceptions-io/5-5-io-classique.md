@@ -232,7 +232,7 @@ La sortie attendue est :
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 import java.io.BufferedReader;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -303,4 +303,4 @@ public class NoteCapitales {
 
 ## Prochain chapitre
 
-→ **[Chapitre 5-6 — NIO.2 : Path et Files](5-6-nio2)**
+→ **[Chapitre 5-6 — NIO.2 : Path et Files](5-6-nio2.md)**

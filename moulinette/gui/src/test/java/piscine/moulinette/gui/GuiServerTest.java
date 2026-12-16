@@ -13,6 +13,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.google.gson.Gson;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -100,7 +101,15 @@ class GuiServerTest {
         Path exos = tmp.resolve("piscine/exercises");
         ecrireExo(exos, "9.9.1-alpha", "alpha", 1);
         ecrireExo(exos, "9.9.2-beta", "beta", 2);
+        Path sources = exos.resolve("9.9.2-beta/starter/src/main/java");
+        Files.createDirectories(sources);
+        Files.writeString(sources.resolve("Test.java"), "// TODO");
+        Files.writeString(exos.resolve("9.9.2-beta/sujet.md"), "Lisez le code.");
+        Files.writeString(exos.resolve("9.9.2-beta/correction.md"), "Une piste");
         Path repo = tmp.resolve("repo");
+        Path dest = repo.resolve("exercises/9.9.2-beta/starter/src/main/java");
+        Files.createDirectories(dest);
+        Files.writeString(dest.resolve("Test.java"), "// TODO");
         Files.createDirectories(repo.resolve(".piscine/reports"));
         Files.writeString(repo.resolve(".piscine/progress.json"), "{\n  \"9.9.1\": true\n}\n");
         Files.writeString(repo.resolve(".piscine/reports/9.9-2026-01-01-0900.md"),
@@ -127,6 +136,72 @@ class GuiServerTest {
             assertThat(r.body())
                 .contains("\"id\":\"9.9.1\"").contains("\"status\":\"done\"")
                 .contains("\"id\":\"9.9.2\"").contains("\"status\":\"current\"");
+        } finally {
+            s.stop();
+        }
+    }
+
+    private HttpResponse<String> save(GuiServer s, Classroom.Edit edit, String origin) throws Exception {
+        var request = HttpRequest.newBuilder(s.url().resolve("api/save"))
+            .header("Content-Type", "application/json").header("Origin", origin)
+            .POST(HttpRequest.BodyPublishers.ofString(new Gson().toJson(edit))).build();
+        return http.send(request, HttpResponse.BodyHandlers.ofString());
+    }
+
+    @Test
+    void editionDuFichierDuCatalogueEtConflitAvecIde(@TempDir Path temp) throws Exception {
+        GuiServer s = serverAvecWorkspace(temp);
+        try {
+            String origin = "http://127.0.0.1:" + s.port();
+            var edit = new Classroom.Edit("9.9.2", "starter/src/main/java/Test.java", "// TODO",
+                "class Test { String titre = \"École\"; }");
+            Path file = temp.resolve("repo/exercises/9.9.2-beta/starter/src/main/java/Test.java");
+            assertThat(save(s, edit, "http://localhost:9000").statusCode()).isEqualTo(403);
+            assertThat(save(s, new Classroom.Edit("9.9.2", "../inconnu", "", ""), origin)
+                .statusCode()).isEqualTo(404);
+            assertThat(save(s, edit, origin).statusCode()).isEqualTo(200);
+            assertThat(Files.readString(file)).isEqualTo(edit.content());
+            Files.writeString(file, "// version IDE");
+            assertThat(save(s, edit, origin).statusCode()).isEqualTo(409);
+            assertThat(file).hasContent("// version IDE");
+        } finally {
+            s.stop();
+        }
+    }
+
+    @Test
+    void essaiLibreReserveAuxSourcesPrevues(@TempDir Path temp) throws Exception {
+        GuiServer s = serverAvecWorkspace(temp);
+        try {
+            var url = s.url().resolve("api/trial");
+            assertThat(http.send(HttpRequest.newBuilder(url).build(), HttpResponse.BodyHandlers.ofString())
+                .statusCode()).isEqualTo(405);
+            for (String id : List.of("9.9.2", "../inconnu", "1.1.1")) {
+                var req = HttpRequest.newBuilder(url).header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(new Gson().toJson(new Classroom.Trial(id, "1")))).build();
+                assertThat(http.send(req, HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(404);
+            }
+        } finally {
+            s.stop();
+        }
+    }
+
+    @Test
+    void correctionSurDemandeApresUnVraiEssai(@TempDir Path temp) throws Exception {
+        GuiServer s = serverAvecWorkspace(temp);
+        try {
+            var req = HttpRequest.newBuilder(s.url().resolve("api/lesson?id=9.9.2&correction=1")).build();
+            assertThat(http.send(req, HttpResponse.BodyHandlers.ofString()).body())
+                .contains("Lisez le code.", "// TODO").doesNotContain("Une piste");
+            Path report = temp.resolve("repo/exercises/9.9.2-beta/.piscine/reports/9.9.2.json");
+            Files.createDirectories(report.getParent());
+            Files.writeString(report, "{\"results\":{\"preparation\":{\"status\":\"TODO\"}}}");
+            assertThat(http.send(req, HttpResponse.BodyHandlers.ofString()).body()).doesNotContain("Une piste");
+            Files.writeString(report, "{\"results\":{\"compile\":{\"messages\":[\"Erreur\"],\"suggestions\":[]}}}");
+            assertThat(http.send(req, HttpResponse.BodyHandlers.ofString()).body())
+                .contains("Une piste", "Erreur");
+            var simple = HttpRequest.newBuilder(s.url().resolve("api/lesson?id=9.9.2")).build();
+            assertThat(http.send(simple, HttpResponse.BodyHandlers.ofString()).body()).doesNotContain("Une piste");
         } finally {
             s.stop();
         }

@@ -214,7 +214,7 @@ Utilisez `var` quand il rend la ligne plus lisible et que le type saute aux yeux
 - **`char c = "A";` ne compile pas** : `"A"` (guillemets doubles) est un `String`. Pour un `char`, utilisez les apostrophes simples : `'A'`.
 - **`0.1 + 0.2 == 0.3` est `false`** : un `double` est approximatif. Ne testez pas l'égalité exacte entre deux nombres à virgule.
 - **`Integer.MAX_VALUE + 1` donne un nombre négatif** : c'est un débordement d'`int`. Si vos valeurs peuvent être très grandes, utilisez `long`.
-- **Comparer deux `String` avec `==`** : cela ne compare pas le texte comme on s'y attend. La bonne façon sera vue au [chapitre 1.5](1-5-conditions). Retenez juste le piège pour l'instant.
+- **Comparer deux `String` avec `==`** : cela ne compare pas le texte comme on s'y attend. La bonne façon sera vue au [chapitre 1.5](1-5-conditions.md). Retenez juste le piège pour l'instant.
 
 ## Exercice guidé
 
@@ -235,7 +235,7 @@ Indices :
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 public class Profil {
     public static void main(String[] args) {
         int age = 28;
@@ -267,4 +267,4 @@ public class Profil {
 
 ## Prochain chapitre
 
-→ **[Chapitre 1.3 — Opérateurs](1-3-operateurs)**
+→ **[Chapitre 1.3 — Opérateurs](1-3-operateurs.md)**

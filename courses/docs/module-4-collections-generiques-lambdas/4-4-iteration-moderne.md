@@ -35,7 +35,7 @@ Quand vous écrivez un for-each sur une collection, Java le traduit automatiquem
 
 ### Exemple
 
-```java
+```java compile
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -79,7 +79,7 @@ Les deux boucles font exactement la même chose. Le for-each est simplement une 
 
 Supprimer un élément d'une collection **directement dans un for-each** provoque une erreur à l'exécution :
 
-```java
+```java compile
 import java.util.ArrayList;
 import java.util.List;
 
@@ -106,7 +106,7 @@ L'erreur s'appelle `ConcurrentModificationException` (modification concurrente).
 
 L'`Iterator` propose une troisième méthode, `remove()`, qui supprime l'élément **que `next()` vient de rendre**, de façon coordonnée et sûre :
 
-```java
+```java compile
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -143,7 +143,7 @@ La règle est simple : **toujours appeler `next()` avant `it.remove()`**. L'ité
 
 Les collections offrent aussi la méthode `forEach(...)`, qui applique une **action** à chaque élément. L'action s'écrit sous la forme `element -> ce qu'on fait`, que vous verrez appelée une **lambda** :
 
-```java
+```java compile
 import java.util.ArrayList;
 import java.util.List;
 
@@ -185,7 +185,7 @@ Une `Map` n'est pas une collection d'éléments simples : chaque entrée est un 
 
 ### Exemple
 
-```java
+```java compile
 import java.util.HashMap;
 import java.util.Map;
 
@@ -224,7 +224,7 @@ Quand on a besoin de la clé **et** de la valeur en même temps, `entrySet()` es
 
 ### Exemple
 
-```java
+```java compile
 import java.util.HashMap;
 import java.util.Map;
 
@@ -260,7 +260,7 @@ C'est la façon la plus directe de parcourir une `Map` quand on a besoin des deu
 
 Pour supprimer des éléments d'une `List` ou d'un `Set` selon un critère, `removeIf(...)` est l'alternative la plus concise et la plus sûre à `iterator.remove()` :
 
-```java
+```java compile
 import java.util.ArrayList;
 import java.util.List;
 
@@ -322,7 +322,7 @@ Lisez `m -> m.length() < 5` comme : « pour chaque mot `m`, le supprimer si sa l
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 import java.util.HashMap;
 import java.util.Map;
 
@@ -381,4 +381,4 @@ public class GestionInventaire {
 
 ## Prochain chapitre
 
-→ **[Chapitre 4-5 — Génériques](4-5-generiques)**
+→ **[Chapitre 4-5 — Génériques](4-5-generiques.md)**

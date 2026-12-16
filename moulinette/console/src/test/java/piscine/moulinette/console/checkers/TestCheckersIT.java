@@ -29,7 +29,7 @@ class TestCheckersIT {
         var ctx = scenario(tmp, MAIN_VIDE);
         CheckResult r = new PublicTestChecker(tk).check(ctx);
         assertThat(r.status()).isEqualTo(CheckResult.Status.FAIL);
-        assertThat(r.messages()).isNotEmpty();
+        assertThat(r.messages().toString()).contains("Hello, world!", "ligne 1, colonne 1", "fin du texte");
     }
 
     @Test

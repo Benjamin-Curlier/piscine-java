@@ -1,48 +1,56 @@
 ---
 id: intro
 sidebar_position: 1
-title: "Bienvenue à la Piscine Java"
+title: Bienvenue à la Piscine Java
 slug: /intro
 ---
 
 # Bienvenue à la Piscine Java
 
-> 👉 Pressé de démarrer ? **[Démarrage rapide (5 min)](demarrage-rapide.md)** pour rendre ton premier exercice tout de suite, ou **[Comment lancer la Piscine](lancer-la-piscine.md)** pour le détail des deux modes.
+Votre première mission consiste à changer le titre d’une tâche et le temps prévu pour la réaliser.
+Quelques lignes de Java suffisent. À la fin du parcours, vous pourrez créer cette même tâche depuis
+un navigateur, la terminer et la retrouver après avoir fermé l’application.
 
-Bienvenue ! Vous vous apprêtez à suivre la **Piscine Java**, le parcours d'initiation au développement Java pour les nouveaux développeurs de l'équipe.
+## Par où commencer ?
 
-## À quoi ressemble la Piscine
+- Vous avez extrait le ZIP de la Piscine. [Ouvrez-la et faites votre premier essai](demarrage-rapide.md).
+- Vous avez besoin d’aide pour retrouver l’application ou vos fichiers. [Consultez le mode d’emploi](lancer-la-piscine.md).
+- Vous avez déjà fait le premier essai. [Retrouvez votre étape et ses lectures](parcours.md).
 
-La Piscine est organisée en **6 modules** progressifs (plus un module bonus « Pour aller plus loin »). Chaque module contient plusieurs **chapitres** de cours, et chaque cours est accompagné d'**exercices** que vous résolvez chez vous. Les deux derniers exercices sont des **jeux jouables** (Snake, Bomberman) pour voir votre code prendre vie.
+## Une habitude à prendre
 
-Vous rendez votre travail via **Git**. Une **moulinette** automatique corrige vos exercices et vous explique en détail vos erreurs avec une correction-type commentée.
+1. **Prévoyez** le résultat avant de lancer un exemple. Écrivez-le sur papier.
+2. **Exécutez** le programme et comparez la première ligne qui diffère.
+3. **Changez une chose** puis refaites l’essai. Si vous obtenez une erreur, repérez le premier
+   fichier et le premier numéro de ligne cités.
+4. **Expliquez** le lien entre le changement et l’affichage. Inventez une autre entrée
+   ou une petite variante, cachez le modèle et recommencez.
 
-## Ce que la Piscine n'est pas
+## Comment pratiquer ?
 
-- **Pas une piscine 42 ou Epitech.** Pas de pression temporelle, pas de "fail rapide". Vous avancez à votre rythme.
-- **Pas un cours magistral.** Vous apprenez surtout en faisant les exercices. Les chapitres sont volontairement courts.
-- **Pas un parcours en ligne classique.** Pas de vidéos internes : du texte, du code, et des liens vers des ressources externes triées.
+Les **ateliers** reprennent le même exemple de gestion de tâches, avec un dossier distinct
+à chaque étape. Les **exercices** permettent de retravailler une notion dans un autre contexte.
+Le **projet individuel** vous demande de réunir ce que vous avez appris, avec moins de code fourni.
 
-## Ce dont vous aurez besoin
+Dans **Cap Luciole**, votre bateau a vingt unités d’énergie pour rallumer trois phares
+et revenir au port. Chaque mission ajoute une règle à votre jeu. Votre première
+modification donne son nom au bateau. À la dernière escale, votre serveur Spring Boot
+retrouve une partie interrompue.
 
-- Un ordinateur (Windows, Linux ou macOS). **Selon ce que ton formateur te remet, tu n'auras peut-être rien à installer** : voir **[Comment lancer la Piscine](lancer-la-piscine.md)**. Dans tous les cas, prévois un éditeur de code.
-- De la curiosité et de la persévérance. Aucune connaissance préalable en programmation n'est requise.
+Vous pouvez aussi essayer un **mini-jeu** pour préparer l’étape, ouvrir une **enquête**
+pour réparer une panne ou choisir **Révisions** pour retrouver quatre questions
+sur les notions déjà travaillées.
 
-## Comment progresser
+## Avancer seul
 
-1. Lisez le chapitre en cours.
-2. Faites l'exercice guidé en bas du chapitre.
-3. Faites les exercices "secs" du sous-groupe correspondant (dossier `exercises/`).
-4. Rendez via Git. La moulinette vous répond avec un rapport pédagogique.
-5. Lisez la correction proposée, même si tous vos tests passent.
-6. Passez au chapitre suivant.
+Dans **Mon guide**, Lumi propose une action selon vos derniers essais. Lisez le conseil,
+essayez, puis testez votre modification. En cas d’erreur, ouvrez **Lumi** dans la fiche.
+Vous pouvez consacrer plusieurs séances à une même étape.
 
-Bonne piscine !
+La barre des exercices indique combien des 40 exercices guidés sont validés.
+**Mes compétences** suit aussi les ateliers, les prévisions de résultat, les épreuves
+et les deux projets. Le premier vérifie un menu qui conserve les tâches dans un fichier.
+Le dernier vérifie votre API Spring Boot, y compris après un redémarrage.
 
----
-
-## Documents de référence
-
-- [Référentiel pédagogique complet](https://github.com/Benjamin-Curlier/piscine-java/blob/main/docs/referentiel.md) — la carte de tous les modules, chapitres et exercices.
-- [Format d'un exercice](https://github.com/Benjamin-Curlier/piscine-java/blob/main/docs/format-exercice.md) — à quoi ressemble un exercice et ce que la moulinette vérifie.
-- [Charte de rédaction](https://github.com/Benjamin-Curlier/piscine-java/blob/main/docs/charte-redaction.md) — les conventions des contenus pédagogiques.
+Les chapitres et le code sont inclus dans la version portable complète. Seules les références
+externes en fin de chapitre demandent une connexion.

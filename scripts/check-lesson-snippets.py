@@ -84,7 +84,8 @@ def main() -> int:
                 src = Path(tmp) / f"{stem}.java"
                 src.write_text(STRIP_PUBLIC.sub("", body), encoding="utf-8")
                 proc = subprocess.run(
-                    [jc, "-d", tmp, str(src)], capture_output=True, text=True,
+                    [jc, "-J-Dstderr.encoding=UTF-8", "-encoding", "UTF-8", "-d", tmp, str(src)],
+                    capture_output=True, encoding="utf-8", errors="replace",
                 )
                 if proc.returncode != 0:
                     failed += 1
@@ -93,13 +94,15 @@ def main() -> int:
                     failures.append(f"\n✗ {rel} (bloc #{idx}):\n{err}")
 
     print(f"Blocs Java marqués `compile` vérifiés : {checked}.")
+    if checked == 0:
+        print("Aucun bloc marqué. Vérifiez le chemin des cours.")
+        return 1
     if failures:
         print(f"\n{failed} bloc(s) ne compilent pas :")
         for f in failures:
             print(f)
         return 1
-    print("✓ Tous les blocs marqués `compile` compilent." if checked
-          else "Aucun bloc marqué `compile` (rien à vérifier).")
+    print("✓ Tous les blocs marqués `compile` compilent.")
     return 0
 
 

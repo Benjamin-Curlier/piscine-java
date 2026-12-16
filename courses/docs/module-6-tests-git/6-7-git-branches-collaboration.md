@@ -286,4 +286,4 @@ Points à noter :
 
 ## Prochain chapitre
 
-→ **[Chapitre 6-8 — Git : le workflow Pull Request](6-8-git-workflow-pr)**
+→ **[Chapitre 6-8 — Git : le workflow Pull Request](6-8-git-workflow-pr.md)**

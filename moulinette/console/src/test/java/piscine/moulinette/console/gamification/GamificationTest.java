@@ -30,7 +30,7 @@ class GamificationTest {
     }
 
     @Test
-    @DisplayName("XP = somme des difficultés validées ; badge « Premier sang »")
+    @DisplayName("XP = somme des difficultés validées ; badge « Premier rendu »")
     void xp_et_premier_sang() {
         Profil p = Gamification.evaluer(Set.of("1.1.1", "1.1.2"), EXOS); // 10 + 15
         assertThat(p.xp()).isEqualTo(25);
@@ -48,7 +48,7 @@ class GamificationTest {
     }
 
     @Test
-    @DisplayName("tout validé → 100 %, badges Diplômé + tous les modules, pas « Mi-parcours »")
+    @DisplayName("tout validé → 100 %, badges du catalogue + tous les modules, pas « Mi-parcours »")
     void tout_valide() {
         Profil p = Gamification.evaluer(
             Set.of("1.1.1", "1.1.2", "1.1.3", "2.1.1", "2.1.2"), EXOS);

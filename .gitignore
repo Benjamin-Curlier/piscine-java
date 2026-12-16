@@ -72,8 +72,20 @@ moulinette/**/reports-output/
 
 # --- Bundle stagiaire (artefact de build, contient un JDK) ---
 dist/
+*.bundle
+*-[Ww]indows-portable.zip*
+Kit-formateur-*.zip*
+Bilan-Piscine*.json
+Mes-competences-Java*.txt
+suivi-java-*.json
 
 # --- Claude Code local user settings (per-user, not shared) ---
 .claude/settings.local.json
 .claude/launch.json
 
+
+# Données locales de l'atelier Spring Boot
+ateliers/*/donnees/
+*.mv.db
+*.trace.db
+__pycache__/

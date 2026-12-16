@@ -24,7 +24,7 @@ public final class SubmitCommand implements Command {
     @Override public String name() { return "submit"; }
 
     @Override public String shortHelp() {
-        return "submit <sous-groupe> — rends tes exercices en une commande (ex: submit 1.1)";
+        return "submit <sous-groupe> — rendre vos exercices en une commande (ex: submit 1.1)";
     }
 
     @Override
@@ -41,6 +41,10 @@ public final class SubmitCommand implements Command {
         if (!GROUP.matcher(group).matches()) {
             return CommandResult.error("format de sous-groupe invalide : " + group
                 + " — attendu sous la forme X.Y (ex: 1.1, 2.3)\n");
+        }
+        if (args.size() > 1 || (ctx.catalog() != null
+                && ctx.catalog().sousGroupes().stream().noneMatch(sg -> sg.id().equals(group)))) {
+            return CommandResult.error("Groupe inconnu. Indiquez un seul groupe du catalogue, par exemple submit 1.1.\n");
         }
         String branche = "rendu/" + group;
 

@@ -1,17 +1,21 @@
 ---
 id: 1-1-installer-java
 sidebar_position: 1
-title: "Installer Java 25 et son premier programme"
+title: "Comprendre son premier programme Java"
 description: "Installer le JDK Temurin 25, vérifier l'installation, écrire et exécuter un premier programme Java."
 ---
 
-# Installer Java 25 et son premier programme
+# Comprendre son premier programme Java
 
 ## Pourquoi ce chapitre
 
-Avant d'écrire la moindre ligne de Java, il faut **installer le langage** sur votre machine et **vérifier que tout fonctionne**. Vous allez ensuite écrire votre tout premier programme — un classique : afficher un message à l'écran.
+**Vous avez reçu la version portable complète ?** Le JDK est déjà fourni dans
+l’application. Commencez par [votre premier essai](../demarrage-rapide.md). Lisez la
+section 1, puis passez directement à la section 4 pour comprendre le programme.
 
-À la fin du chapitre, vous aurez compilé et exécuté votre premier code Java, et vous saurez à quoi sert chaque étape.
+Les sections 2, 3 et 5 vous accompagnent si vous souhaitez installer Java pour
+travailler depuis votre propre terminal. Vous pourrez alors lancer un programme
+indépendamment de la Piscine.
 
 ## Ce que vous saurez faire à la fin
 
@@ -29,7 +33,7 @@ Trois mots reviennent sans cesse quand on parle de Java. Démêlons-les tout de 
 - La **JVM** (*Java Virtual Machine*, la "machine virtuelle Java") est le **programme qui exécute** votre code Java. Elle prend votre code compilé et le fait tourner sur votre système — Windows, Linux ou macOS, peu importe.
 - Le **JDK** (*Java Development Kit*, le "kit de développement Java") est l'**ensemble d'outils** dont vous avez besoin pour écrire du Java : il contient la JVM, le compilateur (`javac`), le lanceur (`java`), et une grosse bibliothèque standard.
 
-> **À retenir** : en pratique, **vous installez un JDK**. Le JDK contient tout ce qu'il vous faut, y compris la JVM.
+> **À retenir** : la version portable fournit déjà ces outils pour vos ateliers. Le JDK contient tout ce qu'il vous faut, y compris la JVM.
 
 Il existe plusieurs distributions du JDK (toutes compatibles entre elles pour notre usage). Nous utiliserons **Eclipse Temurin**, une distribution gratuite, open source et largement adoptée en entreprise.
 
@@ -107,7 +111,7 @@ Tout programme Java est constitué d'au moins **une classe** qui contient au moi
 
 Voici la structure minimale :
 
-```java
+```java compile
 public class HelloWorld {
     public static void main(String[] args) {
         System.out.println("Hello, world!");
@@ -138,7 +142,7 @@ En prime, Java 25 met à disposition `IO.println(...)` (et `IO.readln(...)` pour
 
 Voici le même programme, avant et après :
 
-```java
+```java compile
 // Forme classique (celle utilisée dans ce cours)
 public class HelloWorld {
     public static void main(String[] args) {
@@ -147,7 +151,7 @@ public class HelloWorld {
 }
 ```
 
-```java
+```java compile
 // Forme moderne (Java 25, JEP 512) — plus courte
 void main() {
     IO.println("Hello, world!");
@@ -232,7 +236,7 @@ Indices :
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 public class HelloWorld {
     public static void main(String[] args) {
         System.out.println("Bonjour, l'équipe !");
@@ -258,4 +262,4 @@ public class HelloWorld {
 
 ## Prochain chapitre
 
-→ **[Chapitre 1.2 — Variables et types primitifs](1-2-variables-types-primitifs)**
+→ **[Chapitre 1.2 — Variables et types primitifs](1-2-variables-types-primitifs.md)**

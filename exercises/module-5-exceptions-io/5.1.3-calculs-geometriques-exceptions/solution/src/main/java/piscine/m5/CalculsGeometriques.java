@@ -5,7 +5,7 @@ package piscine.m5;
  *
  * <p>Refactor de l'exercice 2.3.3 : on ajoute des gardes défensives sur les
  * dimensions négatives. Le zéro est une valeur dégénérée mais autorisée
- * (aire nulle, périmètre nul).</p>
+ * (aire nulle, périmètre calculé selon la formule habituelle).</p>
  *
  * <p>Le helper privé {@link #exigerPositif} mutualise la garde pour éviter
  * la duplication (critère idiomatisme) : un seul endroit où la règle est

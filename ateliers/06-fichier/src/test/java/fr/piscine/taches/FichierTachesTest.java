@@ -1,0 +1,42 @@
+package fr.piscine.taches;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class FichierTachesTest {
+    @TempDir Path dossier;
+    private final FichierTaches stockage = new FichierTaches();
+
+    @Test
+    void premierLancementSansFichier() throws IOException {
+        var resultat = stockage.charger(dossier.resolve("absent.csv"));
+        assertTrue(resultat.taches().isEmpty());
+        assertEquals(1, resultat.prochainId());
+    }
+
+    @Test
+    void continueApresUneErreurEtReprendAuMaximumPlusUn() throws IOException {
+        Path csv = dossier.resolve("taches.csv");
+        Files.write(csv, List.of("7,Écrire,FAITE", "8,Erreur,", "2,Lire,A_FAIRE", "2,Copie,FAITE",
+            "x,Illisible,FAITE", "9,Champ,FAITE,", "11,  ,FAITE"));
+        var resultat = stockage.charger(csv);
+        assertEquals(List.of(2, 4, 5, 6, 7), resultat.lignesIgnorees());
+        assertEquals(List.of(new Tache(7, "Écrire", Statut.FAITE), new Tache(2, "Lire", Statut.A_FAIRE)),
+            resultat.taches());
+        assertEquals(8, resultat.prochainId());
+    }
+
+    @Test
+    void ecrirePuisRelireAvecLesAccents() throws IOException {
+        Path csv = dossier.resolve("taches.csv");
+        List<Tache> taches = List.of(new Tache(7, "Vérifier l'école", Statut.A_FAIRE));
+        stockage.sauver(csv, taches);
+        assertEquals(taches, new FichierTaches().charger(csv).taches());
+    }
+}

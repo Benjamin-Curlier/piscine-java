@@ -60,7 +60,7 @@ public final class GitCommandes {
     }
 
     /** Résultat brut d'une commande git. */
-    public record Resultat(int code, String stdout, String stderr) {}
+    public record Resultat(int code, String stdout, String stderr) { }
 
     private Resultat executer(String... args) {
         List<String> cmd = new ArrayList<>();

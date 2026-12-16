@@ -26,7 +26,7 @@ Une classe peut **hériter** d'une autre avec `extends`. La classe enfant (sous-
 
 ### Exemple
 
-```java
+```java compile
 public class Animal {
     protected String nom;
 
@@ -59,7 +59,7 @@ Le mot-clé `super` désigne la partie « parente » de l'objet. Deux usages :
 
 ### Exemple
 
-```java
+```java compile
 public class Animal {
     protected String nom;
 
@@ -89,7 +89,7 @@ Une sous-classe peut **redéfinir** (en anglais *override*) une méthode hérit�
 
 ### Exemple
 
-```java
+```java compile
 public class Animal {
     protected String nom;
 
@@ -145,7 +145,7 @@ En **redéfinissant** `toString()` (avec `@Override`, comme toute redéfinition)
 
 ### Exemple
 
-```java
+```java compile
 public class Point {
     private final int x;
     private final int y;
@@ -197,7 +197,7 @@ Indices :
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 public class Animal {
     protected String nom;
 
@@ -261,4 +261,4 @@ public class Demo {
 
 ## Prochain chapitre
 
-→ **[Chapitre 3.6 — Polymorphisme](3-6-polymorphisme)**
+→ **[Chapitre 3.6 — Polymorphisme](3-6-polymorphisme.md)**

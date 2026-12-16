@@ -15,7 +15,7 @@ public final class ProfilCommand implements Command {
     @Override public String name() { return "profil"; }
 
     @Override public String shortHelp() {
-        return "profil — affiche ton XP, ton niveau et tes badges";
+        return "profil — affiche votre XP, votre niveau et vos badges";
     }
 
     @Override
@@ -38,9 +38,9 @@ public final class ProfilCommand implements Command {
         }
         sb.append('\n');
         sb.append("  ").append(barre(p.progressionPourcent())).append("  ")
-          .append(p.progressionPourcent()).append("% des exercices validés\n");
+          .append(p.progressionPourcent()).append("% des exercices validés dans le catalogue Java\n");
         if (p.badges().isEmpty()) {
-            sb.append("  Aucun badge — valide ton premier exercice pour décrocher « Premier sang » !\n");
+            sb.append("  Aucun badge — validez votre premier exercice pour décrocher « Premier rendu » !\n");
         } else {
             sb.append("  Badges (").append(p.badges().size()).append(") :\n");
             for (Badge b : p.badges()) {

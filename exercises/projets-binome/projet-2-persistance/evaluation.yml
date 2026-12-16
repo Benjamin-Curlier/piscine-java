@@ -18,6 +18,6 @@ criteres:
     poids: 3
     type: formateur
   - id: collaboration
-    description: "Collaboration : contributions équilibrées (historique Git) et README décrivant la répartition"
+    description: "Collaboration : contributions équilibrées (historique Git) et README décrivant la répartition. En individuel, commits lisibles, prise en compte de la revue et instructions de lancement (1 point chacun)"
     poids: 3
     type: formateur

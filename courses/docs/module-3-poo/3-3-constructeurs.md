@@ -42,11 +42,11 @@ Point crucial : dès que vous écrivez **votre propre** constructeur, ce constru
 
 ## 3. Le constructeur paramétré
 
-Le plus utile est le constructeur **paramétré** : il reçoit les valeurs initiales en arguments. On y utilise souvent `this.attribut` pour distinguer l'attribut du paramètre de même nom (la référence `this` sera détaillée au [chapitre 3.4](3-4-this-et-static)).
+Le plus utile est le constructeur **paramétré** : il reçoit les valeurs initiales en arguments. On y utilise souvent `this.attribut` pour distinguer l'attribut du paramètre de même nom (la référence `this` sera détaillée au [chapitre 3.4](3-4-this-et-static.md)).
 
 ### Exemple
 
-```java
+```java compile
 public class Livre {
     private String titre;
     private int pages;
@@ -68,11 +68,11 @@ L'appel devient direct et sûr : `new Livre("Le Cid", 120)` crée un livre déj�
 
 ## 4. Surcharger des constructeurs
 
-Comme pour les méthodes (vu au [chapitre 2.4](../module-2-tableaux-chaines-methodes/2-4-methodes)), on peut écrire **plusieurs constructeurs** de signatures différentes : c'est la **surcharge**. Java choisit le bon selon les arguments fournis. Cela offre plusieurs façons de créer l'objet.
+Comme pour les méthodes (vu au [chapitre 2.4](../module-2-tableaux-chaines-methodes/2-4-methodes.md)), on peut écrire **plusieurs constructeurs** de signatures différentes : c'est la **surcharge**. Java choisit le bon selon les arguments fournis. Cela offre plusieurs façons de créer l'objet.
 
 ### Exemple
 
-```java
+```java compile
 public class Couleur {
     private int rouge;
     private int vert;
@@ -104,7 +104,7 @@ Dans l'exemple précédent, les deux constructeurs répètent la même logique d
 
 ### Exemple
 
-```java
+```java compile
 public class Couleur {
     private int rouge;
     private int vert;
@@ -152,7 +152,7 @@ Indices :
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 public class Couleur {
     private int rouge;
     private int vert;
@@ -196,4 +196,4 @@ public class Couleur {
 
 ## Prochain chapitre
 
-→ **[Chapitre 3.4 — this et static](3-4-this-et-static)**
+→ **[Chapitre 3.4 — this et static](3-4-this-et-static.md)**

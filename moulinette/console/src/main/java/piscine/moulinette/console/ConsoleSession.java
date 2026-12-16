@@ -6,6 +6,7 @@ import piscine.moulinette.console.checkers.MutationChecker;
 import piscine.moulinette.console.checkers.PrivateTestChecker;
 import piscine.moulinette.console.checkers.PublicTestChecker;
 import piscine.moulinette.console.checkers.StyleChecker;
+import piscine.moulinette.console.commands.AtelierCommand;
 import piscine.moulinette.console.commands.CommandRegistry;
 import piscine.moulinette.console.commands.CommandResult;
 import piscine.moulinette.console.git.ProcessGitClient;
@@ -13,6 +14,7 @@ import piscine.moulinette.console.repl.ReplContext;
 import piscine.moulinette.console.trigger.MoulinetteRunner;
 import piscine.moulinette.console.trigger.SubmissionTrigger;
 import piscine.moulinette.console.workspace.ExerciseCatalog;
+import piscine.moulinette.console.workspace.LocalWorkspaceInitializer;
 import piscine.moulinette.framework.Checker;
 import piscine.moulinette.runner.ProcessRunner;
 
@@ -38,8 +40,12 @@ public final class ConsoleSession {
 
     /** Câblage complet sur un workspace réel (extrait de Main.runRepl). */
     public static ConsoleSession open(Path repo, Path piscineRepo) {
+        // Les processus javac/JUnit changent de dossier de travail.
+        repo = repo.toAbsolutePath().normalize();
+        piscineRepo = piscineRepo.toAbsolutePath().normalize();
         var git = new ProcessGitClient();
         ExerciseCatalog catalog = ExerciseCatalog.scan(piscineRepo.resolve("exercises"));
+        LocalWorkspaceInitializer.supplyPublicFiles(repo, catalog);
         var toolkit = new JavaToolkit(new ProcessRunner());
         Path styleConfig = StyleChecker.extractBundledConfig();
         List<Checker> checkers = List.of(
@@ -51,7 +57,15 @@ public final class ConsoleSession {
         var runner = new MoulinetteRunner.Default(catalog, checkers, repo.resolve(".piscine/reports"));
         var trigger = new SubmissionTrigger(runner);
         var ctx = new ReplContext(repo, git, catalog, Mode.LOCAL);
-        return new ConsoleSession(ctx, CommandRegistry.defaults(trigger));
+        var registry = CommandRegistry.defaults(trigger);
+        if (java.nio.file.Files.isDirectory(piscineRepo.resolve("ateliers"))) {
+            var workshop = new AtelierCommand(piscineRepo);
+            registry.register(workshop);
+            if (java.nio.file.Files.isDirectory(piscineRepo.resolve("ateliers/luciole"))) {
+                registry.register(workshop.gameCommand(piscineRepo));
+            }
+        }
+        return new ConsoleSession(ctx, registry);
     }
 
     /** Assemblage manuel (tests, fronts custom) : contexte et registry fournis par l'appelant. */
@@ -60,8 +74,17 @@ public final class ConsoleSession {
     }
 
     /** Tokenise (guillemets doubles respectés) puis dispatch une ligne de commande. */
-    public CommandResult execute(String line) {
+    public synchronized CommandResult execute(String line) {
         return registry.dispatch(ctx, tokenize(line));
+    }
+
+    public boolean serverRunning() {
+        return registry.all().stream().anyMatch(c -> c instanceof AtelierCommand lab && lab.serverRunning());
+    }
+
+    public String activeLesson() {
+        return registry.all().stream().filter(AtelierCommand.class::isInstance)
+            .map(AtelierCommand.class::cast).map(AtelierCommand::activeLesson).findFirst().orElse("");
     }
 
     public String currentBranch() { return ctx.currentBranch(); }

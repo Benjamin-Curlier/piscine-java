@@ -87,10 +87,41 @@ class MoulinetteRunnerProgressTest {
 
         // grade-all : les DEUX exos sont notés (plus d'arrêt au premier échec).
         assertThat(rep.outcomes()).hasSize(2);
+        assertThat(rep.outcomes().getLast().status()).isEqualTo(MoulinetteRunner.Outcome.PENDING);
         assertThat(rep.tousReussis()).isFalse();
         // Progression séquentielle : 9.9.2 réussi « en avance » n'est PAS validé tant que 9.9.1 échoue.
         String progress = Files.readString(repo.resolve(".piscine/progress.json"));
         assertThat(progress).doesNotContain("9.9.1").doesNotContain("9.9.2");
+    }
+
+    @Test
+    void espaceDeTravailInchangePuisModifieAvecUnConseil(@TempDir Path tmp) throws IOException {
+        var catalog = miniCatalog(tmp);
+        Path repo = tmp.resolve("repo");
+        Path reference = tmp.resolve("piscine/exercises/9.9.9-demo/starter/src/main/java");
+        Path copied = repo.resolve("exercises/9.9.9-demo/starter/src/main/java");
+        Files.createDirectories(reference);
+        Files.createDirectories(copied);
+        Files.writeString(reference.resolve("Demo.java"), "// TODO\n");
+        Files.writeString(copied.resolve("Demo.java"), "// TODO\r\n");
+        Checker advisory = new Checker() {
+            @Override public String id() { return "style"; }
+            @Override public boolean isBlocking() { return false; }
+            @Override public CheckResult check(CheckerContext ctx) {
+                return CheckResult.fail("espace", "ajoutez une espace");
+            }
+        };
+        var runner = new MoulinetteRunner.Default(catalog, List.of(new FixedChecker(true), advisory),
+            tmp.resolve("reports"));
+        var first = runner.runGroup("9.9", repo);
+        assertThat(first.outcomes().getFirst().status()).isEqualTo(MoulinetteRunner.Outcome.TODO);
+        assertThat(Files.readString(first.reportPath())).contains("À FAIRE").doesNotContain("ÉCHEC");
+        Files.writeString(copied.resolve("Demo.java"), "class Demo {}\n");
+        var second = runner.runGroup("9.9", repo);
+        assertThat(second.tousReussis()).isTrue();
+        assertThat(Files.readString(second.reportPath())).contains("ajoutez une espace");
+        assertThat(Files.readString(repo.resolve("exercises/9.9.9-demo/.piscine/reports/9.9.9.json")))
+            .contains("\"success\": true", "ADVICE");
     }
 
     /** Un exercices/ minimal (un exo 9.9.9) côté référence + un rendu vide côté repo. */

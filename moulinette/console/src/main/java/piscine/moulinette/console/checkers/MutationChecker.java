@@ -64,30 +64,32 @@ public final class MutationChecker implements Checker {
             String cpCompileTest = tooling + File.pathSeparator + classesCorrect;
             ProcessResult comTest = toolkit.compile(List.of(studentTestSrc), classesTest, cpCompileTest);
             if (comTest.exitCode() != 0) {
-                return CheckResult.fail("Ton fichier de test ne compile pas :\n"
+                return CheckResult.fail("Votre fichier de test ne compile pas :\n"
                         + CompileChecker.tronquer(comTest.stderr()),
-                    "Corrige la syntaxe de ta classe de test avant de la soumettre.");
+                    "Corrigez la syntaxe de votre classe de test avant de la soumettre.");
             }
             List<String> testClasses = FqcnExtractor.fqcnsUnder(studentTestSrc);
             if (testClasses.isEmpty()) {
-                return CheckResult.fail("Aucune classe de test trouvée dans ton rendu.",
-                    "Écris au moins une classe de test avec des méthodes annotées @Test.");
+                return CheckResult.fail("Aucune classe de test trouvée dans votre rendu.",
+                    "Écrivez au moins une classe de test avec des méthodes annotées @Test.");
             }
 
             // 3. Les tests du stagiaire DOIVENT passer sur l'implémentation correcte.
             String cpCorrect = tooling + File.pathSeparator + classesCorrect + File.pathSeparator + classesTest;
             ProcessResult runCorrect = toolkit.runJUnit(classesTest, cpCorrect, testClasses);
+            if (runCorrect.timedOut()) return AbstractTestChecker.timeout(runCorrect);
             if (runCorrect.exitCode() != 0) {
                 return CheckResult.fail(
-                    "Tes tests ne passent pas sur une implémentation correcte — ils sont faux, "
-                        + "trop stricts, ou tu n'as écrit aucun test :\n"
-                        + AbstractTestChecker.extraitEchecs(runCorrect.stdout()),
-                    "Un test juste accepte une implémentation correcte. Vérifie tes valeurs attendues "
-                        + "et qu'au moins une méthode @Test existe.");
+                    "Vos tests ne passent pas sur une implémentation correcte. "
+                        + "Vérifiez le premier échec ou l’absence de test.\n"
+                        + runCorrect.stdout(),
+                    "Vérifiez vos valeurs attendues "
+                        + "et la présence d’au moins une méthode @Test.");
             }
 
             // 4. Les tests du stagiaire DOIVENT échouer (tuer) sur chaque mutant.
             List<String> mutantIds = sousDossiers(mutantsRoot);
+            if (mutantIds.isEmpty()) return CheckResult.error("Aucun mutant dans cet exercice.");
             List<String> survivants = new ArrayList<>();
             for (String mid : mutantIds) {
                 Path classesMut = build.resolve("classes-mut-" + mid);
@@ -98,6 +100,9 @@ public final class MutationChecker implements Checker {
                 }
                 String cpMut = tooling + File.pathSeparator + classesMut + File.pathSeparator + classesTest;
                 ProcessResult runMut = toolkit.runJUnit(classesTest, cpMut, testClasses);
+                if (runMut.timedOut()) return AbstractTestChecker.timeout(runMut);
+                if (runMut.exitCode() == 2) return CheckResult.fail("Aucun test exécuté pour " + mid + ".",
+                    "Vérifiez les annotations et conditions de vos tests.");
                 if (runMut.exitCode() == 0) {
                     survivants.add(mid); // aucun test n'a détecté ce mutant : il survit
                 }
@@ -109,10 +114,10 @@ public final class MutationChecker implements Checker {
                 return CheckResult.ok();
             }
             return CheckResult.fail(
-                tues + "/" + total + " mutants détectés. Mutants non détectés (tes tests les laissent "
+                tues + "/" + total + " mutants détectés. Mutants non détectés (vos tests les laissent "
                     + "passer) : " + String.join(", ", survivants) + ".",
-                "Ajoute des cas de test qui distinguent une implémentation correcte d'une implémentation "
-                    + "buggée — par exemple en couvrant les valeurs limites.");
+                "Ajoutez des cas de test qui distinguent une implémentation correcte d'une implémentation "
+                    + "erronée. Essayez les valeurs limites.");
         } catch (IOException e) {
             return CheckResult.error("Échec technique du MutationChecker : " + e.getMessage());
         }

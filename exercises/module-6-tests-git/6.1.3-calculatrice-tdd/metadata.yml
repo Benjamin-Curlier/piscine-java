@@ -1,5 +1,5 @@
 slug: calculatrice-tdd
-titre: "Calculatrice en TDD"
+titre: "Tester une calculatrice"
 module: 6
 sous_groupe: "6.1"
 position: 3
@@ -16,7 +16,7 @@ notions:
   - assertj
   - assertThatThrownBy
   - exception
-  - tdd
+  - tests-unitaires
 auteur: "Piscine Java"
 version: 1
 date_creation: 2026-06-08

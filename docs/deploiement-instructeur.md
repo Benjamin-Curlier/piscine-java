@@ -1,76 +1,207 @@
-# Déploiement — guide instructeur
+# Préparer une séance et distribuer la Piscine
 
-Depuis la **0.7.0**, la Piscine se distribue comme un **installeur autonome** : le stagiaire
-double-clique, l'application s'ouvre dans son navigateur, et tout est embarqué (JRE, git,
-exercices, site de cours). Aucun droit administrateur, aucun réseau à l'exécution.
+## Remettre le bon paquet
 
-## 1. Obtenir les installeurs
+La version complète contient les cours, les 66 exercices, les neuf ateliers,
+Cap Luciole et ses activités, l’éditeur, les commandes Java et le cache Maven.
+Le paquet Windows embarque MinGit.
+Utilisez l’image produite depuis cette version du dépôt. Les versions antérieures
+au parcours Spring ne contiennent pas les neuf étapes.
 
-### Via le CI (recommandé)
+Sous Windows, remettez **le ZIP** et son **empreinte SHA-256**. Le stagiaire fait
+**Extraire tout** vers un chemin court autorisé par le poste puis lance
+`Piscine Java\Piscine Java.exe`. Vérifiez la politique logicielle avec votre service
+informatique si le lancement est bloqué. Le paquet produit par les commandes locales
+ci-dessous est non signé.
 
-Le workflow **Release** (`.github/workflows/release.yml`) construit les artefacts à chaque
-tag `v*` (ou manuellement via *Run workflow*) :
-
-| Artefact | Plateforme | Contenu |
-|---|---|---|
-| `Piscine Java-1.0.0.exe` | Windows | Installeur **par utilisateur** (sans admin), JRE + MinGit embarqués |
-| `piscine-java-windows-portable.zip` | Windows **verrouillé** (AppLocker) | App portable : extraire et lancer `Piscine Java.exe` — **aucune installation** |
-| `piscine-java_1.0.0_amd64.deb` | Debian/Ubuntu | Paquet deb (git système requis) |
-| `piscine-java-linux-portable.tar.gz` | Linux (toutes distros) | App-image portable, à extraire et lancer |
-
-### En local
-
-```bash
-# Site de cours (une fois) : cd courses && npm ci && npm run build
-moulinette/gradlew -p moulinette :gui:jpackageApp            # .exe sur Windows (WiX requis*)
-moulinette/gradlew -p moulinette :gui:jpackageApp -PjpackageType=app-image   # dossier portable
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath .\Piscine-Java-Windows-portable.zip
+Get-Content -LiteralPath .\Piscine-Java-Windows-portable.zip.sha256
 ```
 
-\* WiX 3.x portable (sans admin) : dézipper `wix314-binaries.zip` et passer
-`-PwixDir=<dossier>` (ou env `WIX_DIR`). Sortie : `moulinette/gui/build/jpackage/out/`.
+Le navigateur communique avec la machine locale. Le serveur des cours utilise
+un port libre entre 8800 et 8899. Les ateliers et missions 8 et 9 utilisent à tour de rôle
+`127.0.0.1:8080`. Le serveur de l’interface utilise un autre port local libre.
 
-## 2. Installer sur le poste stagiaire
+## Vérifier le démarrage sans toucher au profil du stagiaire
 
-**Windows** : copier le `.exe` (clé USB, partage), double-clic. Installation par défaut dans
-`%LOCALAPPDATA%` (modifiable), raccourci « Piscine Java » dans le menu Démarrer. Aucun droit
-admin demandé.
+Dans une **nouvelle fenêtre** PowerShell ouverte à la racine du dossier extrait,
+réservez un répertoire neuf pour la démonstration. La variable d’environnement
+reste limitée à cette fenêtre et à l’application lancée depuis celle-ci.
 
-**Linux** : `sudo apt install ./piscine-java_*.deb`, ou extraire le tar.gz et lancer
-`Piscine Java/bin/Piscine Java` (git doit être présent : `sudo apt install git`).
+```powershell
+$env:PISCINE_HOME = Join-Path $env:TEMP ("piscine-demo-" + [guid]::NewGuid())
+& ".\Piscine Java\Piscine Java.exe"
+```
 
-### Postes Windows verrouillés (AppLocker / SRP)
+1. Dans l’atelier 1, remplacez `15` par `20`. Vérifiez l’affichage du titre accentué.
+2. Ouvrez 1.1.1, complétez le programme, cliquez sur **Vérifier le groupe 1.1**.
+   Le premier exercice réussit. Les deux autres restent à faire.
+3. Ouvrez un chapitre depuis l’onglet **Cours** d’une fiche. À l’atelier 3,
+   vérifiez que le départ obtient deux tests réussis sur trois.
+4. À l’étape 6, ouvrez le projet individuel et exécutez son scénario.
+5. À l’étape 8, démarrez le serveur et ouvrez le client HTTP. Le départ est
+   volontairement incomplet. Vérifiez que le client répond puis arrêtez le serveur.
+6. Dans **Cap Luciole**, nommez le bateau et réglez la réserve sur 20.
+   Lancez les tests puis choisissez **Jouer avec mon Java**. Vérifiez le nom sur la carte.
+7. Terminez une partie de **Signaux du phare** et ouvrez un indice dans une fiche.
+   Exportez le bilan depuis **Mes résultats** et lisez-le dans le tableau de bord du guide.
+8. Fermez l’application depuis l’icône près de l’horloge et fermez la fenêtre
+   PowerShell. Le stagiaire lance ensuite l’application avec son compte habituel.
 
-Sur les parcs durcis, les **installeurs non signés sont refusés** (exe : extraction MSI dans
-`%TEMP%` bloqué ; msi : Windows Installer désactivé pour l'utilisateur), mais l'exécution
-d'un exe depuis un **chemin autorisé par la politique** (lecteur de travail type `E:\`,
-répertoire métier…) fonctionne. Dans ce cas :
+Le dossier par défaut est `%USERPROFILE%\PiscineJava\workspace`. Gardez une
+copie du dossier avant une mise à jour. L’application complète les anciens espaces
+avec les sujets, les tests publics et les ateliers manquants. Les fichiers de
+travail existants sont conservés. Les anciens départs intacts de 5.3.1 et 6.2
+sont reconnus par leur empreinte après normalisation des fins de ligne. Une ancienne copie annotée du sujet peut donc
+différer de l’énoncé actualisé affiché dans l’application. Les rapports et
+les sauvegardes H2 se trouvent dans le dossier du stagiaire. Conservez aussi
+`.piscine` à la racine du dossier de travail. Ce répertoire contient le carnet,
+les versions validées du moteur et les résultats des escales.
 
-1. Extraire `piscine-java-windows-portable.zip` dans un chemin autorisé.
-2. Lancer `Piscine Java\Piscine Java.exe` — identique à la version installée
-   (workspace dans `~/PiscineJava`, icône de zone de notification).
+Ne lancez pas deux instances sur le même espace. Pour refaire un essai à zéro,
+choisissez un autre `PISCINE_HOME`. Conservez les travaux existants.
 
-Vérifié sur un poste d'entreprise sans droits admin. Pour une distribution « propre » (installeur
-double-clic), la voie durable est de faire **signer l'exe par le certificat interne** de
-l'organisation ou d'obtenir une **règle AppLocker dédiée** (éditeur ou chemin) auprès de la
-DSI/SSI — l'exe jpackage se signe avec `signtool sign` standard.
+## Construire la version Windows complète
 
-## 3. Premier lancement
+Prévoyez un JDK 25 x64 avec `jpackage`, Git, Node.js 22 avec npm et Python 3.10+
+avec PyYAML. Les outils et dépendances sont téléchargés sur le **poste de préparation**.
+Les wrappers Gradle et Maven sont versionnés. Exécutez les commandes depuis la racine.
+Arrêtez la procédure si l’une échoue.
 
-Au premier démarrage, l'application :
-1. initialise le **workspace** du stagiaire dans `~/PiscineJava/workspace`
-   (surchargeable par la variable d'environnement `PISCINE_HOME`) — git local, remote
-   simulé, exercices copiés ;
-2. démarre le serveur local (127.0.0.1, port libre) et **ouvre le navigateur** ;
-3. le stagiaire travaille : tableau de bord, cours, terminal git intégré.
+```powershell
+python -X utf8 scripts/sync-parcours.py --check
+python -X utf8 scripts/check-lesson-snippets.py
+npm --prefix courses ci
+npm --prefix courses run typecheck
+npm --prefix courses run build
+.\moulinette\gradlew.bat -p moulinette build shadowJar :console:testGit :console:testTools :console:testE2e
+python -X utf8 scripts/preparer-ateliers.py
+$sortie = "jpackage/portable-" + (Get-Date -Format yyyyMMdd-HHmmss)
+.\moulinette\gradlew.bat -p moulinette :gui:jpackageApp -PjpackageType=app-image "-PpackageOutput=$sortie"
+$image = "moulinette/gui/build/$sortie/Piscine Java"
+python -X utf8 scripts/test-image.py "$image" --require-courses --require-labs --catalogue --aventure --autonomie
+python -X utf8 scripts/emballer-windows.py "$image" "moulinette/gui/build/$sortie/Piscine-Java-Windows-portable.zip"
+```
 
-Les données du stagiaire vivent **hors du répertoire d'installation** : une mise à jour de
-l'application ne touche jamais à son travail.
+`preparer-ateliers.py` vérifie les départs et les corrigés des ateliers, essaie les
+deux modes de persistance et rejoue les corrigés des ateliers, du jeu, des enquêtes et
+des défis sans réseau. Il construit
+`moulinette/gui/build/ateliers/outils.zip`. Évitez `clean` entre cette étape et
+`jpackageApp`. L’option `--maven-zip` accepte une copie locale du ZIP Maven 3.9.9
+dont l’empreinte est contrôlée par le script.
 
-## 4. Dépannage
+Un ancien dossier de sortie ne doit pas être réutilisé avec `jpackage`.
+Le script d’emballage contrôle les fichiers indispensables, le contenu de l’archive
+et son empreinte. Refaites la vérification sur le ZIP extrait en changeant `$image`.
 
-| Symptôme | Cause probable | Remède |
-|---|---|---|
-| Le navigateur ne s'ouvre pas | Politique du poste | Ouvrir manuellement l'URL affichée dans la fenêtre console |
-| « Contenu piscine introuvable » | Installation incomplète | Réinstaller ; vérifier `app/piscine/exercises` dans le dossier d'installation |
-| git introuvable (Linux) | git non installé | `sudo apt install git` (le .exe Windows embarque MinGit) |
-| Réinitialiser un stagiaire | — | Supprimer `~/PiscineJava` (l'app le recrée au lancement) |
+### Vérification du navigateur
+
+Le scénario Playwright utilise un profil temporaire. Avec Edge installé, ajoutez
+ces commandes pour vérifier l’éditeur, le rapport, les cours, un affichage étroit,
+le projet individuel, les deux serveurs Spring Boot et le parcours de jeu.
+
+```powershell
+$controle = Join-Path $env:TEMP ("pj-ui-" + [guid]::NewGuid())
+npm install --prefix "$controle" --no-fund --no-audit playwright-core@1.58.2
+$env:NODE_PATH = Join-Path $controle "node_modules"
+$env:PISCINE_BROWSER = "msedge"
+python -X utf8 scripts/test-image.py "$image" --require-courses --require-labs --interface --catalogue --aventure --autonomie
+```
+
+L’option `--aventure` vérifie chaque départ et chaque corrigé, les scores, la
+reprise et les fanions. Avec `--interface`, le navigateur joue aussi les mini-jeux
+et les versions successives du plateau, ouvre les indices, révise, exporte deux
+bilans et vérifie leur comparaison dans le guide. Le script utilise un profil
+temporaire. Gardez le port 8080 disponible pour ce test.
+
+L’option `--autonomie` contrôle les neuf épreuves et les projets console et Spring Boot.
+Les départs doivent échouer et les solutions réussir. Les tests vérifient les 27
+prévisions, le maintien du scénario et des données, puis la détection d’une modification
+après validation. Avec `--interface`, ils exercent aussi Lumi, le lexique, la conservation
+du brouillon et le bilan personnel. Avec `--require-labs`, le contrôle lance aussi le
+serveur du projet final et retrouve une tâche après redémarrage. Depuis les sources, `python scripts/test-autonomie.py`
+teste les épreuves et introduit un défaut de persistance que le contrôle final doit refuser.
+
+Pour mettre à jour un poste, fermez la Piscine et sauvegardez le dossier de travail complet,
+y compris `.piscine`. Décompressez l’application dans un **nouveau dossier** et relancez-la
+avec le même compte et le même `PISCINE_HOME`. Les nouveaux fichiers de départ manquants
+sont ajoutés. Contrôlez un ancien exercice puis ouvrez **Mon guide**.
+
+Pour une vérification séparée des 66 solutions et des mutations depuis les sources,
+utilisez `python scripts/valider-solutions.py` avec `mvn` accessible ou indiquez le
+chemin de l’exécutable Maven dans `MVN`. Sous Linux, vérifiez aussi la conformité
+des sujets avec `bash scripts/lint-exercices.sh`.
+
+### Assembler le kit formateur
+
+Le kit contient le ZIP du stagiaire et son empreinte. Il y ajoute `Accueil.html`,
+une visite en 22 vues avec des questions, le guide interactif, la démo autonome,
+la fiche de bord A4 et les empreintes des fichiers. Les captures montrent des
+réussites. Gardez le kit et remettez au stagiaire son ZIP et son fichier `.sha256`.
+
+Après la construction Windows ci-dessus, utilisez le même dossier de sortie
+et la même version des sources. ReportLab sert uniquement à préparer la fiche.
+
+```powershell
+python -m pip install reportlab==4.4.9
+$dossier = "moulinette/gui/build/$sortie"
+python -X utf8 scripts/kit-formateur.py "$dossier/Piscine-Java-Windows-portable.zip" "$dossier/Kit-formateur-Cap-Luciole.zip"
+```
+
+Avec Playwright configuré comme ci-dessus, ajoutez `--tester` à la commande
+d’assemblage pour vérifier la visite hors connexion. Le script contrôle
+l’empreinte du ZIP, le parcours et le plateau avant d’assembler les supports.
+Il refuse d’écraser une archive existante. Extrayez le kit entier puis ouvrez
+`Accueil.html`. La notice `LIRE-MOI.md` explique comment vérifier `SHA256SUMS.txt`.
+
+Les versions publiées avec ce procédé proposent le kit et le ZIP séparément.
+Le kit public contient les supports préparés à partir du dépôt. Conservez
+les sauvegardes Git, les exports de bilan et les notes de suivi à part.
+
+### Autres distributions
+
+Générez le [guide du formateur](guide-formateur.md) et sa grille interactive
+avec `node scripts/guide-formateur.cjs Guide-formateur.html`. Ouvrez le fichier
+en local. L’onglet **Suivi individuel** permet de conserver les observations
+dans un fichier JSON et de les reprendre à la séance suivante. Gardez le suivi
+sur un support personnel. **Tableau de bord** lit le fichier JSON volontairement
+exporté depuis **Mes résultats**. Les deux formats de fichier ont chacun leur
+bouton d’ouverture. Le ZIP du stagiaire et le guide sont indépendants.
+
+Pour un essai du jeu seul, `node scripts/demo-luciole.cjs Cap-Luciole.html`
+produit la page autonome. Avec Playwright configuré, la commande
+`node scripts/test-plateau.cjs Cap-Luciole.html essai` vérifie le clavier,
+les boutons, les bords, la panne, les six ordres et la victoire au dernier mouvement.
+
+Pour préparer une séance sur papier, installez ReportLab dans votre
+environnement Python puis lancez `python scripts/fiche-luciole.py Fiche-de-bord.pdf`.
+La fiche A4 reproduit la carte du jeu sans dévoiler de trajet. Faites tracer
+une route et estimer le score avant d’ouvrir le plateau. Après la mission 4,
+comparez les résultats du jeu et de la commande affichée sous **Relire mon trajet**.
+
+Le [workflow de publication](../.github/workflows/release.yml) décrit les commandes
+des installeurs et des images portables. Il publie des artefacts sur GitHub.
+Pour une vérification privée, utilisez les commandes locales ci-dessus.
+
+- Installeur Windows par utilisateur avec WiX. Utilisez `:gui:jpackageApp` sans
+  `-PjpackageType=app-image`. `-PwixDir=...` ou `WIX_DIR` précise le répertoire WiX.
+- Linux avec Git installé sur le poste. Utilisez `-PjpackageType=app-image` ou
+  `-PjpackageType=deb`. L’image se lance par `Piscine Java/bin/Piscine Java`.
+
+## Dépannage
+
+| Symptôme | Action |
+| --- | --- |
+| Onglet fermé ou introuvable | Menu de l’icône de notification puis **Ouvrir Piscine Java**. |
+| Le cours manque | Vérifiez `app/piscine/site/docs/parcours/index.html` et reconstruisez le site avant l’image. |
+| Le rendu échoue dès 1.1.1 | Vérifiez `runtime/bin/java.exe`, `runtime/bin/javac.exe` et `app/git/cmd/git.exe`. Rejouez le test sur le paquet extrait. |
+| Maven ne démarre pas | Vérifiez `app/piscine/outils.zip` et la place disponible pour l’extraire dans `.piscine`. |
+| Un fichier est déjà modifié dans l’éditeur externe | Gardez une copie des deux versions avant de recharger. |
+| L’API ne démarre pas | Vérifiez le port 8080 et le fichier `target/serveur.log` de l’atelier. Fermez votre serveur avant les tests. |
+| Données absentes à la reprise | Vérifiez le profil et l’atelier. L’étape 8 utilise la mémoire. L’étape 9 utilise `donnees/taches.mv.db`. |
+| Partie du jeu absente | Sélectionnez **Cap Luciole**, mission 9. Relancez son serveur, ressaisissez le même pseudo et cliquez sur **Mes parties en cours**. Le jeu utilise `ateliers/luciole/donnees/luciole.mv.db`. |
+| Bilan refusé | Dans le guide, ouvrez **Tableau de bord** pour le bilan de l’apprenant et **Suivi individuel** pour vos notes. |
+
+Pour choisir la première activité et les critères de passage, ouvrez le
+[guide d’accompagnement](guide-formateur.md).

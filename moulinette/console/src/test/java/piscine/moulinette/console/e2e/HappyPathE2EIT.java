@@ -37,6 +37,32 @@ class HappyPathE2EIT {
         assertThat(out).contains("✗ ÉCHEC");
     }
 
+    /** Même volume que le projet pour que Path.relativize soit possible sous Windows. */
+    static class BuildTempDir implements org.junit.jupiter.api.io.TempDirFactory {
+        @Override public Path createTempDirectory(org.junit.jupiter.api.extension.AnnotatedElementContext element,
+                org.junit.jupiter.api.extension.ExtensionContext context) throws java.io.IOException {
+            return Files.createTempDirectory(Path.of("build"), "essai ").toAbsolutePath();
+        }
+    }
+
+    @Test
+    void premierRenduDepuisDesCheminsRelatifs(@TempDir(factory = BuildTempDir.class) Path tmp) throws Exception {
+        Path piscine = tmp.resolve("piscine-java");
+        ecrireExoReference(piscine, MAIN_VIDE);
+        Path dest = tmp.resolve("travail");
+        new LocalWorkspaceInitializer(new ProcessGitClient())
+            .init(new InitRequest("stagiaire", dest, piscine, "module-1-fondamentaux"));
+        Path cwd = Path.of("").toAbsolutePath();
+        var session = ConsoleSession.open(cwd.relativize(dest), cwd.relativize(piscine));
+        assertThat(session.execute("submit 9.9").exitCode()).isNotZero();
+        assertThat(session.currentBranch()).isEqualTo("main");
+        assertThat(session.execute("submit 1.1").output()).contains("À FAIRE").doesNotContain("ÉCHEC");
+        Path file = dest.resolve("exercises/1.1.1-hello-world/starter/src/main/java/piscine/m1/HelloWorld.java");
+        Files.writeString(file, MAIN_OK);
+        assertThat(session.execute("submit 1.1").output()).contains("✓ OK");
+        assertThat(Files.readString(dest.resolve(".piscine/progress.json"))).contains("1.1.1");
+    }
+
     private static final String MAIN_OK =
         "package piscine.m1;\npublic class HelloWorld { public static void main(String[] a){ System.out.println(\"Hello, world!\"); } }\n";
     private static final String MAIN_VIDE =
@@ -44,11 +70,14 @@ class HappyPathE2EIT {
 
     private static String jouerScenario(Path tmp, String mainCode) throws Exception {
         Path piscine = tmp.resolve("piscine-java");
-        ecrireExoReference(piscine, mainCode);
+        ecrireExoReference(piscine, MAIN_VIDE + "// TODO");
 
         Path dest = tmp.resolve("piscine-curlier");
         var initializer = new LocalWorkspaceInitializer(new ProcessGitClient());
         Workspace ws = initializer.init(new InitRequest("curlier", dest, piscine, "module-1-fondamentaux"));
+
+        Files.writeString(dest.resolve("exercises/1.1.1-hello-world/starter/src/main/java/piscine/m1/HelloWorld.java"),
+            mainCode);
 
         var catalog = ExerciseCatalog.scan(piscine.resolve("exercises"));
         var toolkit = new JavaToolkit(new ProcessRunner());

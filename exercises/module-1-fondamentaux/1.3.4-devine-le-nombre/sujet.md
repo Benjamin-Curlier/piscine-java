@@ -18,7 +18,7 @@ Complétez la méthode `main` pour, **tant que le joueur n'a pas trouvé** :
 
 ## Exemple
 
-**Exécution attendue** (le joueur tape `50`, puis `75`, puis le bon nombre) :
+**Exécution attendue** (le joueur tape `50`, puis `5`, puis `11` avec la graine `1789`) :
 
 ```text
 Devinez le nombre (entre 1 et 100) :

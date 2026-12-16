@@ -11,7 +11,7 @@ pipeline `filter` / `map` / `collect` lisible et idiomatique.
 
 ```java
 public enum Niveau { JUNIOR, CONFIRME, SENIOR, LEAD, PRINCIPAL }
-// ordre décroissant de niveau = ordre de déclaration (enum Comparable)
+// Les niveaux sont déclarés dans l’ordre croissant, de JUNIOR à PRINCIPAL.
 
 public record Membre(String nom, Niveau niveau, int anciennete) { }
 // anciennete = années de service (>= 0)

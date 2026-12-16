@@ -27,7 +27,7 @@ Une `Map<K, V>` associe des **clés** de type `K` à des **valeurs** de type `V`
 
 ### Exemple
 
-```java
+```java compile
 import java.util.HashMap;
 import java.util.Map;
 
@@ -73,7 +73,7 @@ Appeler `get` sur une clé absente renvoie `null`. Si vous utilisez ce résultat
 
 ### Exemple
 
-```java
+```java compile
 import java.util.HashMap;
 import java.util.Map;
 
@@ -113,7 +113,7 @@ La « recette » `key -> new ArrayList<>()` est une **petite expression** qu'on 
 
 ### Exemple
 
-```java
+```java compile
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -180,7 +180,7 @@ Si vous utilisez comme clé un objet **d'une classe que vous avez écrite**, vou
 
 ### Exemple
 
-```java
+```java compile
 import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
@@ -238,7 +238,7 @@ public class TreeMapDemo {
 <details>
 <summary>Solution (à n'ouvrir qu'après avoir essayé)</summary>
 
-```java
+```java compile
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -292,4 +292,4 @@ public class ComptageOccurrences {
 
 ## Prochain chapitre
 
-→ **[Chapitre 4.4 — Itération moderne](4-4-iteration-moderne)**
+→ **[Chapitre 4.4 — Itération moderne](4-4-iteration-moderne.md)**
