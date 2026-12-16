@@ -99,6 +99,28 @@ class NotebookTest {
             .isInstanceOf(java.util.NoSuchElementException.class);
     }
 
+    @Test void unContenuAbimeNeBloquePasLeCarnet() throws IOException {
+        Path revisions = temp.resolve("ateliers/revisions.json");
+        String complete = Files.readString(revisions);
+        Files.writeString(revisions, complete.substring(0, 40));
+        var book = at(0);
+        assertThat(book.snapshot().cards()).isEmpty();
+        assertThat(book.snapshot().warnings()).anyMatch(w -> w.contains("revisions.json")).anyMatch(w -> w.contains("ZIP"));
+        assertThat(book.apply(new Notebook.Action("hint", "1.1.1", 1, null))).isEqualTo(List.of("observer"));
+
+        Files.writeString(revisions, complete);
+        Files.writeString(temp.resolve("ateliers/indices.json"), "{\"1.1.1\":null}");
+        var other = at(0);
+        assertThat(other.snapshot().hints()).isEmpty();
+        assertThat(other.warnings()).anyMatch(w -> w.contains("indices.json"));
+        assertThat(((Notebook.Feedback) other.apply(new Notebook.Action("review", "r1-1", 1, 0))).ok()).isTrue();
+
+        Files.writeString(temp.resolve("ateliers/indices.json"), "");
+        Files.writeString(revisions, "[{\"id\":\"r1-2\",\"prompt\":\"?\",\"choices\":[\"a\"],\"answer\":3,\"why\":\"\"}]");
+        assertThat(at(0).warnings()).hasSize(3);
+        assertThat(at(0).snapshot().cards()).isEmpty();
+    }
+
     @Test void unCarnetIllisibleNestJamaisRemplace() throws IOException {
         Path file = temp.resolve("stagiaire/.piscine/carnet-v1.json");
         Files.createDirectories(file.getParent());

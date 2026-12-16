@@ -9,7 +9,7 @@ const Cap = (() => {
     enquete:"Observez la panne, trouvez sa cause et réparez le programme.",
     defi:"Essayez seul, puis expliquez votre solution sur un autre exemple."
   };
-  const blank = () => ({missions:[],cards:[],reviews:{},hints:{},games:{},today:""});
+  const blank = () => ({missions:[],cards:[],reviews:{},hints:{},games:{},today:"",warnings:[]});
   let book = blank(), byId = {}, warning = "";
   const matches = id => /^(luciole|enquete|defi)-[1-9]$/.test(id || "");
   const stage = id => Number(id.split("-")[1]);
@@ -29,6 +29,9 @@ const Cap = (() => {
   const studied = () => stages.map((s,i)=>i+1).filter(activity);
   const isDue = c => book.reviews[c.id]?.due <= book.today;
   const due = () => book.cards.filter(isDue);
+  // Un fichier de contenu abîmé n’empêche pas le reste du carnet de fonctionner.
+  const notice = () => (book.warnings || []).join(" ");
+  const contentNote = () => notice() ? `<p role="alert">${html(notice())}</p>` : "";
 
   function adopt(snapshot) {
     book = snapshot;
@@ -59,7 +62,7 @@ const Cap = (() => {
     <div class="sea-links">${n===1 ? demo() : ""}<a class="sea-open" href="#escales/${n}">Explorer les défis ${icon("right")}</a></div>
   </section>`;
   const unready = () => `<section class="panel pad"><h1>Activité indisponible</h1>
-    <p>${html(warning || "Le dossier de cette activité est absent. Vérifiez que vous avez extrait tout le ZIP et relancez la Piscine.")}</p>
+    <p>${html(warning || notice() || "Le dossier de cette activité est absent. Vérifiez que vous avez extrait tout le ZIP et relancez la Piscine.")}</p>
     ${link("#parcours","Revenir au parcours")}</section>`;
 
   function deck(n) {
@@ -79,7 +82,7 @@ const Cap = (() => {
       "Reliez les commandes du plateau à votre serveur Spring Boot.",
       "Reprenez une partie après avoir fermé puis rouvert votre serveur."
     ];
-    $("page").innerHTML = `<section class="sea-cover">
+    $("page").innerHTML = `${contentNote()}<section class="sea-cover">
       <div class="sea-label">${icon("ship")} Projet de jeu · 9 missions</div>
       <h1>Cap Luciole</h1>
       <p>Trois phares à rallumer et vingt unités d’énergie pour revenir au port. Découvrez le jeu, puis construisez votre propre version en Java.</p>
@@ -198,9 +201,9 @@ const Cap = (() => {
   }
 
   function results() {
-    if (!book.missions.length) return warning ? `<p>${html(warning)}</p>` : "";
+    if (!book.missions.length) return warning || notice() ? `<p>${html(warning || notice())}</p>` : "";
     const completed = book.cards.filter(card=>book.reviews[card.id]?.lastOk).length;
-    return `<section class="panel pad cap-review">
+    return `${contentNote()}<section class="panel pad cap-review">
       <div><h2>${icon("ship")} Cap Luciole</h2>
         <p>${count("luciole")}/9 missions · ${count("enquete")}/9 enquêtes · ${count("defi")}/9 défis</p>
         ${flags()}${link("#escales","Retrouver ma prochaine escale")}</div>

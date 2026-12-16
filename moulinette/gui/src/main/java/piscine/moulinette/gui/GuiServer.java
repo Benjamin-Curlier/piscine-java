@@ -59,6 +59,7 @@ public final class GuiServer {
         this.classroom = new Classroom(session);
         this.notebook = new Notebook(session.catalog() == null ? null : session.catalog().contentRoot(),
             session.repoRoot(), java.time.Clock.systemDefaultZone());
+        notebook.warnings().forEach(warning -> System.err.println("[gui] " + warning));
         this.guide = new OfflineGuide(session.catalog() == null ? null : session.catalog().contentRoot(),
             session.repoRoot());
         this.coursesUrl = coursesUrl;

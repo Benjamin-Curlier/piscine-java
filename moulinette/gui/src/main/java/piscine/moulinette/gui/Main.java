@@ -21,10 +21,34 @@ import java.util.Locale;
  */
 public final class Main {
 
-    public static void main(String[] args) throws Exception {
+    public static void main(String[] args) throws InterruptedException {
         List<String> a = List.of(args);
         if (a.contains("--help")) { printUsage(); System.exit(0); }
 
+        GuiServer server;
+        try {
+            server = start(a);
+        } catch (Throwable error) {
+            // Le serveur du site de cours a déjà un thread actif : sans arrêt explicite, l’application
+            // installée (sans fenêtre) resterait ouverte, invisible, en occupant un port.
+            System.err.println("[gui] Démarrage impossible : " + error);
+            error.printStackTrace();
+            System.exit(1);
+            return;
+        }
+
+        System.out.println("[gui] Piscine Java : " + server.url());
+        boolean headless = a.contains("--headless");
+        if (!headless) tryOpenBrowser(server.url().toString());
+        if (headless || !installTrayIcon(server)) {
+            // pas de zone de notification (Linux headless…) : on reste vivant en console
+            System.out.println("[gui] Ctrl-C pour quitter.");
+        }
+        Thread.currentThread().join();
+    }
+
+    /** Prépare l’espace de travail puis démarre le site de cours et la GUI. */
+    private static GuiServer start(List<String> a) throws Exception {
         Path repo;
         Path piscine;
         if (a.contains("--repo")) {
@@ -78,15 +102,7 @@ public final class Main {
             server.stop();
             if (siteServer != null) siteServer.stop();
         }));
-
-        System.out.println("[gui] Piscine Java : " + server.url());
-        boolean headless = a.contains("--headless");
-        if (!headless) tryOpenBrowser(server.url().toString());
-        if (headless || !installTrayIcon(server)) {
-            // pas de zone de notification (Linux headless…) : on reste vivant en console
-            System.out.println("[gui] Ctrl-C pour quitter.");
-        }
-        Thread.currentThread().join();
+        return server;
     }
 
     /**

@@ -98,6 +98,17 @@ class GuiServerTest {
 
     /** Serveur câblé sur un vrai mini-workspace : catalogue 2 exos, 1 validé, 1 rapport. */
     private GuiServer serverAvecWorkspace(Path tmp) throws Exception {
+        preparerWorkspace(tmp);
+        return demarrer(tmp);
+    }
+
+    private static GuiServer demarrer(Path tmp) {
+        var ctx = new ReplContext(tmp.resolve("repo"), new StubGit(),
+            ExerciseCatalog.scan(tmp.resolve("piscine/exercises")), Mode.LOCAL);
+        return GuiServer.start(ConsoleSession.of(ctx, CommandRegistry.defaults(null)), 0);
+    }
+
+    private static void preparerWorkspace(Path tmp) throws Exception {
         Path exos = tmp.resolve("piscine/exercises");
         ecrireExo(exos, "9.9.1-alpha", "alpha", 1);
         ecrireExo(exos, "9.9.2-beta", "beta", 2);
@@ -114,8 +125,6 @@ class GuiServerTest {
         Files.writeString(repo.resolve(".piscine/progress.json"), "{\n  \"9.9.1\": true\n}\n");
         Files.writeString(repo.resolve(".piscine/reports/9.9-2026-01-01-0900.md"),
             "# Rapport moulinette — sous-groupe 9.9\n");
-        var ctx = new ReplContext(repo, new StubGit(), ExerciseCatalog.scan(exos), Mode.LOCAL);
-        return GuiServer.start(ConsoleSession.of(ctx, CommandRegistry.defaults(null)), 0);
     }
 
     private static void ecrireExo(Path exosRoot, String dir, String slug, int position) throws Exception {
@@ -205,6 +214,28 @@ class GuiServerTest {
         } finally {
             s.stop();
         }
+    }
+
+    @Test
+    void unFichierDeContenuAbimeNEmpechePasLeDemarrage(@TempDir Path tmp) throws Exception {
+        preparerWorkspace(tmp);
+        Path ateliers = Files.createDirectories(tmp.resolve("piscine/ateliers"));
+        Files.writeString(ateliers.resolve("revisions.json"), "[{\"id\":\"r1-1\",\"why\":\"Une phrase coup");
+        Files.write(ateliers.resolve("indices.json"), new byte[]{'{', '"', (byte) 0xE9, '"', ':', '['});
+        GuiServer s = demarrer(tmp);
+        try {
+            var r = http.send(HttpRequest.newBuilder(s.url().resolve("api/aventure")).build(),
+                HttpResponse.BodyHandlers.ofString());
+            assertThat(r.statusCode()).isEqualTo(200);
+            assertThat(r.body()).contains("revisions.json", "indices.json", "\"cards\":[]");
+            assertThat(get(s, "api/progress").statusCode()).isEqualTo(200);
+        } finally {
+            s.stop();
+        }
+    }
+
+    private HttpResponse<String> get(GuiServer s, String path) throws Exception {
+        return http.send(HttpRequest.newBuilder(s.url().resolve(path)).build(), HttpResponse.BodyHandlers.ofString());
     }
 
     @Test
