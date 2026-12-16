@@ -71,7 +71,7 @@ async function scenario(browser, url, workspace, phase) {
     await page.click("#locate-error");
     assert.match(await source.evaluate(el=>el.value.slice(el.selectionStart,el.selectionEnd)),/int reserve = 10/);
     await source.fill(start);
-    await run("0/1");
+    await run("0/2");
     assert.match(await page.innerText("#solo-feedback"),/autrement/);
     await page.click('[data-tab="solution"]');
     await page.click("#reveal");
@@ -94,7 +94,7 @@ async function scenario(browser, url, workspace, phase) {
     await submit("20",true);
     await page.click("#return-code");
     assert.equal(await source.inputValue(),draft);
-    await run("1/1");
+    await run("2/2");
     await page.waitForSelector(".grade-ribbon.is-ok");
     await source.fill(draft+"\n// Nouvelle variante");
     await page.click("#save");
