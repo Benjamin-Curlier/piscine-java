@@ -26,7 +26,6 @@ class FailureTextTest {
             catchThrowable(() -> Assertions.assertEquals("Lune\n", "Lune ==> x\n")),
             catchThrowable(() -> Assertions.assertEquals(3, 4)),
             catchThrowable(() -> Assertions.assertFalse(true, "Trois espaces ne décrivent aucune tâche")),
-            catchThrowable(() -> Assertions.assertArrayEquals(new int[]{1, 2}, new int[]{1, 3}, "Ordre : 1 ==> 2")),
             catchThrowable(() -> Assertions.assertNotEquals(2, 2, "Deux identifiants distincts")),
             catchThrowable(() -> Assertions.fail("Entrez un nom.")),
             catchThrowable(() -> assertThat("").as("La fiche doit être exacte").isEqualTo("=== Fiche membre ===\nNom    : Martin\n")),
@@ -35,7 +34,17 @@ class FailureTextTest {
             catchThrowable(() -> assertThat(4).isEqualTo(3)),
             catchThrowable(() -> assertThat(false).as("x ==> y").isTrue()),
             new AssertionError(),
-            new NullPointerException("Cannot invoke \"String.length()\" because \"s\" is null"));
+            new NullPointerException("Cannot invoke \"String.length()\" because \"s\" is null"),
+            // assertAll de LivraisonTest (projet final), puis un groupe sans titre aux échecs variés.
+            catchThrowable(() -> Assertions.assertAll("Bilan du port",
+                () -> Assertions.assertEquals(1L, 1L, "Nombre à faire"),
+                () -> Assertions.assertEquals(1L, 0L, "Nombre terminé"),
+                () -> Assertions.assertEquals(2L, 1L, "Nombre total"))),
+            catchThrowable(() -> Assertions.assertAll(
+                () -> Assertions.assertEquals("Aube\nPort", "Aube\nPorte", "Fiche"),
+                () -> Assertions.assertTrue(false),
+                () -> { throw new IllegalStateException("Quai fermé"); },
+                () -> Assertions.fail((String) null))));
         for (Throwable failure : failures) {
             String lines = TestLauncher.describe("t", failure).substring("✗ t\n".length());
             assertThat(FailureText.describe(failure.getMessage(), failure.getClass().getName(),
@@ -89,6 +98,59 @@ class FailureTextTest {
             new JavaToolkit.StoppedBeforeVerdictException(""));
         assertThat(checker.messages()).containsExactly(FailureText.stoppedCause("Les tests publics"));
         assertThat(checker.suggestions()).containsExactly(FailureText.STOPPED_ADVICE);
+    }
+
+    @Test
+    @DisplayName("assertAll : un échec par vérification du groupe, sous le titre du test")
+    void groupe() {
+        Throwable bilan = catchThrowable(() -> Assertions.assertAll("Bilan du port",
+            () -> Assertions.assertEquals(1L, 0L, "Nombre terminé"),
+            () -> Assertions.assertEquals(2L, 1L, "Nombre total")));
+        assertThat(TestLauncher.describe("bilan()", bilan)).isEqualTo("""
+            ✗ bilan()
+               Bilan du port
+               2 vérifications échouent :
+               – Nombre terminé
+                 attendu : 1
+                 obtenu  : 0
+               – Nombre total
+                 attendu : 2
+                 obtenu  : 1
+            """);
+        // OpenTest4J récent écrit « type: <no message> » ; le rapport XML change la tabulation en espace.
+        String report = "Multiple Failures (2 failures)\n org.opentest4j.AssertionFailedError: <no message>\n"
+            + " java.lang.IllegalStateException: Quai\nfermé";
+        assertThat(FailureText.describe(report, "org.opentest4j.MultipleFailuresError", true, "  ")).isEqualTo("""
+              2 vérifications échouent :
+              – a échoué : AssertionFailedError
+              – a échoué : IllegalStateException — Quai
+                fermé
+            """);
+        // Un texte qui n’a pas la forme d’assertAll reste décrit comme avant.
+        assertThat(FailureText.describe("Bilan (2 failures)", "org.opentest4j.MultipleFailuresError", true, "  "))
+            .isEqualTo("  a échoué : MultipleFailuresError — Bilan (2 failures)\n");
+    }
+
+    @Test
+    @DisplayName("tableaux : la raison de JUnit est traduite avant les valeurs, seulement aux ateliers")
+    void tableaux() {
+        var lengths = catchThrowable(() -> Assertions.assertArrayEquals(new int[]{1, 2}, new int[]{1}, "Durées"));
+        assertThat(FailureText.describe(lengths.getMessage(), lengths.getClass().getName(), true, "  "))
+            .isEqualTo("  Durées\n  Les tableaux n’ont pas la même longueur.\n  attendu : 2\n  obtenu  : 1\n");
+        var contents = catchThrowable(() -> Assertions.assertArrayEquals(new int[]{1, 2}, new int[]{1, 3}, "Ordre : 1 ==> 2"));
+        assertThat(FailureText.describe(contents.getMessage(), contents.getClass().getName(), true, "  "))
+            .isEqualTo("  Ordre : 1 ==> 2\n  Premier élément différent à l’indice 1.\n  attendu : 2\n  obtenu  : 3\n");
+        // La vérification sans Maven garde ses lignes (AbstractTestCheckerTest) : les escales n’en changent pas.
+        assertThat(TestLauncher.describe("tableau", contents))
+            .isEqualTo("✗ tableau\n   Ordre : 1 ==> 2\n   attendu : 2\n   obtenu  : 3\n");
+    }
+
+    @Test
+    @DisplayName("aux ateliers, un échec sans valeurs comparées garde 500 caractères, comme avant")
+    void detailLimite() {
+        String spring = "Failed to load ApplicationContext for [" + "x".repeat(2000) + "]";
+        assertThat(FailureText.describe(spring, "java.lang.IllegalStateException", false, "  "))
+            .isEqualTo("  a échoué : IllegalStateException — " + spring.substring(0, 500) + "…\n");
     }
 
     @Test

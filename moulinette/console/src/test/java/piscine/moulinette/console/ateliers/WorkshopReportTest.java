@@ -367,7 +367,9 @@ class WorkshopReportTest {
             "• conditionAvecMessage\n  Trois espaces ne décrivent aucune tâche\n  attendu : false\n  obtenu  : true\n",
             "• nombre\n  attendu : 3\n  obtenu  : 4\n",
             "• nul\n  attendu : null\n  obtenu  : x\n",
-            "• tableau\n  Ordre : 1 ==> 2\n  attendu : 2\n  obtenu  : 3\n",
+            "• tableau\n  Ordre : 1 ==> 2\n  Premier élément différent à l’indice 1.\n  attendu : 2\n  obtenu  : 3\n",
+            "• iterable\n  Premier élément différent à l’indice 1.\n  attendu : b\n  obtenu  : c\n"
+                + "  Première différence, ligne 1, colonne 1. Attendu « b », obtenu « c ».\n",
             "• exceptionInattendue\n  Refusez un titre vide.\n  attendu : java.lang.IllegalArgumentException\n"
                 + "  obtenu  : java.lang.NullPointerException\n",
             "• memeTexteTypesDifferents\n  attendu : 1 (java.lang.Integer)\n  obtenu  : 1 (java.lang.Long)\n",
@@ -420,6 +422,77 @@ class WorkshopReportTest {
             "• liste\n  a échoué : AssertionFailedError — Expecting actual:\n"
                 + "    [Tache[id=2, titre=Lire], Tache[id=1, titre=Écrire]]\n  to contain exactly (and in same order):\n")
             .doesNotContain("\nexpected:", "but was:");
+    }
+
+    @Test
+    @DisplayName("assertAll : chaque échec du groupe garde son message et ses propres valeurs")
+    void assertAllRegroupe(@TempDir Path project) throws Exception {
+        // Vrai rapport de Surefire. bilanDuPort reprend l’assertAll de LivraisonTest (projet final) ; le rapport
+        // XML ne protège pas la tabulation de JUnit, relue comme une espace.
+        copy(project, "regroupes", "TEST-fr.piscine.taches.RegroupesTest.xml");
+
+        String output = WorkshopReport.summarize(project, FAILURE).output();
+
+        assertThat(output).startsWith("0/11 tests réussis.\n").contains(
+            """
+            • bilanDuPort
+              Bilan du port
+              2 vérifications échouent :
+              – Nombre terminé
+                attendu : 1
+                obtenu  : 0
+              – Nombre total
+                attendu : 2
+                obtenu  : 1
+            """,
+            """
+            • groupeSansTitre
+              4 vérifications échouent :
+              – Fiche
+                attendu : "Aube\\nPort"
+                obtenu  : "Aube\\nPorte"
+                Première différence, ligne 2, colonne 5. Attendu la fin du texte, obtenu « e ».
+              – attendu : true
+                obtenu  : false
+              – a échoué : IllegalStateException — Quai fermé
+              – a échoué : AssertionFailedError
+            """,
+            "• unSeulEchecGroupe\n  Fiche\n  1 vérification échoue :\n  – Places\n    attendu : 3\n    obtenu  : 4\n")
+            .doesNotContain("failure", "opentest4j", "Multiple Failures", "<no message>");
+    }
+
+    @Test
+    @DisplayName("tableaux et collections : raison de JUnit traduite, sans première différence pour une collection vide ou une constante")
+    void collectionsEtConstantes(@TempDir Path project) throws Exception {
+        copy(project, "regroupes", "TEST-fr.piscine.taches.RegroupesTest.xml");
+
+        String output = WorkshopReport.summarize(project, FAILURE).output();
+
+        assertThat(output).contains(
+            "• longueursDeTableaux\n  Durées\n  Les tableaux n’ont pas la même longueur.\n  attendu : 2\n  obtenu  : 1\n•",
+            "• longueursDeListes\n  Les collections n’ont pas la même taille.\n  attendu : 2\n  obtenu  : 1\n•",
+            "• contenuDeTableauxImbriques\n  Premier élément différent à l’indice [1][0].\n  attendu : 2\n  obtenu  : 3\n•",
+            "• listeVide\n  Durées triées\n  attendu : [2, 4, 5, 6, 7]\n  obtenu  : []\n•",
+            "• dictionnaireVide\n  attendu : {Lire=2}\n  obtenu  : {}\n•",
+            "• statut\n  Statut après redémarrage\n  attendu : FAITE\n  obtenu  : A_FAIRE\n•",
+            // Deux listes non vides gardent la position du premier écart, comme la liste de records de l’atelier 7.
+            "• listesDeLongueursDifferentes\n  attendu : [1, 2]\n  obtenu  : [1, 2, 3]\n"
+                + "  Première différence, ligne 1, colonne 6. Attendu « ] », obtenu « , ».\n");
+    }
+
+    @Test
+    @DisplayName("atelier 8 sans @Repository : le texte de Spring reste limité à 500 caractères par test")
+    void contexteSpringIntrouvable(@TempDir Path project) throws Exception {
+        // Vrai rapport de l’atelier 8 dont DepotMemoire a perdu @Repository : Spring ne démarre pas.
+        copy(project, "atelier-8-contexte", "TEST-fr.piscine.taches.ApiTachesTest.xml");
+
+        String output = WorkshopReport.summarize(project, FAILURE).output();
+
+        assertThat(output).startsWith("0/6 tests réussis.\n• listeAccessibleEnJson\n"
+            + "  a échoué : IllegalStateException — Failed to load ApplicationContext for [WebMergedContextConfiguration@");
+        List<String> details = output.lines().filter(line -> line.startsWith("  a échoué : ")).toList();
+        assertThat(details).hasSize(6).allSatisfy(line -> assertThat(line)
+            .hasSize("  a échoué : IllegalStateException — ".length() + 500 + "…".length()).endsWith("…"));
     }
 
     @Test

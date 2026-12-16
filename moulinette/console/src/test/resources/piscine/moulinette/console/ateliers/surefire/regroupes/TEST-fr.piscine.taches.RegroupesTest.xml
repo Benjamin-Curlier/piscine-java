@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="fr.piscine.taches.RegroupesTest" time="0.101" tests="11" errors="0" skipped="0" failures="11" flakes="0">
+  <testcase name="dictionnaireVide" classname="fr.piscine.taches.RegroupesTest" time="0.029">
+    <failure message="expected: &lt;{Lire=2}&gt; but was: &lt;{}&gt;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: expected: <{Lire=2}> but was: <{}>
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1199)]]></failure>
+  </testcase>
+  <testcase name="listeVide" classname="fr.piscine.taches.RegroupesTest" time="0.005">
+    <failure message="Durées triées ==&gt; expected: &lt;[2, 4, 5, 6, 7]&gt; but was: &lt;[]&gt;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: Durées triées ==> expected: <[2, 4, 5, 6, 7]> but was: <[]>
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1210)]]></failure>
+  </testcase>
+  <testcase name="statut" classname="fr.piscine.taches.RegroupesTest" time="0.002">
+    <failure message="Statut après redémarrage ==&gt; expected: &lt;FAITE&gt; but was: &lt;A_FAIRE&gt;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: Statut après redémarrage ==> expected: <FAITE> but was: <A_FAIRE>
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1210)]]></failure>
+  </testcase>
+  <testcase name="longueursDeListes" classname="fr.piscine.taches.RegroupesTest" time="0.003">
+    <failure message="iterable lengths differ, expected: &lt;2&gt; but was: &lt;1&gt;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: iterable lengths differ, expected: <2> but was: <1>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:206)]]></failure>
+  </testcase>
+  <testcase name="unSeulEchecGroupe" classname="fr.piscine.taches.RegroupesTest" time="0.004">
+    <failure message="Fiche (1 failure)&#10;	org.opentest4j.AssertionFailedError: Places ==&gt; expected: &lt;3&gt; but was: &lt;4&gt;" type="org.opentest4j.MultipleFailuresError"><![CDATA[org.opentest4j.MultipleFailuresError: 
+Fiche (1 failure)
+	org.opentest4j.AssertionFailedError: Places ==> expected: <3> but was: <4>
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:80)]]></failure>
+  </testcase>
+  <testcase name="longueursDeTableaux" classname="fr.piscine.taches.RegroupesTest" time="0.003">
+    <failure message="Durées ==&gt; array lengths differ, expected: &lt;2&gt; but was: &lt;1&gt;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: Durées ==> array lengths differ, expected: <2> but was: <1>
+	at org.junit.jupiter.api.Assertions.assertArrayEquals(Assertions.java:1353)]]></failure>
+  </testcase>
+  <testcase name="contenuDeListes" classname="fr.piscine.taches.RegroupesTest" time="0.002">
+    <failure message="Titres ==&gt; iterable contents differ at index [1], expected: &lt;b&gt; but was: &lt;c&gt;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: Titres ==> iterable contents differ at index [1], expected: <b> but was: <c>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:206)]]></failure>
+  </testcase>
+  <testcase name="groupeSansTitre" classname="fr.piscine.taches.RegroupesTest" time="0.007">
+    <failure message="Multiple Failures (4 failures)&#10;	org.opentest4j.AssertionFailedError: Fiche ==&gt; expected: &lt;Aube&#10;Port&gt; but was: &lt;Aube&#10;Porte&gt;&#10;	org.opentest4j.AssertionFailedError: expected: &lt;true&gt; but was: &lt;false&gt;&#10;	java.lang.IllegalStateException: Quai fermé&#10;	org.opentest4j.AssertionFailedError: &lt;no message&gt;" type="org.opentest4j.MultipleFailuresError"><![CDATA[org.opentest4j.MultipleFailuresError: 
+Multiple Failures (4 failures)
+	org.opentest4j.AssertionFailedError: Fiche ==> expected: <Aube
+Port> but was: <Aube
+Porte>
+	org.opentest4j.AssertionFailedError: expected: <true> but was: <false>
+	java.lang.IllegalStateException: Quai fermé
+	org.opentest4j.AssertionFailedError: <no message>
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:80)]]></failure>
+  </testcase>
+  <testcase name="contenuDeTableauxImbriques" classname="fr.piscine.taches.RegroupesTest" time="0.002">
+    <failure message="array contents differ at index [1][0], expected: &lt;2&gt; but was: &lt;3&gt;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: array contents differ at index [1][0], expected: <2> but was: <3>
+	at org.junit.jupiter.api.Assertions.assertArrayEquals(Assertions.java:1528)]]></failure>
+  </testcase>
+  <testcase name="bilanDuPort" classname="fr.piscine.taches.RegroupesTest" time="0.005">
+    <failure message="Bilan du port (2 failures)&#10;	org.opentest4j.AssertionFailedError: Nombre terminé ==&gt; expected: &lt;1&gt; but was: &lt;0&gt;&#10;	org.opentest4j.AssertionFailedError: Nombre total ==&gt; expected: &lt;2&gt; but was: &lt;1&gt;" type="org.opentest4j.MultipleFailuresError"><![CDATA[org.opentest4j.MultipleFailuresError: 
+Bilan du port (2 failures)
+	org.opentest4j.AssertionFailedError: Nombre terminé ==> expected: <1> but was: <0>
+	org.opentest4j.AssertionFailedError: Nombre total ==> expected: <2> but was: <1>
+	at org.junit.jupiter.api.AssertAll.assertAll(AssertAll.java:80)]]></failure>
+  </testcase>
+  <testcase name="listesDeLongueursDifferentes" classname="fr.piscine.taches.RegroupesTest" time="0.001">
+    <failure message="expected: &lt;[1, 2]&gt; but was: &lt;[1, 2, 3]&gt;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: expected: <[1, 2]> but was: <[1, 2, 3]>
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1199)]]></failure>
+  </testcase>
+</testsuite>

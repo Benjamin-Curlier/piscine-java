@@ -5,6 +5,7 @@ import org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder;
 import org.junit.platform.launcher.core.LauncherFactory;
 import org.junit.platform.launcher.listeners.SummaryGeneratingListener;
 import org.opentest4j.AssertionFailedError;
+import org.opentest4j.MultipleFailuresError;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -80,10 +81,20 @@ public final class TestLauncher {
 
     /** Les lignes sous le titre sont celles des ateliers vérifiés par Maven ({@link FailureText}). */
     static String describe(String title, Throwable error) {
-        StringBuilder text = new StringBuilder("✗ ").append(FailureText.shorten(title)).append('\n');
+        return "✗ " + FailureText.shorten(title) + "\n" + lines(error, MARGIN);
+    }
+
+    private static String lines(Throwable error, String margin) {
+        StringBuilder text = new StringBuilder();
         String message = error.getMessage() == null ? "" : error.getMessage().strip();
+        if (error instanceof MultipleFailuresError group && group.hasFailures()) {
+            // assertAll : chaque échec garde ses propres valeurs, sous le titre du groupe.
+            FailureText.group(text, margin, FailureText.groupHeading(message),
+                group.getFailures().stream().map(failure -> lines(failure, margin + "  ")).toList());
+            return text.toString();
+        }
         String[] parts = error instanceof AssertionError ? FailureText.split(message) : new String[]{"", message};
-        FailureText.testMessage(text, MARGIN, parts[0]);
+        FailureText.testMessage(text, margin, parts[0]);
         if (error instanceof AssertionFailedError failure
                 && failure.isExpectedDefined() && failure.isActualDefined()) {
             // Les valeurs comparées sont affichées à part : seul le message du test est repris ci-dessus.
@@ -96,17 +107,17 @@ public final class TestLauncher {
                     expected = a.substring(1, a.length() - 1);
                     actual = b.substring(1, b.length() - 1);
                 } else {
-                    FailureText.values(text, MARGIN, FailureText.shorten(a), FailureText.shorten(b));
+                    FailureText.values(text, margin, FailureText.shorten(a), FailureText.shorten(b));
                     return text.toString();
                 }
             }
             if (expected instanceof String a && actual instanceof String b) {
-                FailureText.texts(text, MARGIN, a, b);
+                FailureText.texts(text, margin, a, b);
             } else {
-                FailureText.values(text, MARGIN, FailureText.render(expected), FailureText.render(actual));
+                FailureText.values(text, margin, FailureText.render(expected), FailureText.render(actual));
             }
         } else {
-            FailureText.failed(text, MARGIN, error.getClass().getSimpleName(), parts[1]);
+            FailureText.failed(text, margin, error.getClass().getSimpleName(), parts[1]);
         }
         return text.toString();
     }

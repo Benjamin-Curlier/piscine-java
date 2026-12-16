@@ -1,6 +1,8 @@
 package piscine.moulinette.console.checkers;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -42,6 +44,30 @@ public final class FailureText {
         Pattern.compile("Expecting value to be (?<expected>true|false) but was (?<actual>true|false)");
     /** Valeurs lues dans un texte qui ne peuvent pas venir d’une chaîne de caractères. */
     private static final Pattern NOT_TEXT = Pattern.compile("-?\\d+(?:\\.\\d+)?(?:[eE][-+]?\\d+)?|true|false|null");
+    /**
+     * Valeurs JUnit sans texte à comparer caractère par caractère : une collection vide, ou deux constantes
+     * d’énumération (« FAITE » et « A_FAIRE »). La première différence n’y apprendrait rien.
+     */
+    private static final Pattern EMPTY_COLLECTION = Pattern.compile("\\[]|\\{}");
+    private static final Pattern CONSTANT = Pattern.compile("[A-Z][A-Z0-9_]*");
+    /** Raison de JUnit pour deux tableaux ou deux collections : longueurs, ou indice du premier élément différent. */
+    private static final Pattern SEQUENCE = Pattern.compile(
+        "(?<kind>array|iterable) (?:lengths differ|contents differ at index (?<index>(?:\\[\\d+])+))");
+    /** Titre d’assertAll suivi du nombre d’échecs : « Bilan du port (2 failures) », puis un échec par ligne. */
+    private static final Pattern GROUP_HEADING = Pattern.compile("(?s)(?<heading>.*?) \\(\\d+ failures?\\)\\R");
+    /**
+     * Début d’un échec d’assertAll : une tabulation, puis le type de l’exception et son message. Le rapport XML de
+     * Surefire ne protège pas la tabulation, relue comme une espace. Sans message, OpenTest4J écrit
+     * « type: &lt;no message&gt; » ou « &lt;no message&gt; in type » selon sa version.
+     */
+    private static final Pattern GROUP_ITEM = Pattern.compile("(?m)^[\\t ](?:<no message> in (?<silent>[\\w$.]+)$"
+        + "|(?<type>[\\p{L}_$][\\w$]*(?:\\.[\\p{L}_$][\\w$]*)+)(?:: |:?$))");
+    /** Titre donné par JUnit à un assertAll sans titre. */
+    private static final String UNTITLED_GROUP = "Multiple Failures";
+    /** Longueur gardée d’un échec sans valeurs comparées, lu dans un rapport de Surefire (pile d’appels de Spring). */
+    private static final int REPORT_DETAIL = 500;
+    /** Longueur gardée d’un texte affiché. */
+    private static final int TEXT_LIMIT = 1500;
 
     private FailureText() {}
 
@@ -67,14 +93,73 @@ public final class FailureText {
      */
     public static String describe(String message, String type, boolean assertion, String margin) {
         String text = message == null ? "" : message.strip();
-        String[] parts = assertion ? split(text) : new String[]{"", text};
-        StringBuilder lines = new StringBuilder();
-        testMessage(lines, margin, parts[0]);
-        if (assertion && compared(lines, margin, parts[1].strip())) return lines.toString();
         String simple = type == null ? "" : type.substring(type.lastIndexOf('.') + 1);
         simple = simple.substring(simple.lastIndexOf('$') + 1);
-        failed(lines, margin, simple.isEmpty() ? (assertion ? "AssertionError" : "Exception") : simple, parts[1]);
+        StringBuilder lines = new StringBuilder();
+        if (simple.equals("MultipleFailuresError") && grouped(lines, margin, text)) return lines.toString();
+        String[] parts = assertion ? split(text) : new String[]{"", text};
+        testMessage(lines, margin, parts[0]);
+        if (assertion && compared(lines, margin, parts[1].strip())) return lines.toString();
+        failed(lines, margin, simple.isEmpty() ? (assertion ? "AssertionError" : "Exception") : simple, parts[1],
+            REPORT_DETAIL);
         return lines.toString();
+    }
+
+    /**
+     * Échecs d’un assertAll relus dans le texte de JUnit : chacun est décrit à part, avec ses propres valeurs.
+     * Faux si le texte n’a pas la forme attendue.
+     */
+    private static boolean grouped(StringBuilder lines, String margin, String text) {
+        Matcher heading = GROUP_HEADING.matcher(text);
+        if (!heading.lookingAt()) return false;
+        String body = text.substring(heading.end());
+        Matcher item = GROUP_ITEM.matcher(body);
+        var starts = new ArrayList<int[]>();
+        var types = new ArrayList<String>();
+        while (item.find()) {
+            starts.add(new int[]{item.start(), item.end()});
+            types.add(item.group("silent") != null ? item.group("silent") : item.group("type"));
+        }
+        if (starts.isEmpty() || starts.getFirst()[0] != 0) return false;
+        var described = new ArrayList<String>();
+        for (int i = 0; i < starts.size(); i++) {
+            int end = i + 1 < starts.size() ? starts.get(i + 1)[0] : body.length();
+            String message = body.substring(starts.get(i)[1], end).strip();
+            if (message.equals("<no message>")) message = "";
+            String type = types.get(i);
+            String simple = type.substring(type.lastIndexOf('.') + 1);
+            boolean assertion = simple.contains("Assertion") || simple.contains("Failure");
+            described.add(describe(message, type, assertion, margin + "  "));
+        }
+        group(lines, margin, title(heading.group("heading")), described);
+        return true;
+    }
+
+    /** Titre écrit dans un assertAll, lu au début de son message ; vide si le test n’en donne pas. */
+    public static String groupHeading(String message) {
+        Matcher heading = GROUP_HEADING.matcher(message == null ? "" : message.strip());
+        return heading.lookingAt() ? title(heading.group("heading")) : "";
+    }
+
+    /** JUnit nomme « Multiple Failures » un assertAll sans titre : ce titre anglais n’apprend rien. */
+    private static String title(String heading) {
+        String title = heading.strip();
+        return title.equals(UNTITLED_GROUP) ? "" : title;
+    }
+
+    /**
+     * Échecs regroupés par assertAll : le titre du test, le nombre d’échecs, puis chacun marqué d’un tiret.
+     *
+     * @param described chaque échec déjà décrit, avec un retrait de deux espaces de plus que {@code margin}
+     */
+    public static void group(StringBuilder lines, String margin, String heading, List<String> described) {
+        testMessage(lines, margin, heading);
+        lines.append(margin).append(described.size() == 1 ? "1 vérification échoue :"
+            : described.size() + " vérifications échouent :").append('\n');
+        String inner = margin + "  ";
+        for (String item : described) {
+            lines.append(item.startsWith(inner) ? margin + "– " + item.substring(inner.length()) : item);
+        }
     }
 
     /** Message écrit dans le test, sur une ou plusieurs lignes. */
@@ -96,8 +181,12 @@ public final class FailureText {
 
     /** Échec sans valeurs comparées : le type de l’exception, puis son texte. */
     static void failed(StringBuilder lines, String margin, String type, String detail) {
+        failed(lines, margin, type, detail, TEXT_LIMIT);
+    }
+
+    private static void failed(StringBuilder lines, String margin, String type, String detail, int limit) {
         lines.append(margin).append("a échoué : ").append(type);
-        if (!detail.isBlank()) lines.append(" — ").append(indent(shorten(detail), margin));
+        if (!detail.isBlank()) lines.append(" — ").append(indent(shorten(detail, limit), margin));
         lines.append('\n');
     }
 
@@ -116,6 +205,7 @@ public final class FailureText {
             // JUnit écrit les valeurs sans guillemets : un texte se reconnaît à son contenu. Une raison autre
             // qu’un écart d’éléments (type d’exception attendu, longueurs) ne compare jamais deux textes.
             String why = junit.group("reason");
+            sequence(lines, margin, why);
             boolean texts = (why == null || why.contains("contents differ"))
                 && !NOT_TEXT.matcher(expected).matches() && !NOT_TEXT.matcher(actual).matches();
             if (texts && (needsQuotes(expected) || needsQuotes(actual))) {
@@ -123,7 +213,9 @@ public final class FailureText {
                 return true;
             }
             values(lines, margin, plain(expected), plain(actual));
-            if (texts && !expected.equals(actual)) {
+            boolean readable = !EMPTY_COLLECTION.matcher(expected).matches() && !EMPTY_COLLECTION.matcher(actual).matches()
+                && !(CONSTANT.matcher(expected).matches() && CONSTANT.matcher(actual).matches());
+            if (texts && readable && !expected.equals(actual)) {
                 lines.append(margin).append(difference(expected, actual)).append('\n');
             }
             return true;
@@ -146,6 +238,26 @@ public final class FailureText {
             return true;
         }
         return false;
+    }
+
+    /**
+     * Raison de assertArrayEquals ou assertIterableEquals, traduite avant les valeurs : sans elle, deux longueurs
+     * se liraient comme deux éléments.
+     */
+    private static void sequence(StringBuilder lines, String margin, String reason) {
+        Matcher sequence = SEQUENCE.matcher(reason == null ? "" : reason);
+        if (!sequence.matches()) return;
+        boolean array = sequence.group("kind").equals("array");
+        String index = sequence.group("index");
+        lines.append(margin);
+        if (index == null) {
+            lines.append(array ? "Les tableaux n’ont pas la même longueur." : "Les collections n’ont pas la même taille.");
+        } else {
+            // « [1] » devient « 1 » ; un tableau de tableaux garde « [1][0] ».
+            String position = index.indexOf('[', 1) < 0 ? index.substring(1, index.length() - 1) : index;
+            lines.append("Premier élément différent à l’indice ").append(position).append('.');
+        }
+        lines.append('\n');
     }
 
     /** « java.lang.Integer@1b&lt;1&gt; » devient « 1 (java.lang.Integer) » : seul le type distingue les valeurs. */
@@ -208,7 +320,11 @@ public final class FailureText {
     }
 
     static String shorten(String s) {
-        return s.length() > 1500 ? s.substring(0, 1500) + "…" : s;
+        return shorten(s, TEXT_LIMIT);
+    }
+
+    private static String shorten(String s, int limit) {
+        return s.length() > limit ? s.substring(0, limit) + "…" : s;
     }
 
     /** Un texte est affiché entre guillemets, ses caractères invisibles échappés. */
