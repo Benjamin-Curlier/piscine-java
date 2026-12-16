@@ -165,6 +165,21 @@ class EarlyCheckIT {
         assertThat(copied.output()).contains("ReferenceEtiquetteTest.java est la version d’origine")
             .endsWith(ReferenceTests.updateNote());
 
+        // Les variables partagées sont là, mais main est privée : seule l’erreur du compilateur est donnée.
+        Files.writeString(depart, """
+            package fr.piscine.escale;
+
+            public class Etiquette {
+                static String bateau = "Lune";
+
+                private static void main(String[] args) {
+                    System.out.println(bateau);
+                }
+            }
+            """);
+        assertThat(EarlyCheck.verify(escale, content, workspace).output())
+            .startsWith("Compilation interrompue.\n").contains("private").doesNotContain("mise à jour");
+
         // Une erreur dans le code du stagiaire ne reçoit pas cette explication.
         Files.writeString(depart, Files.readString(depart).replace("println(bateau);", "println(bateau)"));
         assertThat(EarlyCheck.verify(escale, content, workspace).output())

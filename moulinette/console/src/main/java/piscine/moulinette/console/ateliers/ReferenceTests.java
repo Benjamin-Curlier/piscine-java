@@ -32,7 +32,10 @@ public final class ReferenceTests {
     private static final Pattern H2_MEMORY = Pattern.compile("jdbc:h2:mem:(?=\\w)");
     // Après la 1.0.0, le test d’origine de ces activités lit des variables partagées en haut de la classe.
     // Un départ 1.0.0 resté intact est remplacé au démarrage, un départ déjà modifié ne l’est jamais.
-    private static final Set<String> SHARED_VARIABLES = Set.of("enquete-1", "defi-1", "epreuve-1");
+    private static final Map<String, List<String>> SHARED_VARIABLES = Map.of(
+        "enquete-1", List.of("bateau"),
+        "defi-1", List.of("destination", "places", "visiteurs"),
+        "epreuve-1", List.of("phare", "reserve"));
 
     private ReferenceTests() {}
 
@@ -95,9 +98,21 @@ public final class ReferenceTests {
         }
     }
 
-    /** Vrai pour une activité dont le test d’origine a changé d’une façon qu’un ancien départ modifié ne suit pas. */
-    public static boolean updated(String activity) {
-        return SHARED_VARIABLES.contains(activity);
+    /**
+     * Vrai si le test d’origine de l’activité a changé d’une façon qu’un ancien départ modifié ne suit pas, et si
+     * javac signale justement l’une des variables partagées : introuvable, non static, privée ou finale. Une autre
+     * erreur (signature de main, paquetage, nom de classe) garde son seul message du compilateur.
+     */
+    public static boolean updated(String activity, String errors) {
+        List<String> names = SHARED_VARIABLES.get(activity);
+        if (names == null || errors == null) return false;
+        String any = String.join("|", names);
+        // Messages de javac en anglais et en français : « symbol: variable x », « symbole : variable x »,
+        // « non-static variable x », « variable non static x », « final variable x », « variable finale x »,
+        // « x has private access », « x a un accès private ».
+        return Pattern.compile("(?i)variable\\s+(?:non[- ]static\\s+|finale?\\s+)?(?:" + any + ")\\b"
+                + "|\\b(?:" + any + ")\\s+(?:has private access|a un accès private)")
+            .matcher(errors).find();
     }
 
     /** Explication ajoutée quand le code du stagiaire compile seul, mais pas avec le test d’origine mis à jour. */

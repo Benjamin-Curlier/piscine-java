@@ -68,7 +68,7 @@ public final class EarlyCheck {
             if (!compilation.success()) {
                 String errors = compilation.stderr().replace(added.toString(), learnerTests.toString());
                 String note = plan.compilationNote(errors);
-                if (!mission.game() && ReferenceTests.updated(mission.id())) {
+                if (!mission.game() && ReferenceTests.updated(mission.id(), errors)) {
                     // Sans les tests d’origine, le code et les tests propres au stagiaire compilent-ils ?
                     var own = new ArrayList<Path>(List.of(main));
                     own.addAll(plan.learner());

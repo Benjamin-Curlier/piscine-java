@@ -239,7 +239,7 @@ public record Assessment(String id) {
         if (!compilation.success()) {
             String note = "";
             // Le code du stagiaire compile seul : seul le test d’origine, mis à jour, ne le suit plus.
-            if (ReferenceTests.updated(id) && tools.compile(List.of(project.resolve(JAVA)),
+            if (ReferenceTests.updated(id, compilation.stderr()) && tools.compile(List.of(project.resolve(JAVA)),
                     project.resolve("stagiaire"), tools.toolingClasspath()).success()) {
                 note = ReferenceTests.updateNote();
             }

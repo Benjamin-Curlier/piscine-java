@@ -176,4 +176,28 @@ class ReferenceTestsTest {
         Files.writeString(file, content);
         return base;
     }
+
+    @Test
+    @DisplayName("la note de mise à jour ne suit que les erreurs sur les variables partagées")
+    void noteDeMiseAJour() {
+        assertThat(ReferenceTests.updated("enquete-1", """
+            EtiquetteTest.java:30: error: cannot find symbol
+                    String depart = Etiquette.bateau;
+              symbol:   variable bateau
+              location: class Etiquette""")).isTrue();
+        assertThat(ReferenceTests.updated("defi-1", "Test.java:9: erreur : symbole introuvable\n  symbole :   variable places")).isTrue();
+        assertThat(ReferenceTests.updated("defi-1", "error: non-static variable visiteurs cannot be referenced")).isTrue();
+        assertThat(ReferenceTests.updated("epreuve-1", "erreur : impossible d'affecter une valeur à la variable finale reserve")).isTrue();
+        assertThat(ReferenceTests.updated("epreuve-1", "error: phare has private access in Affiche")).isTrue();
+        // Autres causes : signature de main, paquetage retiré. La ligne citée contient le nom, pas le message.
+        assertThat(ReferenceTests.updated("enquete-1", """
+            EtiquetteTest.java:16: error: method main in class Etiquette cannot be applied to given types;
+                        Etiquette.main(new String[0]);
+              required: no arguments""")).isFalse();
+        assertThat(ReferenceTests.updated("enquete-1", """
+            EtiquetteTest.java:30: error: cannot find symbol
+                    String depart = Etiquette.bateau;
+              symbol:   variable Etiquette""")).isFalse();
+        assertThat(ReferenceTests.updated("enquete-2", "symbol:   variable bateau")).isFalse();
+    }
 }
