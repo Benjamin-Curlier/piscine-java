@@ -68,6 +68,13 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node ../scripts/demo-luciole.cjs 'gui/build/jpackage/out/Cap-Luciole.html'
 
+      - name: Assembler le kit du formateur sans historique Git ni données de suivi
+        run: |
+          python -m pip install reportlab==4.4.9
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $out = 'moulinette/gui/build/jpackage/out'
+          python -X utf8 scripts/kit-formateur.py "$out/piscine-java-windows-portable.zip" "$out/Kit-formateur-Cap-Luciole.zip"
+
       - uses: actions/upload-artifact@v4
         with:
           name: piscine-java-windows
@@ -154,6 +161,10 @@ jobs:
             Avec Cap Luciole, programmez un bateau en neuf missions, résolvez des enquêtes
             et retrouvez une partie après le redémarrage de votre serveur Spring Boot.
             Ouvrez Cap-Luciole.html pour jouer ou Guide-formateur.html pour lire un bilan local.
+
+            **Stagiaire Windows** — Téléchargez `piscine-java-windows-portable.zip` et son fichier `.sha256`.
+            **Formateur** — Extrayez `Kit-formateur-Cap-Luciole.zip` et ouvrez `Accueil.html`.
+            Le kit contient déjà le ZIP du stagiaire, la visite guidée, le guide, la démo et la fiche A4.
 
             Le paquet embarque le runtime Java 25 avec compilateur, les outils Maven et le site de cours.
             Git est inclus sous Windows. Sous Linux, installez Git avant le lancement.

@@ -120,6 +120,32 @@ utilisez `python scripts/valider-solutions.py` avec `mvn` accessible ou indiquez
 chemin de l’exécutable Maven dans `MVN`. Sous Linux, vérifiez aussi la conformité
 des sujets avec `bash scripts/lint-exercices.sh`.
 
+### Assembler le kit formateur
+
+Le kit contient le ZIP du stagiaire et son empreinte. Il y ajoute `Accueil.html`,
+une visite en 18 vues avec des questions, le guide interactif, la démo autonome,
+la fiche de bord A4 et les empreintes des fichiers. Les captures montrent des
+réussites. Gardez le kit et remettez au stagiaire son ZIP et son fichier `.sha256`.
+
+Après la construction Windows ci-dessus, utilisez le même dossier de sortie
+et la même version des sources. ReportLab sert uniquement à préparer la fiche.
+
+```powershell
+python -m pip install reportlab==4.4.9
+$dossier = "moulinette/gui/build/$sortie"
+python -X utf8 scripts/kit-formateur.py "$dossier/Piscine-Java-Windows-portable.zip" "$dossier/Kit-formateur-Cap-Luciole.zip"
+```
+
+Avec Playwright configuré comme ci-dessus, ajoutez `--tester` à la commande
+d’assemblage pour vérifier la visite hors connexion. Le script contrôle
+l’empreinte du ZIP, le parcours et le plateau avant d’assembler les supports.
+Il refuse d’écraser une archive existante. Extrayez le kit entier puis ouvrez
+`Accueil.html`. La notice `LIRE-MOI.md` explique comment vérifier `SHA256SUMS.txt`.
+
+Les versions publiées avec ce procédé proposent le kit et le ZIP séparément.
+Le kit public contient les supports préparés à partir du dépôt. Conservez
+les sauvegardes Git, les exports de bilan et les notes de suivi à part.
+
 ### Autres distributions
 
 Générez le [guide du formateur](guide-formateur.md) et sa grille interactive

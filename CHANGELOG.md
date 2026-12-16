@@ -10,6 +10,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/). Versions 
 - Neuf enquêtes, neuf défis et quatre mini-jeux. Trois indices sur 103 fiches.
 - Trente-six cartes de révision avec rappels espacés et démonstration de fin de semaine.
 - Export volontaire d’un bilan local et comparaison de deux bilans dans le guide du formateur.
+- Kit formateur avec le ZIP du stagiaire, une visite en 18 vues, une démo, une fiche A4 et les empreintes SHA-256.
 - Vérification complète du jeu, du plateau, des 27 activités et des bilans avec la version portable.
 
 ### Du premier programme à une API Spring Boot

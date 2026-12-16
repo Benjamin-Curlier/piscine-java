@@ -11,7 +11,9 @@ et les décisions de leur époque.
 
 La version Cap Luciole ajoute neuf missions, neuf enquêtes, neuf défis, quatre
 mini-jeux, des indices progressifs, des rappels et un tableau de bord hors connexion.
-Pour le pilote, relever les observations suivantes sur un profil neuf.
+Les [sources de cette version](https://github.com/Benjamin-Curlier/piscine-java/commit/f942905bdb195c09437490e6a5cb1f2a44ab2dbd)
+et la [procédure pour préparer le kit](deploiement-instructeur.md#assembler-le-kit-formateur)
+permettent de répéter la séance avec un profil neuf. Pour le pilote, relever les observations suivantes.
 
 - [ ] Le stagiaire distingue le mode découverte du plateau qui exécute son propre Java.
 - [ ] Après un indice ou une carte ratée, il explique sa correction sur un autre exemple.

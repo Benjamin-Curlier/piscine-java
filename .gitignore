@@ -72,6 +72,11 @@ moulinette/**/reports-output/
 
 # --- Bundle stagiaire (artefact de build, contient un JDK) ---
 dist/
+*.bundle
+*-[Ww]indows-portable.zip*
+Kit-formateur-*.zip*
+Bilan-Piscine*.json
+suivi-java-*.json
 
 # --- Claude Code local user settings (per-user, not shared) ---
 .claude/settings.local.json

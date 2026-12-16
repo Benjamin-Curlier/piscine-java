@@ -79,9 +79,10 @@ Les remarques de moindre importance (formulation, détail de style) sont des *su
 
 ## 7. Produire les installeurs
 
-Depuis la **0.7.0**, la distribution stagiaire est un **installeur jpackage** (plus de ZIP). Voir
-[`docs/deploiement-instructeur.md`](docs/deploiement-instructeur.md) pour le détail (CI Release
-sur tag `v*`, ou build local `moulinette/gradlew -p moulinette :gui:jpackageApp`).
+La distribution Windows propose un installeur et un **ZIP portable** produits avec
+`jpackage`. Le [guide de déploiement](docs/deploiement-instructeur.md) décrit
+les vérifications, la construction du ZIP et l’assemblage du kit formateur.
+Les archives sont générées lors de la préparation d’une version sur tag `v*`.
 
 **Tester l'installeur :** sur une machine Windows **sans Java/git/Node**, installer le `.exe`
 (sans droits admin), lancer « Piscine Java » : la GUI s'ouvre dans le navigateur, le workspace

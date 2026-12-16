@@ -96,6 +96,16 @@ jobs:
           $env:NODE_PATH = "$env:RUNNER_TEMP/pj-ui/node_modules"
           $env:PISCINE_BROWSER = "msedge"
           python -X utf8 scripts/test-image.py 'moulinette/gui/build/jpackage/out/Piscine Java' --require-labs --require-courses --interface --catalogue --aventure
+      - name: Vérifier les deux ZIP et la visite hors connexion
+        run: |
+          $env:NODE_PATH = "$env:RUNNER_TEMP/pj-ui/node_modules"
+          $env:PISCINE_BROWSER = "msedge"
+          $zip = "$env:RUNNER_TEMP/piscine-java-windows-portable.zip"
+          python -m pip install reportlab==4.4.9
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -X utf8 scripts/emballer-windows.py 'moulinette/gui/build/jpackage/out/Piscine Java' "$zip"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -X utf8 scripts/kit-formateur.py "$zip" "$env:RUNNER_TEMP/Kit-formateur-Cap-Luciole.zip" --tester
 
   lint-exercices:
     name: Lint exercices

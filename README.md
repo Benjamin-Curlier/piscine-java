@@ -9,6 +9,18 @@ modifie le code, lit les retours des tests et présente une variante au formateu
 > La progression jusqu’à Spring Boot appartient à cette version de travail.
 > Le paquet publié sous le tag `v1.0.0-rc.1` précède ces changements.
 
+## Quel fichier choisir ?
+
+| Votre objectif | Support | Premier geste |
+| --- | --- | --- |
+| Apprendre à programmer sous Windows | ZIP portable du stagiaire et fichier `.sha256` | Extraire le ZIP puis lancer `Piscine Java/Piscine Java.exe`. |
+| Préparer et animer une séance | [Kit formateur](docs/deploiement-instructeur.md#assembler-le-kit-formateur) | Extraire le kit et ouvrir `Accueil.html`. Le ZIP du stagiaire est déjà inclus. |
+| Modifier les cours, les tests ou le jeu | [Dépôt Git](docs/setup-dev.md) | Cloner le projet. Le bouton **Code → Download ZIP** fournit les sources. |
+
+Le kit ajoute une visite en 18 vues, une fiche A4, une démo et le tableau de
+bord. Chaque archive correspond à une version précise. Une mise à jour du dépôt
+laisse les fichiers téléchargés et le travail du stagiaire intacts.
+
 ## Un parcours en neuf étapes
 
 | Étapes | Travail réalisé | Preuve à montrer |

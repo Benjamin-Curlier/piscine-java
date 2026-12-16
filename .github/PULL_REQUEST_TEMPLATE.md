@@ -12,7 +12,7 @@
 
 ## Checklist
 
-- [ ] La branche suit la convention (`feat/<slug>`, `fix/<slug>`, `chore/<slug>`).
+- [ ] La branche suit la convention (`feature/<slug>`, `fix/<slug>`, `chore/<slug>`).
 - [ ] Les commits suivent les *Conventional Commits* (en français).
 - [ ] Le CI est vert (moulinette, lint exercices, build Docusaurus, validation des solutions).
 - [ ] Pour un **exercice** : `metadata.yml`, `sujet.md`, `tests/`, `solution/` conformes, et la solution de référence passe ses tests (`./mvnw -f solution/pom.xml test`).
