@@ -53,16 +53,16 @@ tâche et que le compteur de tests a augmenté.
 
 ### Exemple
 
-Le chapitre JPA écrit un test du même genre dans un autre projet, qui prête du matériel.
+Le chapitre JPA écrit un test rouge dans un autre projet, qui prête du matériel.
 Lisez-le dans la partie [Filtrer dans la base](jpa.md#5-filtrer-dans-la-base).
-Le test demande le matériel prêté alors que la table contient seulement un matériel
+Le test demande le matériel prêté alors que la table contient aussi un matériel
 disponible. Avant toute modification, la réponse contient ce matériel et l’attente
-`hasSize(0)` échoue. C’est l’échec prévu. Il prouve que le test observe bien le
+`hasSize(2)` échoue. C’est l’échec prévu. Il prouve que le test observe bien le
 filtre et pas seulement le code 200.
 
-Dans `FiltreTest`, votre test vérifie la même chose avec une tâche à faire et le
-statut `FAITE`. Partez du premier test de cette classe plutôt que de l’exemple :
-il utilise déjà vos classes et vos valeurs.
+Votre test vérifie un autre cas : un filtre valide qui ne trouve aucune tâche.
+Partez du premier test de `FiltreTest` plutôt que de l’exemple : il utilise déjà
+vos classes et vos valeurs.
 
 ## 3. Faire circuler une information
 
@@ -95,7 +95,8 @@ d’écrire votre code.
 - Que doit renvoyer `ServiceTaches` quand le paramètre `statut` manque ?
 - Quelle méthode de `DepotJpa` transforme déjà une liste d’entités en liste de tâches ?
 - Quelle propriété de `EntiteTache` cherchez-vous ? Quel nom de recherche en déduisez-vous ?
-- Quel test de `FiltreTest` échoue si votre recherche oublie le tri par numéro ?
+- L’exemple range le matériel par nom. Quel test de `FiltreTest` échoue si votre
+  recherche ne trie pas les tâches par numéro ?
 
 Pour le statut, le paramètre a le type `Statut`. Spring convertit `FAITE` en
 constante de l’`enum`. Une valeur inconnue lève `MethodArgumentTypeMismatchException`,
