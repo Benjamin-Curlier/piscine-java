@@ -49,7 +49,7 @@ public class ImportCsv {
      */
     public static List<Personnel> importer(Path csv) throws IOException {
         // readAllLines charge tout le fichier en mémoire, en UTF-8 explicite
-        // (sinon l'encodage par défaut de la JVM pourrait casser les accents).
+        // (l'encodage attendu se lit dans le code).
         List<String> lignes = Files.readAllLines(csv, StandardCharsets.UTF_8);
 
         List<Personnel> personnels = new ArrayList<>();

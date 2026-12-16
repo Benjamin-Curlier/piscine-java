@@ -68,8 +68,10 @@ String valeur = parts[1].trim();
 - **`getOrDefault` pour le cas « clé absente ».** Plus lisible qu'un
   `containsKey` suivi d'un `get`, et atomique en intention.
 
-- **UTF-8 explicite** à la lecture : on ne se fie pas à l'encodage par défaut de
-  la plateforme (qui varie entre Windows et Linux).
+- **UTF-8 explicite** à la lecture : l'encodage attendu se lit dans le code. On
+  ne dépend ni de la valeur par défaut de chaque API (UTF-8 pour `Files`,
+  l'encodage par défaut de Java pour `FileReader`), ni de la version de Java :
+  avant Java 18, cet encodage par défaut variait entre Windows et Linux.
 
 - **`lireValeur` délègue à `lireConfig`** : une seule définition du format, donc
   un seul endroit à corriger. C'est l'esprit « don't repeat yourself ».

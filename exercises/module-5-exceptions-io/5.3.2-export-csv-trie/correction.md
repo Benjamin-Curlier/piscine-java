@@ -24,7 +24,7 @@ public static void exporter(List<Personnel> personnels, Path csv) throws IOExcep
     }
 
     // Files.write écrase le fichier s'il existe déjà (comportement par défaut).
-    // UTF-8 explicite pour la portabilité (Windows peut avoir un charset par défaut différent).
+    // UTF-8 explicite : l'encodage du fichier produit se lit dans le code.
     Files.write(csv, lignes, StandardCharsets.UTF_8);
 }
 ```
@@ -70,8 +70,11 @@ public static void exporter(List<Personnel> personnels, Path csv) throws IOExcep
 - **Concaténation `+` au lieu de `String.join`** : fonctionne mais manque
   d'idiomatisme ; le critère formateur signalera le point.
 
-- **Oublier `StandardCharsets.UTF_8`** : les tests avec accents (Léonard, Éric,
-  Noël…) échouent sur Windows où l'encodage par défaut est CP-1252.
+- **Oublier `StandardCharsets.UTF_8`** : `Files.write(csv, lignes)` écrit tout
+  de même en UTF-8, donc les tests avec accents (Léonard, Éric, Noël…) passent.
+  L'énoncé et le critère `idiomatisme` demandent pourtant l'encodage explicite :
+  un `FileWriter` sans encodage, par exemple, aurait écrit en Windows-1252 sous
+  Windows avec Java 17 ou plus ancien.
 
 - **Utiliser `niveau().toString()` au lieu de `niveau().name()`** : identiques pour
   les enums qui ne surchargent pas `toString`, mais `name()` est l'intention

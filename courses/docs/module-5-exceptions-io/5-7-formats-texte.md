@@ -243,7 +243,7 @@ Le JSON supporte des **types** (chaînes, nombres, booléens, tableaux, objets i
 
 - **Oublier l'en-tête CSV** : traiter la première ligne comme une donnée et tenter de convertir `"annee"` en entier avec `Integer.parseInt`. Cause : la boucle commence à l'indice 0 au lieu de 1. Correction : démarrer la boucle à l'indice 1 (ou utiliser un `boolean` `premiereLigne` pour la sauter).
 
-- **Lire un `.properties` avec le mauvais encodage** : les caractères accentués (`é`, `à`, `ü`) s'affichent en symboles illisibles. Cause : `config.load(new FileReader("app.properties"))` utilise l'encodage par défaut de la plateforme (souvent `windows-1252` sur Windows). Correction : toujours passer un `InputStreamReader` avec `StandardCharsets.UTF_8`.
+- **Lire un `.properties` avec le mauvais encodage** : les caractères accentués (`é`, `à`, `ü`) s'affichent en symboles illisibles (`Ã©` au lieu de `é`). Cause : `config.load(new FileInputStream("app.properties"))` lit toujours les octets en ISO-8859-1, l'encodage historique des fichiers `.properties`. `config.load(new FileReader("app.properties"))` suit l'encodage par défaut de Java : UTF-8 depuis Java 18, celui du système avant (souvent `windows-1252` sous Windows). Correction : toujours passer un `InputStreamReader` avec `StandardCharsets.UTF_8`, qui ne dépend ni du système ni de la version de Java.
 
 - **`getProperty` renvoie `null` et provoque une `NullPointerException` plus loin** : la clé est absente ou mal orthographiée. Cause : utilisation de `getProperty(clé)` sans valeur par défaut. Correction : utiliser `getProperty(clé, valeurParDefaut)` et tester le `null` si la valeur par défaut n'a pas de sens.
 
