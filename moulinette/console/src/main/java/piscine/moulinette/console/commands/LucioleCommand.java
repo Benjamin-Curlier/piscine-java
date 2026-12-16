@@ -67,16 +67,17 @@ public final class LucioleCommand implements Command {
             if (result.exitCode() == 0) {
                 String note = switch (mission.type()) {
                     case "enquete" -> "Expliquez la cause et donnez un second exemple qui aurait échoué.";
-                    case "defi" -> "Défi réussi. Inventez une variante et montrez-la au formateur.";
+                    case "defi" -> "Défi réussi. Inventez une variante et prévoyez son résultat avant de la tester.";
                     default -> mission.step() == 4 ? "Votre moteur est prêt. Prenez la barre avec votre code."
-                        : "Mission réussie. Présentez votre variante avant de continuer.";
+                        : "Mission réussie. Essayez une variante de votre choix avant de continuer.";
                 };
                 result = CommandResult.ok(result.output().lines().findFirst().orElse("") + "\n" + note + "\n");
             }
             mission.recordResult(root, result.exitCode() == 0, result.output());
             return result;
         } catch (IOException e) {
-            return CommandResult.error("Vérifiez les fichiers de la mission avec le formateur. " + e.getMessage() + "\n");
+            return CommandResult.error("Vérification impossible. " + e.getMessage()
+                + "\nVérifiez les fichiers de la mission avec Mes fichiers, puis réessayez.\n");
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return CommandResult.error("Mission interrompue.\n");
