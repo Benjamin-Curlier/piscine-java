@@ -18,7 +18,7 @@ Vos premiers tests fonctionnent, mais vous remarquez vite deux gênes : on recr�
 - **Organiser** des tests apparentés avec `@Nested`.
 - **Donner** un libellé lisible à un test avec `@DisplayName`.
 - **Distinguer** `@BeforeEach` (avant chaque test) de `@BeforeAll` (une seule fois).
-- **Comprendre** ce qu'est un *test double* (stub, fake, mock) et écrire un *fake* à la main.
+- **Comprendre** ce qu'est un *test double* (stub, fake, mock) et écrire un *stub* à la main.
 
 ## 1. Le cycle de vie : @BeforeEach et @AfterEach
 
@@ -184,7 +184,7 @@ class Bonjour {
 }
 ```
 
-Dans le test, on écrit un **fake** d'`Horloge` qui renvoie une heure choisie :
+Dans le test, on écrit un **stub** d'`Horloge` qui renvoie une heure choisie :
 
 ```java
 import org.junit.jupiter.api.Test;
@@ -192,7 +192,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class BonjourTest {
 
-    // Un fake : implémentation minimale et contrôlée d'Horloge
+    // Un stub : il renvoie toujours l'heure choisie par le test
     static class HorlogeFigee implements Horloge {
         private final int heure;
         HorlogeFigee(int heure) { this.heure = heure; }
@@ -219,7 +219,7 @@ Le test est désormais **rapide, déterministe et indépendant** de l'heure rée
 
 > - Un *test double* remplace un collaborateur réel (lent, externe, imprévisible) le temps du test.
 > - **Stub** = réponses fixées d'avance ; **fake** = implémentation simplifiée réelle ; **mock** = enregistre les appels pour vérifier les interactions.
-> - On peut écrire un *fake* **à la main** en implémentant une interface — aucune bibliothèque n'est nécessaire pour débuter.
+> - On peut écrire un *stub* ou un *fake* **à la main** en implémentant une interface — aucune bibliothèque n'est nécessaire pour débuter.
 > - Pour pouvoir substituer une doublure, faites dépendre votre code d'une **interface**, pas d'une classe concrète.
 
 ## Erreurs fréquentes
