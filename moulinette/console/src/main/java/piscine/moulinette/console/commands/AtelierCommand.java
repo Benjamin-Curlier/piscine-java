@@ -4,6 +4,7 @@ import piscine.moulinette.console.ateliers.Assessment;
 import piscine.moulinette.console.ateliers.MavenTool;
 import piscine.moulinette.console.ateliers.ConsoleProject;
 import piscine.moulinette.console.ateliers.PracticeServer;
+import piscine.moulinette.console.ateliers.ProjectCopy;
 import piscine.moulinette.console.ateliers.WorkshopReport;
 import piscine.moulinette.console.repl.ReplContext;
 import piscine.moulinette.runner.ProcessRunner;
@@ -78,9 +79,15 @@ public final class AtelierCommand implements Command {
                 if (number >= 8 && server.running()) {
                     return CommandResult.error("Arrêtez d’abord l’application avec atelier arreter.\n");
                 }
-                var run = maven.run(ctx.repoRoot(), project, start);
-                if (start) return run.success() ? server.start(project, "atelier-" + number) : WorkshopReport.diagnostic(run);
-                result = WorkshopReport.summarize(project, run);
+                if (start) {
+                    var run = maven.run(ctx.repoRoot(), project, true);
+                    return run.success() ? server.start(project, "atelier-" + number) : WorkshopReport.diagnostic(run);
+                }
+                // Les tests du stagiaire comptent, ceux de la distribution décident aussi du verdict.
+                try (var copy = ProjectCopy.create(content, ctx.repoRoot(), project)) {
+                    var run = maven.run(ctx.repoRoot(), copy.project(), false);
+                    result = copy.clean(WorkshopReport.summarize(copy.project(), run, copy.plan()));
+                }
             }
             Path history = ctx.repoRoot().resolve(".piscine/ateliers");
             Files.createDirectories(history);

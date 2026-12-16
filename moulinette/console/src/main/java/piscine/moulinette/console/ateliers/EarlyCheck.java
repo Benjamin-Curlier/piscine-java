@@ -11,73 +11,93 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
-/** Étapes 1 à 6. Le travail en cours sur les missions suivantes n’est jamais évalué. */
+/**
+ * Étapes 1 à 6. Le travail en cours sur les missions suivantes n’est jamais évalué.
+ * Les tests du stagiaire sont exécutés et comptés. Les tests d’origine décident aussi du verdict.
+ */
 public final class EarlyCheck {
+    /** Dernière mission dont le plateau rejoue le code : les suivantes appartiennent au serveur Spring. */
+    private static final int LAST_BOARD_STEP = 7;
+
     private EarlyCheck() {}
 
     public static CommandResult verify(Mission mission, Path content, Path workspace) throws IOException {
         var tools = new JavaToolkit(new ProcessRunner(Duration.ofSeconds(18)));
         Path project = mission.folder(workspace);
         Path reference = mission.folder(content);
-        List<Path> sources = new ArrayList<>();
-        List<String> tests = new ArrayList<>();
-        if (mission.game()) {
-            for (int step = 1; step <= mission.step(); step++) {
-                var stage = new Mission("luciole", step);
-                sources.add(project.resolve(stage.gameFile()));
-                sources.add(reference.resolve(stage.gameTest()));
-                tests.add("fr.piscine.luciole.Etape" + step + "Test");
-            }
-            Path classes = project.resolve("src/main/java/" + Mission.PACKAGE);
-            if (mission.step() < 4) {
-                sources.add(classes.resolve("PremiersCaps.java"));
-                completeWithStarters(mission, reference, sources, 3);
-            } else {
-                sources.add(classes.resolve("Itineraire.java"));
-            }
-            if (mission.step() >= 5) {
-                sources.add(classes.resolve("Resultat.java"));
-                sources.add(classes.resolve("Regate.java"));
-                completeWithStarters(mission, reference, sources, 7);
-            }
-        } else {
-            Path testDir = reference.resolve("src/test/java");
-            sources.add(project.resolve("src/main/java"));
-            sources.add(testDir);
-            try (var files = Files.walk(testDir)) {
-                files.filter(p -> p.toString().endsWith("Test.java")).sorted()
-                    .map(p -> testDir.relativize(p).toString().replace(File.separatorChar, '.').replaceFirst("\\.java$", ""))
-                    .forEach(tests::add);
-            }
-        }
-        if (tests.isEmpty() || sources.stream().anyMatch(Files::notExists)) {
-            return CommandResult.error("Des sources ou des tests sont absents. Vérifiez le dossier de la mission.\n");
-        }
-        Path output = Files.createTempDirectory("pj-verification-");
+        Path main = project.resolve("src/main/java");
+        Path learnerTests = project.resolve("src/test/java");
+        Path temporary = Files.createTempDirectory("pj-verification-");
         try {
-            var compilation = tools.compile(sources, output, tools.toolingClasspath());
-            if (!compilation.success()) return CommandResult.error("Compilation interrompue.\n" + compilation.stderr());
-            var result = tools.runJUnit(output, output + File.pathSeparator + tools.toolingClasspath(), tests, true);
+            Path output = Files.createDirectories(temporary.resolve("classes"));
+            Path added = temporary.resolve("tests");
+            List<Path> sources = new ArrayList<>();
+            String classpath = tools.toolingClasspath();
+            ReferenceTests.Plan plan;
+            if (mission.game()) {
+                Set<String> steps = new HashSet<>();
+                for (int step = 1; step <= mission.step(); step++) {
+                    sources.add(project.resolve(new Mission("luciole", step).gameFile()));
+                    steps.add(Mission.PACKAGE + "Etape" + step + "Test.java");
+                }
+                // Une faute de frappe dans une mission future ne bloque pas celle du jour : les signatures
+                // encore inutilisées viennent des fichiers de départ, prioritaires sur ceux du stagiaire.
+                for (int step = mission.step() + 1; step <= LAST_BOARD_STEP; step++) {
+                    sources.add(reference.resolve(new Mission("luciole", step).gameFile()));
+                }
+                for (String program : boardPrograms(mission.step())) {
+                    sources.add(main.resolve(Mission.PACKAGE + program + ".java"));
+                }
+                plan = ReferenceTests.assemble(reference.resolve("src/test/java"), learnerTests, added, steps::contains);
+                // Les classes ajoutées par le stagiaire sont compilées dès qu’un fichier vérifié les utilise.
+                // Les classes Spring des missions 8 et 9 ne sont jamais demandées par le moteur.
+                classpath = main + File.pathSeparator + learnerTests + File.pathSeparator + classpath;
+            } else {
+                sources.add(main);
+                plan = ReferenceTests.assemble(reference.resolve("src/test/java"), learnerTests, added, name -> true);
+            }
+            sources.addAll(plan.sources());
+            if (plan.tests().isEmpty() || sources.stream().anyMatch(Files::notExists)) {
+                return CommandResult.error("Des sources ou des tests sont absents. Vérifiez le dossier de la mission.\n");
+            }
+            var compilation = tools.compile(sources, output, classpath);
+            if (!compilation.success()) {
+                String errors = compilation.stderr().replace(added.toString(), learnerTests.toString());
+                return CommandResult.error("Compilation interrompue.\n" + errors + plan.compilationNote(errors));
+            }
+            String runtime = output + File.pathSeparator + tools.toolingClasspath();
+            var result = tools.runJUnit(output, runtime, plan.tests(), true);
             if (result.timedOut()) return CommandResult.error("Le délai est dépassé. Revoyez les conditions de boucle.\n");
             if (!result.success()) {
-                return CommandResult.error(result.stdout() + "Comparez le premier cas en échec au sujet.\n");
+                return CommandResult.error(result.stdout() + plan.restoredNote() + "Comparez le premier cas en échec au sujet.\n");
+            }
+            if (!plan.copies().isEmpty()) {
+                // Seconde JVM : les compteurs restent ceux des fichiers du stagiaire.
+                var origin = tools.runJUnit(output, runtime, List.copyOf(plan.copies().keySet()), false);
+                if (origin.timedOut()) return CommandResult.error("Le délai est dépassé. Revoyez les conditions de boucle.\n");
+                if (!origin.success()) {
+                    return CommandResult.error(result.stdout()
+                        + WorkshopReport.modifiedHeader(List.copyOf(plan.copies().values()))
+                        + origin.stdout() + "Le test d’origine reste exigé. Comparez le premier cas en échec au sujet.\n");
+                }
             }
             if (mission.game()) BoardRunner.keep(workspace, output, mission.step());
-            return CommandResult.ok(result.stdout());
+            return CommandResult.ok(result.stdout() + plan.restoredNote());
         } finally {
-            try (var files = Files.walk(output)) {
+            try (var files = Files.walk(temporary)) {
                 for (Path file : files.sorted(Comparator.reverseOrder()).toList()) Files.deleteIfExists(file);
             }
         }
     }
 
-    // Une faute de frappe dans une mission future du stagiaire ne doit pas bloquer celle du jour.
-    // Les signatures non encore utilisées par le plateau viennent des fichiers de départ fournis.
-    private static void completeWithStarters(Mission mission, Path reference, List<Path> sources, int end) {
-        for (int i = mission.step() + 1; i <= end; i++) {
-            sources.add(reference.resolve(new Mission("luciole", i).gameFile()));
-        }
+    /** Programmes du plateau conservés avec le moteur validé. */
+    private static List<String> boardPrograms(int step) {
+        if (step < 4) return List.of("PremiersCaps");
+        if (step == 4) return List.of("Itineraire");
+        return List.of("Itineraire", "Resultat", "Regate");
     }
 }
