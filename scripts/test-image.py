@@ -17,7 +17,7 @@ def check(condition, message):
         raise AssertionError(message)
 
 
-def test_image(image, home, require_courses, require_labs, interface, catalogue, aventure):
+def test_image(image, home, require_courses, require_labs, interface, catalogue, aventure, autonomie=False):
     windows = os.name == 'nt'
     launcher = image / ('Piscine Java.exe' if windows else 'bin/Piscine Java')
     lib = image if windows else image / 'lib'
@@ -115,7 +115,9 @@ def test_image(image, home, require_courses, require_labs, interface, catalogue,
         minutes = '20' if interface else '15'
         check(lab['exitCode'] == 0 and lab['output'].splitlines()[-1] == minutes
               and 'Tâche du jour' in lab['output'], lab)
-        check(not any((work.parent / 'ateliers').glob('*/solution')), 'Corrigé copié dans les ateliers')
+        for name in ('solution', 'correction.md'):
+            copied = list((work.parent / 'ateliers').rglob(name))
+            check(not copied, f'Corrigé copié dans les ateliers {copied}')
         if require_labs:
             check(not (work.parent / 'ateliers/06-fichier/exemple-formateur').exists(),
                   'Exemple formateur copié dans le projet')
@@ -184,6 +186,12 @@ def test_image(image, home, require_courses, require_labs, interface, catalogue,
         if aventure:
             from recette_aventure import verify
             verify(api, f'http://127.0.0.1:{port}/', work.parent, interface)
+        if autonomie:
+            from recette_autonomie import verify as verify_solo
+            verify_solo(api, f'http://127.0.0.1:{port}/', work.parent, interface)
+            if require_labs:
+                from recette_autonomie import verify_server
+                verify_server(api, f'http://127.0.0.1:{port}/', work.parent, interface)
         print('Image vérifiée.', flush=True)
     finally:
         # Le lanceur jpackage de Windows crée un deuxième processus pour la JVM.
@@ -206,7 +214,8 @@ if __name__ == '__main__':
     parser.add_argument('--catalogue', action='store_true', help='Soumettre les 66 solutions depuis le produit fini')
     parser.add_argument('--interface', action='store_true', help='Scénario navigateur avec playwright-core')
     parser.add_argument('--aventure', action='store_true', help='Tester Cap Luciole, les enquêtes, les défis et le carnet')
+    parser.add_argument('--autonomie', action='store_true', help='Vérifier le guide, les épreuves et les deux projets individuels')
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix='pj test ') as folder:
         test_image(args.image.resolve(), Path(folder).resolve(), args.require_courses, args.require_labs,
-                   args.interface, args.catalogue, args.aventure)
+                   args.interface, args.catalogue, args.aventure, args.autonomie)

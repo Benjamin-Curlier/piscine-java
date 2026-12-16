@@ -1,5 +1,6 @@
 package piscine.moulinette.console.commands;
 
+import piscine.moulinette.console.ateliers.Assessment;
 import piscine.moulinette.console.ateliers.MavenTool;
 import piscine.moulinette.console.ateliers.ConsoleProject;
 import piscine.moulinette.console.ateliers.PracticeServer;
@@ -14,10 +15,14 @@ import java.util.List;
 
 /** Exercices du fil rouge. Ils ne modifient ni les branches Git ni les points des 66 exercices. */
 public final class AtelierCommand implements Command {
+    private final Path content;
     private final MavenTool maven;
     private final PracticeServer server = new PracticeServer();
 
-    public AtelierCommand(Path contentRoot) { maven = new MavenTool(contentRoot); }
+    public AtelierCommand(Path contentRoot) {
+        content = contentRoot;
+        maven = new MavenTool(contentRoot);
+    }
 
     public boolean serverRunning() { return server.running(); }
     public String activeLesson() { return server.lesson(); }
@@ -27,13 +32,26 @@ public final class AtelierCommand implements Command {
 
     @Override public String shortHelp() {
         return "atelier <1 à 9> — exécuter ou vérifier un atelier. Menu CSV avec atelier projet. Serveur local avec atelier 8 demarrer, "
-            + "atelier 9 demarrer ou atelier arreter";
+            + "atelier 9 demarrer ou atelier arreter. Évaluations avec atelier epreuve <1 à 9>, "
+            + "atelier projet verifier et atelier final. Essai manuel avec atelier final demarrer";
     }
 
     @Override
     public CommandResult execute(ReplContext ctx, List<String> args) {
         try {
             if (args.equals(List.of("arreter"))) return server.stop();
+            if (args.equals(List.of("projet", "verifier"))) {
+                return new Assessment("projet-2").check(content, ctx.repoRoot(), maven);
+            }
+            if (args.equals(List.of("final", "demarrer"))) {
+                return new Assessment("projet-final").startApi(content, ctx.repoRoot(), maven, server);
+            }
+            if (args.equals(List.of("final"))) {
+                return new Assessment("projet-final").check(content, ctx.repoRoot(), maven);
+            }
+            if (args.size() == 2 && args.getFirst().equals("epreuve") && args.getLast().matches("[1-9]")) {
+                return new Assessment("epreuve-" + args.getLast()).check(content, ctx.repoRoot(), maven);
+            }
             if (args.equals(List.of("projet"))) {
                 Path six = folder(ctx.repoRoot(), 6);
                 if (six == null || !Files.isDirectory(six.resolve("projet"))) {

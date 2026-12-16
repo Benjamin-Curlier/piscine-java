@@ -55,7 +55,7 @@ public final class WorkshopReport {
             return CommandResult.error(score + String.join("", failures)
                 + "Ouvrez le premier test en échec. Comparez son exemple au résultat de votre méthode.\n");
         }
-        return CommandResult.ok(score + "Présentez maintenant la variante au formateur.\n");
+        return CommandResult.ok(score + "Essayez maintenant une variante sans regarder le corrigé.\n");
     }
 
     public static CommandResult diagnostic(ProcessResult execution) {
@@ -63,7 +63,7 @@ public final class WorkshopReport {
         String error = output.lines().filter(line -> line.startsWith("[ERROR]"))
             .limit(10).collect(java.util.stream.Collectors.joining("\n"));
         if (error.isBlank()) error = output.substring(Math.max(0, output.length() - 1500)).strip();
-        return CommandResult.error("Vérification interrompue. Vérifiez la compilation et les outils avec le formateur.\n"
+        return CommandResult.error("Vérification interrompue. Lisez la première erreur. Vérifiez le fichier, le numéro de ligne et les outils disponibles.\n"
             + error + "\n");
     }
 }

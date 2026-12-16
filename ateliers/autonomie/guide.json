@@ -1,0 +1,301 @@
+[
+  {
+    "skill": "Lire et modifier un programme",
+    "focus": "Repérer la valeur qui change",
+    "tip": "Lisez le code de haut en bas. Posez le doigt sur chaque println et écrivez une ligne de sortie avant d’exécuter.",
+    "repair": "Reprenez une seule variable. Changez sa valeur sans modifier la ligne qui l’affiche. Relancez une fois avant de toucher au reste.",
+    "course": "1-2",
+    "drills": [
+      {
+        "prompt": "Quel nombre sera affiché ?",
+        "code": "int reserve = 12;\nSystem.out.println(reserve - 3);",
+        "answers": [
+          "9"
+        ],
+        "why": "reserve vaut 12 au départ. Java calcule 12 moins 3 avant d’afficher le résultat."
+      },
+      {
+        "prompt": "Que lit-on sur la première ligne, sans les guillemets ?",
+        "code": "String nom = \"Aube\";\nSystem.out.println(\"nom\");\nSystem.out.println(nom);",
+        "answers": [
+          "nom"
+        ],
+        "why": "Entre guillemets, nom est du texte. La deuxième instruction utilise le contenu de la variable et affiche Aube."
+      },
+      {
+        "prompt": "Quel nombre sera affiché en dernier ?",
+        "code": "int duree = 15;\nduree = 20;\nSystem.out.println(duree);",
+        "answers": [
+          "20"
+        ],
+        "why": "La seconde affectation remplace la valeur de départ. Le nom de la variable reste le même."
+      }
+    ]
+  },
+  {
+    "skill": "Décider et répéter",
+    "focus": "Tester une limite à la fois",
+    "tip": "Écrivez les valeurs juste avant, sur et juste après le seuil. Pour chaque cas, dites si la condition est vraie.",
+    "repair": "Pour une boucle, tracez trois colonnes sur papier. Notez la valeur avant, la réponse à la condition et la valeur après. Vérifiez ce qui vous fait sortir de la boucle.",
+    "course": "1-5",
+    "drills": [
+      {
+        "prompt": "Quelle valeur trouve-t-on dans pas à la sortie ?",
+        "code": "int pas = 0;\nwhile (pas < 3) {\n    pas++;\n}",
+        "answers": [
+          "3"
+        ],
+        "why": "Les tours commencent à 0, 1 et 2. À 3, la condition devient fausse."
+      },
+      {
+        "prompt": "Combien de fois le programme affiche-t-il le mot cap ?",
+        "code": "for (int i = 1; i <= 4; i++) {\n    System.out.println(\"cap\");\n}",
+        "answers": [
+          "4"
+        ],
+        "why": "La borne 4 est incluse. On affiche le mot pour 1, 2, 3 puis 4."
+      },
+      {
+        "prompt": "Combien reste-t-il dans energie après la boucle ?",
+        "code": "int energie = 8;\nwhile (energie >= 3) {\n    energie -= 3;\n}",
+        "answers": [
+          "2"
+        ],
+        "why": "La réserve passe de 8 à 5 puis à 2. Une troisième soustraction ne respecterait plus la condition."
+      }
+    ]
+  },
+  {
+    "skill": "Écrire une méthode et la tester",
+    "focus": "Trouver l’exemple qui départage deux règles",
+    "tip": "Choisissez une entrée normale et une limite. Écrivez le résultat attendu avant de regarder le test.",
+    "repair": "Exécutez la méthode mentalement, ligne après ligne. Marquez la première instruction return atteinte. Tout ce qui suit dans cet appel est alors ignoré.",
+    "course": "2-1",
+    "drills": [
+      {
+        "prompt": "Quel entier cet appel renvoie-t-il ?",
+        "code": "int taille(String texte) {\n    return texte.strip().length();\n}\n// taille(\"  mer  \")",
+        "answers": [
+          "3"
+        ],
+        "why": "strip retire les espaces extérieurs avant que length compte les trois lettres."
+      },
+      {
+        "prompt": "Quelle valeur retourne le premier appel, true ou false ?",
+        "code": "boolean lisible(String s) {\n    return !s.isBlank();\n}\n// lisible(\"   \")",
+        "answers": [
+          "false",
+          "faux"
+        ],
+        "why": "isBlank reconnaît une chaîne faite seulement d’espaces. Le signe ! inverse ce résultat."
+      },
+      {
+        "prompt": "Quel index faut-il écrire pour que ce test passe ?",
+        "code": "String[] noms = {\"Sud\", \"Est\", \"Nord\"};\nassertEquals(\"Est\", noms[?]);",
+        "answers": [
+          "1"
+        ],
+        "why": "Le premier index est 0. Le deuxième élément se trouve à l’index 1."
+      }
+    ]
+  },
+  {
+    "skill": "Préserver l’état de chaque objet",
+    "focus": "Suivre deux objets séparément",
+    "tip": "Dessinez deux boîtes avec les champs de chaque objet. Pour un appel, modifiez seulement la boîte désignée.",
+    "repair": "Instanciez deux objets du même nom. Appliquez une opération deux fois sur le premier. Contrôlez séparément la valeur renvoyée et l’état du second.",
+    "course": "3-2",
+    "drills": [
+      {
+        "prompt": "Quel numéro porte la deuxième variable à la fin ?",
+        "code": "Tache a = new Tache(2, \"Port\", Statut.A_FAIRE);\nTache b = new Tache(7, \"Port\", Statut.A_FAIRE);\na = a.terminer();\n// b.id()",
+        "answers": [
+          "7"
+        ],
+        "why": "Le titre commun ne relie pas les deux objets. b garde son propre numéro."
+      },
+      {
+        "prompt": "Combien d’objets Balise sont créés ?",
+        "code": "Balise a = new Balise(\"Est\");\nBalise b = a;\nBalise c = new Balise(\"Est\");",
+        "answers": [
+          "2"
+        ],
+        "why": "Chaque new construit un objet. L’affectation b = a partage une référence existante."
+      },
+      {
+        "prompt": "Que vaut visible après deux appels à allumer, true ou false ?",
+        "code": "boolean visible = false;\nvoid allumer() {\n    visible = true;\n}",
+        "answers": [
+          "true",
+          "vrai"
+        ],
+        "why": "Une affectation à true conserve le même état au prochain appel. Une inversion aurait donné un résultat différent."
+      }
+    ]
+  },
+  {
+    "skill": "Organiser une collection",
+    "focus": "Retrouver une valeur sans mélanger index et identifiant",
+    "tip": "Écrivez les éléments dans leur ordre d’arrivée et numérotez les cases à partir de zéro. Gardez les numéros métier sur une autre ligne.",
+    "repair": "Parcourez la source sans la modifier. Préparez une liste vide pour le résultat. Testez d’abord une entrée vide puis un doublon.",
+    "course": "4-2",
+    "drills": [
+      {
+        "prompt": "Combien d’éléments contient la liste à la fin ?",
+        "code": "var ports = new ArrayList<String>();\nports.add(\"Est\");\nports.add(\"Est\");\nports.add(\"Sud\");",
+        "answers": [
+          "3"
+        ],
+        "why": "Une liste accepte les doublons. Il faut une règle explicite pour ignorer la seconde occurrence."
+      },
+      {
+        "prompt": "Quelle valeur produit get(1) ?",
+        "code": "List<Integer> ids = List.of(8, 3, 5);\nids.get(1);",
+        "answers": [
+          "3"
+        ],
+        "why": "Les index 0, 1 et 2 désignent les identifiants 8, 3 et 5."
+      },
+      {
+        "prompt": "Combien de noms reste-t-il après ce parcours ?",
+        "code": "var noms = new ArrayList<String>();\nfor (String s : List.of(\"A\", \"A\", \"B\")) {\n    if (!noms.contains(s)) noms.add(s);\n}",
+        "answers": [
+          "2"
+        ],
+        "why": "Le deuxième A est déjà présent. B est ajouté après A."
+      }
+    ]
+  },
+  {
+    "skill": "Relire un fichier et traiter les erreurs",
+    "focus": "Distinguer une mauvaise ligne d’un fichier inaccessible",
+    "tip": "Sur une copie, glissez une ligne incorrecte entre deux lignes valides. Dites ce qui doit rester après l’erreur selon la consigne.",
+    "repair": "Placez le traitement de chaque ligne dans la boucle. Un fichier inaccessible doit laisser les données existantes intactes. Rejouez le scénario après avoir fermé le programme.",
+    "course": "5-6",
+    "drills": [
+      {
+        "prompt": "Quel sera le prochain numéro avec la règle maximum + 1 ?",
+        "code": "2,Relire,A_FAIRE\nligne abîmée\n7,Comparer,FAITE",
+        "answers": [
+          "8"
+        ],
+        "why": "La ligne abîmée ne fournit aucun identifiant. Le maximum valide est 7, même si seules deux tâches ont été lues."
+      },
+      {
+        "prompt": "Combien d’entiers seront additionnés si on ignore seulement les lignes illisibles ?",
+        "code": "12\nbrume\n-1\n0",
+        "answers": [
+          "3"
+        ],
+        "why": "12, -1 et 0 sont lisibles comme entiers. Le choix de refuser ensuite une valeur négative est une règle distincte."
+      },
+      {
+        "prompt": "Quel numéro de ligne faut-il signaler si chaque ligne doit avoir trois champs ?",
+        "code": "4,Aube,A_FAIRE\n8,Phare\n9,Quai,FAITE",
+        "answers": [
+          "2"
+        ],
+        "why": "La ligne centrale n’a que deux champs. Le numéro affiché commence à 1, même si un index Java commence à 0."
+      }
+    ]
+  },
+  {
+    "skill": "Interroger et modifier une base SQL",
+    "focus": "Séparer les lignes retenues du calcul final",
+    "tip": "Dessinez la table. Barrez les lignes qui échouent à chaque condition du WHERE. Calculez la réponse sur ce qui reste.",
+    "repair": "Reprenez un SELECT avant tout UPDATE. Comptez à la main les lignes qui vont changer et comparez ce nombre à executeUpdate().",
+    "course": "jdbc",
+    "drills": [
+      {
+        "prompt": "Quel entier renvoie la requête ?",
+        "code": "-- quai, quantite    ('Est', 2), ('Est', 4), ('Sud', 5)\nSELECT SUM(quantite) FROM stock WHERE quai = 'Est';",
+        "answers": [
+          "6"
+        ],
+        "why": "Il reste deux lignes pour Est. SUM additionne 2 et 4. COUNT(*) aurait donné 2."
+      },
+      {
+        "prompt": "Combien de lignes sont modifiées ?",
+        "code": "-- Seules les clés 2 et 7 existent.\nUPDATE tache SET statut = 'FAITE' WHERE id = 4;",
+        "answers": [
+          "0"
+        ],
+        "why": "Le WHERE ne sélectionne aucune ligne. Une mise à jour sans correspondance peut réussir et renvoyer zéro."
+      },
+      {
+        "prompt": "Quel numéro remplace le point d’interrogation dans setString pour le premier paramètre ?",
+        "code": "String sql = \"SELECT * FROM stock WHERE quai = ?\";\nrequete.setString(?, \"Est\");",
+        "answers": [
+          "1"
+        ],
+        "why": "Le premier paramètre JDBC porte le numéro 1. Le nom ne doit pas être ajouté à la chaîne SQL."
+      }
+    ]
+  },
+  {
+    "skill": "Comprendre une réponse HTTP",
+    "focus": "Lire ensemble le verbe, l’adresse et le code",
+    "tip": "Écrivez une demande sur une seule ligne. Prévoyez le code avant de l’envoyer. Une règle de validation peut refuser la demande avant l’appel du service.",
+    "repair": "Créez une tâche valide puis un titre blanc. Cherchez ensuite un identifiant absent. Repérez la différence entre une erreur de saisie et une ressource absente.",
+    "course": "http",
+    "drills": [
+      {
+        "prompt": "Quel code signale la création réussie selon le contrat de l’atelier ?",
+        "code": "POST /taches\n{\"titre\":\"Lire le journal\"}",
+        "answers": [
+          "201"
+        ],
+        "why": "201 annonce une nouvelle ressource. L’en-tête Location indique ensuite où la relire."
+      },
+      {
+        "prompt": "Quel code est attendu pour ce titre refusé ?",
+        "code": "POST /taches\n{\"titre\":\"   \"}",
+        "answers": [
+          "400"
+        ],
+        "why": "La requête est lisible mais le titre ne respecte pas le contrat. L’atelier répond 400."
+      },
+      {
+        "prompt": "Quel code est attendu si la tâche 999 n’existe pas ?",
+        "code": "GET /taches/999",
+        "answers": [
+          "404"
+        ],
+        "why": "La demande est bien formée. Le numéro demandé est absent, ce qui conduit à 404."
+      }
+    ]
+  },
+  {
+    "skill": "Conserver des données avec Spring Data JPA",
+    "focus": "Relire le résultat dans une nouvelle requête",
+    "tip": "Une réponse PATCH correcte ne prouve pas l’écriture. Faites une nouvelle lecture, arrêtez le serveur, relancez-le puis relisez le même numéro.",
+    "repair": "Suivez une seule tâche du contrôleur au service, du service à l’entité puis à la transaction. Vérifiez ce qui change dans l’objet réellement suivi par JPA.",
+    "course": "jpa",
+    "drills": [
+      {
+        "prompt": "Combien de lignes doit contenir la réponse au filtre ?",
+        "code": "// 1 → A_FAIRE, 2 → FAITE, 3 → FAITE\nGET /taches?statut=FAITE",
+        "answers": [
+          "2"
+        ],
+        "why": "Le filtre sélectionne les tâches 2 et 3. La liste sans filtre en contient encore trois."
+      },
+      {
+        "prompt": "Quel statut cette nouvelle lecture doit-elle donner après redémarrage ?",
+        "code": "PATCH /taches/8  {\"statut\":\"FAITE\"}\n// 200, arrêt de Spring, redémarrage avec la même base\nGET /taches/8",
+        "answers": [
+          "FAITE"
+        ],
+        "why": "Un changement validé doit être enregistré sur disque. Un simple objet créé pour la réponse HTTP ne suffit pas."
+      },
+      {
+        "prompt": "Quel total doit afficher le bilan si les trois créations ont réussi ?",
+        "code": "POST /taches  × 3\nPATCH /taches/2  {\"statut\":\"FAITE\"}\nPATCH /taches/2  {\"statut\":\"FAITE\"}",
+        "answers": [
+          "3"
+        ],
+        "why": "Deux modifications du même numéro ne créent aucune nouvelle tâche. Le bilan attendu est de deux à faire et une terminée."
+      }
+    ]
+  }
+]

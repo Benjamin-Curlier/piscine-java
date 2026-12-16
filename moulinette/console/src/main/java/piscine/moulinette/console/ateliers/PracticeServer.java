@@ -8,6 +8,7 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.concurrent.TimeUnit;
 
 /** Un seul serveur d’entraînement à la fois. Seul le processus démarré ici peut être arrêté. */
@@ -25,11 +26,29 @@ public final class PracticeServer {
 
     public synchronized CommandResult start(Path project, String lessonId) throws IOException, InterruptedException {
         if (running()) return CommandResult.error("Un atelier tourne déjà. Tapez atelier arreter.\n");
-        Path jar;
+        return launch(project, lessonId, applicationJar(project));
+    }
+
+    /** Le compilateur travaille dans un dossier temporaire. Seuls le JAR et les données de l’essai restent. */
+    synchronized CommandResult startFinal(Path project, Path build) throws IOException, InterruptedException {
+        if (running()) return CommandResult.error("Un atelier tourne déjà. Tapez atelier arreter.\n");
+        Path target = Files.createDirectories(project.resolve("target"));
+        if (!target.toRealPath().startsWith(project.toRealPath())) {
+            throw new IOException("Vérifiez le dossier target du projet final.");
+        }
+        Path jar = target.resolve("piscine-releve.jar");
+        Files.copy(applicationJar(build), jar, StandardCopyOption.REPLACE_EXISTING);
+        return launch(project, "projet-final", jar);
+    }
+
+    private static Path applicationJar(Path project) throws IOException {
         try (var files = Files.list(project.resolve("target"))) {
-            jar = files.filter(path -> path.toString().endsWith(".jar")).findFirst()
+            return files.filter(path -> path.toString().endsWith(".jar")).findFirst()
                 .orElseThrow(() -> new IOException("Application introuvable dans target/"));
         }
+    }
+
+    private CommandResult launch(Path project, String lessonId, Path jar) throws IOException, InterruptedException {
         try (ServerSocket socket = new ServerSocket()) {
             socket.bind(ADDRESS);
         } catch (IOException e) {
@@ -59,7 +78,11 @@ public final class PracticeServer {
             while (running() && System.nanoTime() < deadline) {
                 try (var probe = new Socket()) {
                     probe.connect(ADDRESS, 300);
-                    String query = "luciole-8".equals(lessonId) ? "?mode=memoire" : "";
+                    String query = switch (lessonId) {
+                        case "luciole-8" -> "?mode=memoire";
+                        case "projet-final" -> "?projet=final";
+                        default -> "";
+                    };
                     return CommandResult.ok("Serveur prêt sur http://127.0.0.1:8080/" + query
                         + " — arrêt avec atelier arreter.\n");
                 } catch (IOException notReady) {

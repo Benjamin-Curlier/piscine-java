@@ -2,6 +2,7 @@ package piscine.moulinette.gui;
 
 import com.google.gson.JsonParser;
 import piscine.moulinette.console.ConsoleSession;
+import piscine.moulinette.console.ateliers.Assessment;
 import piscine.moulinette.console.ateliers.ConsoleProject;
 import piscine.moulinette.console.ateliers.Mission;
 import piscine.moulinette.console.commands.AtelierCommand;
@@ -63,6 +64,16 @@ final class Classroom {
         if (id == null || session.catalog() == null) throw new NoSuchElementException();
         Path root = session.repoRoot();
         Path content = session.catalog().contentRoot();
+        if (Assessment.accepts(id) && !id.equals("projet-2")) {
+            var assessment = new Assessment(id);
+            Path dir = assessment.folder(content);
+            if (!Files.isRegularFile(dir.resolve("sujet.md"))) throw new NoSuchElementException();
+            String title = text(dir.resolve("sujet.md")).lines().findFirst().orElse(id).replaceFirst("^# ", "");
+            var result = assessment.read(root);
+            List<Path> files = javaFiles(dir.resolve("src/main/java")).stream().map(dir::relativize).toList();
+            return new Material(title, dir, assessment.folder(root), files, dir.resolve("src/test/java"),
+                result.attempts() > 0, result.output());
+        }
         if (Mission.accepts(id)) {
             var mission = Mission.of(id);
             Path dir = mission.folder(content);
@@ -98,8 +109,12 @@ final class Classroom {
                 for (Path file : javaFiles(dir.resolve("projet/src"))) files.add(dir.relativize(file));
                 for (Path file : javaFiles(dir.resolve("src/main/java"))) files.add(dir.relativize(file));
                 Path history = root.resolve(".piscine/ateliers/projet-2.txt");
+                var assessment = new Assessment(id);
+                var result = assessment.read(root);
+                String output = assessment.moreRecentThan(root, history)
+                    ? "Vérification du projet\n" + result.output() : text(history);
                 return new Material("Gestionnaire de tâches en console", dir, dest, files, dir.resolve("projet/tests"),
-                    Files.isRegularFile(history), text(history));
+                    result.attempts() > 0, output);
             }
         }
         if (id.matches("projet-[1-3]|jeu-[12]")) {
@@ -202,12 +217,19 @@ final class Classroom {
             Path brief = session.catalog().contentRoot().resolve("exercises/projets-binome/projet-2-persistance/sujet.md");
             resources.add(new Source("Consignes du projet", text(brief), false));
         }
-        boolean show = item.attempted() && reveal && !solo;
+        if (id.equals("projet-final")) {
+            Path api = session.repoRoot().resolve("ateliers/09-jpa/src/main/java/fr/piscine/taches");
+            for (String name : List.of("ServiceTaches.java", "Tache.java", "Statut.java")) {
+                Path file = api.resolve(name);
+                if (Files.isRegularFile(file)) resources.add(new Source(name, text(safeFile(file)), false));
+            }
+        }
+        boolean show = item.attempted() && reveal;
         String subject = solo ? "projet/sujet.md" : "sujet.md";
         Path brief = mission == null ? item.reference() : mission.brief(session.catalog().contentRoot());
         List<Source> tests = mission != null && mission.game() ? List.of(single(item.tests())) : examples(item.tests());
         List<Source> answers = List.of();
-        if (show && (id.startsWith("atelier-") || mission != null)) {
+        if (show && (id.startsWith("atelier-") || mission != null || (Assessment.accepts(id) && !solo))) {
             Path solution = item.reference().resolve("solution");
             answers = mission != null && mission.game()
                 ? List.of(single(solution.resolve(Mission.PACKAGE).resolve(mission.gameFile().getFileName())))
@@ -215,7 +237,7 @@ final class Classroom {
         }
         return new Lesson(item.title(), item.workspace().toString(), text(brief.resolve(subject)),
             files, tests, resources, item.attempted(),
-            show ? text(brief.resolve("correction.md")) : "", answers,
+            show ? text(brief.resolve(solo ? "projet/correction.md" : "correction.md")) : "", answers,
             item.lastResult(), main != null, main != null && text(item.reference().resolve(main)).contains("System.in"));
     }
 

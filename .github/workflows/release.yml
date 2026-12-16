@@ -59,7 +59,7 @@ jobs:
         run: |
           ./gradlew :gui:jpackageApp -PjpackageType=app-image
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          python -X utf8 ../scripts/test-image.py 'gui/build/jpackage/out/Piscine Java' --require-courses --require-labs --aventure
+          python -X utf8 ../scripts/test-image.py 'gui/build/jpackage/out/Piscine Java' --require-courses --require-labs --aventure --autonomie
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -X utf8 ../scripts/emballer-windows.py 'gui/build/jpackage/out/Piscine Java' `
             'gui/build/jpackage/out/piscine-java-windows-portable.zip'
@@ -124,7 +124,7 @@ jobs:
         working-directory: moulinette
         run: |
           ./gradlew :gui:jpackageApp -PjpackageType=app-image
-          python3 ../scripts/test-image.py 'gui/build/jpackage/out/Piscine Java' --require-courses --require-labs --aventure
+          python3 ../scripts/test-image.py 'gui/build/jpackage/out/Piscine Java' --require-courses --require-labs --aventure --autonomie
           tar -czf gui/build/jpackage/out/piscine-java-linux-portable.tar.gz \
               -C gui/build/jpackage/out "Piscine Java"
 

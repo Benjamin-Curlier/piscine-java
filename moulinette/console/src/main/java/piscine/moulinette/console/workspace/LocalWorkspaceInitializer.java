@@ -56,6 +56,8 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
                 + "Ouvrez `ateliers/01-demarrage/MesTaches.java` et lancez `atelier 1` dans Piscine Java.\n\n"
                 + "Passez à `exercises/1.1.1-hello-world/sujet.md`. Modifiez le fichier Java du dossier "
                 + "`starter` et enregistrez-le. Dans Piscine Java, vérifiez le groupe avec `submit 1.1`.\n\n"
+                + "Pour avancer seul, ouvrez Mon guide dans la Piscine. Lumi propose une prochaine action. "
+                + "Vous retrouverez vos épreuves dans `ateliers/autonomie`.\n\n"
                 + "Les dossiers `tests` contiennent les exemples publics. En 6.1, écrivez vos propres tests "
                 + "dans `starter/src/test/java`.\n");
 
@@ -124,7 +126,14 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
                 }
                 // Une mise à jour ne recrée pas une classe que l'apprenant a renommée.
                 if (Files.notExists(dest.resolve("src"))) copyTree(dir.resolve("src"), dest.resolve("src"));
-                if (Files.notExists(dest.resolve("projet"))) copyTree(dir.resolve("projet"), dest.resolve("projet"));
+                Path project = dir.resolve("projet");
+                if (Files.isDirectory(project)) {
+                    Path target = Files.createDirectories(dest.resolve("projet"));
+                    for (String file : List.of("sujet.md", "scenario.txt", "README.md")) {
+                        copyMissing(project.resolve(file), target.resolve(file));
+                    }
+                    if (Files.notExists(target.resolve("src"))) copyTree(project.resolve("src"), target.resolve("src"));
+                }
             }
         }
         Path game = source.resolve("luciole");
@@ -148,6 +157,15 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
             Path dest = mission.folder(root);
             Files.createDirectories(dest);
             for (String file : List.of("pom.xml", "sujet.md")) copyMissing(dir.resolve(file), dest.resolve(file));
+            if (Files.notExists(dest.resolve("src"))) copyTree(dir.resolve("src"), dest.resolve("src"));
+        }
+        for (var assessment : piscine.moulinette.console.ateliers.Assessment.all()) {
+            if (assessment.menu()) continue; // Le menu existe déjà dans l’atelier 6.
+            Path dir = assessment.folder(content);
+            if (!Files.isDirectory(dir)) continue;
+            Path dest = assessment.folder(root);
+            Files.createDirectories(dest);
+            copyMissing(dir.resolve("sujet.md"), dest.resolve("sujet.md"));
             if (Files.notExists(dest.resolve("src"))) copyTree(dir.resolve("src"), dest.resolve("src"));
         }
         Path project = content.resolve("exercises/projets-binome/projet-2-persistance/sujet.md");

@@ -1,6 +1,6 @@
 # Exemple à l’usage du formateur
 
-Le projet garde une évaluation humaine. Ce code donne un exemple de menu et de service
+Les scénarios automatiques vérifient le fonctionnement. Ce code donne un exemple de menu et de service
 compatible avec le chargement de l’atelier 6. Il est absent du dossier stagiaire et de
 l’image portable. Exécutez `python scripts/test-ateliers.py --only 6` depuis le dépôt
 pour rejouer la démonstration dans des dossiers temporaires avec un JDK 25 et Maven.

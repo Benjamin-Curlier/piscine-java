@@ -11,6 +11,8 @@ REQUIRED = (
     "runtime/bin/java.exe", "runtime/bin/javac.exe", "app/piscine/site/docs/parcours/index.html",
     "app/piscine/site/docs/cap-spring/jpa/index.html", "app/piscine/outils.zip",
     "app/piscine/ateliers/06-fichier/projet/scenario.txt", "app/piscine/ateliers/09-jpa/pom.xml",
+    "app/piscine/ateliers/autonomie/guide.json", "app/piscine/ateliers/autonomie/pom.xml",
+    "app/piscine/ateliers/06-fichier/projet/correction.md",
     "app/piscine/ateliers/indices.json", "app/piscine/ateliers/revisions.json",
     "app/piscine/ateliers/luciole/pom.xml", "app/piscine/ateliers/luciole/src/main/resources/static/mer.js",
     "app/piscine/ateliers/luciole/src/main/java/fr/piscine/luciole/PremiersCaps.java",
@@ -33,11 +35,18 @@ def pack(image, output):
               for n in range(1, 10)
               for directory in (f"luciole/missions/{n}", f"escales/enquete-{n}", f"escales/defi-{n}")
               for file in ("sujet.md", "correction.md")]
+    for folder in [f"epreuve-{n}" for n in range(1, 10)] + ["final"]:
+        base = Path("app/piscine/ateliers/autonomie") / folder
+        for tree in ("src/main/java", "src/test/java", "solution"):
+            if not any((image / base / tree).rglob("*.java")):
+                raise SystemExit(f"Épreuve incomplète dans {base / tree}")
+        briefs.extend((base / name).as_posix() for name in ("sujet.md", "correction.md"))
     for name in (*REQUIRED, *briefs):
         if not (image / name).is_file():
             raise SystemExit("Image incomplète. Fichier introuvable " + name)
     with ZipFile(image / "app/moulinette-gui.jar") as gui:
         for item in ("aventure.js", "aventure.css", "archipel.svg", "jeux.js", "revisions.js",
+                     "autonomie.js", "autonomie.css", "aide.js", "lexique.js",
                      "cap/index.html", "cap/mer.js", "cap/mer.css"):
             if "web/" + item not in gui.namelist():
                 raise SystemExit("Interface incomplète. Ressource absente " + item)

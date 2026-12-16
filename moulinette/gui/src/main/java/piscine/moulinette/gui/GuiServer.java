@@ -48,6 +48,7 @@ public final class GuiServer {
     private final AtomicBoolean executing = new AtomicBoolean();
     private final Classroom classroom;
     private final Notebook notebook;
+    private final OfflineGuide guide;
     private final HttpServer server;
     private final ConsoleSession session;
     private final String coursesUrl; // URL du site de cours (serveur dédié), peut être null
@@ -58,6 +59,8 @@ public final class GuiServer {
         this.classroom = new Classroom(session);
         this.notebook = new Notebook(session.catalog() == null ? null : session.catalog().contentRoot(),
             session.repoRoot(), java.time.Clock.systemDefaultZone());
+        this.guide = new OfflineGuide(session.catalog() == null ? null : session.catalog().contentRoot(),
+            session.repoRoot());
         this.coursesUrl = coursesUrl;
     }
 
@@ -89,6 +92,8 @@ public final class GuiServer {
             gui.route("/api/trial", gui::handleTrial);
             gui.route("/api/aventure", ex -> sendJson(ex, gui.notebook.snapshot()));
             gui.route("/api/pratique", gui::handlePractice);
+            gui.route("/api/autonomie", ex -> sendJson(ex, gui.guide.snapshot()));
+            gui.route("/api/accompagnement", gui::handlePractice);
             s.setExecutor(Thread::startVirtualThread);
             s.start();
             return gui;
@@ -119,7 +124,8 @@ public final class GuiServer {
                 return;
             }
             boolean write = path.equals("/api/save") || path.equals("/api/terminal")
-                || path.equals("/api/open") || path.equals("/api/trial") || path.equals("/api/pratique");
+                || path.equals("/api/open") || path.equals("/api/trial") || path.equals("/api/pratique")
+                || path.equals("/api/accompagnement");
             if (!path.equals(ex.getRequestURI().getPath())) {
                 respond(ex, 404, "text/plain", "Ressource inconnue");
                 return;
@@ -182,7 +188,11 @@ public final class GuiServer {
             return;
         }
         try {
-            sendJson(ex, notebook.apply(JSON.fromJson(body(ex), Notebook.Action.class)));
+            if (ex.getRequestURI().getPath().equals("/api/accompagnement")) {
+                sendJson(ex, guide.apply(JSON.fromJson(body(ex), OfflineGuide.Action.class)));
+            } else {
+                sendJson(ex, notebook.apply(JSON.fromJson(body(ex), Notebook.Action.class)));
+            }
         } catch (Notebook.StaleAttempt e) {
             respond(ex, 409, "text/plain", "Cette activité a déjà été enregistrée. Actualisez la page.");
         }
@@ -207,7 +217,7 @@ public final class GuiServer {
         }
     }
 
-    private record TerminalInput(String cmd) {}
+    private record TerminalInput(String cmd, String lesson) {}
 
     private void handleTerminal(HttpExchange ex) throws IOException {
         var input = JSON.fromJson(body(ex), TerminalInput.class);
@@ -219,8 +229,13 @@ public final class GuiServer {
         CommandResult result;
         try {
             result = session.execute(input.cmd());
+            try {
+                guide.observe(input.lesson(), input.cmd(), result);
+            } catch (IOException ignored) {
+                // Le verdict du programme reste visible. Le guide affiche ses propres erreurs de lecture.
+            }
         } catch (Exception e) {
-            result = new CommandResult(3, "Erreur technique. Prévenez le formateur. " + e.getMessage(), false);
+            result = new CommandResult(3, "Erreur technique. Conservez le message et vérifiez le dossier de travail. " + e.getMessage(), false);
         } finally {
             executing.set(false);
         }

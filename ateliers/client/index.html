@@ -70,6 +70,7 @@
   <script>
     const byId = id => document.getElementById(id);
     const method = byId("methode"), path = byId("chemin"), body = byId("corps");
+    const finalApi = new URLSearchParams(location.search).get("projet") === "final";
     let locationTache = "/taches/1";
     function update() { byId("zone").style.display = method.value === "GET" ? "none" : "grid"; }
     method.onchange = update;
@@ -78,13 +79,23 @@
         ["GET","/taches"], ["POST","/taches",{titre:"Lire le chapitre"}],
         ["GET",locationTache], ["PATCH",locationTache,{statut:"FAITE"}],
         ["POST","/taches",{titre:"   "}], ["GET","/taches/999999"],
-        ["GET","/taches?statut=FAITE"], ["GET","/taches?statut=INCONNU"]
+        ["GET","/taches?statut=FAITE"], ["GET","/taches?statut=INCONNU"],
+        ["GET","/taches/bilan"]
       ][e.target.selectedIndex];
       method.value = verb;
       path.value = uri;
       body.value = data ? JSON.stringify(data, null, 2) : "";
       update();
     };
+    if (finalApi) {
+      document.querySelector("main > small").textContent = "PISCINE JAVA   /   PROJET FINAL";
+      document.querySelector("main > p").textContent =
+        "La relève du port · Créez une tâche, terminez-la, puis comparez les compteurs avant et après le redémarrage.";
+      const examples = byId("exemple");
+      examples.add(new Option("Bilan du port · projet final"));
+      examples.selectedIndex = examples.options.length - 1;
+      examples.dispatchEvent(new Event("change"));
+    }
     update();
     byId("formulaire").onsubmit = async e => {
       e.preventDefault();
@@ -94,7 +105,8 @@
       const button = e.currentTarget.querySelector("button");
       button.disabled = true;
       try {
-        if (!/^\/taches(?:\/\d+)?(?:\?statut=[A-Z_]+)?$/.test(path.value)) {
+        if (!(finalApi && path.value === "/taches/bilan")
+            && !/^\/taches(?:\/\d+)?(?:\?statut=[A-Z_]+)?$/.test(path.value)) {
           throw new Error("Utilisez /taches, /taches/1 ou /taches?statut=FAITE.");
         }
         const options = { method:method.value, redirect:"error" };

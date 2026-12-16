@@ -34,6 +34,15 @@ class LocalWorkspaceInitializerIT {
         }
         Files.createDirectories(exoDir.resolve("starter/target"));
         Files.writeString(exoDir.resolve("starter/target/fichier"), "à exclure");
+        Path menu = Files.createDirectories(piscine.resolve("ateliers/06-fichier/projet"));
+        Files.writeString(menu.resolve("scenario.txt"), "lister");
+        Files.writeString(menu.resolve("correction.md"), "réponse");
+        Files.writeString(Files.createDirectories(menu.resolve("src")).resolve("Main.java"), "class Main {}");
+        Path exam = Files.createDirectories(piscine.resolve("ateliers/autonomie/epreuve-1"));
+        Files.writeString(exam.resolve("sujet.md"), "sujet");
+        Files.writeString(exam.resolve("correction.md"), "aide");
+        Files.writeString(Files.createDirectories(exam.resolve("solution")).resolve("Depart.java"), "corrigé");
+        Files.writeString(Files.createDirectories(exam.resolve("src")).resolve("Depart.java"), "départ");
         Path dest = tmp.resolve("piscine-curlier");
         var init = new LocalWorkspaceInitializer(new ProcessGitClient());
 
@@ -51,6 +60,17 @@ class LocalWorkspaceInitializerIT {
         for (String folder : java.util.List.of("tests-prives", "solution", "starter/target")) {
             assertThat(dir.resolve(folder)).doesNotExist();
         }
+        Path copiedMenu = dest.resolve("ateliers/06-fichier/projet");
+        assertThat(copiedMenu.resolve("scenario.txt")).hasContent("lister");
+        assertThat(copiedMenu.resolve("src/Main.java")).isRegularFile();
+        assertThat(copiedMenu.resolve("correction.md")).doesNotExist();
+        Path copiedExam = dest.resolve("ateliers/autonomie/epreuve-1");
+        assertThat(copiedExam.resolve("sujet.md")).hasContent("sujet");
+        assertThat(copiedExam.resolve("src/Depart.java")).hasContent("départ");
+        assertThat(copiedExam.resolve("correction.md")).doesNotExist();
+        assertThat(copiedExam.resolve("solution")).doesNotExist();
+        Files.writeString(copiedMenu.resolve("scenario.txt"), "mon scénario");
+        Files.writeString(copiedExam.resolve("src/Depart.java"), "mon épreuve");
         var cat = ExerciseCatalog.scan(piscine.resolve("exercises"));
         Files.delete(test);
         Files.writeString(dir.resolve("sujet.md"), "notes");
@@ -65,6 +85,9 @@ class LocalWorkspaceInitializerIT {
         Files.writeString(test, "test annoté");
         LocalWorkspaceInitializer.supplyPublicFiles(dest, cat);
         assertThat(Files.readString(exclude)).isEqualTo(once);
+        assertThat(copiedMenu.resolve("scenario.txt")).hasContent("mon scénario");
+        assertThat(copiedExam.resolve("src/Depart.java")).hasContent("mon épreuve");
+        assertThat(copiedMenu.resolve("correction.md")).doesNotExist();
         assertThat(test).hasContent("test annoté");
         assertThat(dir.resolve("sujet.md")).hasContent("notes");
         assertThat(dir.resolve("starter/src/main/java/Hello.java")).hasContent("travail");

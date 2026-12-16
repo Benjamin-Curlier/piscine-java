@@ -59,7 +59,7 @@ const Cap = (() => {
     <div class="sea-links">${n===1 ? demo() : ""}<a class="sea-open" href="#escales/${n}">Explorer les défis ${icon("right")}</a></div>
   </section>`;
   const unready = () => `<section class="panel pad"><h1>Activité indisponible</h1>
-    <p>${html(warning || "Le dossier de cette activité est absent. Vérifiez la version du paquet avec le formateur.")}</p>
+    <p>${html(warning || "Le dossier de cette activité est absent. Vérifiez que vous avez extrait tout le ZIP et relancez la Piscine.")}</p>
     ${link("#parcours","Revenir au parcours")}</section>`;
 
   function deck(n) {

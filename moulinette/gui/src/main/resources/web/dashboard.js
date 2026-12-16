@@ -82,13 +82,14 @@ $("btn-shell").onclick = () => openFolder(undefined, "terminal");
 const done = id => exercises[id]?.status === "done";
 const finished = n => labs[n - 1]?.done && stages[n - 1].exos.every(done);
 const num = n => String(n).padStart(2, "0");
-const folderOf = id => Cap.matches(id) ? Cap.stage(id) : id === "projet-2" ? 6 : id.startsWith("atelier-") ? Number(id.slice(8))
+const folderOf = id => Cap.matches(id) ? Cap.stage(id) : id === "projet-2" ? 6 : id === "projet-final" ? 9
+  : Solo.exam(id) ? Number(id.at(-1)) : id.startsWith("atelier-") ? Number(id.slice(8))
   : stages.findIndex(stage => stage.exos.includes(id)) + 1;
 const navLink = (title, href) => `<a target="_blank" rel="noopener" href="${html(href)}">${html(title)} ${icon("external")}</a>`;
 
 async function refresh() {
   const [snapshot, progress, points] = await Promise.all([
-    request("/api/state"), request("/api/progress"), request("/api/profil"), Cap.refreshBook()
+    request("/api/state"), request("/api/progress"), request("/api/profil"), Cap.refreshBook(), Solo.refreshGuide()
   ]);
   state = snapshot;
   modules = progress.modules;
@@ -98,7 +99,7 @@ async function refresh() {
     g.exos.map(ex => [ex.id, {...ex,group:g.id}]))));
   const selected = stages.flatMap(stage => stage.exos);
   const completed = selected.filter(done).length;
-  current = stages.findIndex((_, i) => !finished(i + 1)) + 1 || stages.length;
+  current = Solo.enabled() ? Solo.focusStep() : stages.findIndex((_, i) => !finished(i + 1)) + 1 || stages.length;
   $("score").textContent = completed + " sur " + selected.length;
   $("pourcentage").textContent = Math.round(100 * completed / selected.length) + " %";
   $("progress").max = selected.length;
@@ -118,8 +119,8 @@ function rail(view, n) {
     else link.removeAttribute("aria-current");
   }
   $("steps").innerHTML = stages.map((s, i) =>
-    `<a href="#parcours/${i+1}" class="${finished(i+1) ? "finished" : ""}" ${n === i+1 ? 'aria-current="step"' : ""}>
-      <span class="step-n">${finished(i+1) ? icon("check") : i+1}</span>${html(s.theme)}</a>`).join("");
+    `<a href="#parcours/${i+1}" class="${(Solo.enabled() ? Solo.complete(i+1) : finished(i+1)) ? "finished" : ""}" ${n === i+1 ? 'aria-current="step"' : ""}>
+      <span class="step-n">${(Solo.enabled() ? Solo.complete(i+1) : finished(i+1)) ? icon("check") : i+1}</span>${html(s.theme)}</a>`).join("");
 }
 
 function exerciseLink(id, suggested, compact = false) {
@@ -166,6 +167,7 @@ function renderStage(n) {
   const count = stage.exos.filter(done).length;
   const next = stage.exos.find(id => !done(id));
   const lab = labs[n-1];
+  const task = Solo.nextTask(n);
   const target = lab?.done && next ? next : "atelier-" + n;
   const label = target === next ? "Continuer avec " + next : (lab?.done ? "Revoir" : lab?.attempted ? "Reprendre" : "Ouvrir") + " l’atelier";
   $("breadcrumb").innerHTML = `Mon parcours ${icon("right")} <strong>Étape ${n}</strong>`;
@@ -179,10 +181,11 @@ function renderStage(n) {
       <h2>${html(["Modifier ma première tâche","Classer une durée","Tester un titre","Terminer une tâche",
         "Retrouver une tâche","Charger un fichier CSV","Écrire deux requêtes","Relier le contrôleur au service","Ajouter un filtre par statut"][n-1])}</h2>
       <p>${html(stage.mission)}</p>
-      <div class="actions"><a class="primary" href="#fiche/${target}">${label} ${icon("next")}</a>
+      <div class="actions"><a class="primary" href="${task ? task.href : "#fiche/"+target}">${task ? html(task.label) : label} ${icon("next")}</a>
       ${lab?.done ? `<span class="ok">${icon("check")} ${n===1 ? "Programme exécuté" : "Tests réussis"}</span>` : ""}
-      ${target === next ? `<a class="textlink" href="#fiche/atelier-${n}">Revoir l’atelier</a>` : ""}</div>
+      ${target === next || task ? `<a class="textlink" href="#fiche/atelier-${n}">Revoir l’atelier</a>` : ""}</div>
     </div>${bannerArt(n)}</section>
+    ${Solo.home(n)}
     ${Cap.home(n)}
     <div class="columns"><div class="stack">
     ${stage.exos.length ? `<section class="panel"><div class="panel-head"><h2>Exercices</h2>
@@ -193,6 +196,10 @@ function renderStage(n) {
         <a class="textlink" href="#fiche/atelier-${n}">Voir le sujet et les tests ${icon("right")}</a></section>`}
     ${n===6 ? `<section class="panel pad"><h2>Projet individuel</h2><p>Réunissez le menu, les tâches et la sauvegarde dans une application console.</p>
     <a class="textlink" href="#fiche/projet-2">Ouvrir le projet individuel ${icon("right")}</a></section>`:""}
+    ${Solo.available() ? `<section class="panel pad solo-access"><h2>${icon("medal")} Fin d’étape</h2>
+      ${Cap.link("#entrainement/"+n,"Faire deux prévisions")}
+      ${Cap.link("#fiche/epreuve-"+n,"Épreuve de Java "+n+(Solo.passed("epreuve-"+n)?" · réussie":""))}
+      ${n===9?Cap.link("#fiche/projet-final","Projet final · La relève du port"):""}</section>`:""}
     <section class="panel pad"><h2>${icon("target")} À démontrer</h2><p>${html(stage.preuve)}</p>
      <details><summary>Variante à essayer seul</summary><p>${html(stage.variante)}</p></details></section>
     </div><div class="stack">
@@ -207,8 +214,9 @@ function catalogue() {
     <p class="intro">${Object.keys(exercises).length} exercices en six modules. Les groupes sont indépendants. Dans chaque groupe, les validations suivent l’ordre des exercices.</p>
     <label class="filter">Rechercher <input type="search" id="search" placeholder="Numéro ou titre de l’exercice"></label>
     <div id="matches" class="stack"></div>
-    <section class="panel pad projects"><h2>Projets avec le formateur</h2>
-    <p>Choisissez le format de la démonstration avec le formateur. Le projet 2 est proposé en individuel à l’étape 6.</p>
+    <section class="panel pad projects"><h2>Projets individuels et en binôme</h2>
+    <p>Le parcours individuel comprend le menu de l’étape 6 et l’API finale. Les autres projets sont facultatifs.</p>
+    ${Solo.available()?Cap.link("#fiche/projet-final","Projet final · La relève du port"):""}
     ${Object.entries(projectNames).map(([id,title]) => `<a class="read" href="#fiche/${id}">${html(title)} ${icon("right")}</a>`).join("")}</section>`;
   const normalize = s => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
   function filter() {
@@ -239,7 +247,8 @@ async function results() {
     <div class="numbers">${counters.map(([label,score,total]) =>
       `<section class="panel pad"><small>${label}</small><div class="count">${score} <span>/ ${total}</span></div>
         <progress value="${score}" max="${total}" aria-label="${label}"></progress></section>`).join("")}</div>
-    <p class="muted">Les validations d’exercices restent acquises. Les ateliers indiquent le dernier essai. La démonstration est à faire avec le formateur.</p>
+    <p class="muted">Les validations d’exercices restent acquises. Les ateliers indiquent le dernier essai. Refaites une variante pour vérifier que vous savez l’expliquer.</p>
+    ${Solo.resultLink()}
     ${profile.badges.length ? `<div class="badges">${profile.badges.map(b =>
       `<span class="level" title="${html(b.description)}">${icon("star")} ${html(b.nom)}</span>`).join("")}</div>` : ""}
     ${Cap.results()}
@@ -393,9 +402,10 @@ async function showTab(tab) {
     if (first) first.open = true;
   }
   if (tab === "hints") Cap.hintTab(local);
+  if (tab === "coach") Solo.help(local);
   if (tab === "solution") {
     if (!lesson.attempted) {
-      output.innerHTML = "<h3>Faites un premier essai</h3><p>Modifiez votre code puis lancez la vérification. Revenez ici pour demander le corrigé.</p>";
+      output.innerHTML = local.id === "projet-2" ? "<h3>Vérifiez votre projet</h3><p>Utilisez Vérifier mon projet, à côté du scénario, pour obtenir les quatre contrôles et les conseils de correction.</p>" : "<h3>Faites un premier essai</h3><p>Modifiez votre code puis lancez la vérification. Revenez ici pour demander le corrigé.</p>";
       return;
     }
     output.innerHTML = '<h3>Comparer les démarches</h3><p>Avant de lire la correction, expliquez ce que vous avez essayé et ce qui vous bloque.</p><button class="outline" id="reveal">Afficher le corrigé</button>';
@@ -414,6 +424,7 @@ function message(text, kind) {
   $("feedback").hidden = false;
   $("feedback").className = "feedback " + kind;
   $("feedback-text").textContent = text.trim();
+  Solo.hintAfter(kind,text);
 }
 function controls(pending) {
   busy = pending;
@@ -429,7 +440,15 @@ async function action(command) {
   controls(true);
   try {
     await saveSources();
-    if (!command) { notify("Fichiers enregistrés."); return; }
+    if (!command) {
+      if (Solo.graded(id) || id === "atelier-9" || id === "atelier-6") {
+        await refresh();
+        if ($("grade-status")) $("grade-status").innerHTML=Solo.ribbon(id);
+        rail("parcours",folderOf(id));
+      }
+      notify("Fichiers enregistrés.");
+      return;
+    }
     $("feedback-command").textContent = command === "trial" ? "Essai libre" : command;
     if (command === "trial") {
       message("Exécution de votre programme…", "working");
@@ -439,12 +458,16 @@ async function action(command) {
       return;
     }
     const extra = Cap.matches(id);
+    const serving = id==="projet-final" && (command==="atelier final demarrer" || command==="atelier arreter");
+    const grading = Solo.graded(id) && command !== "atelier projet" && !serving;
     const hadFlag = extra && Cap.won(Cap.stage(id));
-    message(extra ? (Cap.stage(id) < 7 ? "Compilation et vérification de votre Java…" :
+    message(serving ? command==="atelier arreter"?"Arrêt du serveur…":"Préparation de votre API avec le bilan des tâches…"
+      : grading ? id==="projet-final" ? "Construction de votre API, requêtes HTTP et redémarrage de Spring sur une base temporaire…"
+      : "Compilation et vérification sur une copie de votre code…" : extra ? (Cap.stage(id) < 7 ? "Compilation et vérification de votre Java…" :
       "Vérification en cours… Le démarrage de Maven et de Spring peut prendre un moment.") :
       id === "projet-2" ? "Compilation et lecture du scénario…" : command.startsWith("atelier") ? "Exécution en cours… Le premier lancement de Maven peut prendre un moment." :
       "Vérification du groupe… Les exercices intacts seront laissés à faire.", "working");
-    const result = await request("/api/terminal", {cmd:command});
+    const result = await request("/api/terminal", {cmd:command,lesson:id});
     await refresh();
     const latest = await loadLesson(id);
     editor.lesson.attempted = latest.attempted;
@@ -452,7 +475,11 @@ async function action(command) {
     const lab = id.startsWith("atelier-");
     const success = !result.exitCode && (lab || (latest.attempted && latest.lastResult === "Tests réussis.") || done(id));
     let feedback = result.output;
-    if (extra) {
+    editor.lastFeedback = "";
+    if (grading || serving) {
+      message(feedback,result.exitCode?"error":"success");
+      if ($("grade-status")) $("grade-status").innerHTML=Solo.ribbon(id);
+    } else if (extra) {
       message(feedback,result.exitCode?"error":"success");
       if (hadFlag === false && Cap.won(Cap.stage(id))) notify("Fanion de l’escale "+Cap.stage(id)+" obtenu. Les trois activités sont réussies.");
       if ($("mission-banner")) $("mission-banner").innerHTML = Cap.situation(id);
@@ -470,6 +497,7 @@ async function action(command) {
     if ($("server-tools")) serverTools();
     if ($("next-move")) $("next-move").innerHTML = followLink(id);
     if (document.querySelector('[data-tab="solution"][aria-pressed="true"]')) await showTab("solution");
+    if (document.querySelector('[data-tab="coach"][aria-pressed="true"]')) Solo.help(editor);
     rail(extra ? "escales" : folderOf(id) ? "parcours" : "catalogue", folderOf(id));
     if (extra && !result.exitCode && $("luciole-tools")) {
       $("luciole-tools").scrollIntoView({block:"nearest"});
@@ -485,13 +513,15 @@ function serverTools() {
   const id = editor.id;
   const n = folderOf(id);
   const isGame = Cap.matches(id);
-  const path = "http://127.0.0.1:8080/" + (id === "luciole-8" ? "?mode=memoire" : "");
+  const finalApi = id === "projet-final";
+  const path = "http://127.0.0.1:8080/" + (id === "luciole-8" ? "?mode=memoire" : finalApi?"?projet=final":"");
+  const command = finalApi ? "atelier final demarrer" : (isGame?"luciole":"atelier")+" "+n+" demarrer";
   const open = state.activeLesson === id ? navLink(isGame?"Jouer sur mon serveur":"Ouvrir le client HTTP",path) :
     `<small>Le serveur actif est celui de ${html(state.activeLesson || "l’autre atelier")}.</small>`;
   $("server-tools").innerHTML = state.serverRunning ?
     `${open}<button class="outline" data-run="atelier arreter">${icon("stop")}Arrêter le serveur</button>` :
-    `<button class="outline" data-run="${isGame?"luciole":"atelier"} ${n} demarrer">${icon("play")}Démarrer le serveur</button>
-    <small>Port 8080 · ${n===8?"données en mémoire":"données sur disque"}</small>`;
+    `<button class="outline" data-run="${command}">${icon("play")}Démarrer le serveur</button>
+    <small>Port 8080 · ${n===8?"données en mémoire":finalApi?"données du projet final sur disque":"données sur disque"}</small>`;
 }
 function trialPane(id, lesson) {
   if (!lesson.runnable) return "";
@@ -507,8 +537,12 @@ function trialPane(id, lesson) {
 }
 function followLink(id) {
   if (Cap.matches(id)) return Cap.returnLink(id);
+  if (id === "projet-final") return Cap.link("#autonomie/bilan","Mes compétences");
+  if (Solo.exam(id)) return Cap.link("#autonomie/"+folderOf(id),"Voir ma séance");
   const n = folderOf(id);
   if (!n) return '<a class="textlink" href="#catalogue">Retour au catalogue</a>';
+  const task = Solo.nextTask(n);
+  if (task && task.href!=="#fiche/"+id) return Cap.link(task.href,task.label);
   if (id === "projet-2") return '<a class="textlink" href="#parcours/6">Retour à l’étape 6</a>';
   const list = stages[n-1].exos;
   const next = list.find(ex => !done(ex));
@@ -524,13 +558,13 @@ async function showLesson(id) {
   const lab = id.startsWith("atelier-");
   const extra = Cap.matches(id);
   const back = extra ? `<a href="#escales/${n}">Cap Luciole</a>` : n ? `<a href="#parcours/${n}">Étape ${n}</a>` : '<a href="#catalogue">Catalogue</a>';
-  const type = extra ? Cap.label(id) : lab ? "Atelier " + n : exercises[id] ? "Exercice " + id : "Projet";
+  const type = Solo.exam(id) ? "Épreuve " + n : extra ? Cap.label(id) : lab ? "Atelier " + n : exercises[id] ? "Exercice " + id : "Projet";
   const title = lab ? stages[n-1].nom : projectNames[id] || lesson.title;
   $("breadcrumb").innerHTML = back + icon("right") + `<strong>${html(type)}</strong>`;
   if (!lesson.files.length) {
     $("page").innerHTML = `<article class="panel pad doc" id="project"></article>`;
     $("project").append(markdown(lesson.subject));
-    if (extra || lab || exercises[id] || id === "projet-2") {
+    if (extra || lab || exercises[id] || Solo.graded(id)) {
       const warning = document.createElement("p");
       warning.textContent = "Le fichier Java est introuvable. Vérifiez le dossier " + lesson.directory;
       $("project").prepend(warning);
@@ -540,18 +574,21 @@ async function showLesson(id) {
   const sources = lesson.files.map(f => f.content.replace(/\r\n?/g,"\n"));
   editor = {id,lesson,index:0,drafts:[...sources],originals:[...sources]};
   const solo = id === "projet-2";
-  const command = extra ? Cap.command(id) : solo ? "atelier projet" : lab ? "atelier " + n : "submit " + exercises[id].group;
-  const runTitle = extra ? "Lancer les tests" : solo ? "Exécuter le scénario" : lab ? (n === 1 ? "Exécuter" : "Lancer les tests") : "Vérifier le groupe " + exercises[id].group;
+  const command = Solo.exam(id) ? "atelier epreuve " + n : id==="projet-final" ? "atelier final" : extra ? Cap.command(id) : solo ? "atelier projet" : lab ? "atelier " + n : "submit " + exercises[id].group;
+  const runTitle = Solo.exam(id) ? "Vérifier mon épreuve" : id==="projet-final" ? "Évaluer mon API" : extra ? "Lancer les tests" : solo ? "Exécuter le scénario" : lab ? (n === 1 ? "Exécuter" : "Lancer les tests") : "Vérifier le groupe " + exercises[id].group;
   $("page").innerHTML = `<div class="heading lesson-title"><h1>${html(title)}</h1>
     <div id="next-move">${followLink(id)}</div></div>
+    ${Solo.graded(id)?`<div id="grade-status">${Solo.ribbon(id)}</div>`:""}
     ${extra?`<div id="mission-banner">${Cap.situation(id)}</div>`:""}
     <div class="workbench">
       <section class="panel instructions">
         <div class="tabs">
           <button data-tab="subject">Sujet</button>
+          ${Solo.enabled()?'<button data-tab="coach">Lumi</button>':""}
           ${lesson.tests.length ? '<button data-tab="tests">Tests publics</button>' : ""}
           ${Cap.hints(id)?'<button data-tab="hints">Indices</button>':""}
-          ${solo ? '<button data-tab="brief">Consignes</button>' : '<button data-tab="solution">Correction</button>'}
+          ${solo ? '<button data-tab="brief">Consignes</button>' : ""}
+          <button data-tab="solution">Correction</button>
           ${(n || recommended[id]) && state.coursesUrl ? '<button data-tab="course">Cours</button>' : ""}
         </div>
         <article class="doc" id="doc"></article>
@@ -571,17 +608,19 @@ async function showLesson(id) {
         <div class="savebar"><span id="dirty"></span>
           <button id="save" class="outline" title="Ctrl + S">${icon("save")}Enregistrer</button>
           <button class="primary" data-run="${command}">${icon("play")}${runTitle}</button>
+          ${solo?`<button class="outline" data-run="atelier projet verifier">${icon("check")}Vérifier mon projet</button>`:""}
         </div>
         ${trialPane(id,lesson)}
         <div id="feedback" aria-live="polite" hidden>
           <div class="feedback-head"><strong>Résultat</strong><code id="feedback-command">${command}</code></div>
           <pre id="feedback-text"></pre>
         </div>
+        <div id="solo-feedback" hidden></div>
         ${Cap.projectActions(id)}
-        ${lab && n >= 8 ? '<div id="server-tools" class="actions"></div>' : ""}
+        ${(lab && n >= 8) || id === "projet-final" ? '<div id="server-tools" class="actions"></div>' : ""}
         <details class="file-note"><summary>Fichier et enregistrement</summary>
           <p>Les actions enregistrent le code dans votre dossier avant l’exécution.
-          ${solo ? "Le projet est relu avec le formateur." : extra ? "Les résultats de l’activité restent dans votre carnet local." : lab ? "Les résultats d’ateliers sont séparés des exercices." : "La vérification crée un commit local des modifications du dossier et évalue le groupe."}</p>
+          ${Solo.graded(id) ? "Les évaluations utilisent des copies temporaires, sans modifier vos données." : extra ? "Les résultats de l’activité restent dans votre carnet local." : lab ? "Les résultats d’ateliers sont séparés des exercices." : "La vérification crée un commit local des modifications du dossier et évalue le groupe."}</p>
           <p id="filepath" class="path"></p></details>
       </section>
     </div>`;
@@ -604,7 +643,10 @@ async function showLesson(id) {
   const initial = solo ? lesson.files.findIndex(f => f.path.endsWith("/Main.java"))
     : lab ? lesson.files.findIndex(f => f.path.endsWith("/" + stages[n-1].fichier)) : 0;
   renderSource(Math.max(0,initial));
-  if (lesson.lastResult) message(lesson.lastResult,"neutral");
+  if (lesson.lastResult) {
+    if (solo) $("feedback-command").textContent = "Dernier essai";
+    message(lesson.lastResult,"neutral");
+  }
   await showTab("subject");
 }
 
@@ -649,9 +691,9 @@ async function navigate() {
   route = hash;
   editor = null;
   let [view,key] = route.split("/");
-  if (!["parcours","catalogue","rapports","terminal","fiche","escales","revisions","jeux"].includes(view)) view = "parcours";
+  if (!["parcours","catalogue","rapports","terminal","fiche","escales","revisions","jeux","autonomie","entrainement"].includes(view)) view = "parcours";
   const n = view === "fiche" ? folderOf(key || "") : ["parcours","escales"].includes(view) ? (/^[1-9]$/.test(key) ? Number(key) : current) : 0;
-  rail(view === "fiche" ? (Cap.matches(key) ? "escales" : n ? "parcours" : "catalogue") : view,n);
+  rail(view === "fiche" ? (Cap.matches(key) ? "escales" : n ? "parcours" : "catalogue") : view==="entrainement"?"autonomie":view,n);
   $("page").setAttribute("aria-busy","true");
   $("view-terminal").hidden = view !== "terminal";
   $("page").hidden = view === "terminal";
@@ -660,7 +702,13 @@ async function navigate() {
   $("contenu").focus({preventScroll:true});
   window.scrollTo(0,0);
   try {
-    if (view === "parcours") renderStage(n);
+    if (view === "autonomie" || view === "entrainement") {
+      await refresh();
+      if (route!==hash) return;
+      rail("autonomie",/^[1-9]$/.test(key) ? Number(key) : 0);
+      if (view === "autonomie") Solo.draw(key);
+      else Solo.training(key);
+    } else if (view === "parcours") renderStage(n);
     else if (view === "escales") Cap.deck(n);
     else if (view === "revisions") await Recall.render(key);
     else if (view === "jeux") Arcade.render(key);

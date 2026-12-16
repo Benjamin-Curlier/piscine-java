@@ -95,7 +95,7 @@ jobs:
         run: |
           $env:NODE_PATH = "$env:RUNNER_TEMP/pj-ui/node_modules"
           $env:PISCINE_BROWSER = "msedge"
-          python -X utf8 scripts/test-image.py 'moulinette/gui/build/jpackage/out/Piscine Java' --require-labs --require-courses --interface --catalogue --aventure
+          python -X utf8 scripts/test-image.py 'moulinette/gui/build/jpackage/out/Piscine Java' --require-labs --require-courses --interface --catalogue --aventure --autonomie
       - name: Vérifier les deux ZIP et la visite hors connexion
         run: |
           $env:NODE_PATH = "$env:RUNNER_TEMP/pj-ui/node_modules"
