@@ -4,7 +4,7 @@ Chaque port veut afficher les numéros de ses seules annonces publiées, de la p
 
 ## Votre défi
 
-Ajoutez à `TableAvis` une méthode de recherche Spring Data JPA par port et par publication, triée sur l’identifiant décroissant. Dans `numeros`, utilisez-la pour renvoyer les identifiants correspondants. La comparaison du port est exacte.
+Ajoutez à `TableAvis` une méthode de recherche Spring Data JPA par port et par publication, triée sur l’identifiant décroissant. Dans `numeros`, utilisez-la pour renvoyer les identifiants correspondants. La comparaison du port est exacte. L’entité `Avis` ne révèle ni son port ni sa publication. C’est la requête du dépôt qui sélectionne les avis.
 
 ## Exemple
 

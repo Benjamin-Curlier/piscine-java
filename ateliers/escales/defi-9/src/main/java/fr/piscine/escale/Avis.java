@@ -17,8 +17,7 @@ public class Avis {
         this.port = port;
     }
 
+    // Le port et l’état de publication restent privés. La requête du dépôt sélectionne les avis.
     public Long getId() { return id; }
-    public String getPort() { return port; }
-    public boolean isPublie() { return publie; }
     public void publier() { publie = true; }
 }
