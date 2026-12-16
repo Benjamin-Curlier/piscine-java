@@ -4,6 +4,8 @@ const Solo = (() => {
   let data, warning = "";
   const available = () => data?.stages?.length === 9;
   const enabled = () => available() && data.solo;
+  // Seul un choix explicite « Avec formateur » autorise les textes qui renvoient vers un formateur.
+  const coached = () => data?.solo === false;
   const unit = n => data?.stages[n - 1];
   const exam = id => /^epreuve-[1-9]$/.test(id || "");
   const graded = id => exam(id) || id === "projet-final" || id === "projet-2";
@@ -205,26 +207,9 @@ const Solo = (() => {
     return index<0 ? 9 : index+1;
   }
 
+  // Les règles sont partagées avec les exercices de dépannage (aide.js).
   function diagnose(output, u) {
-    const rules = [
-      [/';' expected|';' attendu|point-virgule/i,"Il manque probablement un point-virgule. Regardez la fin de la ligne signalée et celle juste avant."],
-      [/unclosed string|chaîne.*non fermée|chaîne.*non terminée/i,"Retrouvez le guillemet qui commence le texte et vérifiez que le deuxième est sur la même ligne."],
-      [/reached end of file|fin du fichier|illegal start|début non conforme/i,"Associez chaque accolade ouvrante à sa fermeture. Vérifiez aussi l’instruction précédente."],
-      [/cannot find symbol|symbole introuvable|symbole non trouvé/i,"Comparez le nom signalé et sa déclaration, y compris les majuscules. Vérifiez ensuite où la variable existe."],
-      [/incompatible types|types incompatibles|cannot be converted/i,"Identifiez le type attendu à gauche ou après return. Quel est le type réel de la valeur fournie ?"],
-      [/InputMismatch|type de la saisie|manque une saisie|NoSuchElementException/i,"Écrivez les réponses dans l’ordre des lectures. Une lecture d’entier attend des chiffres. Ajoutez une ligne par réponse."],
-      [/délai.*dépassé|ne s’est pas arrêté|timed out/i,"Notez deux tours de boucle. La variable de la condition doit évoluer vers la sortie. Vérifiez aussi si une lecture attend encore une ligne."],
-      [/une espace|espaces? (?:en trop|manquant)|colonne \d+/i,"Remplacez mentalement chaque espace par un point. Comparez les caractères un à un jusqu’à la colonne indiquée."],
-      [/serveur.*(occu|arrêt)|port 8080|Arrêtez d’abord/i,"Arrêtez le serveur lancé depuis la Piscine avec son bouton ou la commande atelier arreter. Relancez ensuite une seule vérification."],
-      [/outils Maven absents|offline mode|could not resolve|introuvable.*dossier|accès impossible au dossier/i,"Vérifiez que le ZIP complet est extrait, que les dossiers app et runtime sont présents et que vous pouvez écrire dans Mes fichiers. Sauvegardez le dossier de travail avant de réinstaller."],
-      [/test[s]? réussi[s]?.*précédent|ordre du groupe/i,"Ouvrez le premier exercice non validé du groupe. Les rendus se valident dans l’ordre."],
-      [/Statut après redémarrage|retrouverLaReleveApresRedemarrage/i,"Relisez DepotJpa.enregistrer dans l’atelier 9. Quel objet suivi par JPA est réellement modifié avant la fin de la transaction ?"],
-      [/Nombre à faire|Nombre terminé|Nombre total|Bilan du port/i,"Tracez les identifiants sur papier. Un deuxième PATCH change le statut sans créer de tâche. Recomptez à partir de la liste relue."],
-      [/scénarios réussis/i,"Repérez le premier scénario manquant à la fin du message. Rejouez ses commandes dans scenario.txt, puis relisez le CSV."],
-      [/SQLSyntaxError|JdbcSQL|SQLException/i,"Vérifiez les noms de colonnes dans le schéma et l’ordre des paramètres. Les positions JDBC commencent à 1."],
-      [/compilation|error:|erreur :/i,"Commencez par le premier fichier et la première ligne signalés. Une seule erreur peut provoquer tous les messages suivants."]
-    ];
-    return rules.find(([pattern])=>pattern.test(output))?.[1] || u.repair;
+    return Rescue.advice(output) || u.repair;
   }
 
   function help(local, reason) {
@@ -453,5 +438,5 @@ const Solo = (() => {
     return plan(n);
   }
 
-  return {available,enabled,exam,graded,passed,complete,focusStep,refreshGuide,home,draw,training,help,hintAfter,ribbon,resultLink,nextTask};
+  return {available,enabled,coached,exam,graded,passed,complete,focusStep,refreshGuide,home,draw,training,help,hintAfter,ribbon,resultLink,nextTask};
 })();

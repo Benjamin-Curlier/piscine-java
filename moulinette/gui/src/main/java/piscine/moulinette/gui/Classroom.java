@@ -14,7 +14,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -24,7 +23,10 @@ import java.util.NoSuchElementException;
 
 /** Accès aux documents du catalogue et aux fichiers Java explicitement fournis. */
 final class Classroom {
-    record Source(String path, String content, boolean priority) {}
+    /** {@code utf8} est faux si le fichier a été lu en Windows-1252 : il sera réécrit en UTF-8. */
+    record Source(String path, String content, boolean priority, boolean utf8) {
+        Source(String path, String content, boolean priority) { this(path, content, priority, true); }
+    }
     record Lesson(String title, String directory, String subject, List<Source> files,
                   List<Source> tests, List<Source> resources, boolean attempted, String correction, List<Source> answers, String lastResult,
                   boolean runnable, boolean keyboard) {}
@@ -37,7 +39,7 @@ final class Classroom {
     Classroom(ConsoleSession session) { this.session = session; }
 
     private static String text(Path path) throws IOException {
-        return Files.isRegularFile(path) ? Files.readString(path) : "";
+        return Files.isRegularFile(path) ? TextFiles.text(path) : "";
     }
 
     private static List<Path> javaFiles(Path folder) throws IOException {
@@ -147,7 +149,7 @@ final class Classroom {
                     }
                     lastResult = lines.isEmpty() ? "Tests réussis." : String.join("\n", lines);
                 }
-            } catch (RuntimeException ignored) {
+            } catch (IOException | RuntimeException ignored) {
                 lastResult = "Ancien rapport illisible. Vous pouvez relancer la vérification.";
             }
         }
@@ -189,8 +191,9 @@ final class Classroom {
         for (Path rel : item.files()) {
             Path file = item.workspace().resolve(rel);
             if (!Files.isRegularFile(file)) continue; // Le stagiaire peut avoir renommé une classe.
-            files.add(new Source(relative(item.workspace(), file), text(safeFile(file)),
-                text(item.reference().resolve(rel)).contains("TODO")));
+            var source = TextFiles.read(safeFile(file));
+            files.add(new Source(relative(item.workspace(), file), source.content(),
+                text(item.reference().resolve(rel)).contains("TODO"), source.utf8()));
         }
         files.sort(Comparator.comparing(Source::priority).reversed());
         var resources = new ArrayList<Source>();
@@ -261,12 +264,20 @@ final class Classroom {
             .findFirst().orElseThrow();
     }
 
+    /** Un dossier prévu par le catalogue mais absent (supprimé, pas encore copié) est recréé, vide. */
     Path folder(String id, String path) throws IOException {
         var item = find(id);
         Path dir = item.workspace();
         if (path != null) dir = dir.resolve(selected(item, path)).getParent();
         else if (!item.files().isEmpty()) dir = dir.resolve(item.files().getFirst()).getParent();
-        if (!dir.toRealPath().startsWith(session.repoRoot().toRealPath())) throw new NoSuchElementException();
+        Path root = session.repoRoot().toRealPath();
+        if (Files.notExists(dir, LinkOption.NOFOLLOW_LINKS)) {
+            Path existing = dir.toAbsolutePath().normalize();
+            while (existing != null && Files.notExists(existing, LinkOption.NOFOLLOW_LINKS)) existing = existing.getParent();
+            if (existing == null || !existing.toRealPath().startsWith(root)) throw new NoSuchElementException();
+            Files.createDirectories(dir);
+        }
+        if (!dir.toRealPath().startsWith(root)) throw new NoSuchElementException();
         return dir;
     }
 
@@ -278,16 +289,10 @@ final class Classroom {
         var item = find(edit.id());
         Path rel = selected(item, edit.path());
         Path target = safeFile(item.workspace().resolve(rel));
-        if (!Files.readString(target).equals(edit.initial())) return false;
-        Path tmp = Files.createTempFile(target.getParent(), ".edition-", ".tmp");
-        try {
-            Files.writeString(tmp, edit.content());
-            if (!Files.readString(target).equals(edit.initial())) return false;
-            Files.move(tmp, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-            return true;
-        } finally {
-            Files.deleteIfExists(tmp);
-        }
+        // Comparaison avec le texte tel qu’il a été envoyé à l’éditeur, même s’il n’était pas en UTF-8.
+        if (!TextFiles.text(target).equals(edit.initial())) return false;
+        return TextFiles.replace(target, edit.content(), ".edition-",
+            () -> TextFiles.text(target).equals(edit.initial()));
     }
 
     /** Un rendu de groupe peut générer un rapport sans tentative individuelle. */

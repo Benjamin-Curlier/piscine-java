@@ -237,6 +237,7 @@ summary { font-size:14px; font-weight:620 }
 .file-note,#server-tools { border-top:1px solid var(--line); padding:14px 17px }
 .file-note p { font-size:13px; margin:10px 0 0 }
 .file-note summary { font-size:13px; color:var(--muted) }
+.file-note.encoding { margin:0; font-size:13px; color:#883a24; background:#fff1ea }
 #server-tools a { color:var(--teal); text-decoration:underline }
 @media(min-width:1500px) {
   :root { --rail:265px }

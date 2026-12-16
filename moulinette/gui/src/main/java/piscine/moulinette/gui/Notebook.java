@@ -8,10 +8,10 @@ import piscine.moulinette.console.ateliers.Mission;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,6 +27,7 @@ final class Notebook {
     private final Path file;
     private final Clock clock;
     private final Map<String, List<String>> hints;
+    private final List<String> warnings;
     private final Map<String, Card> cards = new LinkedHashMap<>();
     private final Map<String, String> missions = new LinkedHashMap<>();
 
@@ -59,33 +60,78 @@ final class Notebook {
     }
 
     record Snapshot(String today, List<Challenge> missions, List<Question> cards, Map<String, List<String>> hints,
-                    Map<String, Review> reviews, Map<String, Round> games) {}
+                    Map<String, Review> reviews, Map<String, Round> games, List<String> warnings) {}
     record Action(String type, String id, Integer value, Integer attempt) {}
     record Feedback(boolean ok, int answer, String why, Review review) {}
 
-    Notebook(Path content, Path workspace, Clock clock) throws IOException {
+    /**
+     * Le catalogue et les travaux existants doivent rester accessibles même avec un ZIP incomplet :
+     * un fichier de contenu illisible est ignoré et signalé dans {@link Snapshot#warnings()}.
+     */
+    Notebook(Path content, Path workspace, Clock clock) {
         this.workspace = workspace;
         this.file = workspace.resolve(".piscine/carnet-v1.json");
         this.clock = clock;
         if (content == null) {
             hints = Map.of();
+            warnings = List.of();
             return;
         }
+        List<String> issues = new ArrayList<>();
         Path base = content.resolve("ateliers");
-        Path clues = base.resolve("indices.json");
-        Path review = base.resolve("revisions.json");
-        hints = Files.isRegularFile(clues) ? JSON.fromJson(Files.readString(clues),
-            new TypeToken<Map<String, List<String>>>() {}.getType()) : Map.of();
-        if (Files.isRegularFile(review)) {
-            for (var card : JSON.fromJson(Files.readString(review), Card[].class)) cards.put(card.id(), card);
+        Map<String, List<String>> clues = Map.of();
+        try {
+            clues = hints(base.resolve("indices.json"));
+        } catch (IOException | JsonParseException invalid) {
+            issues.add("Indices indisponibles : le fichier ateliers/indices.json est illisible.");
+        }
+        hints = clues;
+        try {
+            for (Card card : cards(base.resolve("revisions.json"))) cards.put(card.id(), card);
+        } catch (IOException | JsonParseException invalid) {
+            issues.add("Cartes de révision indisponibles : le fichier ateliers/revisions.json est illisible.");
         }
         for (Mission mission : Mission.all()) {
             Path brief = mission.brief(content).resolve("sujet.md");
-            if (Files.isRegularFile(brief)) {
+            if (!Files.isRegularFile(brief)) continue;
+            try {
                 String title = Files.readString(brief).lines().findFirst().orElse(mission.id());
                 missions.put(mission.id(), title.replaceFirst("^# ", ""));
+            } catch (IOException unreadable) {
+                issues.add("Activité " + mission.id() + " indisponible : son sujet est illisible.");
             }
         }
+        if (!issues.isEmpty()) {
+            issues.add("Extrayez de nouveau le ZIP complet dans un autre dossier. Conservez votre dossier de travail.");
+        }
+        warnings = List.copyOf(issues);
+    }
+
+    /** Problèmes de contenu détectés au démarrage. Vide si la distribution est complète. */
+    List<String> warnings() {
+        return warnings;
+    }
+
+    private static Map<String, List<String>> hints(Path path) throws IOException {
+        if (!Files.isRegularFile(path)) return Map.of();
+        Map<String, List<String>> loaded = JSON.fromJson(Files.readString(path),
+            new TypeToken<Map<String, List<String>>>() {}.getType());
+        if (loaded == null || loaded.entrySet().stream().anyMatch(e -> e.getKey() == null || e.getValue() == null
+                || e.getValue().isEmpty() || e.getValue().stream().anyMatch(s -> s == null))) {
+            throw new JsonParseException("Indices incomplets.");
+        }
+        return loaded;
+    }
+
+    private static List<Card> cards(Path path) throws IOException {
+        if (!Files.isRegularFile(path)) return List.of();
+        Card[] loaded = JSON.fromJson(Files.readString(path), Card[].class);
+        if (loaded == null || Arrays.stream(loaded).anyMatch(c -> c == null || c.id == null || c.prompt == null
+                || c.why == null || c.choices == null || c.choices.isEmpty() || c.choices.contains(null)
+                || c.answer < 0 || c.answer >= c.choices.size())) {
+            throw new JsonParseException("Cartes incomplètes.");
+        }
+        return List.of(loaded);
     }
 
     private Log read() throws IOException {
@@ -99,7 +145,8 @@ final class Notebook {
         } catch (JsonParseException ignored) {
             // Le fichier existant est conservé. L’utilisateur peut récupérer sa copie.
         }
-        throw new IOException("Carnet illisible. Gardez une copie de .piscine/carnet-v1.json et prévenez le formateur.");
+        throw new IOException("Carnet illisible. Gardez une copie de .piscine/carnet-v1.json puis renommez-le pour "
+            + "repartir d’un carnet vide. Vos programmes, vos missions et vos évaluations sont enregistrés à part.");
     }
 
     private static boolean validDate(String date) {
@@ -122,14 +169,7 @@ final class Notebook {
     }
 
     private void save(Log log) throws IOException {
-        Files.createDirectories(file.getParent());
-        Path tmp = Files.createTempFile(file.getParent(), ".carnet-", ".tmp");
-        try {
-            Files.writeString(tmp, JSON.toJson(log));
-            Files.move(tmp, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-        } finally {
-            Files.deleteIfExists(tmp);
-        }
+        TextFiles.replace(file, JSON.toJson(log), ".carnet-");
     }
 
     synchronized Snapshot snapshot() throws IOException {
@@ -143,7 +183,7 @@ final class Notebook {
         hints.forEach((id, series) -> visible.put(id, series.subList(0, Math.min(series.size(), log.hints.getOrDefault(id, 0)))));
         var questions = cards.values().stream().map(c -> new Question(c.id, c.step, c.title, c.prompt,
             c.code, c.choices, c.lesson)).toList();
-        return new Snapshot(LocalDate.now(clock).toString(), list, questions, visible, log.reviews, log.games);
+        return new Snapshot(LocalDate.now(clock).toString(), list, questions, visible, log.reviews, log.games, warnings);
     }
 
     /** Seuls un identifiant connu, un compteur et un choix borné sont enregistrés. */

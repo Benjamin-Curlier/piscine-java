@@ -1,3 +1,6 @@
+import java.security.MessageDigest
+import java.util.HexFormat
+
 plugins {
     application
     alias(libs.plugins.shadow)
@@ -29,6 +32,11 @@ tasks.processResources {
     }
 }
 
+// WebScriptsTest exécute ces scripts Node : leurs modifications doivent relancer les tests.
+tasks.test {
+    inputs.dir("src/test/js").withPropertyName("webTests").withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 tasks.shadowJar {
     archiveFileName = "moulinette-gui.jar"
     // Mêmes règles que l'uber-jar console : l'uber-jar EST le classpath d'outillage
@@ -45,7 +53,29 @@ val appVersion = "1.0.0" // jpackage Windows exige x.y.z numérique (pas de suff
 val mingitVersion = "2.54.0"
 val mingitUrl = "https://github.com/git-for-windows/git/releases/download/" +
     "v$mingitVersion.windows.1/MinGit-$mingitVersion-64-bit.zip"
+// Seul binaire natif livré aux stagiaires : l’archive est comparée à cette empreinte, qu’elle vienne
+// d’être téléchargée ou qu’elle soit déjà en cache. À mettre à jour avec mingitVersion.
+val mingitSha256 = "04f937e1f0918b17b9be6f2294cb2bb66e96e1d9832d1c298e2de088a1d0e668"
 val isWindows = System.getProperty("os.name").lowercase().contains("win")
+
+/** Supprime l’archive et arrête la construction si son SHA-256 diffère de celui attendu. */
+fun verifyMinGit(archive: File) {
+    val digest = MessageDigest.getInstance("SHA-256")
+    archive.inputStream().use { input ->
+        val buffer = ByteArray(1 shl 16)
+        while (true) {
+            val read = input.read(buffer)
+            if (read < 0) break
+            digest.update(buffer, 0, read)
+        }
+    }
+    val actual = HexFormat.of().formatHex(digest.digest())
+    if (actual != mingitSha256) {
+        archive.delete()
+        throw GradleException("MinGit $mingitVersion : SHA-256 $actual au lieu de $mingitSha256. " +
+            "L’archive ${archive.name} a été supprimée ; relancez la construction pour la télécharger de nouveau.")
+    }
+}
 
 val downloadMinGit = tasks.register("downloadMinGit") {
     val zip = layout.buildDirectory.file("mingit/MinGit-$mingitVersion.zip")
@@ -53,9 +83,16 @@ val downloadMinGit = tasks.register("downloadMinGit") {
     onlyIf { isWindows }
     doLast {
         val target = zip.get().asFile
-        if (!target.exists()) {
+        if (target.exists()) {
+            verifyMinGit(target)
+        } else {
+            // Un téléchargement interrompu ou altéré n’est jamais conservé sous le nom final.
             target.parentFile.mkdirs()
-            ant.invokeMethod("get", mapOf("src" to mingitUrl, "dest" to target))
+            val partial = File(target.parentFile, target.name + ".part")
+            partial.delete()
+            ant.invokeMethod("get", mapOf("src" to mingitUrl, "dest" to partial))
+            verifyMinGit(partial)
+            if (!partial.renameTo(target)) throw GradleException("Impossible de renommer $partial en $target")
         }
     }
 }

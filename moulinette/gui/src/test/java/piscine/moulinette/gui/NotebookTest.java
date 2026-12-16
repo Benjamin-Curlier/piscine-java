@@ -6,8 +6,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -15,6 +17,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class NotebookTest {
     @TempDir Path temp;
@@ -99,11 +102,46 @@ class NotebookTest {
             .isInstanceOf(java.util.NoSuchElementException.class);
     }
 
+    @Test void unContenuAbimeNeBloquePasLeCarnet() throws IOException {
+        Path revisions = temp.resolve("ateliers/revisions.json");
+        String complete = Files.readString(revisions);
+        Files.writeString(revisions, complete.substring(0, 40));
+        var book = at(0);
+        assertThat(book.snapshot().cards()).isEmpty();
+        assertThat(book.snapshot().warnings()).anyMatch(w -> w.contains("revisions.json")).anyMatch(w -> w.contains("ZIP"));
+        assertThat(book.apply(new Notebook.Action("hint", "1.1.1", 1, null))).isEqualTo(List.of("observer"));
+
+        Files.writeString(revisions, complete);
+        Files.writeString(temp.resolve("ateliers/indices.json"), "{\"1.1.1\":null}");
+        var other = at(0);
+        assertThat(other.snapshot().hints()).isEmpty();
+        assertThat(other.warnings()).anyMatch(w -> w.contains("indices.json"));
+        assertThat(((Notebook.Feedback) other.apply(new Notebook.Action("review", "r1-1", 1, 0))).ok()).isTrue();
+
+        Files.writeString(temp.resolve("ateliers/indices.json"), "");
+        Files.writeString(revisions, "[{\"id\":\"r1-2\",\"prompt\":\"?\",\"choices\":[\"a\"],\"answer\":3,\"why\":\"\"}]");
+        assertThat(at(0).warnings()).hasSize(3);
+        assertThat(at(0).snapshot().cards()).isEmpty();
+    }
+
+    @Test void leCarnetGardeLesDroitsHabituelsDuDossier() throws IOException {
+        assumeTrue(FileSystems.getDefault().supportedFileAttributeViews().contains("posix"));
+        at(0).apply(new Notebook.Action("hint", "1.1.1", 1, null));
+        Path file = temp.resolve("stagiaire/.piscine/carnet-v1.json");
+        Path probe = Files.createFile(file.resolveSibling("temoin.json"));
+        assertThat(Files.getPosixFilePermissions(file)).isEqualTo(Files.getPosixFilePermissions(probe));
+        var chosen = PosixFilePermissions.fromString("rw-r-----");
+        Files.setPosixFilePermissions(file, chosen);
+        at(0).apply(new Notebook.Action("hint", "1.1.1", 2, null));
+        assertThat(Files.getPosixFilePermissions(file)).isEqualTo(chosen);
+    }
+
     @Test void unCarnetIllisibleNestJamaisRemplace() throws IOException {
         Path file = temp.resolve("stagiaire/.piscine/carnet-v1.json");
         Files.createDirectories(file.getParent());
         Files.writeString(file, "incomplet");
-        assertThatThrownBy(() -> answer(1, 1, 0)).isInstanceOf(IOException.class);
+        assertThatThrownBy(() -> answer(1, 1, 0)).isInstanceOf(IOException.class)
+            .hasMessageContaining("renommez-le").hasMessageNotContaining("formateur");
         assertThat(Files.readString(file)).isEqualTo("incomplet");
     }
 }

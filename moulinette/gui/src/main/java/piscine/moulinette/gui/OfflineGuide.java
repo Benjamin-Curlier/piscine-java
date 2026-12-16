@@ -5,15 +5,18 @@ import com.google.gson.JsonParseException;
 import piscine.moulinette.console.ateliers.Assessment;
 import piscine.moulinette.console.ateliers.Mission;
 import piscine.moulinette.console.commands.CommandResult;
+import piscine.moulinette.console.trigger.MoulinetteRunner.ExoOutcome;
+import piscine.moulinette.console.trigger.MoulinetteRunner.Outcome;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /** Entraînement local. Ni la réponse libre, ni le code, ni les sorties de commandes ne quittent la fiche. */
 final class OfflineGuide {
@@ -105,14 +108,7 @@ final class OfflineGuide {
     }
 
     private void save(Log log) throws IOException {
-        Files.createDirectories(file.getParent());
-        Path tmp = Files.createTempFile(file.getParent(), ".guide-", ".tmp");
-        try {
-            Files.writeString(tmp, JSON.toJson(log));
-            Files.move(tmp, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-        } finally {
-            Files.deleteIfExists(tmp);
-        }
+        TextFiles.replace(file, JSON.toJson(log), ".guide-");
     }
 
     private Drill current(int step, Practice practice) {
@@ -165,6 +161,19 @@ final class OfflineGuide {
         return new Feedback(ok, drill.answers.getFirst(), drill.why, after);
     }
 
+    /**
+     * Retrouve le résultat de l’exercice dans la sortie de {@code submit} à partir des libellés de la
+     * moulinette ({@link Outcome}), sans dépendre de leur texte. Vide si le libellé est inconnu.
+     */
+    static Optional<ExoOutcome> outcome(String id, String output) {
+        String marker = "Exo " + id + "  ";
+        String line = output.lines().filter(s -> s.contains(marker)).findFirst().orElse(null);
+        if (line == null) return Optional.empty();
+        String label = line.substring(line.indexOf(marker) + marker.length()).strip();
+        return Arrays.stream(Outcome.values()).map(status -> new ExoOutcome(id, status, ""))
+            .filter(candidate -> candidate.label().equals(label)).findFirst();
+    }
+
     /** Les erreurs de saisie libre et les commandes de démarrage d’un serveur ne sont pas des rendus. */
     synchronized void observe(String id, String command, CommandResult result) throws IOException {
         if (units.isEmpty() || !known(id)) return;
@@ -173,9 +182,12 @@ final class OfflineGuide {
             if (!command.equals("atelier " + id.substring(8))) return;
         } else if (id.matches("[1-6]\\.\\d\\.\\d")) {
             if (!command.equals("submit " + id.substring(0, 3))) return;
-            String line = result.output().lines().filter(s -> s.contains("Exo " + id + "  ")).findFirst().orElse("");
-            if (line.isEmpty() || line.contains("À FAIRE") || line.contains("TECHNIQUE")) return;
-            passed = line.contains("✓ OK");
+            var outcome = outcome(id, result.output());
+            // Un exercice intact ou une panne technique ne disent rien du code du stagiaire.
+            if (outcome.isEmpty() || outcome.get().status() == Outcome.TODO
+                || outcome.get().status() == Outcome.ERROR) return;
+            // « Tests réussis — terminez d’abord les exercices précédents » : le code de la fiche est juste.
+            passed = outcome.get().ok();
         } else {
             // Les missions et les évaluations ont leurs propres compteurs, même dans le terminal.
             return;
