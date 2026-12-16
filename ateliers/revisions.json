@@ -161,7 +161,7 @@
       "4"
     ],
     "answer": 1,
-    "why": "Les deux opérandes sont des entiers. Le résultat calculé est rendu à la personne qui appelle la méthode.",
+    "why": "Les deux opérandes sont des entiers. return renvoie le résultat calculé au code qui a appelé la méthode, sans rien afficher.",
     "lesson": "2.3.1"
   },
   {

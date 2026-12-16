@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 import piscine.moulinette.console.checkers.JavaToolkit;
 import piscine.moulinette.console.commands.CommandResult;
+import piscine.moulinette.runner.ProcessResult;
 import piscine.moulinette.runner.ProcessRunner;
 
 import java.io.File;
@@ -171,6 +172,8 @@ public record Assessment(String id) {
         if (!api()) throw new IllegalStateException("Seul le projet final fournit cette API.");
         if (server.running()) return CommandResult.error("Arrêtez d’abord l’application avec atelier arreter.\n");
         Map<String, byte[]> files = sources(workspace);
+        // Sous Windows, un serveur resté ouvert verrouille encore le JAR du dossier target.
+        String previous = server.stopPrevious(workspace);
         Path temporary = Files.createTempDirectory("pj-api-");
         try {
             // Le POM de l’atelier 9 embarque aussi le client HTTP situé dans le dossier voisin.
@@ -184,8 +187,9 @@ public record Assessment(String id) {
             Files.copy(labs.resolve("client/index.html"), client.resolve("index.html"));
             writeFiles(project.resolve(JAVA), files);
             var build = maven.run(workspace, project, true);
-            return build.success() ? server.startFinal(folder(workspace), project)
+            CommandResult result = build.success() ? server.startFinal(workspace, folder(workspace), project)
                 : cleanOutput(WorkshopReport.diagnostic(build), project);
+            return new CommandResult(result.exitCode(), previous + result.output(), false);
         } finally {
             removeTemporaryProject(temporary);
         }
@@ -228,13 +232,26 @@ public record Assessment(String id) {
         return result;
     }
 
-    private static CommandResult checkJava(Path project) throws IOException {
+    private CommandResult checkJava(Path project) throws IOException {
         var tools = new JavaToolkit(new ProcessRunner(Duration.ofSeconds(18)));
         Path classes = project.resolve("classes");
         var compilation = tools.compile(List.of(project.resolve("src")), classes, tools.toolingClasspath());
-        if (!compilation.success()) return CommandResult.error("Compilation interrompue.\n" + compilation.stderr());
-        var run = tools.runJUnit(project, classes + File.pathSeparator + tools.toolingClasspath(),
-            List.of("fr.piscine.releve.EpreuveTest"), true);
+        if (!compilation.success()) {
+            String note = "";
+            // Le code du stagiaire compile seul : seul le test d’origine, mis à jour, ne le suit plus.
+            if (ReferenceTests.updated(id, compilation.stderr()) && tools.compile(List.of(project.resolve(JAVA)),
+                    project.resolve("stagiaire"), tools.toolingClasspath()).success()) {
+                note = ReferenceTests.updateNote();
+            }
+            return CommandResult.error("Compilation interrompue.\n" + compilation.stderr() + note);
+        }
+        ProcessResult run;
+        try {
+            run = tools.runJUnit(project, classes + File.pathSeparator + tools.toolingClasspath(),
+                List.of("fr.piscine.releve.EpreuveTest"), true);
+        } catch (JavaToolkit.StoppedBeforeVerdictException e) {
+            return EarlyCheck.stopped(e);
+        }
         if (run.timedOut()) return CommandResult.error("Le délai est dépassé. Revoyez la condition d’arrêt de la boucle.");
         return run.success() ? CommandResult.ok(run.stdout())
             : CommandResult.error(run.stdout() + "Comparez le premier cas en échec au sujet.\n");

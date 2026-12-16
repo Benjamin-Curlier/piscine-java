@@ -1,16 +1,22 @@
 package piscine.moulinette.gui;
 
 import piscine.moulinette.console.ConsoleSession;
+import piscine.moulinette.console.git.GitClient;
 import piscine.moulinette.console.git.ProcessGitClient;
 import piscine.moulinette.console.repl.CourseSiteServer;
 import piscine.moulinette.console.workspace.InitRequest;
 import piscine.moulinette.console.workspace.LocalWorkspaceInitializer;
 
+import java.io.IOException;
+import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.Clock;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 /**
  * Point d'entrée GUI : démarre le serveur local et ouvre le navigateur.
@@ -18,15 +24,44 @@ import java.util.Locale;
  * <p>Sans argument : mode « installé » (jpackage) — contenu piscine et MinGit cherchés à
  * côté du jar ({@code <app>/piscine}, {@code <app>/git}), workspace auto-initialisé au
  * premier lancement dans {@code ~/PiscineJava/workspace} (surchargeable env {@code PISCINE_HOME}).
+ *
+ * <p>Chaque lancement tire une clé de session. L'adresse ouverte ou affichée la porte
+ * ({@code ?cle=…}) ; l'API locale la réclame à chaque appel.
  */
 public final class Main {
 
-    public static void main(String[] args) throws Exception {
+    public static void main(String[] args) throws InterruptedException {
         List<String> a = List.of(args);
         if (a.contains("--help")) { printUsage(); System.exit(0); }
 
+        GuiServer server;
+        try {
+            server = start(a);
+        } catch (Throwable error) {
+            // Le serveur du site de cours a déjà un thread actif : sans arrêt explicite, l’application
+            // installée (sans fenêtre) resterait ouverte, invisible, en occupant un port.
+            System.err.println("[gui] Démarrage impossible : " + error);
+            error.printStackTrace();
+            System.exit(1);
+            return;
+        }
+
+        String address = server.launchUrl().toString();
+        System.out.println("[gui] Piscine Java : " + address);
+        boolean headless = a.contains("--headless");
+        if (!headless) tryOpenBrowser(address);
+        if (headless || !installTrayIcon(server, address)) {
+            // pas de zone de notification (Linux headless…) : on reste vivant en console
+            System.out.println("[gui] Ctrl-C pour quitter.");
+        }
+        Thread.currentThread().join();
+    }
+
+    /** Prépare l’espace de travail puis démarre le site de cours et la GUI. */
+    private static GuiServer start(List<String> a) throws Exception {
         Path repo;
         Path piscine;
+        List<String> notices = new ArrayList<>();
         if (a.contains("--repo")) {
             repo = Paths.get(required(a, "--repo"));
             Path defaultPiscine = repo.toAbsolutePath().normalize().getParent().resolve("piscine-java");
@@ -50,9 +85,14 @@ public final class Main {
                 ? Paths.get(home)
                 : Paths.get(System.getProperty("user.home"), "PiscineJava");
             repo = dataDir.resolve("workspace");
-            if (!Files.isDirectory(repo.resolve(".piscine"))) {
+            var git = new ProcessGitClient();
+            setAsideInterrupted(repo, git, Clock.systemDefaultZone()).ifPresent(notice -> {
+                System.out.println("[gui] " + notice);
+                notices.add(notice);
+            });
+            if (FirstLaunch.empty(repo)) {
                 System.out.println("[gui] Premier lancement : initialisation du workspace dans " + repo);
-                new LocalWorkspaceInitializer(new ProcessGitClient())
+                new LocalWorkspaceInitializer(git)
                     .init(new InitRequest(System.getProperty("user.name", "stagiaire"),
                         repo, piscine, "module-1-fondamentaux"));
             }
@@ -70,23 +110,41 @@ public final class Main {
         }
 
         ConsoleSession session = ConsoleSession.open(repo, piscine);
+        session.notices().forEach(notice -> System.out.println("[gui] " + notice));
         // Le site Docusaurus (baseUrl '/') est servi à la racine de son propre serveur.
         CourseSiteServer siteServer = site != null ? CourseSiteServer.start(site, 8800, 8899) : null;
         String coursesUrl = siteServer != null ? siteServer.url().toString() : null;
-        GuiServer server = GuiServer.start(session, port, coursesUrl);
+        String key = sessionKey(System.getenv("PISCINE_GUI_CLE"), System.err);
+        GuiServer server = GuiServer.start(session, port, coursesUrl, key, notices);
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             server.stop();
             if (siteServer != null) siteServer.stop();
         }));
+        return server;
+    }
 
-        System.out.println("[gui] Piscine Java : " + server.url());
-        boolean headless = a.contains("--headless");
-        if (!headless) tryOpenBrowser(server.url().toString());
-        if (headless || !installTrayIcon(server)) {
-            // pas de zone de notification (Linux headless…) : on reste vivant en console
-            System.out.println("[gui] Ctrl-C pour quitter.");
+    /**
+     * Une première initialisation coupée (application fermée, git absent) laisse un espace
+     * inutilisable que l’initialisation refuserait. Il est mis de côté, jamais effacé. Rend le
+     * message à montrer au stagiaire sous la bannière du terminal, ou rien si l’espace reste en place.
+     */
+    static Optional<String> setAsideInterrupted(Path repo, GitClient git, Clock clock) throws IOException {
+        if (!FirstLaunch.interrupted(repo, git)) return Optional.empty();
+        Path aside = FirstLaunch.moveAside(repo, clock);
+        return Optional.of("Espace de travail incomplet : initialisation précédente interrompue. "
+            + "Dossier déplacé dans " + aside + " (rien n’a été supprimé). Nouvelle initialisation.");
+    }
+
+    /**
+     * Clé de session du lancement : 32 octets aléatoires en base64url. {@code PISCINE_GUI_CLE}
+     * permet à un banc de test de la fixer. Une valeur mal formée est ignorée avec un avertissement.
+     */
+    static String sessionKey(String imposed, PrintStream err) {
+        if (imposed != null) {
+            if (GuiServer.KEY.matcher(imposed).matches()) return imposed;
+            err.println("[gui] PISCINE_GUI_CLE ignorée : 32 à 128 caractères parmi A-Z, a-z, 0-9, - et _ attendus.");
         }
-        Thread.currentThread().join();
+        return GuiServer.randomKey();
     }
 
     /**
@@ -94,12 +152,12 @@ public final class Main {
      * console) — le tray est le seul point de contrôle visible (ouvrir / quitter).
      * Rend false si le bureau ne propose pas de tray.
      */
-    private static boolean installTrayIcon(GuiServer server) {
+    private static boolean installTrayIcon(GuiServer server, String address) {
         try {
             if (!java.awt.SystemTray.isSupported()) return false;
             java.awt.PopupMenu menu = new java.awt.PopupMenu();
             java.awt.MenuItem open = new java.awt.MenuItem("Ouvrir Piscine Java");
-            open.addActionListener(e -> tryOpenBrowser(server.url().toString()));
+            open.addActionListener(e -> tryOpenBrowser(address));
             java.awt.MenuItem quit = new java.awt.MenuItem("Quitter");
             quit.addActionListener(e -> System.exit(0));
             menu.add(open);
@@ -107,7 +165,7 @@ public final class Main {
             menu.add(quit);
             java.awt.TrayIcon icon = new java.awt.TrayIcon(trayImage(), "Piscine Java — " + server.url(), menu);
             icon.setImageAutoSize(true);
-            icon.addActionListener(e -> tryOpenBrowser(server.url().toString())); // double-clic
+            icon.addActionListener(e -> tryOpenBrowser(address)); // double-clic
             java.awt.SystemTray.getSystemTray().add(icon);
             return true;
         } catch (Exception | UnsatisfiedLinkError e) {

@@ -1,0 +1,134 @@
+{
+  "source": "scripts/anciennes-versions.py",
+  "versions": [
+    "1.0.0"
+  ],
+  "fichiers": {
+    "ateliers/02-durees/src/test/java/fr/piscine/taches/DureesTest.java": [
+      "aa574112f5b79e249d818b16d018d46c3687da49b1825d2d85c2e5045ef2fe62"
+    ],
+    "ateliers/02-durees/sujet.md": [
+      "77176509d0bd00b1864fa28d2e72f25c72ac753d4389fd5192243c1c7e859ce3"
+    ],
+    "ateliers/06-fichier/src/main/java/fr/piscine/taches/FichierTaches.java": [
+      "69e3bfb44bcec881aed9fa65d6e6058ab3ae17930280aca326ea986655173195"
+    ],
+    "ateliers/06-fichier/src/test/java/fr/piscine/taches/FichierTachesTest.java": [
+      "a5d5aaecd09900a95ab7ab4ef46f2aec48cdb945c4df565ba6aa5b6643911d5f"
+    ],
+    "ateliers/07-sql/pom.xml": [
+      "c69fe9f5dfb8b8a7242a199dc46f788cdc75cf011723fd70dea6961b7bcb5abe"
+    ],
+    "ateliers/07-sql/src/test/java/fr/piscine/taches/DepotJdbcTest.java": [
+      "133da4e22a9328f7e35f42a57f19266c428c216d77def812772753c4abe16c46"
+    ],
+    "ateliers/08-api/pom.xml": [
+      "a8bb7466886460ae5aa75802e9fe53186c9c961953408090696b1e3e6c6b2421"
+    ],
+    "ateliers/08-api/src/test/java/fr/piscine/taches/ApiTachesTest.java": [
+      "9eb7aee07be8dd4240989318a384c72bff735b932fdf42e6f4a852290bda666e"
+    ],
+    "ateliers/08-api/src/test/java/fr/piscine/taches/ServiceTachesTest.java": [
+      "d245739dedb7cfa42a4ffbf52ac3cca56d96d37e0af0ce1ce5bfce057f8bf5b4"
+    ],
+    "ateliers/09-jpa/pom.xml": [
+      "9ad59d9592640f4174c9b1a09b5481e737cc6eca7c18a7fc76a7c8c901298fff"
+    ],
+    "ateliers/09-jpa/src/test/java/fr/piscine/taches/ApiTachesTest.java": [
+      "26ec5ebad79ddfb1dcba49aec87091c12d7ef65743635a9e704437dde7006d04"
+    ],
+    "ateliers/09-jpa/src/test/java/fr/piscine/taches/FiltreTest.java": [
+      "ba70c8cc0aa682acafebb982355b93d8314c4d9c2181ac067cbe57f7fd595633"
+    ],
+    "ateliers/09-jpa/src/test/java/fr/piscine/taches/ServiceTachesTest.java": [
+      "d245739dedb7cfa42a4ffbf52ac3cca56d96d37e0af0ce1ce5bfce057f8bf5b4"
+    ],
+    "ateliers/autonomie/epreuve-1/src/main/java/fr/piscine/releve/Affiche.java": [
+      "bf2099e17541afd175732408df7df3f5e03703137beb2d8b856601e5b1d6c161"
+    ],
+    "ateliers/autonomie/epreuve-1/src/test/java/fr/piscine/releve/EpreuveTest.java": [
+      "154f8a22e2a3dbaad9844942d403ee8a69dd3e9bd455c2c4db2c9e5b3fb74e99"
+    ],
+    "ateliers/autonomie/epreuve-1/sujet.md": [
+      "f6579202cd1b34b6ae009976dbc5df031f13b26c46bb3df1db6efbb1a3d54737"
+    ],
+    "ateliers/autonomie/final/src/test/java/fr/piscine/taches/LivraisonTest.java": [
+      "7705a5e2159144d8138fff077b97af9a22a62f442623ee227103b3137a77a22c"
+    ],
+    "ateliers/client/index.html": [
+      "fff6dc3f01a825ee6d998030fd591fc24654dad516195e7c60898b56860669b3"
+    ],
+    "ateliers/escales/defi-1/src/main/java/fr/piscine/escale/Billet.java": [
+      "cad9b8f4b460d52479c6e868c3a557f4a8a5038e3ccf58fc1705a149ee66e53d"
+    ],
+    "ateliers/escales/defi-1/src/test/java/fr/piscine/escale/BilletTest.java": [
+      "bb85cefb330190cf16382d3b27ab4f2d7d73359415c26888723ce10849438539"
+    ],
+    "ateliers/escales/defi-1/sujet.md": [
+      "850a4c61db1031d1ccea0a744fdd5c4ce7413cdef43baa645bdca56ef6afb891"
+    ],
+    "ateliers/escales/defi-5/src/test/java/fr/piscine/escale/CargaisonTest.java": [
+      "cd6fbc0534c48a60c6c737f85327d4ef3579500dabf9a69daa056e44adee00bd"
+    ],
+    "ateliers/escales/defi-7/pom.xml": [
+      "bf5b0721d91fa46aa714d174772b43987f22eed66733f0cd4d350aeb58122816"
+    ],
+    "ateliers/escales/defi-8/pom.xml": [
+      "a65921d18ea19237cb90d741b40cc29ca87193300e7dbe7fa29daeb5a032bfa2"
+    ],
+    "ateliers/escales/defi-8/src/test/java/fr/piscine/escale/MessagesTest.java": [
+      "9e9379a3a324b5639cb6fda7c4e7be1969984566ef724b8d6329c9a88bee0335"
+    ],
+    "ateliers/escales/defi-9/pom.xml": [
+      "fcfabfe098c8cb5adf7997c530babd1fd9cd218ffeadc1a05a7f4fb0d8187646"
+    ],
+    "ateliers/escales/defi-9/sujet.md": [
+      "dc01b5464044b348fa8db54d38a8bf2a1de2cabe24d72ef3f29d2322e14180d3"
+    ],
+    "ateliers/escales/enquete-1/src/main/java/fr/piscine/escale/Etiquette.java": [
+      "195563e4e96b94a5e7a20367c98dd4e56a99548bf1a422661f8b2b92cc1c3b68"
+    ],
+    "ateliers/escales/enquete-1/src/test/java/fr/piscine/escale/EtiquetteTest.java": [
+      "89db8d89daa47e31b36bf1cf3f92e187078e3c4e2c2e7e3ea5ab39e27d186050"
+    ],
+    "ateliers/escales/enquete-1/sujet.md": [
+      "386ea39552b674928002d463714657a54d76490790cda4f03ecdbe9137e837d4"
+    ],
+    "ateliers/escales/enquete-7/pom.xml": [
+      "a4a6c17deb417d43340f63368047985d9873b4d4d3c0943c110da3f757cf311f"
+    ],
+    "ateliers/escales/enquete-8/pom.xml": [
+      "3f321de7671f3ff0b73436336a2a8c9b5a7434a7cf2d4b1e678ae141f23cd004"
+    ],
+    "ateliers/escales/enquete-9/pom.xml": [
+      "ca6280ed32b3c0a3fafcdd04c086b1a5ac4a3a59fe5fd5ad046be6e14b38a669"
+    ],
+    "ateliers/escales/enquete-9/src/main/java/fr/piscine/escale/Publication.java": [
+      "7de293e84a2dfb9d1a6dea72d5d5afac5b43a20c0ab8735e9e08060f75d3f196"
+    ],
+    "ateliers/escales/enquete-9/sujet.md": [
+      "652ada41ec6eefa285e0ed796087b66161a8192bf5eb89431359885958b2a1a0"
+    ],
+    "ateliers/luciole/pom.xml": [
+      "d973e854c7d552eea4d6cf18336d7515586ab286fcb4c0bda4b9aece842d458e"
+    ],
+    "ateliers/luciole/src/main/java/fr/piscine/luciole/Resultat.java": [
+      "33b8b9d031d95df95f85732efc904343bb8d011eb85fb478abf52382b70b4616"
+    ],
+    "ateliers/luciole/src/main/resources/static/mer.js": [
+      "a5494aa3290a1463cc066a17a0bcf30ea8eb43ddb95c5c0a1fc1ff247525c575"
+    ],
+    "ateliers/luciole/src/test/java/fr/piscine/luciole/Etape6Test.java": [
+      "d20a72d7bbdec0c6e059d587d7b95683a65e14cd0c61ea11603e286db1412930"
+    ],
+    "ateliers/luciole/src/test/java/fr/piscine/luciole/Etape7Test.java": [
+      "1c3438d84090634c832107ec5c6ea99d499b382d5797053ca12b9d12f0317bc6"
+    ],
+    "ateliers/luciole/src/test/java/fr/piscine/luciole/Etape8Test.java": [
+      "5a3cf24e7fb6b4e48ec5f6ce56b1d9dd7f648eae712efc993a52e7d7ecadf7fa"
+    ],
+    "ateliers/pom.xml": [
+      "7df77696b79e0caee8af01ec52818f1e3747f53448f5a163a5b9f809cf562e38"
+    ]
+  }
+}

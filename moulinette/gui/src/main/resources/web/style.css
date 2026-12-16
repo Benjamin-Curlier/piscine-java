@@ -182,6 +182,8 @@ summary { font-size:14px; font-weight:620 }
 .path { font-family:var(--mono); word-break:break-all; font-size:13px; margin:0 }
 #toast { position:fixed; bottom:24px; right:24px; max-width:min(420px,86vw); border-radius:10px; padding:15px 22px;
   z-index:20; background:var(--ink); color:white; box-shadow:0 4px 22px #142a4033 }
+#cle-refusee { position:fixed; z-index:30; inset:0 0 auto 0; padding:14px var(--pad); background:#8f1f2c;
+  color:white; font-weight:600; text-align:center; box-shadow:0 4px 22px #142a4033 }
 
 .lesson-title { margin-bottom:22px; align-items:baseline }
 .lesson-title h1 { font-size:clamp(23px,2.7vw,32px) }
@@ -237,6 +239,7 @@ summary { font-size:14px; font-weight:620 }
 .file-note,#server-tools { border-top:1px solid var(--line); padding:14px 17px }
 .file-note p { font-size:13px; margin:10px 0 0 }
 .file-note summary { font-size:13px; color:var(--muted) }
+.file-note.encoding { margin:0; font-size:13px; color:#883a24; background:#fff1ea }
 #server-tools a { color:var(--teal); text-decoration:underline }
 @media(min-width:1500px) {
   :root { --rail:265px }

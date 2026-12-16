@@ -75,7 +75,7 @@ const Recall = (() => {
       </section>
       <section class="panel pad weekly">
         <div><span class="overline">Semaine du ${weekly.date}</span><h2>Le défi de la semaine</h2>
-          <p>Quatre cartes sur les étapes abordées, puis une démonstration au clavier. Gardez une dizaine de minutes avant votre prochain point.</p></div>
+          <p>Quatre cartes sur les étapes abordées, puis une démonstration au clavier. ${Solo.coached() ? "Gardez une dizaine de minutes avant votre prochain point." : "Prévoyez une dizaine de minutes."}</p></div>
         <a class="outline" href="#revisions/semaine">Relever le défi ${icon("flag")}</a>
         <details><summary>Voir la démonstration de la semaine</summary>${weekly.exercise}</details>
       </section>

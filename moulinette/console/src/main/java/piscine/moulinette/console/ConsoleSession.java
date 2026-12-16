@@ -15,6 +15,7 @@ import piscine.moulinette.console.trigger.MoulinetteRunner;
 import piscine.moulinette.console.trigger.SubmissionTrigger;
 import piscine.moulinette.console.workspace.ExerciseCatalog;
 import piscine.moulinette.console.workspace.LocalWorkspaceInitializer;
+import piscine.moulinette.console.workspace.PreviousVersions;
 import piscine.moulinette.framework.Checker;
 import piscine.moulinette.runner.ProcessRunner;
 
@@ -32,10 +33,12 @@ public final class ConsoleSession {
 
     private final ReplContext ctx;
     private final CommandRegistry registry;
+    private final List<String> notices;
 
-    private ConsoleSession(ReplContext ctx, CommandRegistry registry) {
+    private ConsoleSession(ReplContext ctx, CommandRegistry registry, List<String> notices) {
         this.ctx = ctx;
         this.registry = registry;
+        this.notices = List.copyOf(notices);
     }
 
     /** Câblage complet sur un workspace réel (extrait de Main.runRepl). */
@@ -45,7 +48,7 @@ public final class ConsoleSession {
         piscineRepo = piscineRepo.toAbsolutePath().normalize();
         var git = new ProcessGitClient();
         ExerciseCatalog catalog = ExerciseCatalog.scan(piscineRepo.resolve("exercises"));
-        LocalWorkspaceInitializer.supplyPublicFiles(repo, catalog);
+        String refreshed = PreviousVersions.summary(LocalWorkspaceInitializer.supplyPublicFiles(repo, catalog));
         var toolkit = new JavaToolkit(new ProcessRunner());
         Path styleConfig = StyleChecker.extractBundledConfig();
         List<Checker> checkers = List.of(
@@ -65,13 +68,16 @@ public final class ConsoleSession {
                 registry.register(workshop.gameCommand(piscineRepo));
             }
         }
-        return new ConsoleSession(ctx, registry);
+        return new ConsoleSession(ctx, registry, refreshed.isEmpty() ? List.of() : List.of(refreshed));
     }
 
     /** Assemblage manuel (tests, fronts custom) : contexte et registry fournis par l'appelant. */
     public static ConsoleSession of(ReplContext ctx, CommandRegistry registry) {
-        return new ConsoleSession(ctx, registry);
+        return new ConsoleSession(ctx, registry, List.of());
     }
+
+    /** Messages du démarrage à montrer une fois au stagiaire, par exemple les fichiers d’origine mis à jour. */
+    public List<String> notices() { return notices; }
 
     /** Tokenise (guillemets doubles respectés) puis dispatch une ligne de commande. */
     public synchronized CommandResult execute(String line) {

@@ -20,9 +20,44 @@ Un test automatisé peut répéter ces demandes avec les mêmes attentes.
 
 ## 1. Isoler la règle puis vérifier le trajet HTTP
 
-Dans `ServiceTachesTest`, le test crée directement un service et utilise un objet
-qui remplace le dépôt. Il vérifie qu’un titre blanc provoque une exception avant
-tout accès au stockage.
+Dans `ServiceTachesTest`, le test crée directement un service et lui passe un faux
+dépôt écrit à la main. `DepotEspion` implémente l’interface `DepotTaches` et note
+le nom de chaque méthode appelée, sans rien ranger. Vous retrouvez ces doublures de
+test dans la partie
+[Isoler le code testé](../module-6-tests-git/6-3-junit5-avance.md#5-isoler-le-code-testé--les-test-doubles)
+du chapitre 6-3. Le test vérifie qu’un titre blanc provoque une exception avant tout
+accès au stockage.
+
+### Exemple
+
+Extrait du test fourni avec l’atelier 8.
+
+```java
+static class DepotEspion implements DepotTaches {
+    final List<String> appels = new ArrayList<>();
+
+    @Override
+    public Tache ajouter(String titre) {
+        appels.add("ajouter");  // garde une trace de l’appel pour le test
+        return new Tache(1, titre, Statut.A_FAIRE);
+    }
+
+    // chercher, toutes et enregistrer notent aussi leur nom dans appels.
+}
+
+@Test
+void refuseUnTitreBlancAvantToutAccesAuDepot() {
+    DepotEspion depot = new DepotEspion();
+    ServiceTaches service = new ServiceTaches(depot);
+    assertThrows(IllegalArgumentException.class, () -> service.ajouter("   "));
+    // Une liste vide prouve que le dépôt n’a jamais été appelé.
+    assertEquals(List.of(), depot.appels,
+        "Le service ne doit pas utiliser le dépôt pour un titre blanc.");
+}
+```
+
+Ce test ne démarre pas Spring. Il s’exécute en quelques millisecondes et désigne
+directement la règle en cause s’il échoue.
 
 Dans `ApiTachesTest`, `@SpringBootTest` charge le contexte Spring et
 `@AutoConfigureMockMvc` prépare le client de test. `MockMvc` fait traverser à la
@@ -30,6 +65,8 @@ requête le traitement MVC sans ouvrir le port 8080. Ces tests vérifient aussi 
 conversion du JSON et l’application des règles de validation.
 
 ## 2. Lire le résultat d’un test
+
+### Exemple
 
 Extrait à essayer dans `ApiTachesTest`, avec le champ `api` et les imports fournis.
 
@@ -58,6 +95,30 @@ Le test de création récupère `Location` au lieu de supposer que le numéro va
 toujours 1. Après un `PATCH`, il exécute un nouveau `GET`. Cette deuxième requête
 a de la valeur. Un programme pourrait répondre avec un objet modifié, tout en
 laissant le stockage intact.
+
+### Exemple
+
+Voici la structure de ce test, simplifiée, dans `ApiTachesTest`.
+
+```java
+String adresse = api.perform(post("/taches").contentType(MediaType.APPLICATION_JSON)
+        .content("{\"titre\":\"Lire\"}"))
+    .andExpect(status().isCreated())
+    .andReturn().getResponse().getHeader("Location");  // par exemple /taches/3
+
+api.perform(patch(adresse).contentType(MediaType.APPLICATION_JSON)
+        .content("{\"statut\":\"FAITE\"}"))
+    .andExpect(status().isOk());
+
+// La relecture prouve que la modification a été conservée
+api.perform(get(adresse))
+    .andExpect(jsonPath("$.statut").value("FAITE"));
+```
+
+### À retenir
+
+> - Un test de service vérifie une règle Java sans Spring. MockMvc vérifie le trajet HTTP complet.
+> - Relire la ressource après une modification détecte un oubli d’enregistrement.
 
 ## Erreurs fréquentes
 

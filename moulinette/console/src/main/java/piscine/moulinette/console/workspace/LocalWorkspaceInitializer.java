@@ -1,82 +1,202 @@
 package piscine.moulinette.console.workspace;
 
+import piscine.moulinette.console.ConsoleException;
 import piscine.moulinette.console.git.GitClient;
 import piscine.moulinette.console.git.GitResult;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.*;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Stream;
 
 public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
+
+    /** Seul fichier copié dans {@code ateliers} depuis un autre dossier du contenu. */
+    private static final String PROJECT_2 = "ateliers/projet-2.md";
+    private static final String PROJECT_2_BRIEF = "exercises/projets-binome/projet-2-persistance/sujet.md";
 
     private final GitClient git;
 
     public LocalWorkspaceInitializer(GitClient git) { this.git = git; }
 
+    /**
+     * Construit l'espace dans un dossier temporaire voisin, puis le met en place. Après un échec,
+     * la destination est telle qu'avant : une nouvelle tentative repart de zéro.
+     */
     @Override
     public Workspace init(InitRequest req) {
+        Path root = req.dest().toAbsolutePath().normalize();
+        refuseExistingContent(root);
+        Path exercises = req.piscineRepo().resolve("exercises");
+        if (!Files.isDirectory(exercises)) {
+            throw new ConsoleException("Catalogue d’exercices introuvable : " + exercises.toAbsolutePath().normalize()
+                + ". Vérifiez --piscine-repo.");
+        }
+        var cat = ExerciseCatalog.scan(exercises);
+        if (cat.sousGroupes().isEmpty()) throw new ConsoleException("Catalogue d’exercices vide : " + exercises);
+        Path staging = null;
         try {
-            Path root = req.dest().toAbsolutePath().normalize();
-            Path repoRoot = root;
-            Path bareRoot = root.resolve(".piscine/remote.git");
-            Files.createDirectories(repoRoot);
-            try (var existing = Files.list(repoRoot)) {
-                if (existing.findAny().isPresent()) {
-                    throw new IllegalStateException("Le dossier " + repoRoot
-                        + " contient déjà des fichiers. Choisissez un dossier vide pour le nouvel espace.");
-                }
-            }
-            var cat = ExerciseCatalog.scan(req.piscineRepo().resolve("exercises"));
-            if (cat.sousGroupes().isEmpty()) throw new IllegalStateException("Catalogue d’exercices vide.");
-            Files.createDirectories(bareRoot);
-
-            // remote bare (chemin en slashes pour git, cohérent multi-plateforme)
-            String bareUrl = bareRoot.toString().replace('\\', '/');
-            check(git.run(repoRoot, List.of("init", "--bare", bareUrl)), "bare init");
-
-            check(git.run(repoRoot, List.of("init")), "repo init");
-            check(git.run(repoRoot, List.of("config", "user.email", req.nom() + "@piscine.piscine")), "config email");
-            check(git.run(repoRoot, List.of("config", "user.name", req.nom())), "config name");
-            check(git.run(repoRoot, List.of("checkout", "-b", "main")), "checkout main");
-
-            Path exosDest = repoRoot.resolve("exercises");
-            Files.createDirectories(exosDest);
-            for (SousGroupe sg : cat.sousGroupes()) {
-                for (ExerciseEntry e : sg.exercices()) {
-                    Path target = exosDest.resolve(e.exerciseDir().getFileName());
-                    copyTree(e.exerciseDir().resolve("starter"), target.resolve("starter"));
-                    Files.copy(e.exerciseDir().resolve("metadata.yml"), target.resolve("metadata.yml"));
-                    copyPublicFiles(e.exerciseDir(), target);
-                }
-            }
-            supplyWorkshops(repoRoot, cat.contentRoot());
-            Files.writeString(repoRoot.resolve("README.md"),
-                "# Piscine Java — workspace de " + req.nom() + "\n\n"
-                + "Ouvrez `ateliers/01-demarrage/MesTaches.java` et lancez `atelier 1` dans Piscine Java.\n\n"
-                + "Passez à `exercises/1.1.1-hello-world/sujet.md`. Modifiez le fichier Java du dossier "
-                + "`starter` et enregistrez-le. Dans Piscine Java, vérifiez le groupe avec `submit 1.1`.\n\n"
-                + "Pour avancer seul, ouvrez Mon guide dans la Piscine. Lumi propose une prochaine action. "
-                + "Vous retrouverez vos épreuves dans `ateliers/autonomie`.\n\n"
-                + "Les dossiers `tests` contiennent les exemples publics. En 6.1, écrivez vos propres tests "
-                + "dans `starter/src/test/java`.\n");
-
-            // .piscine/ contient le remote bare et les rapports : jamais versionné
-            Files.writeString(repoRoot.resolve(".gitignore"), ".piscine/\ntarget/\n*.class\n.idea/\n*.iml\n.vscode/\ndonnees/\n*.mv.db\n*.trace.db\n");
-
-            check(git.run(repoRoot, List.of("add", ".")), "add");
-            check(git.run(repoRoot, List.of("commit", "-m", "piscine: setup")), "commit initial");
-            check(git.run(repoRoot, List.of("remote", "add", "origin", bareUrl)), "remote add");
-
-            return new Workspace(root, bareRoot, repoRoot);
-        } catch (IOException ioe) {
-            throw new IllegalStateException("init workspace échoué", ioe);
+            staging = createStaging(root);
+            build(staging, root, req, cat);
+            install(staging, root);
+            return new Workspace(root, root.resolve(".piscine/remote.git"), root);
+        } catch (IOException | RuntimeException e) {
+            if (staging != null) deleteQuietly(staging);
+            String cause = e instanceof ConsoleException ? e.getMessage() : e.toString();
+            throw new ConsoleException("Initialisation de " + root + " impossible : " + cause
+                + "\nLe dossier est resté tel quel. Corrigez la cause, puis relancez l’initialisation.", e);
         }
     }
 
-    /** Complète les espaces RC1, y compris si un sujet a déjà été annoté par le stagiaire. */
-    public static void supplyPublicFiles(Path root, ExerciseCatalog catalog) {
-        if (!Files.isDirectory(root.resolve(".piscine/remote.git"))) return;
+    private static void refuseExistingContent(Path root) {
+        if (Files.notExists(root, LinkOption.NOFOLLOW_LINKS)) return;
+        if (!Files.isDirectory(root)) {
+            throw new ConsoleException(root + " existe déjà et n’est pas un dossier. "
+                + "Choisissez un dossier vide pour le nouvel espace.");
+        }
+        try (var existing = Files.list(root)) {
+            if (existing.findAny().isPresent()) {
+                throw new ConsoleException("Le dossier " + root
+                    + " contient déjà des fichiers. Choisissez un dossier vide pour le nouvel espace.");
+            }
+        } catch (IOException e) {
+            throw new ConsoleException("Lecture impossible de " + root + " : " + e.getMessage(), e);
+        }
+    }
+
+    /** Dossier caché voisin, sur le même disque, avec les permissions habituelles d'un dossier. */
+    private static Path createStaging(Path root) throws IOException {
+        // Préparé à côté de la vraie destination : si root est un lien vers un autre disque, les déplacements
+        // de install() restent sur le même volume. Un lien vers la racine d’un disque garde le parent du lien.
+        Path anchor = Files.isDirectory(root) ? root.toRealPath() : root;
+        Path parent = Files.createDirectories(anchor.getParent() != null ? anchor.getParent() : root.getParent());
+        for (int attempt = 1; ; attempt++) {
+            String name = "." + root.getFileName() + ".init-" + ThreadLocalRandom.current().nextInt(1_000_000);
+            try {
+                return Files.createDirectory(parent.resolve(name));
+            } catch (FileAlreadyExistsException e) {
+                if (attempt == 10) throw e;
+            }
+        }
+    }
+
+    /** Remplit {@code repoRoot} ; l'origine pointe déjà vers l'emplacement final {@code root}. */
+    private void build(Path repoRoot, Path root, InitRequest req, ExerciseCatalog cat) throws IOException {
+        Path bareRoot = Files.createDirectories(repoRoot.resolve(".piscine/remote.git"));
+        // remote bare (chemin en slashes pour git, cohérent multi-plateforme)
+        check(git.run(repoRoot, List.of("init", "--bare", bareRoot.toString().replace('\\', '/'))), "bare init");
+
+        check(git.run(repoRoot, List.of("init")), "repo init");
+        check(git.run(repoRoot, List.of("config", "user.email", req.nom() + "@piscine.piscine")), "config email");
+        check(git.run(repoRoot, List.of("config", "user.name", req.nom())), "config name");
+        check(git.run(repoRoot, List.of("checkout", "-b", "main")), "checkout main");
+
+        Path exosDest = repoRoot.resolve("exercises");
+        Files.createDirectories(exosDest);
+        for (SousGroupe sg : cat.sousGroupes()) {
+            for (ExerciseEntry e : sg.exercices()) {
+                Path target = exosDest.resolve(e.exerciseDir().getFileName());
+                copyTree(e.exerciseDir().resolve("starter"), target.resolve("starter"));
+                Files.copy(e.exerciseDir().resolve("metadata.yml"), target.resolve("metadata.yml"));
+                copyPublicFiles(e.exerciseDir(), target);
+            }
+        }
+        supplyWorkshops(repoRoot, cat.contentRoot());
+        Files.writeString(repoRoot.resolve("README.md"),
+            "# Piscine Java — workspace de " + req.nom() + "\n\n"
+            + "Ouvrez `ateliers/01-demarrage/MesTaches.java` et lancez `atelier 1` dans Piscine Java.\n\n"
+            + "Passez à `exercises/1.1.1-hello-world/sujet.md`. Modifiez le fichier Java du dossier "
+            + "`starter` et enregistrez-le. Dans Piscine Java, vérifiez le groupe avec `submit 1.1`.\n\n"
+            + "Pour avancer seul, ouvrez Mon guide dans la Piscine. Lumi propose une prochaine action. "
+            + "Vous retrouverez vos épreuves dans `ateliers/autonomie`.\n\n"
+            + "Les dossiers `tests` contiennent les exemples publics. En 6.1, écrivez vos propres tests "
+            + "dans `starter/src/test/java`.\n");
+
+        // .piscine/ contient le remote bare et les rapports : jamais versionné
+        Files.writeString(repoRoot.resolve(".gitignore"), ".piscine/\ntarget/\n*.class\n.idea/\n*.iml\n.vscode/\ndonnees/\n*.mv.db\n*.trace.db\n");
+
+        check(git.run(repoRoot, List.of("add", ".")), "add");
+        check(git.run(repoRoot, List.of("commit", "-m", "piscine: setup")), "commit initial");
+        String bareUrl = root.resolve(".piscine/remote.git").toString().replace('\\', '/');
+        check(git.run(repoRoot, List.of("remote", "add", "origin", bareUrl)), "remote add");
+    }
+
+    /**
+     * Une destination absente apparaît d'un seul renommage, complète. Un dossier vide existant
+     * (parfois le dossier courant de l'utilisateur) est conservé : le contenu y est déplacé,
+     * {@code .piscine} en dernier, et retiré si un déplacement échoue.
+     */
+    private static void install(Path staging, Path root) throws IOException {
+        if (Files.notExists(root, LinkOption.NOFOLLOW_LINKS)) {
+            move(staging, root);
+            return;
+        }
+        refuseExistingContent(root);
+        List<Path> entries;
+        try (Stream<Path> list = Files.list(staging)) {
+            entries = list.sorted(Comparator.comparing((Path p) -> p.getFileName().toString().equals(".piscine")))
+                .toList();
+        }
+        List<Path> moved = new ArrayList<>();
+        try {
+            for (Path entry : entries) {
+                Path target = root.resolve(entry.getFileName().toString());
+                move(entry, target);
+                moved.add(target);
+            }
+        } catch (IOException e) {
+            moved.reversed().forEach(LocalWorkspaceInitializer::deleteQuietly);
+            throw e;
+        }
+        deleteQuietly(staging);
+    }
+
+    /** Sous Windows, un antivirus peut garder quelques instants un fichier neuf ouvert. */
+    private static void move(Path source, Path target) throws IOException {
+        for (int attempt = 1; ; attempt++) {
+            try {
+                Files.move(source, target);
+                return;
+            } catch (AccessDeniedException e) {
+                if (attempt == 10) throw e;
+                try {
+                    Thread.sleep(200);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    throw e;
+                }
+            }
+        }
+    }
+
+    private static void deleteQuietly(Path path) {
+        if (Files.notExists(path, LinkOption.NOFOLLOW_LINKS)) return;
+        try (Stream<Path> walk = Files.walk(path)) {
+            for (Path p : walk.sorted(Comparator.reverseOrder()).toList()) {
+                // Git crée ses objets en lecture seule ; Windows refuse alors de les supprimer.
+                p.toFile().setWritable(true);
+                Files.deleteIfExists(p);
+            }
+        } catch (IOException | UncheckedIOException ignored) {
+            // Suppression au mieux : l'erreur rapportée reste celle qui a interrompu l'initialisation.
+        }
+    }
+
+    /**
+     * Complète les espaces RC1, y compris si un sujet a déjà été annoté par le stagiaire, puis remplace les
+     * fichiers d’origine des ateliers restés intacts par leur version corrigée ({@link PreviousVersions}).
+     * Un dossier sans dépôt Git (initialisation interrompue par une ancienne version) reste intact.
+     *
+     * @return fichiers d’origine remplacés, relatifs à l’espace de travail
+     */
+    public static List<String> supplyPublicFiles(Path root, ExerciseCatalog catalog) {
+        if (!Files.isDirectory(root.resolve(".piscine/remote.git")) || !Files.isDirectory(root.resolve(".git"))) {
+            return List.of();
+        }
         try {
             ignoreGeneratedFiles(root);
             supplyWorkshops(root, catalog.contentRoot());
@@ -87,8 +207,14 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
                 }
             }
         } catch (IOException e) {
-            throw new java.io.UncheckedIOException("Impossible de compléter les sujets et les tests publics", e);
+            throw new UncheckedIOException("Impossible de compléter les sujets et les tests publics", e);
         }
+        return PreviousVersions.refresh(root, catalog.contentRoot());
+    }
+
+    /** Chemin dans le contenu du fichier copié à {@code workspacePath} dans l’espace de travail. */
+    static String contentPath(String workspacePath) {
+        return workspacePath.equals(PROJECT_2) ? PROJECT_2_BRIEF : workspacePath;
     }
 
     /** Les anciens espaces ne doivent pas envoyer les bases H2 et les sorties Maven dans les rendus. */
@@ -108,7 +234,10 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
             StandardOpenOption.CREATE, StandardOpenOption.APPEND);
     }
 
-    /** Seuls les fichiers de départ et les tests publics entrent dans le dépôt de travail. */
+    /**
+     * Seuls les fichiers de départ et les tests publics entrent dans le dépôt de travail.
+     * {@code scripts/anciennes-versions.py} reprend ces règles : modifiez les deux ensemble.
+     */
     private static void supplyWorkshops(Path root, Path content) throws IOException {
         Path source = content.resolve("ateliers");
         if (!Files.isDirectory(source)) return;
@@ -125,14 +254,14 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
                     copyMissing(dir.resolve(file), dest.resolve(file));
                 }
                 // Une mise à jour ne recrée pas une classe que l'apprenant a renommée.
-                if (Files.notExists(dest.resolve("src"))) copyTree(dir.resolve("src"), dest.resolve("src"));
+                supplySources(dir.resolve("src"), dest.resolve("src"));
                 Path project = dir.resolve("projet");
                 if (Files.isDirectory(project)) {
                     Path target = Files.createDirectories(dest.resolve("projet"));
                     for (String file : List.of("sujet.md", "scenario.txt", "README.md")) {
                         copyMissing(project.resolve(file), target.resolve(file));
                     }
-                    if (Files.notExists(target.resolve("src"))) copyTree(project.resolve("src"), target.resolve("src"));
+                    supplySources(project.resolve("src"), target.resolve("src"));
                 }
             }
         }
@@ -143,7 +272,7 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
             for (String file : List.of("pom.xml", "README.md", "essai.http")) {
                 copyMissing(game.resolve(file), dest.resolve(file));
             }
-            if (Files.notExists(dest.resolve("src"))) copyTree(game.resolve("src"), dest.resolve("src"));
+            supplySources(game.resolve("src"), dest.resolve("src"));
             for (int step = 1; step <= 9; step++) {
                 Path brief = Path.of("missions", String.valueOf(step), "sujet.md");
                 Files.createDirectories(dest.resolve(brief).getParent());
@@ -157,7 +286,7 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
             Path dest = mission.folder(root);
             Files.createDirectories(dest);
             for (String file : List.of("pom.xml", "sujet.md")) copyMissing(dir.resolve(file), dest.resolve(file));
-            if (Files.notExists(dest.resolve("src"))) copyTree(dir.resolve("src"), dest.resolve("src"));
+            supplySources(dir.resolve("src"), dest.resolve("src"));
         }
         for (var assessment : piscine.moulinette.console.ateliers.Assessment.all()) {
             if (assessment.menu()) continue; // Le menu existe déjà dans l’atelier 6.
@@ -166,10 +295,26 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
             Path dest = assessment.folder(root);
             Files.createDirectories(dest);
             copyMissing(dir.resolve("sujet.md"), dest.resolve("sujet.md"));
-            if (Files.notExists(dest.resolve("src"))) copyTree(dir.resolve("src"), dest.resolve("src"));
+            supplySources(dir.resolve("src"), dest.resolve("src"));
         }
-        Path project = content.resolve("exercises/projets-binome/projet-2-persistance/sujet.md");
-        copyMissing(project, workshops.resolve("projet-2.md"));
+        copyMissing(content.resolve(PROJECT_2_BRIEF), root.resolve(PROJECT_2));
+    }
+
+    /**
+     * Copie les sources de départ dans un dossier {@code src} qui ne contient encore aucun fichier
+     * {@code .java} : absent, ou recréé vide quand l’interface ouvre un dossier manquant. Dès que
+     * l’apprenant a un fichier Java, rien n’est ajouté. Les fichiers présents ne sont jamais remplacés.
+     */
+    private static void supplySources(Path src, Path dest) throws IOException {
+        if (Files.isDirectory(dest)) {
+            // Un dossier src lié ailleurs est parcouru à sa vraie place : Files.walk ne suit pas le lien de départ.
+            try (Stream<Path> files = Files.walk(dest.toRealPath())) {
+                if (files.anyMatch(f -> f.getFileName().toString().endsWith(".java") && Files.isRegularFile(f))) return;
+            }
+        } else if (Files.exists(dest)) {
+            return;
+        }
+        copyTree(src, dest);
     }
 
     private static void copyMissing(Path src, Path target) throws IOException {
@@ -185,7 +330,7 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
 
     private static void check(GitResult r, String label) {
         if (!r.ok()) {
-            throw new IllegalStateException("git " + label + " : exit=" + r.exitCode() + "\n" + r.stderr());
+            throw new ConsoleException("git " + label + " : exit=" + r.exitCode() + "\n" + r.stderr().strip());
         }
     }
 

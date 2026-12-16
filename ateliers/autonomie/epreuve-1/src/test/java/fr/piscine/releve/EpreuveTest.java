@@ -8,8 +8,7 @@ import java.nio.charset.StandardCharsets;
 import static org.junit.jupiter.api.Assertions.*;
 
 class EpreuveTest {
-    @Test
-    void leNomPuisLaReserveApresLeTrajet() {
+    private String affichage() {
         var sortie = new ByteArrayOutputStream();
         var console = System.out;
         try {
@@ -18,7 +17,27 @@ class EpreuveTest {
         } finally {
             System.setOut(console);
         }
-        assertEquals("Aube\n17\n", sortie.toString(StandardCharsets.UTF_8).replace("\r\n", "\n"),
+        return sortie.toString(StandardCharsets.UTF_8).replace("\r\n", "\n");
+    }
+
+    @Test
+    void leNomPuisLaReserveApresLeTrajet() {
+        assertEquals("Aube\n17\n", affichage(),
             "Respectez l’ordre des lignes, la majuscule et le coût de 3 unités.");
+    }
+
+    @Test
+    void leCalculSuitLaReserve() {
+        String phare = Affiche.phare;
+        int reserve = Affiche.reserve;
+        try {
+            Affiche.phare = "Cap";
+            Affiche.reserve = 12;
+            assertEquals("Cap\n9\n", affichage(),
+                "Le test a placé Cap et 12 dans les variables. Calculez la deuxième ligne à partir de reserve.");
+        } finally {
+            Affiche.phare = phare;
+            Affiche.reserve = reserve;
+        }
     }
 }

@@ -149,7 +149,11 @@ def roadmap(stages, courses, entries, rows):
     require(len(stages) == 9, "L’interface et la console attendent neuf ateliers.")
     out = [
         "---", "id: parcours", "slug: /parcours", "sidebar_position: 1.75",
-        'title: "Votre parcours en neuf étapes"', "---", "",
+        'title: "Votre parcours en neuf étapes"',
+        # Sans description, Docusaurus résumerait la page avec le commentaire ci-dessous.
+        'description: "Neuf étapes pour passer d’une tâche affichée dans la console à une API '
+        'Spring Boot qui la conserve en base, avec les ateliers, les exercices et les lectures associées."',
+        "---", "",
         "{/* Généré par scripts/sync-parcours.py depuis ateliers/parcours.json. */}", "",
         "# Votre parcours en neuf étapes", "",
         "Vous allez transformer une tâche affichée dans la console en une tâche enregistrée "

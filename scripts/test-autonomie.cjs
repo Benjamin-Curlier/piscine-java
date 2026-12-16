@@ -4,7 +4,11 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-async function scenario(browser, url, workspace, phase) {
+async function scenario(browser, address, workspace, phase) {
+  assert.match(address,/^http:\/\/127\.0\.0\.1:\d+\/\?cle=[\w-]{32,128}$/);
+  const url = address.slice(0, address.indexOf("?"));
+  const headers = {"X-Piscine-Cle": new URL(address).searchParams.get("cle")};
+  let first = true;
   const page = await browser.newPage({viewport:{width:1366,height:840}});
   page.setDefaultTimeout(45000);
   const errors = [];
@@ -12,10 +16,12 @@ async function scenario(browser, url, workspace, phase) {
   page.on("request", r => {
     if (r.url().startsWith("http") && new URL(r.url()).hostname!=="127.0.0.1") errors.push("Requête externe");
   });
-  const call = async endpoint => (await page.request.get(url + "api/" + endpoint)).json();
+  const call = async endpoint => (await page.request.get(url + "api/" + endpoint, {headers})).json();
   assert.equal(path.resolve((await call("state")).repoRoot), path.resolve(workspace));
   const go = async (hash,selector) => {
-    await page.goto(url+"#"+hash);
+    // La première ouverture transmet la clé. Les suivantes changent seulement l’ancre.
+    await page.goto((first ? address : url)+"#"+hash);
+    first = false;
     await page.locator(selector).first().waitFor();
     await page.waitForFunction(()=>document.querySelector("#page")?.getAttribute("aria-busy")==="false");
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth));
@@ -71,7 +77,7 @@ async function scenario(browser, url, workspace, phase) {
     await page.click("#locate-error");
     assert.match(await source.evaluate(el=>el.value.slice(el.selectionStart,el.selectionEnd)),/int reserve = 10/);
     await source.fill(start);
-    await run("0/1");
+    await run("0/2");
     assert.match(await page.innerText("#solo-feedback"),/autrement/);
     await page.click('[data-tab="solution"]');
     await page.click("#reveal");
@@ -94,7 +100,7 @@ async function scenario(browser, url, workspace, phase) {
     await submit("20",true);
     await page.click("#return-code");
     assert.equal(await source.inputValue(),draft);
-    await run("1/1");
+    await run("2/2");
     await page.waitForSelector(".grade-ribbon.is-ok");
     await source.fill(draft+"\n// Nouvelle variante");
     await page.click("#save");

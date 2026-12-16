@@ -13,10 +13,59 @@ Le projet Gradle sous `moulinette/` fournit plusieurs modules.
 | `console` | Catalogue, dépôt Git du stagiaire, session, vérifications et ateliers. |
 | `gui` | Serveur local, éditeur, cours, rapports et terminal web. |
 
+`LocalWorkspaceInitializer` construit l’espace du stagiaire dans un dossier caché
+voisin, puis le met en place. Un échec, git absent par exemple, laisse la destination
+telle quelle : l’initialisation peut être relancée.
+
+À chaque ouverture, `supplyPublicFiles` ajoute les fichiers manquants sans recopier un
+dossier `src` existant. `PreviousVersions` remplace ensuite un fichier des ateliers
+seulement si ses octets exacts ont l’empreinte SHA-256 d’une version publiée du même
+chemin. Ces empreintes viennent de `ateliers/versions-precedentes.json`, produit par
+`scripts/anciennes-versions.py` à partir des étiquettes de version. Un fichier modifié
+par le stagiaire reste tel quel et rien n’est supprimé. Le remplacement passe par un
+fichier voisin renommé d’un seul mouvement, avec les droits du fichier remplacé. La
+console et le terminal web de la GUI annoncent le nombre de fichiers mis à jour sous leur bannière.
+Après une modification d’un départ, d’un test, d’un sujet ou d’un POM copié dans les
+ateliers, relancez le script. Son option `--check` signale un manifeste en retard.
+Après chaque publication, ajoutez la nouvelle étiquette à la liste, par exemple
+`python3 scripts/anciennes-versions.py 1.0.0 1.1.0`, pour que la version suivante
+mette aussi à jour les dossiers créés avec celle-ci. Le CI lance `--check`.
+
 `ConsoleSession.open` relie le catalogue, les commandes, les vérifications et Git.
 Le terminal et la GUI appellent `ConsoleSession.execute`. Les serveurs des cours et
 de l’interface utilisent deux ports locaux distincts. L’application Spring Boot
 d’exercice a son propre cycle de vie sur `127.0.0.1:8080`.
+
+### Accès à l’API locale
+
+`GuiServer` écoute sur `127.0.0.1` uniquement. Les routes `/api/` exécutent du code,
+démarrent des serveurs et réécrivent les sources du stagiaire. Elles cumulent trois contrôles :
+
+- l’en-tête `Host` doit nommer `127.0.0.1` ou `localhost` avec le port de l’interface. Une page
+  qui ferait pointer son propre domaine vers le poste est refusée ;
+- une `Origin` présente doit être celle de l’interface. Un autre site ouvert dans le navigateur
+  ne peut pas envoyer de requête ;
+- l’en-tête `X-Piscine-Cle` doit porter la clé de session du lancement. Les deux premiers
+  contrôles arrêtent les pages web, pas les autres programmes du poste. Un programme d’un
+  autre compte peut joindre le port local sur une machine partagée, mais ignore la clé.
+
+`Main` tire la clé à chaque lancement : 32 octets de `SecureRandom` en base64url. Les bancs de
+test la fixent avec `PISCINE_GUI_CLE`, 32 à 128 caractères parmi `A-Z a-z 0-9 _ -`. Une valeur
+mal formée est ignorée avec un avertissement. L’adresse ouverte au démarrage, par l’icône de
+notification ou affichée dans la console porte `?cle=…`. `cle.js` range la clé dans le
+`localStorage` de l’origine, port compris, puis la retire de la barre d’adresse. Chaque appel
+à `/api/` la renvoie. Le serveur compare en temps constant. Sans la bonne clé, il répond 403
+avec un message que l’interface affiche en haut de la page. Les fichiers statiques restent
+publics. Aucun cookie ne porte la clé : un cookie ne dépend pas du port et partirait aussi
+vers le serveur Spring Boot de `127.0.0.1:8080`. Le plateau `/cap/` lit la même clé et ne
+l’envoie qu’à `/api/terminal`. Si le navigateur refuse le stockage, la clé reste dans l’adresse
+de l’interface et `Cle.query()` l’ajoute aux liens du plateau en mode Java. Servi par Spring,
+le plateau n’en a pas besoin.
+
+Sous Windows, un compte standard ne lit pas la ligne de commande des processus d’un autre
+compte. Sous Linux, l’adresse complète passe dans celle du navigateur que l’application
+démarre. Sur un poste Linux partagé, masquez les processus des autres comptes avec l’option
+`hidepid=2` de `/proc`.
 
 ## Un exercice du catalogue
 
@@ -40,10 +89,17 @@ libre. Le chemin de la classe principale est déduit du départ du catalogue.
 L’essai est indépendant des rendus, du score et de l’accès aux corrections.
 
 Les sources Java des exercices sont compilées avec `javac`. `JavaToolkit` utilise
-le JAR de l’application comme classpath pour JUnit, AssertJ et Checkstyle. Le
-`TestLauncher` exécute la JUnit Platform dans une autre JVM. Il rend le verdict
-dans un fichier séparé de la sortie du stagiaire. Il compare les chaînes et
+le JAR de l’application comme classpath pour JUnit, AssertJ et Checkstyle. Ce JAR
+contient aussi apiguardian, sans quoi `javac` précède chaque erreur d’une centaine
+d’avertissements. Le `TestLauncher` exécute la JUnit Platform dans une autre JVM.
+Il rend le verdict dans un fichier séparé de la sortie du stagiaire, puis arrête
+cette JVM, même si le code testé laisse un thread actif. Il compare les chaînes et
 signale la première différence. Un ensemble vide de tests ne valide pas l’exercice.
+
+Des tests de référence qui ne compilent pas avec le rendu, ou une JVM de test
+arrêtée avant son verdict (`System.exit`, mémoire épuisée), sont des échecs du
+rendu. Le libellé « ERREUR TECHNIQUE » reste réservé aux pannes de l’outil, comme
+une JVM de test qui ne démarre pas.
 
 Pour le groupe 6.1, `StudentSources` sélectionne `starter/src/test/java`.
 `MutationChecker` vérifie que les tests passent sur le code correct puis échouent
@@ -60,8 +116,23 @@ Gradle embarque les deux fichiers JSON dans les ressources web.
 - Les ateliers 2 à 9 lancent Maven. `MavenTool` extrait la distribution et le cache
   préparés dans l’espace de travail puis invoque Maven en mode hors connexion.
   En mode dépôt, le wrapper fournit Maven. `WorkshopReport` lit les rapports Surefire.
+- `ProjectCopy` vérifie une copie temporaire du projet : sources et tests du stagiaire,
+  POM de la distribution. Rien n’est écrit dans l’atelier, pas même `target`.
+- `ReferenceTests` garde les tests livrés comme juges. Un test identique à l’original
+  sert tel quel. Un test supprimé est remplacé par l’original. Un test modifié est
+  complété par une copie de l’original, `ReferenceX` dans le même paquetage, avec ses
+  propres bases H2 en mémoire. Les tests ajoutés par le stagiaire s’exécutent et comptent.
+  Les chiffres affichés restent ceux de ses fichiers. Une copie d’origine en échec
+  empêche la réussite et le retour l’explique. Un test livré corrigé dans une nouvelle
+  version s’applique donc aussi aux espaces existants, à côté de la copie du stagiaire.
+  Après la 1.0.0, les tests d’origine de l’enquête 1, du défi 1 et de l’épreuve 1 lisent
+  des variables partagées. Si le code du stagiaire compile seul mais pas avec ces tests,
+  `EarlyCheck` et `Assessment` ajoutent une explication à « Compilation interrompue. ».
 - `PracticeServer` lance une seule API locale à la fois, depuis le dossier de l’atelier
   concerné. Le serveur exécute la dernière version compilée à son démarrage.
+  `.piscine/serveur-exercice.json` note son numéro de processus, sa date de démarrage et
+  son JAR. Après une fermeture forcée de l’application, `demarrer` et `arreter` arrêtent
+  ce processus s’il correspond encore à la note. Un autre programme n’est jamais arrêté.
 - `.piscine/ateliers/` contient les derniers retours et marqueurs de réussite.
   L’exécution du scénario du projet n’attribue aucun point.
 
@@ -96,12 +167,21 @@ et le test de l’étape. Après un premier essai, la correction peut être dema
 explicitement. Les fichiers de solution restent dans la distribution de référence.
 
 - `EarlyCheck` compile les étapes 1 à 6 dans un répertoire temporaire, exécute
-  les tests JUnit puis conserve le moteur validé avec `BoardRunner`. Les signatures
-  des deux adaptateurs de jeu sont complétées avec les départs de référence pour
-  ne pas dépendre du futur code de l’apprenant.
-- À partir de l’étape 7, `LucioleCommand` utilise Maven. La régate SQL relit les
+  les tests JUnit puis conserve le moteur validé avec `BoardRunner`. Les fichiers des
+  missions suivantes, jusqu’à la 7, viennent des départs de référence pour ne pas
+  dépendre du futur code de l’apprenant. Les autres classes du jeu, dont celles
+  ajoutées par l’apprenant, sont compilées dès qu’un fichier vérifié les utilise.
+  Les classes Spring des missions 8 et 9 ne sont jamais demandées.
+- Les tests de l’apprenant pour les missions atteintes s’exécutent dans une première
+  JVM, qui fournit les chiffres affichés. Les copies d’origine de ses tests modifiés
+  s’exécutent ensuite dans une seconde JVM, avec les mêmes règles que `ReferenceTests`.
+  Les escales 1 à 6 suivent le même chemin.
+- À partir de l’étape 7, `LucioleCommand` utilise Maven sur une `ProjectCopy`. Le filtre
+  Surefire ajoute les copies d’origine des missions demandées. La régate SQL relit les
   scores locaux dans une base H2 temporaire. `PracticeServer` est partagé avec
   les ateliers. La mission 8 utilise la mémoire, la 9 une base fichier.
+- Les épreuves et le projet final restent des évaluations : `Assessment` n’utilise que
+  les tests de la distribution.
 - Le plateau est servi par la console graphique sous `/cap/` et par Spring à la
   racine du serveur du jeu. Avant Spring Boot, les demandes passent par des
   commandes qui rejouent les caps dans une JVM distincte. La version autonome

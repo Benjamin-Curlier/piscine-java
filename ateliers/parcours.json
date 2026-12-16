@@ -32,7 +32,9 @@
       "1-3",
       "1-5",
       "1-6",
-      "1-7"
+      "1-7",
+      "2-4",
+      "6-1"
     ],
     "exos": [
       "1.2.1",
@@ -51,7 +53,7 @@
     "nom": "Méthodes et premier test",
     "theme": "Méthodes et tests",
     "but": "Séparer le calcul, la saisie et l’affichage. Vérifier une règle sans retaper toutes les données.",
-    "mission": "Séparez le calcul de l’affichage. Vérifiez la méthode titreValide sur trois chaînes et expliquez le premier test en échec.",
+    "mission": "Prévoyez le résultat de titreValide pour trois chaînes. Expliquez le premier test en échec, corrigez la méthode puis ajoutez votre propre test.",
     "preuve": "Un test échoue si j’accepte un titre uniquement composé d’espaces. Après correction, ce test et le cas normal passent.",
     "variante": "Ajoutez un quatrième test pour un titre entouré d’espaces. Retrouvez ensuite le premier titre lisible dans un tableau.",
     "cours": [
@@ -81,7 +83,7 @@
     "theme": "Objets et règles",
     "but": "Distinguer ce que représente une tâche des actions que l’on peut effectuer dessus.",
     "mission": "Construisez deux tâches de même titre avec des numéros différents. Terminez une tâche et vérifiez que l’autre est intacte.",
-    "preuve": "Je montre que terminer deux fois la même tâche ne crée aucun doublon. Je peux tester cette règle sans saisir de texte au clavier.",
+    "preuve": "Je montre que terminer deux fois la même tâche donne une valeur égale. Je peux tester cette règle sans saisir de texte au clavier.",
     "variante": "Ajoutez temporairement un état EN_COURS. Repérez les règles et les tests à reprendre.",
     "cours": [
       "3-1",

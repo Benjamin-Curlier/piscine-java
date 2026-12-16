@@ -9,6 +9,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
 import java.nio.file.*;
+import java.time.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -45,6 +46,35 @@ class TestCheckersIT {
         // ne doit pas échouer, il doit être considéré comme OK (rien à vérifier).
         var ctx = scenario(tmp, SOLUTION_MAIN, false);
         CheckResult r = new PrivateTestChecker(tk).check(ctx);
+        assertThat(r.status()).isEqualTo(CheckResult.Status.OK);
+    }
+
+    @Test
+    void methode_renommee_echoue_comme_une_erreur_du_rendu(@TempDir Path tmp) throws IOException {
+        var ctx = scenario(tmp, SOLUTION_MAIN.replace("void main(", "void principal("));
+        CheckResult r = new PublicTestChecker(tk).check(ctx);
+        assertThat(r.status()).isEqualTo(CheckResult.Status.FAIL);
+        assertThat(r.messages().toString())
+            .contains("tests publics ne compilent pas avec votre code", "HelloWorldTest.java")
+            .doesNotContain("côté référence");
+        assertThat(r.suggestions().toString()).contains("le nom, les paramètres et le type de retour");
+    }
+
+    @Test
+    void system_exit_echoue_comme_une_erreur_du_rendu(@TempDir Path tmp) throws IOException {
+        var ctx = scenario(tmp, SOLUTION_MAIN.replace("System.out.println(\"Hello, world!\");", "System.exit(0);"));
+        CheckResult r = new PublicTestChecker(tk).check(ctx);
+        assertThat(r.status()).isEqualTo(CheckResult.Status.FAIL);
+        assertThat(r.messages().toString()).contains("se sont arrêtés avant leur verdict");
+        assertThat(r.suggestions().toString()).contains("System.exit");
+    }
+
+    @Test
+    void thread_non_demon_ne_transforme_pas_une_reussite_en_delai(@TempDir Path tmp) throws IOException {
+        var ctx = scenario(tmp, SOLUTION_MAIN.replace("System.out.println(\"Hello, world!\");",
+            "System.out.println(\"Hello, world!\");\n"
+                + "  new Thread(() -> { try { Thread.sleep(60_000); } catch (InterruptedException e) { } }).start();"));
+        CheckResult r = new PublicTestChecker(new JavaToolkit(new ProcessRunner(Duration.ofSeconds(15)))).check(ctx);
         assertThat(r.status()).isEqualTo(CheckResult.Status.OK);
     }
 

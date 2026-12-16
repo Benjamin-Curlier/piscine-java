@@ -8,7 +8,9 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 /**
  * Commandes locales non interactives. Le délai et la taille de capture sont bornés.
@@ -16,6 +18,7 @@ import java.util.concurrent.TimeUnit;
  */
 public class ProcessRunner {
     private static final int MAX_BYTES = 256 * 1024;
+    private static final Duration STOP_WAIT = Duration.ofSeconds(5);
     private final Duration timeout;
 
     public ProcessRunner() { this(Duration.ofSeconds(30)); }
@@ -49,7 +52,7 @@ public class ProcessRunner {
             Capture err = new Capture(process.getErrorStream());
             if (!process.waitFor(timeout.toMillis(), TimeUnit.MILLISECONDS)) {
                 stop(process);
-                return new ProcessResult(ProcessResult.TIMEOUT, out.text(),
+                return ProcessResult.timeout(out.text(),
                     "Délai dépassé (" + timeout.toMillis() + " ms).\n" + err.text());
             }
             out.finish();
@@ -63,9 +66,30 @@ public class ProcessRunner {
         }
     }
 
+    /**
+     * Arrête le processus et ses descendants, puis attend leur fin. Sous Windows, un processus tué garde ses
+     * fichiers ouverts jusqu'à sa sortie effective : le dossier temporaire supprimé juste après resterait sinon
+     * verrouillé (JAR de Surefire, rapports). L'attente est bornée pour ne jamais bloquer le verdict.
+     */
     private static void stop(Process process) {
-        process.descendants().forEach(ProcessHandle::destroyForcibly);
+        List<ProcessHandle> descendants = process.descendants().toList();
+        descendants.forEach(ProcessHandle::destroyForcibly);
         process.destroyForcibly();
+        long deadline = System.nanoTime() + STOP_WAIT.toNanos();
+        awaitExit(process.toHandle(), deadline);
+        descendants.forEach(handle -> awaitExit(handle, deadline));
+    }
+
+    private static void awaitExit(ProcessHandle handle, long deadline) {
+        long remaining = deadline - System.nanoTime();
+        if (remaining <= 0 || !handle.isAlive()) return;
+        try {
+            handle.onExit().get(remaining, TimeUnit.NANOSECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (ExecutionException | TimeoutException e) {
+            // Attente au mieux : le délai dépassé reste le verdict rapporté.
+        }
     }
 
     private static final class Capture {
@@ -96,7 +120,23 @@ public class ProcessRunner {
         }
 
         String text() {
-            return buffer.toString(StandardCharsets.UTF_8) + (truncated ? "\n… (sortie tronquée)" : "");
+            if (!truncated) return buffer.toString(StandardCharsets.UTF_8);
+            byte[] bytes = buffer.toByteArray();
+            return new String(bytes, 0, completeLength(bytes), StandardCharsets.UTF_8) + "\n… (sortie tronquée)";
         }
+    }
+
+    /**
+     * Longueur de {@code bytes} sans le caractère UTF-8 que la limite de capture a pu couper.
+     * Un accent coupé deviendrait sinon un caractère de remplacement (U+FFFD) avant la mention de troncature.
+     */
+    static int completeLength(byte[] bytes) {
+        int end = bytes.length;
+        int start = end - 1;
+        while (start > 0 && end - start < 4 && (bytes[start] & 0xC0) == 0x80) start--;
+        if (start < 0) return end;
+        int lead = bytes[start] & 0xFF;
+        int size = lead >= 0xF0 ? 4 : lead >= 0xE0 ? 3 : lead >= 0xC0 ? 2 : 1;
+        return start + size > end ? start : end;
     }
 }

@@ -37,7 +37,9 @@ fi
 command -v git >/dev/null || { echo "git introuvable. Voir docs/setup-dev.md."; exit 1; }
 command -v "$JAVA_BIN" >/dev/null 2>&1 || { echo "java introuvable. Voir docs/setup-dev.md."; exit 1; }
 
-JAVA_MAJOR="$("$JAVA_BIN" -version 2>&1 | head -1 | sed -n 's/.*version "\([0-9]*\).*/\1/p')"
+# java --version écrit la version sur la sortie standard. Les lignes « Picked up JAVA_TOOL_OPTIONS »
+# ou « Picked up _JAVA_OPTIONS » partent sur l'erreur standard et ne faussent plus la lecture.
+JAVA_MAJOR="$({ "$JAVA_BIN" --version 2>/dev/null || true; } | sed -nE '1s/^(openjdk|java) ([0-9]+).*/\2/p')"
 if [[ -z "$JAVA_MAJOR" || "$JAVA_MAJOR" -lt 25 ]]; then
     echo "Java 25+ requis (détecté : ${JAVA_MAJOR:-inconnu}). Voir docs/setup-dev.md." >&2
     echo "Astuce : exportez JAVA_HOME vers un JDK 25." >&2

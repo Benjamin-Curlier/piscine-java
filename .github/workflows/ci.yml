@@ -107,6 +107,58 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -X utf8 scripts/kit-formateur.py "$zip" "$env:RUNNER_TEMP/Kit-formateur-Cap-Luciole.zip" --tester
 
+  # Les paquets Linux de la release reposent sur les mêmes scripts : on les rejoue sur chaque PR
+  # pour ne pas découvrir une régression propre à Linux au moment du tag.
+  ateliers-linux:
+    name: Ateliers hors connexion et image Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 25 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      # Les lignes « Picked up … » de ces variables ne doivent pas masquer la version de Java.
+      - name: Vérifier la détection de Java du bootstrap
+        env:
+          JAVA_TOOL_OPTIONS: -Dfile.encoding=UTF-8
+          _JAVA_OPTIONS: -Xss2m
+        run: |
+          mkdir -p "$RUNNER_TEMP/espace-existant"
+          bash scripts/piscine-bootstrap.sh --nom ci --dest "$RUNNER_TEMP/espace-existant"
+
+      # Construit outils.zip, refuse un paquet sans dépendances, rejoue les corrigés depuis le paquet
+      # extrait sans réseau et vérifie que le projet final repère un défaut de persistance.
+      - name: Tester les ateliers et le paquet hors connexion
+        run: python3 -X utf8 scripts/preparer-ateliers.py
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: courses/package-lock.json
+
+      - name: Inclure le site de cours
+        working-directory: courses
+        run: |
+          npm ci
+          npm run build
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Construire l'app-image Linux
+        working-directory: moulinette
+        run: ./gradlew :gui:jpackageApp -PjpackageType=app-image
+
+      - name: Recette de l'image, comme pour la release Linux
+        run: python3 -X utf8 scripts/test-image.py 'moulinette/gui/build/jpackage/out/Piscine Java' --require-courses --require-labs --aventure --autonomie
+
   lint-exercices:
     name: Lint exercices
     runs-on: ubuntu-latest
@@ -116,6 +168,11 @@ jobs:
         run: python3 -c "import yaml" 2>/dev/null || python3 -m pip install --quiet pyyaml
       - name: Vérifier les liens et la progression des neuf étapes
         run: python3 scripts/sync-parcours.py --check
+      - name: Vérifier le manifeste des versions publiées
+        # Le checkout est superficiel : on récupère seulement les étiquettes, sans leur historique.
+        run: |
+          git fetch --no-tags --depth=1 origin '+refs/tags/*:refs/tags/*'
+          python3 scripts/anciennes-versions.py --check
       - name: Vérifier la conformité des exercices
         run: bash scripts/lint-exercices.sh
 

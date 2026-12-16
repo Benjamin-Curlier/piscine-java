@@ -95,6 +95,23 @@ class MoulinetteRunnerProgressTest {
     }
 
     @Test
+    void uneErreurTechniqueInviteARelancerSansRenvoyerVersUnFormateur(@TempDir Path tmp) throws IOException {
+        ExerciseCatalog catalog = miniCatalog(tmp);
+        Checker panne = new Checker() {
+            @Override public String id() { return "panne"; }
+            @Override public CheckResult check(CheckerContext ctx) { return CheckResult.error("javac introuvable"); }
+        };
+        var rep = new MoulinetteRunner.Default(catalog, List.of(panne), tmp.resolve("reports"))
+            .runGroup("9.9", tmp.resolve("repo"));
+
+        var outcome = rep.outcomes().getFirst();
+        assertThat(outcome.status()).isEqualTo(MoulinetteRunner.Outcome.ERROR);
+        // OfflineGuide et le tableau de bord reconnaissent ce libellé à « TECHNIQUE ».
+        assertThat(outcome.label()).contains("TECHNIQUE", "relancez").doesNotContain("formateur");
+        assertThat(Files.readString(rep.reportPath())).contains(outcome.label(), "javac introuvable");
+    }
+
+    @Test
     void espaceDeTravailInchangePuisModifieAvecUnConseil(@TempDir Path tmp) throws IOException {
         var catalog = miniCatalog(tmp);
         Path repo = tmp.resolve("repo");

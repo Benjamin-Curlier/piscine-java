@@ -22,6 +22,13 @@ Get-Content -LiteralPath .\Piscine-Java-Windows-portable.zip.sha256
 Le navigateur communique avec la machine locale. Le serveur des cours utilise
 un port libre entre 8800 et 8899. Les ateliers et missions 8 et 9 utilisent à tour de rôle
 `127.0.0.1:8080`. Le serveur de l’interface utilise un autre port local libre.
+L’application ouvre son adresse avec une clé propre au lancement (`?cle=…`). Les pages
+ouvertes dans le navigateur ne peuvent donc pas commander l’interface. Sous Windows, un compte
+standard ne lit pas la clé dans les processus d’un autre compte. Sous Linux, l’adresse complète
+figure dans la ligne de commande du navigateur : sur un poste partagé, montez `/proc` avec
+l’option `hidepid=2`. La clé ne protège pas l’interface des programmes lancés sous le compte
+du stagiaire lui-même. Une adresse recopiée sans la clé affiche « Clé de session absente ou
+périmée ».
 
 ## Vérifier le démarrage sans toucher au profil du stagiaire
 
@@ -85,9 +92,12 @@ python -X utf8 scripts/emballer-windows.py "$image" "moulinette/gui/build/$sorti
 ```
 
 `preparer-ateliers.py` vérifie les départs et les corrigés des ateliers, essaie les
-deux modes de persistance et rejoue les corrigés des ateliers, du jeu, des enquêtes et
-des défis sans réseau. Il construit
-`moulinette/gui/build/ateliers/outils.zip`. Évitez `clean` entre cette étape et
+deux modes de persistance et construit `moulinette/gui/build/ateliers/outils.zip`.
+Il refuse un paquet sans dépendances, sans pilote H2 ou sans Mockito. Il extrait ensuite ce paquet
+et rejoue sans réseau les corrigés des ateliers, du jeu, des enquêtes, des défis et
+des épreuves. Le projet final y est aussi contrôlé avec un défaut de persistance
+introduit volontairement, que ses tests doivent refuser. Le même script tourne sous
+Windows et Linux. Évitez `clean` entre cette étape et
 `jpackageApp`. L’option `--maven-zip` accepte une copie locale du ZIP Maven 3.9.9
 dont l’empreinte est contrôlée par le script.
 
@@ -183,6 +193,9 @@ comparez les résultats du jeu et de la commande affichée sous **Relire mon tra
 Le [workflow de publication](../.github/workflows/release.yml) décrit les commandes
 des installeurs et des images portables. Il publie des artefacts sur GitHub.
 Pour une vérification privée, utilisez les commandes locales ci-dessus.
+Après avoir publié une version, ajoutez son étiquette au manifeste des fichiers
+d’origine : `python3 scripts/anciennes-versions.py 1.0.0 <nouvelle-version>`.
+Les dossiers des stagiaires créés avec cette version recevront ainsi les corrections suivantes.
 
 - Installeur Windows par utilisateur avec WiX. Utilisez `:gui:jpackageApp` sans
   `-PjpackageType=app-image`. `-PwixDir=...` ou `WIX_DIR` précise le répertoire WiX.
@@ -194,6 +207,7 @@ Pour une vérification privée, utilisez les commandes locales ci-dessus.
 | Symptôme | Action |
 | --- | --- |
 | Onglet fermé ou introuvable | Menu de l’icône de notification puis **Ouvrir Piscine Java**. |
+| « Clé de session absente ou périmée » | L’adresse a été recopiée sans sa clé ou date d’un lancement précédent. Rouvrez la page avec **Ouvrir Piscine Java**. |
 | Le cours manque | Vérifiez `app/piscine/site/docs/parcours/index.html` et reconstruisez le site avant l’image. |
 | Le rendu échoue dès 1.1.1 | Vérifiez `runtime/bin/java.exe`, `runtime/bin/javac.exe` et `app/git/cmd/git.exe`. Rejouez le test sur le paquet extrait. |
 | Maven ne démarre pas | Vérifiez `app/piscine/outils.zip` et la place disponible pour l’extraire dans `.piscine`. |

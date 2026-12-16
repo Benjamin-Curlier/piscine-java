@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.hasSize;
@@ -16,10 +17,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class FiltreTest {
     @Autowired MockMvc api;
     @Autowired TableTaches table;
+    @Autowired JdbcTemplate sql;
 
     @BeforeEach
     void viderLesDonneesDeTest() {
         table.deleteAll();
+        // Avec cet index, H2 rend les lignes dans l’ordre des titres si la requête ne demande aucun tri.
+        sql.execute("CREATE INDEX IF NOT EXISTS tache_statut_titre ON tache (statut, titre)");
     }
 
     @Test

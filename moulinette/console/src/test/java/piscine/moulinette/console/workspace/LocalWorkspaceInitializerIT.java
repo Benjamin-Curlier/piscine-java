@@ -1,14 +1,21 @@
 package piscine.moulinette.console.workspace;
 
+import piscine.moulinette.console.ConsoleException;
+import piscine.moulinette.console.git.GitClient;
+import piscine.moulinette.console.git.GitResult;
 import piscine.moulinette.console.git.ProcessGitClient;
+import piscine.moulinette.console.git.RefUpdate;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
 import java.nio.file.*;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @Tag("git")
 class LocalWorkspaceInitializerIT {
@@ -100,11 +107,319 @@ class LocalWorkspaceInitializerIT {
     void conserve_les_fichiers_si_destination_non_vide(@TempDir Path existing) throws IOException {
         Path notes = Files.writeString(existing.resolve("README.md"), "travail personnel");
         var req = new InitRequest("dev", existing, existing.resolve("piscine-java"), "module-1-fondamentaux");
-        org.assertj.core.api.Assertions.assertThatThrownBy(() ->
-            new LocalWorkspaceInitializer(new ProcessGitClient()).init(req))
-            .isInstanceOf(IllegalStateException.class).hasMessageContaining("dossier vide");
+        // Erreur de l'utilisateur : Main l'affiche sans pile d'appels.
+        assertThatThrownBy(() -> new LocalWorkspaceInitializer(new ProcessGitClient()).init(req))
+            .isInstanceOf(ConsoleException.class).hasMessageContaining("dossier vide");
         assertThat(notes).hasContent("travail personnel");
         assertThat(existing.resolve(".git")).doesNotExist();
         assertThat(existing.resolve(".piscine")).doesNotExist();
+    }
+
+    @Test
+    void un_git_introuvable_ne_laisse_rien_et_la_relance_reussit(@TempDir Path tmp) throws IOException {
+        Path piscine = miniPiscine(tmp);
+        Path dest = tmp.resolve("espaces/piscine-curlier");
+        var req = new InitRequest("curlier", dest, piscine, "module-1-fondamentaux");
+        System.setProperty("piscine.git", tmp.resolve("absent/git").toString());
+        try {
+            assertThatThrownBy(() -> new LocalWorkspaceInitializer(new ProcessGitClient()).init(req))
+                .isInstanceOf(ConsoleException.class)
+                .hasMessageContaining("git bare init")
+                .hasMessageContaining("relancez l’initialisation");
+        } finally {
+            System.clearProperty("piscine.git");
+        }
+        assertThat(dest).doesNotExist();
+        assertThat(tmp.resolve("espaces")).isEmptyDirectory();
+
+        assertInitialise(new LocalWorkspaceInitializer(new ProcessGitClient()).init(req), dest);
+    }
+
+    @Test
+    void un_echec_apres_la_copie_des_exercices_est_annule(@TempDir Path tmp) throws IOException {
+        Path piscine = miniPiscine(tmp);
+        Path dest = tmp.resolve("espaces/piscine-curlier");
+        var req = new InitRequest("curlier", dest, piscine, "module-1-fondamentaux");
+
+        assertThatThrownBy(() -> new LocalWorkspaceInitializer(gitEnPanneSur("commit")).init(req))
+            .isInstanceOf(ConsoleException.class).hasMessageContaining("commit initial");
+        assertThat(dest).doesNotExist();
+        assertThat(tmp.resolve("espaces")).isEmptyDirectory();
+
+        assertInitialise(new LocalWorkspaceInitializer(new ProcessGitClient()).init(req), dest);
+    }
+
+    @Test
+    void un_dossier_vide_existant_est_conserve_meme_apres_un_echec(@TempDir Path tmp) throws IOException {
+        Path piscine = miniPiscine(tmp);
+        Path dest = Files.createDirectories(tmp.resolve("espaces/vide"));
+        Object avant = Files.readAttributes(dest, BasicFileAttributes.class).fileKey();
+        var req = new InitRequest("curlier", dest, piscine, "module-1-fondamentaux");
+
+        assertThatThrownBy(() -> new LocalWorkspaceInitializer(gitEnPanneSur("remote")).init(req))
+            .isInstanceOf(ConsoleException.class);
+        assertThat(dest).isEmptyDirectory();
+        assertThat(noms(tmp.resolve("espaces"))).containsExactly("vide");
+
+        assertInitialise(new LocalWorkspaceInitializer(new ProcessGitClient()).init(req), dest);
+        // Le dossier est rempli, pas remplacé : un terminal ouvert dedans voit l'espace.
+        assertThat(Files.readAttributes(dest, BasicFileAttributes.class).fileKey()).isEqualTo(avant);
+    }
+
+    @Test
+    void remplace_seulement_les_fichiers_d_origine_restes_intacts(@TempDir Path tmp) throws IOException {
+        Path piscine = miniPiscine(tmp);
+        Path escale = Files.createDirectories(piscine.resolve("ateliers/escales/enquete-1"));
+        Path test = Path.of("src/test/java/fr/piscine/escale/EtiquetteTest.java");
+        Path depart = Path.of("src/main/java/fr/piscine/escale/Etiquette.java");
+        Path pom = Path.of("pom.xml");
+        Path sujet = Path.of("sujet.md");
+        for (Path file : List.of(test, depart, pom, sujet)) {
+            Files.createDirectories(escale.resolve(file).getParent());
+            Files.writeString(escale.resolve(file), "1.0.0 " + file.getFileName());
+        }
+        Path dest = tmp.resolve("espace");
+        new LocalWorkspaceInitializer(new ProcessGitClient())
+            .init(new InitRequest("curlier", dest, piscine, "module-1-fondamentaux"));
+        Path copie = dest.resolve("ateliers/escales/enquete-1");
+        Files.writeString(copie.resolve(depart), "1.0.0 Etiquette.java\n// réparation du stagiaire");
+        if (Files.getFileStore(copie).supportsFileAttributeView("posix")) {
+            Files.setPosixFilePermissions(copie.resolve(test), java.nio.file.attribute.PosixFilePermissions.fromString("rw-rw-r--"));
+        }
+
+        // Nouvelle distribution : les quatre fichiers changent. Le manifeste ne connaît pas l’ancien sujet.
+        var manifeste = new StringBuilder("{\"versions\":[\"1.0.0\"],\"fichiers\":{");
+        for (Path file : List.of(test, depart, pom)) {
+            String nom = "ateliers/escales/enquete-1/" + file.toString().replace('\\', '/');
+            String ancien = PreviousVersions.sha256(Files.readAllBytes(escale.resolve(file)));
+            manifeste.append('"').append(nom).append("\":[\"").append(ancien).append("\"],");
+            Files.writeString(escale.resolve(file), "corrigé " + file.getFileName());
+        }
+        Files.writeString(escale.resolve(sujet), "corrigé sujet.md");
+        // Une entrée hors du dossier ateliers est ignorée, même si l’empreinte correspond.
+        String readme = PreviousVersions.sha256(Files.readAllBytes(dest.resolve("README.md")));
+        Files.writeString(piscine.resolve("README.md"), "autre contenu");
+        manifeste.append("\"ateliers/../README.md\":[\"").append(readme).append("\"]}}");
+        Files.writeString(piscine.resolve(PreviousVersions.MANIFEST), manifeste);
+        var cat = ExerciseCatalog.scan(piscine.resolve("exercises"));
+
+        List<String> remplaces = LocalWorkspaceInitializer.supplyPublicFiles(dest, cat);
+
+        assertThat(remplaces).containsExactly("ateliers/escales/enquete-1/pom.xml",
+            "ateliers/escales/enquete-1/src/test/java/fr/piscine/escale/EtiquetteTest.java");
+        assertThat(PreviousVersions.summary(remplaces))
+            .isEqualTo("2 fichiers d’origine mis à jour (versions corrigées). Vos fichiers modifiés restent intacts.");
+        assertThat(copie.resolve(test)).hasContent("corrigé EtiquetteTest.java");
+        assertThat(copie.resolve(pom)).hasContent("corrigé pom.xml");
+        assertThat(copie.resolve(depart)).hasContent("1.0.0 Etiquette.java\n// réparation du stagiaire");
+        assertThat(copie.resolve(sujet)).hasContent("1.0.0 sujet.md");
+        assertThat(Files.readString(dest.resolve("README.md"))).startsWith("# Piscine Java");
+        if (Files.getFileStore(copie).supportsFileAttributeView("posix")) {
+            assertThat(java.nio.file.attribute.PosixFilePermissions.toString(Files.getPosixFilePermissions(copie.resolve(test))))
+                .isEqualTo("rw-rw-r--");
+        }
+        try (var fichiers = Files.walk(copie)) {
+            assertThat(fichiers.map(p -> p.getFileName().toString())).noneMatch(n -> n.endsWith(".tmp"));
+        }
+        // Une seule annonce : au démarrage suivant, les fichiers sont déjà à jour.
+        assertThat(LocalWorkspaceInitializer.supplyPublicFiles(dest, cat)).isEmpty();
+        assertThat(PreviousVersions.summary(List.of())).isEmpty();
+    }
+
+    /** Git sous Windows peut réécrire un original en CRLF, un éditeur peut ajouter un BOM : il reste reconnu. */
+    @Test
+    void reconnait_un_original_en_crlf_ou_avec_bom(@TempDir Path tmp) throws IOException {
+        Path piscine = miniPiscine(tmp);
+        String paquet = "src/main/java/fr/piscine/escale/";
+        String essai = "src/test/java/fr/piscine/escale/FilTest.java";
+        var anciens = new java.util.LinkedHashMap<String, String>();
+        for (String defi : List.of("defi-8", "defi-9")) {
+            for (String file : List.of(paquet + "Avis.java", paquet + "Fil.java", essai)) {
+                anciens.put("ateliers/escales/" + defi + "/" + file, "// 1.0.0 " + file + "\nclass X {}\n");
+            }
+        }
+        anciens.forEach((nom, texte) -> write(piscine.resolve(nom), texte));
+        Path dest = tmp.resolve("espace");
+        new LocalWorkspaceInitializer(new ProcessGitClient())
+            .init(new InitRequest("curlier", dest, piscine, "module-1-fondamentaux"));
+        // Défi 9 : le stagiaire a écrit Fil.java. Défi 8 : Avis.java est revenu en CRLF avec un BOM.
+        write(dest.resolve("ateliers/escales/defi-9/" + paquet + "Fil.java"), "// ma solution\nclass X {}\n");
+        write(dest.resolve("ateliers/escales/defi-8/" + paquet + "Avis.java"),
+            "﻿" + anciens.get("ateliers/escales/defi-8/" + paquet + "Avis.java").replace("\n", "\r\n"));
+        write(dest.resolve("ateliers/escales/defi-9/" + essai),
+            anciens.get("ateliers/escales/defi-9/" + essai).replace("\n", "\r\n"));
+
+        var manifeste = new StringBuilder("{\"versions\":[\"1.0.0\"],\"fichiers\":{");
+        anciens.forEach((nom, texte) -> {
+            manifeste.append('"').append(nom).append("\":[\"")
+                .append(PreviousVersions.sha256(texte.getBytes(java.nio.charset.StandardCharsets.UTF_8))).append("\"],");
+            write(piscine.resolve(nom), "// corrigé\nclass X {}\n");
+        });
+        manifeste.setLength(manifeste.length() - 1);
+        Files.writeString(piscine.resolve(PreviousVersions.MANIFEST), manifeste.append("}}"));
+        var cat = ExerciseCatalog.scan(piscine.resolve("exercises"));
+
+        List<String> remplaces = LocalWorkspaceInitializer.supplyPublicFiles(dest, cat);
+
+        assertThat(remplaces).containsExactlyInAnyOrder(
+            "ateliers/escales/defi-8/" + paquet + "Avis.java", "ateliers/escales/defi-8/" + paquet + "Fil.java",
+            "ateliers/escales/defi-8/" + essai, "ateliers/escales/defi-9/" + paquet + "Avis.java",
+            "ateliers/escales/defi-9/" + essai);
+        assertThat(Files.readString(dest.resolve("ateliers/escales/defi-8/" + paquet + "Avis.java")))
+            .isEqualTo("// corrigé\nclass X {}\n");
+        assertThat(Files.readString(dest.resolve("ateliers/escales/defi-9/" + essai))).isEqualTo("// corrigé\nclass X {}\n");
+        assertThat(dest.resolve("ateliers/escales/defi-9/" + paquet + "Fil.java")).hasContent("// ma solution\nclass X {}");
+        assertThat(dest.resolve(PreviousVersions.STAGING)).doesNotExist();
+        assertThat(LocalWorkspaceInitializer.supplyPublicFiles(dest, cat)).isEmpty();
+    }
+
+    /** L’interface recrée vide un dossier manquant avant de l’ouvrir : le départ y revient au démarrage suivant. */
+    @Test
+    void un_dossier_src_sans_fichier_java_recoit_de_nouveau_le_depart(@TempDir Path tmp) throws IOException {
+        Path piscine = miniPiscine(tmp);
+        List<String> departs = List.of("ateliers/01-demarrage/src/main/java/fr/piscine/Taches.java",
+            "ateliers/06-fichier/projet/src/Main.java",
+            "ateliers/luciole/src/main/java/fr/piscine/luciole/Bateau.java",
+            "ateliers/escales/enquete-1/src/main/java/fr/piscine/escale/Etiquette.java",
+            "ateliers/autonomie/epreuve-1/src/Depart.java");
+        for (String depart : departs) write(piscine.resolve(depart), "// départ");
+        String plateau = "ateliers/luciole/src/main/resources/static/mer.js";
+        write(piscine.resolve(plateau), "// plateau");
+        Path dest = tmp.resolve("espace");
+        new LocalWorkspaceInitializer(new ProcessGitClient())
+            .init(new InitRequest("curlier", dest, piscine, "module-1-fondamentaux"));
+        for (String depart : departs) {
+            Path file = dest.resolve(depart);
+            assertThat(file).hasContent("// départ");
+            deleteTree(dest.resolve(depart.substring(0, depart.indexOf("/src/") + "/src".length())));
+            Files.createDirectories(file.getParent()); // Comme Classroom.folder() avant d’ouvrir le dossier.
+        }
+        // Une ressource gardée sans aucun fichier Java : elle n’est pas remplacée, le départ Java revient.
+        write(dest.resolve(plateau), "// mon plateau");
+        var cat = ExerciseCatalog.scan(piscine.resolve("exercises"));
+
+        LocalWorkspaceInitializer.supplyPublicFiles(dest, cat);
+
+        for (String depart : departs) assertThat(dest.resolve(depart)).as(depart).hasContent("// départ");
+        assertThat(dest.resolve(plateau)).hasContent("// mon plateau");
+
+        // Dès que l’apprenant a un fichier Java, une classe qu’il a renommée n’est pas recréée.
+        Path depart = dest.resolve(departs.getFirst());
+        Files.move(depart, depart.resolveSibling("MesTaches.java"));
+        LocalWorkspaceInitializer.supplyPublicFiles(dest, cat);
+        assertThat(depart).doesNotExist();
+        assertThat(depart.resolveSibling("MesTaches.java")).hasContent("// départ");
+    }
+
+    private static void deleteTree(Path dir) throws IOException {
+        try (var walk = Files.walk(dir)) {
+            for (Path p : walk.sorted(java.util.Comparator.reverseOrder()).toList()) Files.delete(p);
+        }
+    }
+
+    /** Un dossier src lié ailleurs, qui contient déjà du Java, ne reçoit pas les fichiers de départ. */
+    @Test
+    void un_dossier_src_lie_ailleurs_n_est_pas_complete(@TempDir Path tmp) throws IOException {
+        Path piscine = miniPiscine(tmp);
+        Path depart = Path.of("ateliers/escales/enquete-1/src/main/java/fr/piscine/escale/Etiquette.java");
+        write(piscine.resolve(depart), "class Etiquette {}\n");
+        Path dest = tmp.resolve("espace");
+        new LocalWorkspaceInitializer(new ProcessGitClient())
+            .init(new InitRequest("curlier", dest, piscine, "module-1-fondamentaux"));
+        Path ailleurs = tmp.resolve("ailleurs/src");
+        write(ailleurs.resolve("main/java/fr/piscine/escale/Renomme.java"), "class Renomme {}\n");
+        Path src = dest.resolve("ateliers/escales/enquete-1/src");
+        deleteTree(src);
+        try {
+            Files.createSymbolicLink(src, ailleurs);
+        } catch (UnsupportedOperationException | IOException e) {
+            org.junit.jupiter.api.Assumptions.abort("liens symboliques indisponibles : " + e.getMessage());
+        }
+
+        LocalWorkspaceInitializer.supplyPublicFiles(dest, ExerciseCatalog.scan(piscine.resolve("exercises")));
+
+        assertThat(ailleurs.resolve("main/java/fr/piscine/escale/Etiquette.java")).doesNotExist();
+        assertThat(Files.isSymbolicLink(src)).isTrue();
+    }
+
+    /** Un espace placé derrière un lien vers un dossier vide est construit à côté de la vraie destination. */
+    @Test
+    void initialise_a_travers_un_lien_vers_un_dossier_vide(@TempDir Path tmp) throws IOException {
+        Path piscine = miniPiscine(tmp);
+        Path cible = Files.createDirectories(tmp.resolve("autre-disque/espace"));
+        Path lien = tmp.resolve("PiscineJava/workspace");
+        Files.createDirectories(lien.getParent());
+        try {
+            Files.createSymbolicLink(lien, cible);
+        } catch (UnsupportedOperationException | IOException e) {
+            org.junit.jupiter.api.Assumptions.abort("liens symboliques indisponibles : " + e.getMessage());
+        }
+
+        new LocalWorkspaceInitializer(new ProcessGitClient())
+            .init(new InitRequest("curlier", lien, piscine, "module-1-fondamentaux"));
+
+        assertThat(cible.resolve(".piscine/remote.git/HEAD")).isRegularFile();
+        assertThat(Files.isSymbolicLink(lien)).isTrue();
+        try (var restes = Files.list(lien.getParent())) {
+            assertThat(restes.map(p -> p.getFileName().toString())).containsExactly("workspace");
+        }
+        try (var restes = Files.list(cible.getParent())) {
+            assertThat(restes.map(p -> p.getFileName().toString())).containsExactly("espace");
+        }
+    }
+
+    private static void write(Path file, String text) {
+        try {
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, text);
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    private static void assertInitialise(Workspace ws, Path dest) throws IOException {
+        assertThat(ws.repoRoot()).isEqualTo(dest.toAbsolutePath().normalize());
+        assertThat(dest.resolve(".piscine/remote.git/HEAD")).isRegularFile();
+        assertThat(dest.resolve("exercises/1.1.1-hello-world/starter/src/main/java/Hello.java")).exists();
+        var git = new ProcessGitClient();
+        assertThat(git.run(dest, List.of("log", "--format=%s")).stdout()).contains("piscine: setup");
+        assertThat(git.run(dest, List.of("status", "--porcelain")).stdout()).isBlank();
+        assertThat(git.run(dest, List.of("remote", "get-url", "origin")).stdout().strip())
+            .isEqualTo(ws.bareRemote().toString().replace('\\', '/'));
+        assertThat(noms(dest.getParent())).containsExactly(dest.getFileName().toString());
+    }
+
+    private static List<String> noms(Path dir) throws IOException {
+        try (var list = Files.list(dir)) {
+            return list.map(p -> p.getFileName().toString()).toList();
+        }
+    }
+
+    /** Un vrai git, sauf pour la commande donnée qui échoue. */
+    private static GitClient gitEnPanneSur(String commande) {
+        var real = new ProcessGitClient();
+        return new GitClient() {
+            @Override public GitResult run(Path repo, List<String> args) {
+                return args.getFirst().equals(commande) ? new GitResult(128, "", "fatal: panne simulée")
+                    : real.run(repo, args);
+            }
+            @Override public String currentBranch(Path repo) { return real.currentBranch(repo); }
+            @Override public List<RefUpdate> lastPushRefs(Path repo) { return real.lastPushRefs(repo); }
+        };
+    }
+
+    private static Path miniPiscine(Path tmp) throws IOException {
+        Path piscine = tmp.resolve("piscine-java");
+        Path exoDir = piscine.resolve("exercises/module-1-fondamentaux/1.1.1-hello-world");
+        Files.createDirectories(exoDir.resolve("starter/src/main/java"));
+        Files.writeString(exoDir.resolve("metadata.yml"), """
+            slug: hello-world
+            module: 1
+            sous_groupe: "1.1"
+            position: 1
+            notions: []
+            """);
+        Files.writeString(exoDir.resolve("starter/src/main/java/Hello.java"), "class Hello{}");
+        return piscine;
     }
 }

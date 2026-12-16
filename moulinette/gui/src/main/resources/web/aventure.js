@@ -9,7 +9,7 @@ const Cap = (() => {
     enquete:"Observez la panne, trouvez sa cause et réparez le programme.",
     defi:"Essayez seul, puis expliquez votre solution sur un autre exemple."
   };
-  const blank = () => ({missions:[],cards:[],reviews:{},hints:{},games:{},today:""});
+  const blank = () => ({missions:[],cards:[],reviews:{},hints:{},games:{},today:"",warnings:[]});
   let book = blank(), byId = {}, warning = "";
   const matches = id => /^(luciole|enquete|defi)-[1-9]$/.test(id || "");
   const stage = id => Number(id.split("-")[1]);
@@ -29,6 +29,9 @@ const Cap = (() => {
   const studied = () => stages.map((s,i)=>i+1).filter(activity);
   const isDue = c => book.reviews[c.id]?.due <= book.today;
   const due = () => book.cards.filter(isDue);
+  // Un fichier de contenu abîmé n’empêche pas le reste du carnet de fonctionner.
+  const notice = () => (book.warnings || []).join(" ");
+  const contentNote = () => notice() ? `<p role="alert">${html(notice())}</p>` : "";
 
   function adopt(snapshot) {
     book = snapshot;
@@ -59,7 +62,7 @@ const Cap = (() => {
     <div class="sea-links">${n===1 ? demo() : ""}<a class="sea-open" href="#escales/${n}">Explorer les défis ${icon("right")}</a></div>
   </section>`;
   const unready = () => `<section class="panel pad"><h1>Activité indisponible</h1>
-    <p>${html(warning || "Le dossier de cette activité est absent. Vérifiez que vous avez extrait tout le ZIP et relancez la Piscine.")}</p>
+    <p>${html(warning || notice() || "Le dossier de cette activité est absent. Vérifiez que vous avez extrait tout le ZIP et relancez la Piscine.")}</p>
     ${link("#parcours","Revenir au parcours")}</section>`;
 
   function deck(n) {
@@ -79,7 +82,7 @@ const Cap = (() => {
       "Reliez les commandes du plateau à votre serveur Spring Boot.",
       "Reprenez une partie après avoir fermé puis rouvert votre serveur."
     ];
-    $("page").innerHTML = `<section class="sea-cover">
+    $("page").innerHTML = `${contentNote()}<section class="sea-cover">
       <div class="sea-label">${icon("ship")} Projet de jeu · 9 missions</div>
       <h1>Cap Luciole</h1>
       <p>Trois phares à rallumer et vingt unités d’énergie pour revenir au port. Découvrez le jeu, puis construisez votre propre version en Java.</p>
@@ -134,7 +137,7 @@ const Cap = (() => {
       ${visible.map((text,i)=>`<div class="clue"><b>${i+1} · ${hintTitles[i]}</b><p>${html(text)}</p></div>`).join("")}
       ${next<=3 ? `<button type="button" class="outline" id="more-hints">Voir l’indice ${next} sur 3</button>` :
         '<p>Vous avez les trois indices. Revenez au sujet et testez votre idée sur un exemple.</p>'}
-      <p class="hint-foot">Le bilan destiné au formateur indique combien d’indices ont été ouverts.</p></div>`;
+      <p class="hint-foot">${Solo.coached() ? "Le bilan destiné au formateur indique" : "Le bilan exporté indique"} combien d’indices ont été ouverts.</p></div>`;
     const more = $("more-hints");
     if (more) more.onclick = async () => {
       more.disabled = true;
@@ -166,7 +169,7 @@ const Cap = (() => {
         "Comparez les records de la régate avant et après votre victoire.",
         "Enregistrez une victoire et rouvrez le plateau pour retrouver le fichier.",
         "Lancez votre sélection SQL et comparez les lignes avec le classement."];
-      links = navLink("Jouer avec mon Java","/cap/index.html?mode=java&mission="+n) +
+      links = navLink("Jouer avec mon Java","/cap/index.html?mode=java&mission="+n+Cle.query()) +
         "<small>"+touch[n]+" Le plateau utilise la dernière version validée de cette mission.</small>";
     } else if (n<8) {
       links = navLink("Découvrir le jeu","/cap/index.html?mode=essai") +
@@ -183,14 +186,14 @@ const Cap = (() => {
     if (kind(id)==="luciole" && n>wanted) {
       detail = `Les tests reprennent les étapes précédentes. ${link("#fiche/luciole-"+wanted,"Revoir la mission "+wanted)}`;
     } else if (task?.passed) {
-      detail = `${icon("check")} Réussi · ${won(n)?"Fanion de l’escale "+n+" obtenu":"Montrez votre variante"}`;
+      detail = `${icon("check")} Réussi · ${won(n)?"Fanion de l’escale "+n+" obtenu":Solo.coached()?"Montrez votre variante":"Inventez une variante"}`;
     } else {
       detail = kind(id)==="enquete" ? "Lancez les tests avant de modifier le code." :
         kind(id)==="defi" ? "Essayez une première fois en autonomie." : "Chaque mission conserve le code de la précédente.";
     }
     const next = items(n).find(m=>!m.passed && m.id!==id);
     const play = task?.passed && kind(id)==="luciole" && n<8 ?
-      navLink("Jouer avec mon Java","/cap/index.html?mode=java&mission="+n) : "";
+      navLink("Jouer avec mon Java","/cap/index.html?mode=java&mission="+n+Cle.query()) : "";
     return `<div class="mission-help ${task?.passed?"achieved":""}"><span>${detail}</span>${play}
       ${task?.passed && next ? link("#fiche/"+next.id,labelling[kind(next.id)]+" · "+next.title) :
         task?.passed && n<9 ? link("#escales/"+(n+1),"Escale suivante") :
@@ -198,9 +201,9 @@ const Cap = (() => {
   }
 
   function results() {
-    if (!book.missions.length) return warning ? `<p>${html(warning)}</p>` : "";
+    if (!book.missions.length) return warning || notice() ? `<p>${html(warning || notice())}</p>` : "";
     const completed = book.cards.filter(card=>book.reviews[card.id]?.lastOk).length;
-    return `<section class="panel pad cap-review">
+    return `${contentNote()}<section class="panel pad cap-review">
       <div><h2>${icon("ship")} Cap Luciole</h2>
         <p>${count("luciole")}/9 missions · ${count("enquete")}/9 enquêtes · ${count("defi")}/9 défis</p>
         ${flags()}${link("#escales","Retrouver ma prochaine escale")}</div>
@@ -212,7 +215,7 @@ const Cap = (() => {
     <section class="panel pad export-box">
       <div><h2>Partager mon bilan</h2>
       <p>Le fichier contient les progressions, les dates, les indices ouverts et les résultats des activités. Votre code, vos saisies, vos pseudos et vos chemins de fichiers restent sur ce poste.</p>
-      <small>Décidez vous-même de remettre ce fichier au formateur.</small></div>
+      <small>${Solo.coached() ? "Décidez vous-même de remettre ce fichier au formateur." : "Décidez vous-même avec qui partager ce fichier."}</small></div>
       <button class="outline" type="button" id="export-progress">${icon("download")} Exporter le bilan</button>
     </section>`;
   }

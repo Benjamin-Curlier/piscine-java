@@ -86,6 +86,9 @@ Dupont,SENIOR,abc        → IllegalArgumentException (anciennete invalide : abc
 
 nom,niveau,anciennete
 Dupont,SENIOR            → IllegalArgumentException (ligne CSV invalide)
+
+nom,niveau,anciennete
+Dupont,SENIOR,5,         → IllegalArgumentException (ligne CSV invalide : 4 champs)
 ```
 
 ## Contraintes
@@ -107,7 +110,7 @@ Dupont,SENIOR            → IllegalArgumentException (ligne CSV invalide)
 - En-tête sauté ; lignes blanches ignorées ; fichier en-tête seul → liste vide.
 - Niveau inconnu → `IllegalArgumentException` ; cause = celle de `Niveau.valueOf`.
 - Ancienneté non numérique → `IllegalArgumentException` ; cause = `NumberFormatException`.
-- Nombre de champs ≠ 3 (2 ou 4) → `IllegalArgumentException`.
+- Nombre de champs ≠ 3 (2 ou 4, virgule finale comprise) → `IllegalArgumentException`.
 - Le message contient l'information fautive (niveau, valeur, ou ligne complète).
 - Champs entourés d'espaces nettoyés ; accents UTF-8 préservés ; ancienneté
   négative acceptée.

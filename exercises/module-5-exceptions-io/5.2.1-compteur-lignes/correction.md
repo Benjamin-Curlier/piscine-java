@@ -30,10 +30,11 @@ public static long compterLignesNonVides(Path fichier) throws IOException {
   exception ou non.
 
 - **`StandardCharsets.UTF_8` explicite** : sans charset précisé, `Files.lines`
-  utilise l'encodage par défaut de la JVM, qui peut différer entre Windows
-  (souvent CP-1252) et Linux (UTF-8). Passer `StandardCharsets.UTF_8` garantit
-  le même comportement partout — indispensable pour les fichiers contenant des
-  accents.
+  lit déjà en UTF-8, sur tous les systèmes. L'écrire rend ce choix visible. Le
+  comportement reste aussi le même si le code passe un jour par un lecteur qui
+  suit l'encodage par défaut de Java (`FileReader`, `Scanner` sur un fichier) :
+  UTF-8 depuis Java 18, mais celui du système avant (souvent Windows-1252 sous
+  Windows).
 
 - **`String.isBlank()` vs `String.isEmpty()`** : `isEmpty()` ne renvoie `true`
   que si la chaîne est vide (`""`). `isBlank()` renvoie `true` aussi pour les
@@ -51,8 +52,11 @@ public static long compterLignesNonVides(Path fichier) throws IOException {
   le critère formateur `idiomatisme` est raté, et en production le fichier reste
   ouvert.
 
-- **Passer `Charset` incorrect ou oublier l'UTF-8** : les tests avec accents
-  échouent sur Windows si l'encodage par défaut n'est pas UTF-8.
+- **Passer un `Charset` incorrect** : avec `StandardCharsets.US_ASCII`, la
+  lecture de `réseau` lève une `UncheckedIOException` (cause
+  `MalformedInputException`) et le test avec accents échoue. Oublier le charset
+  ne fait échouer aucun test, puisque `Files.lines` lit en UTF-8 par défaut, mais
+  le critère `idiomatisme` attend l'UTF-8 explicite.
 
 - **Utiliser `isEmpty()` au lieu de `isBlank()`** : une ligne `"   "` n'est pas
   vide (pas `isEmpty()`), mais elle est bien blanche (`isBlank()`). Les tests

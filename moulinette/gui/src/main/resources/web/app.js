@@ -18,6 +18,7 @@
   let buffer = "";
   let busy = false;
   let closed = false;
+  let notices = [];
 
   function writeLines(text) {
     term.write(text.replace(/\r?\n/g, "\r\n"));
@@ -29,9 +30,10 @@
 
   async function refreshState() {
     try {
-      const r = await fetch("/api/state");
+      const r = await fetch("/api/state", { headers: Cle.headers() });
       const s = await r.json();
       branch = s.branch;
+      if (Array.isArray(s.notices)) notices = s.notices;
       document.getElementById("workspace").textContent = "Dossier de travail · " + s.repoRoot;
     } catch (e) {
       /* serveur arrêté : on garde l'état courant */
@@ -43,9 +45,14 @@
     try {
       const r = await fetch("/api/terminal", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: Cle.headers({ "Content-Type": "application/json" }),
         body: JSON.stringify({ cmd: line }),
       });
+      if (!r.ok) {
+        const text = await r.text();
+        writeLines("\n" + (Cle.refused(r.status, text) ? text : "Erreur de communication avec l'application locale.") + "\n");
+        return;
+      }
       const res = await r.json();
       if (res.output && res.output.length > 0) {
         writeLines(res.output);
@@ -102,6 +109,7 @@
     await refreshState();
     ready = true;
     writeLines("Piscine Java — console locale. Tapez `help` pour la liste des commandes.\n");
+    notices.forEach((notice) => writeLines(notice + "\n"));
     prompt();
 
   })();

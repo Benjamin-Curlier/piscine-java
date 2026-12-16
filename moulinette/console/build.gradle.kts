@@ -19,6 +19,9 @@ dependencies {
     implementation(libs.junit.platform.launcher)
     runtimeOnly(libs.assertj.core)
     runtimeOnly(libs.checkstyle)
+    // JUnit ne publie apiguardian qu'à la compilation. Sans lui, javac précède chaque erreur
+    // d'une centaine d'avertissements « unknown enum constant Status.STABLE ».
+    runtimeOnly(libs.apiguardian.api)
 
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.assertj.core)

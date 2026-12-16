@@ -75,7 +75,12 @@ def verify_console(lab):
         after = run("lister\nquitter\n")
         check([line for line in after if " | " in line] == [
             "7 | Écrire | FAITE", "2 | Lire | FAITE", "8 | Lire | A_FAIRE"], after)
-        print("Projet individuel vérifié sur trois lancements.", flush=True)
+        # Excel enregistre souvent le CSV avec une marque BOM. La première tâche doit survivre.
+        data.write_bytes("\ufeff7,Écrire,FAITE\r\n2,Lire,A_FAIRE\r\n".encode("utf-8"))
+        marked = run("lister\nquitter\n")
+        check("Ligne 1 ignorée." not in marked and "7 | Écrire | FAITE" in marked, marked)
+        check(data.read_text(encoding="utf-8") == "7,Écrire,FAITE\n2,Lire,A_FAIRE\n", data.read_text(encoding="utf-8"))
+        print("Projet individuel vérifié sur quatre lancements.", flush=True)
 
 
 def verify_server(project, persistent):

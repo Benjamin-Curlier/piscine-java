@@ -66,7 +66,7 @@ Pour écrire du texte ligne par ligne, on combine :
 - `OutputStreamWriter` — convertit les caractères en octets selon un encodage.
 - `PrintWriter` — ajoute les méthodes pratiques `print` et `println`.
 
-L'encodage est spécifié via `StandardCharsets.UTF_8` : c'est la constante Java pour l'UTF-8. Ne pas la préciser signifie utiliser l'encodage par défaut de la machine, qui peut varier (et provoquer des accents cassés sur certains systèmes).
+L'encodage est spécifié via `StandardCharsets.UTF_8` : c'est la constante Java pour l'UTF-8. Sans elle, `OutputStreamWriter` utilise l'encodage par défaut de Java. Depuis Java 18, c'est UTF-8 sur tous les systèmes. Avant Java 18, c'était celui du système (souvent Windows-1252 sur un Windows français), et l'option de lancement `-Dfile.encoding=COMPAT` y revient encore. En précisant l'encodage, votre fichier sera le même quels que soient la version de Java et le réglage du poste.
 
 ### Exemple
 
@@ -203,7 +203,7 @@ Le chapitre 5-6 vous présentera NIO.2 (`Path` / `Files`), qui offre des méthod
 
 - **Oublier de fermer le flux** : ouvrir un `BufferedReader` ou un `PrintWriter` sans `try-with-resources` laisse le fichier verrouillé ou les données non écrites. Cause : la méthode `close()` n'est pas appelée si une exception survient. Correction : toujours ouvrir les flux dans la déclaration du `try-with-resources`.
 
-- **Mauvais encodage** : lire un fichier UTF-8 sans spécifier l'encodage (ou avec un encodage différent) produit des caractères parasites sur les accents (`é` → `Ã©`). Cause : l'encodage par défaut de la JVM (Java Virtual Machine) dépend du système d'exploitation. Correction : spécifier `StandardCharsets.UTF_8` à la fois à l'écriture et à la lecture.
+- **Mauvais encodage** : lire un fichier avec un autre encodage que celui de l'écriture produit des caractères parasites sur les accents. Un fichier UTF-8 lu en Windows-1252 affiche `Ã©` au lieu de `é`. Un fichier Windows-1252 lu en UTF-8 affiche `�`. Cause : l'écriture et la lecture ne sont pas d'accord. Cela arrive avec un fichier produit par un autre outil (un export CSV d'un tableur en Windows-1252, par exemple), ou avec un `InputStreamReader` sans encodage, qui suit l'encodage par défaut de Java (UTF-8 depuis Java 18, celui du système avant). Correction : spécifier `StandardCharsets.UTF_8` à la fois à l'écriture et à la lecture, et indiquer l'encodage réel d'un fichier qui n'est pas en UTF-8 (`Charset.forName("windows-1252")`).
 
 - **Boucle de lecture qui ne teste pas `null`** : écrire `while (!lecteur.readLine().isEmpty())` ou `while (true)` sans tester `null` provoque une `NullPointerException` en fin de fichier. Cause : `readLine()` renvoie `null` (et non une chaîne vide) quand le fichier est épuisé. Correction : utiliser `while ((ligne = lecteur.readLine()) != null)`.
 
@@ -293,7 +293,7 @@ public class NoteCapitales {
 - Pourquoi `readLine()` renvoie-t-il `null` plutôt qu'une exception pour signaler la fin d'un fichier ?
 - Quelle est la différence entre déclarer `throws IOException` dans la signature d'une méthode et placer un `catch (IOException e)` dans son corps ?
 - Que se passe-t-il si vous ouvrez en écriture un fichier existant sans le drapeau `append` ?
-- Pourquoi spécifier `StandardCharsets.UTF_8` est-il important sur un serveur Linux alors que votre fichier a été créé sur Windows ?
+- Pourquoi préciser `StandardCharsets.UTF_8` alors que l'encodage par défaut de Java 25 est déjà UTF-8 ?
 
 ## Pour aller plus loin
 

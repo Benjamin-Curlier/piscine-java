@@ -3,15 +3,19 @@ const {chromium} = require("playwright-core");
 const assert = require("node:assert/strict");
 const path = require("node:path");
 
-async function scenario(browser, url, workspace) {
+async function scenario(browser, address, workspace) {
+  // L’adresse porte la clé de session : la page la range, les appels directs l’envoient en en-tête.
+  const url = address.slice(0, address.indexOf("?"));
+  const headers = {"X-Piscine-Cle": new URL(address).searchParams.get("cle")};
   const page = await browser.newPage({viewport:{width:1366,height:840}});
   page.setDefaultTimeout(45000);
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
   page.on("console", m => { if (m.type() === "error") errors.push(m.text()); });
-  const state = await (await page.request.get(url + "api/state")).json();
+  const state = await (await page.request.get(url + "api/state", {headers})).json();
   assert.equal(path.resolve(state.repoRoot), path.resolve(workspace));
-  await page.goto(url);
+  await page.goto(address);
+  assert.equal(new URL(page.url()).search, "", "La clé reste dans la barre d’adresse");
   const click = selector => page.locator(selector).first().click();
   const ready = async expected => {
     await page.waitForFunction(value => document.querySelector("#feedback-text")?.textContent.includes(value)
@@ -122,6 +126,16 @@ async function client(browser) {
   };
   assert.match(await send(1,201), /Lire le chapitre/);
   assert.match(await page.locator("#entetes").innerText(), /Location: \/taches\/\d+/);
+  // Les tests des ateliers acceptent aussi une adresse absolue : la page n’en reprend que le chemin.
+  await page.route("**/taches", async route => {
+    const response = await route.fetch();
+    const absolute = new URL(response.headers().location, "http://127.0.0.1:8080/").href;
+    await route.fulfill({response, headers:{...response.headers(), location:absolute}});
+  }, {times:1});
+  const created = JSON.parse(await send(1,201));
+  assert.match(await page.locator("#entetes").innerText(), /Location: http:\/\/127\.0\.0\.1:8080\/taches\/\d+/);
+  await page.locator("#exemple").selectOption({index:2});
+  assert.equal(await page.locator("#chemin").inputValue(), "/taches/" + created.id);
   assert.match(await send(2,200), /A_FAIRE/);
   assert.match(await send(3,200), /FAITE/);
   assert.match(await send(6,200), /Lire le chapitre/);
@@ -133,7 +147,7 @@ async function client(browser) {
 
 (async () => {
   const [, , url, workspace] = process.argv;
-  assert.match(url, /^http:\/\/127\.0\.0\.1:\d+\/$/);
+  assert.match(url, /^http:\/\/127\.0\.0\.1:\d+\/\?cle=[\w-]{32,128}$/);
   assert.match(path.basename(path.dirname(workspace)), /^pj test /);
   const browser = await chromium.launch({headless:true,channel:process.env.PISCINE_BROWSER || undefined});
   try { if (process.argv[4] === "--client") await client(browser); else await scenario(browser, url, workspace); }

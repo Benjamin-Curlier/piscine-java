@@ -14,6 +14,9 @@
     <properties>
         <java.version>25</java.version>
         <failIfNoTests>true</failIfNoTests>
+        <!-- Spring initialise Mockito dès qu’il est présent. Ces options évitent les avertissements
+             de la JVM 25 sur l’agent que Mockito charge pendant les tests. -->
+        <argLine>-XX:+EnableDynamicAgentLoading -Xshare:off</argLine>
     </properties>
     <dependencies>
         <dependency>
@@ -28,6 +31,8 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc-test</artifactId>
             <scope>test</scope>
+            <!-- Les tests actuels utilisent leur propre faux dépôt, DepotEspion. Mockito reste disponible
+                 pour les tests écrits avec la version 1.0.0 de l’atelier. -->
         </dependency>
     </dependencies>
     <build>

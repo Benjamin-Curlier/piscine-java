@@ -30,6 +30,32 @@ Le menu doit rester utilisable si le numéro manque. Créez une exception
 exception et affiche son message. Gardez les `println` dans le menu. Le service
 pourra alors être réutilisé depuis un serveur web.
 
+### Exemple
+
+Voici le même principe dans un annuaire de membres. Le service signale l’absence,
+le menu choisit le message et continue.
+
+```java
+public class MembreIntrouvableException extends RuntimeException {
+    public MembreIntrouvableException(long id) {
+        super("Membre introuvable pour le numéro " + id + ".");
+    }
+}
+```
+
+```java
+// Dans la boucle du menu, pour la commande « desactiver 12 »
+try {
+    annuaire.desactiver(numero);
+    System.out.println("Membre " + numero + " désactivé.");
+} catch (MembreIntrouvableException e) {
+    System.out.println(e.getMessage());  // le menu passe à la commande suivante
+}
+```
+
+Le service ne contient aucun `println`. Un serveur web pourrait réutiliser
+`desactiver` et transformer la même exception en réponse 404.
+
 ## 2. Donner des responsabilités précises aux fichiers
 
 | Élément | Rôle | Exemple de vérification |
@@ -54,6 +80,8 @@ Vous pouvez aussi concevoir votre propre projet sur un autre support.
 
 Dans cet atelier, un titre est obligatoire et tient sur une ligne sans virgule. Nous
 utilisons un format réduit pour pouvoir le relire à la main.
+
+### Exemple
 
 ```text
 7,Écrire,FAITE

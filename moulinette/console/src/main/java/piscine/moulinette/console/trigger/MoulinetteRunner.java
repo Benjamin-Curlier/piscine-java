@@ -38,7 +38,8 @@ public interface MoulinetteRunner {
     record GroupReport(String sousGroupeId, List<ExoOutcome> outcomes, boolean tousReussis, Path reportPath) {}
 
     enum Outcome {
-        TODO("À FAIRE"), FAIL("✗ ÉCHEC"), ERROR("ERREUR TECHNIQUE — prévenez le formateur"),
+        TODO("À FAIRE"), FAIL("✗ ÉCHEC"),
+        ERROR("ERREUR TECHNIQUE — relancez la vérification ; si elle persiste, signalez-la"),
         PENDING("Tests réussis — terminez d’abord les exercices précédents du groupe"), OK("✓ OK");
 
         final String label;

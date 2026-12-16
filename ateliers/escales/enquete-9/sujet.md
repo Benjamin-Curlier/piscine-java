@@ -4,7 +4,7 @@ Le service indique qu’un avis a été publié. Une nouvelle lecture de la base
 
 ## Votre enquête
 
-Réparez `publier` pour qu’un avis retrouvé soit effectivement enregistré. Si le numéro manque, renvoyez faux sans créer d’avis. Une seule ligne doit changer.
+Réparez `publier` pour qu’un avis retrouvé soit effectivement enregistré. Si le numéro manque, renvoyez faux sans créer d’avis. La réparation tient en une ligne, sans compter un éventuel import.
 
 ## Exemple
 

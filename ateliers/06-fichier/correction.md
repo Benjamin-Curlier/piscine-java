@@ -8,4 +8,6 @@ la numérotation même si les lignes sont dans le désordre.
 
 Gardez le fichier d’origine pour la démonstration. Expliquez ce que deviennent
 les lignes ignorées à la prochaine sauvegarde et proposez une copie de sauvegarde
-avant toute réécriture du fichier.
+avant toute réécriture du fichier. Le code fourni retire aussi la marque invisible
+(BOM) qu’Excel ou le Bloc-notes placent parfois au début du fichier. Sans ce
+retrait, la première tâche serait refusée puis effacée à la sauvegarde suivante.
