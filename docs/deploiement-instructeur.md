@@ -73,18 +73,20 @@ même compte et le même `PISCINE_HOME`. Au premier lancement, l’application r
 l’espace existant :
 
 - Dans `ateliers`, chaque fichier fourni resté intact (départ, test, sujet, POM)
-  est remplacé par sa version corrigée. Un fichier modifié par le stagiaire est
-  conservé, même d’un seul caractère. Rien n’est supprimé. Les ateliers absents
-  sont ajoutés, mais une classe supprimée ou renommée par le stagiaire n’est pas recréée.
+  est remplacé par sa version corrigée. Seul `Avis.java` au défi 9 garde sa version
+  1.0.0, avec `getPort` et `isPublie`, pour ne pas casser une solution qui les
+  appelle. Un fichier modifié par le stagiaire est conservé, même d’un seul
+  caractère. Rien n’est supprimé. Les ateliers absents sont ajoutés, mais une
+  classe supprimée ou renommée par le stagiaire n’est pas recréée.
 - Les fichiers remplacés sont enregistrés dans un commit séparé, « piscine: mise à
   jour des fichiers fournis », sur la branche courante. Ils n’apparaissent donc ni
   dans `git status` ni dans le rendu suivant. Si Git ne peut pas créer ce commit
   (HEAD détachée, fusion ou autre opération Git en cours), les fichiers restent
   remplacés, sans commit.
-- **Mon parcours** affiche un bandeau à fermer avec **Compris**. Il donne le
-  nombre de fichiers remplacés, rappelle que les modifications du stagiaire n’ont
-  pas été touchées et explique quoi faire si une activité réussie échoue. Le
-  terminal web affiche le même texte.
+- Si des fichiers ont été remplacés, **Mon parcours** affiche un bandeau à fermer
+  avec **Compris**. Il donne leur nombre, rappelle que les modifications du
+  stagiaire n’ont pas été touchées et explique quoi faire si une activité réussie
+  échoue. Le terminal web affiche le même texte.
 - Dans `exercises`, seuls les sujets et les tests publics manquants sont ajoutés.
   Ceux déjà présents ne sont pas actualisés, et les fichiers `starter` ne sont
   jamais remplacés. La fiche affiche toujours l’énoncé et les tests publics de la
@@ -107,8 +109,8 @@ Leur test vérifie maintenant un cas que l’ancien test laissait passer :
 | Cap Luciole, mission 6 | Un score de 100 points exactement est gardé, un score de 99 est refusé. |
 | Cap Luciole, mission 7 | Seule la colonne `gagnee` désigne une victoire, quels que soient les points. |
 
-Une mission de Cap Luciole rejoue les tests des précédentes : un écart à la
-mission 6 fait aussi échouer les missions 7 à 9. Une activité réussie en
+Une mission de Cap Luciole rejoue les tests des précédentes : un écart aux
+missions 6 ou 7 fait aussi échouer les missions suivantes. Une activité réussie en
 retirant ou en affaiblissant un test fourni échoue aussi : les tests d’origine
 s’exécutent maintenant toujours. Vous pouvez dire au stagiaire : « Votre travail
 n’a pas régressé : le contrôle vérifie maintenant un cas oublié. Le message du

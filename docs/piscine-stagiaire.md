@@ -150,7 +150,9 @@ ouvrez la fiche proposée. Rejouez le cas sans lire la solution et expliquez vot
   le programme. Dans les ateliers, vous pouvez également ajouter des cas de test.
   Les tests fournis (« tests d’origine ») des ateliers, des missions de Cap Luciole
   et des escales s’exécutent toujours, même si vous modifiez ou supprimez leur fichier.
-  Vos propres tests comptent aussi, mais les tests fournis doivent réussir.
+  Dans les ateliers et les escales, vos propres tests comptent aussi, mais les tests
+  fournis doivent réussir. À Cap Luciole, seuls les tests des missions (`Etape1Test`,
+  `Etape2Test`…) s’exécutent : un test que vous ajoutez n’est pas lancé.
 - Gardez un seul éditeur à la fois. Si un autre éditeur a modifié un fichier,
   copiez vos changements en attente avant de recharger sa version sur le disque.
 - Pour demander un indice, indiquez ce que vous attendiez, le premier résultat
@@ -239,10 +241,11 @@ Pour arrêter l’application, utilisez **Quitter** dans ce menu.
 Vous retrouvez vos fichiers et vos résultats. Dans `ateliers`, les fichiers fournis
 que vous n’aviez pas modifiés (sujets, tests, fichiers de départ) reçoivent leur
 version corrigée. Les fichiers que vous avez modifiés ne changent pas. Rien n’est
-supprimé. Ces remplacements sont enregistrés à part dans Git : ils n’apparaissent
-pas dans votre prochain rendu. Un bandeau dans **Mon parcours** indique combien de
-fichiers ont été mis à jour. Lisez-le puis cliquez sur **Compris**. La fiche de
-chaque activité affiche toujours le sujet et les tests de la nouvelle version.
+supprimé. En général, ces remplacements sont enregistrés à part dans Git : ils
+n’apparaissent pas dans votre prochain rendu. Si des fichiers ont été mis à jour, un
+bandeau dans **Mon parcours** indique leur nombre. Lisez-le puis cliquez sur
+**Compris**. La fiche de chaque activité affiche toujours le sujet et les tests de
+la nouvelle version.
 
 Une activité déjà réussie peut échouer après la mise à jour. Votre travail n’a pas
 régressé : le contrôle vérifie maintenant un cas oublié. Lisez le message du test,
