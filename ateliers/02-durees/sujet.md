@@ -1,8 +1,8 @@
 # Combien de temps prendra la tâche ?
 
-Ouvrez `Durees.java`. Lisez `main` comme une recette. Les lignes qui appellent
-`lireDuree` et `categorie` déclenchent les deux blocs du même nom plus bas dans le fichier.
-Chaque `return` rend une valeur au bloc qui l’a appelé. Modifiez seulement les deux `TODO`.
+Ouvrez `Durees.java`. Lisez `main` comme une recette. Deux de ses lignes appellent les
+méthodes `lireDuree` et `categorie`, écrites plus bas dans le fichier. Chaque `return`
+renvoie une valeur à `main`, qui a appelé la méthode. Modifiez seulement les deux `TODO`.
 
 1. Travaillez d’abord dans `categorie`. De 1 à 15 minutes incluses, renvoyez `"courte"`.
    Au-delà, renvoyez `"longue"`. Préparez un exemple de chaque côté de la limite.
