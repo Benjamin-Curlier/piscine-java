@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="fr.piscine.taches.AaaTest" time="0.125" tests="1" errors="0" skipped="0" failures="1" flakes="0">
+  <testcase name="echoue" classname="fr.piscine.taches.AaaTest" time="0.076">
+    <failure message="expected: &lt;Lire&gt; but was: &lt;Ecrire&gt;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: expected: <Lire> but was: <Ecrire>
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1199)]]></failure>
+  </testcase>
+</testsuite>

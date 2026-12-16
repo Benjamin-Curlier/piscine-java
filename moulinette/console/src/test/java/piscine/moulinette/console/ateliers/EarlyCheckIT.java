@@ -91,9 +91,12 @@ class EarlyCheckIT {
         var result = EarlyCheck.verify(new Mission("luciole", 1), content, workspace);
 
         assertThat(result.exitCode()).isOne();
-        assertThat(result.output()).startsWith("2/2 tests réussis.\n"
-            + "Votre fichier Etape1Test.java a été modifié. Sa version d’origine échoue :\n")
-            .contains("✗ ");
+        // Le bilan des tests du stagiaire ne se lit pas comme une réussite : un test fourni échoue encore.
+        assertThat(result.output()).startsWith("Vos tests : 2/2 réussis, mais des tests fournis échouent.\n"
+                + "Vous avez modifié Etape1Test.java : c’est permis, mais la version fournie de ce fichier "
+                + "s’exécute aussi, et elle échoue :\n✗ ")
+            .endsWith("Les tests fournis restent exigés. Comparez le premier cas en échec au sujet.\n")
+            .doesNotContain("tests réussis");
         assertThat(workspace.resolve(".piscine/luciole/moteur-1.jar")).doesNotExist();
         assertThat(Files.readString(test)).isEqualTo(weakened);
     }
@@ -110,12 +113,12 @@ class EarlyCheckIT {
 
         var starter = EarlyCheck.verify(escale, content, workspace);
         assertThat(starter.exitCode()).isOne();
-        assertThat(starter.output()).contains("manquait. Sa version d’origine a été utilisée.");
+        assertThat(starter.output()).contains("manquait. Sa version fournie a été utilisée.");
 
         copy(escale.folder(content).resolve("solution"), project.resolve("src/main/java"));
         var solved = EarlyCheck.verify(escale, content, workspace);
         assertThat(solved.exitCode()).isZero();
-        assertThat(solved.output()).contains("tests réussis.\n", "manquait. Sa version d’origine a été utilisée.");
+        assertThat(solved.output()).contains("tests réussis.\n", "manquait. Sa version fournie a été utilisée.");
         try (Stream<Path> tests = Files.walk(project.resolve("src/test/java"))) {
             assertThat(tests.filter(Files::isRegularFile)).isEmpty();
         }
@@ -164,7 +167,7 @@ class EarlyCheckIT {
             """);
         var copied = EarlyCheck.verify(escale, content, workspace);
         assertThat(copied.output()).startsWith(explained(note)).contains("ReferenceEtiquetteTest.java:")
-            .endsWith("ReferenceEtiquetteTest.java est la version d’origine de votre fichier EtiquetteTest.java, "
+            .endsWith("ReferenceEtiquetteTest.java est la version fournie de votre fichier EtiquetteTest.java, "
                 + "ajoutée pour la vérification. Gardez les noms de classes et de méthodes demandés par le sujet.\n");
         copy(escale.folder(content).resolve("src/test/java"), project.resolve("src/test/java"));
 
