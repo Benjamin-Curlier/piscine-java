@@ -3,6 +3,7 @@
 Le bateau a changé de quai. Modifiez le nom du phare et la réserve dans `Affiche.java`.
 Le trajet consomme 3 unités. Utilisez la réserve pour calculer ce qui reste.
 Les deux valeurs sont partagées en haut de la classe. Gardez le mot `static` qui les précède.
+N’ajoutez ni `final` ni `private` : le contrôle change ces valeurs et ne le pourrait plus.
 
 Avec le phare `Aube` et une réserve de `20`, le panneau doit afficher exactement deux lignes.
 

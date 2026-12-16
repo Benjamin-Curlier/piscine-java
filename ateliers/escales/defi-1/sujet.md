@@ -6,7 +6,7 @@ Un petit port délivre un billet aux visiteurs.
 
 Dans `Billet.java`, affichez le nom de la destination sur la première ligne et le nombre de places restantes sur la deuxième. Utilisez les trois variables fournies. Un test change leurs valeurs pour vérifier que le billet suit.
 
-En haut de la classe, ces trois valeurs sont partagées, comme `NOM` et `RESERVE` dans la mission 1. Laissez le mot `static` qui les précède.
+En haut de la classe, ces trois variables sont partagées avec ce test. Gardez le mot `static` qui les précède. N’ajoutez ni `final` ni `private` : le test ne pourrait plus les modifier.
 
 ## Exemple
 
