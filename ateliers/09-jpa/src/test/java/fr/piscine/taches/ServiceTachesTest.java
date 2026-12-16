@@ -24,7 +24,7 @@ class ServiceTachesTest {
      */
     private static DepotTaches depotQuiNoteLesAppels(List<String> appels) {
         return (DepotTaches) Proxy.newProxyInstance(DepotTaches.class.getClassLoader(),
-            new Class<?>[] {DepotTaches.class}, (faux, methode, arguments) -> {
+            new Class<?>[] {DepotTaches.class}, (espion, methode, arguments) -> {
                 appels.add(methode.getName());
                 return null;
             });
