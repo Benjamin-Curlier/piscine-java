@@ -49,7 +49,7 @@ public class ProcessRunner {
             Capture err = new Capture(process.getErrorStream());
             if (!process.waitFor(timeout.toMillis(), TimeUnit.MILLISECONDS)) {
                 stop(process);
-                return new ProcessResult(ProcessResult.TIMEOUT, out.text(),
+                return ProcessResult.timeout(out.text(),
                     "Délai dépassé (" + timeout.toMillis() + " ms).\n" + err.text());
             }
             out.finish();
@@ -96,7 +96,23 @@ public class ProcessRunner {
         }
 
         String text() {
-            return buffer.toString(StandardCharsets.UTF_8) + (truncated ? "\n… (sortie tronquée)" : "");
+            if (!truncated) return buffer.toString(StandardCharsets.UTF_8);
+            byte[] bytes = buffer.toByteArray();
+            return new String(bytes, 0, completeLength(bytes), StandardCharsets.UTF_8) + "\n… (sortie tronquée)";
         }
+    }
+
+    /**
+     * Longueur de {@code bytes} sans le caractère UTF-8 que la limite de capture a pu couper.
+     * Un accent coupé deviendrait sinon un caractère de remplacement (U+FFFD) avant la mention de troncature.
+     */
+    static int completeLength(byte[] bytes) {
+        int end = bytes.length;
+        int start = end - 1;
+        while (start > 0 && end - start < 4 && (bytes[start] & 0xC0) == 0x80) start--;
+        if (start < 0) return end;
+        int lead = bytes[start] & 0xFF;
+        int size = lead >= 0xF0 ? 4 : lead >= 0xE0 ? 3 : lead >= 0xC0 ? 2 : 1;
+        return start + size > end ? start : end;
     }
 }
