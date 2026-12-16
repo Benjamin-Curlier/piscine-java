@@ -78,6 +78,10 @@ ORDER BY id;
 les lignes qui vérifient la condition. `ORDER BY` précise l’ordre du résultat.
 La requête affiche donc les numéros 2 puis 7 et leurs titres.
 
+Sans `ORDER BY`, la base rend les lignes dans l’ordre qui lui convient. Elle peut
+par exemple suivre un **index** : un classement qu’elle tient à jour pour chercher
+plus vite. Les numéros n’arrivent alors plus forcément dans l’ordre croissant.
+
 Pour enregistrer une nouvelle tâche, fournissez les deux colonnes dont vous connaissez
 la valeur. Dans ce texte SQL, les deux apostrophes entre `l` et `a` représentent
 une apostrophe dans le titre. Dans le code Java, nous utiliserons des paramètres.
