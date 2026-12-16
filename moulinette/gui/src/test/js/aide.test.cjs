@@ -79,7 +79,7 @@ for (const output of [
 const previous = "Le serveur resté ouvert après une fermeture de l’application a été arrêté.\n";
 assert.equal(Rescue.advice(previous + "Main.java:12: error: missing return statement"), compileAdvice);
 assert.equal(Rescue.advice(previous + "Vérification interrompue. Lisez la première erreur. Vérifiez le fichier, le numéro de ligne et les outils disponibles.\n"
-  + "[ERROR] COMPILATION ERROR : \n[ERROR] /luciole/src/main/java/fr/piscine/luciole/Navire.java:[42,5] missing return statement"), compileAdvice);
+  + "[ERROR] COMPILATION ERROR :\n[ERROR] /luciole/src/main/java/fr/piscine/luciole/Navire.java:[42,5] missing return statement"), compileAdvice);
 assert.equal(Rescue.advice(previous + busy), portAdvice);
 assert.equal(Rescue.advice(previous + "Serveur prêt sur http://127.0.0.1:8080/?mode=memoire — arrêt avec atelier arreter.\n"), "");
 assert.equal(Rescue.advice(previous), "");
@@ -102,6 +102,16 @@ assert.equal(quiz(wrongValue), "");
 const missingSpace = "Première différence, ligne 1, colonne 2. Attendu une espace, obtenu « B ».";
 assert.match(Rescue.advice(missingSpace), /chaque espace/);
 assert.match(quiz(missingSpace), /« A  B »/);
+// Échecs des ateliers vérifiés par Maven (WorkshopReport) : le type de l’exception est nommé.
+const inputAdvice = Rescue.advice("Le type de la saisie ne correspond pas à la lecture demandée.");
+assert.equal(Rescue.advice("1/3 tests réussis.\n• lireLesDurees\n  a échoué : NoSuchElementException — No line found\n"), inputAdvice);
+assert.equal(Rescue.advice("1/3 tests réussis.\n• lireLesDurees\n  a échoué : NoSuchElementException\n"), inputAdvice);
+for (const output of ["2/3 tests réussis.\n• trouverUneTache\n  a échoué : NoSuchElementException — No value present\n",
+  "Exception in thread \"main\" java.util.NoSuchElementException: No value present"]) {
+  assert.notEqual(Rescue.advice(output), inputAdvice, output);
+}
+assert.equal(Rescue.advice("1/6 tests réussis.\n• creationLectureEtModificationConserventLaMemeAdresse\n"
+  + "  a échoué : AssertionError — Status expected:<201> but was:<405>\n"), Rescue.advice("Status expected:<404> but was:<500>"));
 assert.equal(Rescue.advice(""), "");
 assert.equal(Rescue.advice(undefined), "");
 console.log("Règles de diagnostic vérifiées : " + samples.length + " messages réels.");
