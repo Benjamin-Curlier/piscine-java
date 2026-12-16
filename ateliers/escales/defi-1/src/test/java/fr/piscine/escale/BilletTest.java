@@ -36,8 +36,9 @@ class BilletTest {
             Billet.visiteurs = 18;
             assertEquals("Corail\n12\n", affichage(),
                 "Le test a changé destination, places et visiteurs en haut de la classe, mais le billet n’a pas "
-                + "suivi. Calculez avec ces variables, sans écrire directement Brume ou 7, et vérifiez que main "
-                + "ne les déclare pas une deuxième fois.");
+                + "suivi. Calculez avec ces variables, sans écrire directement Brume ou 7. Vérifiez aussi que main "
+                + "ne les déclare pas une deuxième fois et ne leur donne pas de valeur écrite directement : les "
+                + "valeurs de départ s’écrivent en haut de la classe.");
         } finally {
             Billet.destination = destination;
             Billet.places = places;
