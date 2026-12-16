@@ -137,7 +137,7 @@ const Cap = (() => {
       ${visible.map((text,i)=>`<div class="clue"><b>${i+1} · ${hintTitles[i]}</b><p>${html(text)}</p></div>`).join("")}
       ${next<=3 ? `<button type="button" class="outline" id="more-hints">Voir l’indice ${next} sur 3</button>` :
         '<p>Vous avez les trois indices. Revenez au sujet et testez votre idée sur un exemple.</p>'}
-      <p class="hint-foot">Le bilan destiné au formateur indique combien d’indices ont été ouverts.</p></div>`;
+      <p class="hint-foot">${Solo.coached() ? "Le bilan destiné au formateur indique" : "Le bilan exporté indique"} combien d’indices ont été ouverts.</p></div>`;
     const more = $("more-hints");
     if (more) more.onclick = async () => {
       more.disabled = true;
@@ -186,7 +186,7 @@ const Cap = (() => {
     if (kind(id)==="luciole" && n>wanted) {
       detail = `Les tests reprennent les étapes précédentes. ${link("#fiche/luciole-"+wanted,"Revoir la mission "+wanted)}`;
     } else if (task?.passed) {
-      detail = `${icon("check")} Réussi · ${won(n)?"Fanion de l’escale "+n+" obtenu":"Montrez votre variante"}`;
+      detail = `${icon("check")} Réussi · ${won(n)?"Fanion de l’escale "+n+" obtenu":Solo.coached()?"Montrez votre variante":"Inventez une variante"}`;
     } else {
       detail = kind(id)==="enquete" ? "Lancez les tests avant de modifier le code." :
         kind(id)==="defi" ? "Essayez une première fois en autonomie." : "Chaque mission conserve le code de la précédente.";
@@ -215,7 +215,7 @@ const Cap = (() => {
     <section class="panel pad export-box">
       <div><h2>Partager mon bilan</h2>
       <p>Le fichier contient les progressions, les dates, les indices ouverts et les résultats des activités. Votre code, vos saisies, vos pseudos et vos chemins de fichiers restent sur ce poste.</p>
-      <small>Décidez vous-même de remettre ce fichier au formateur.</small></div>
+      <small>${Solo.coached() ? "Décidez vous-même de remettre ce fichier au formateur." : "Décidez vous-même avec qui partager ce fichier."}</small></div>
       <button class="outline" type="button" id="export-progress">${icon("download")} Exporter le bilan</button>
     </section>`;
   }

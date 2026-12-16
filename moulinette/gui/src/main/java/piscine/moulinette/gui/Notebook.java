@@ -145,7 +145,8 @@ final class Notebook {
         } catch (JsonParseException ignored) {
             // Le fichier existant est conservé. L’utilisateur peut récupérer sa copie.
         }
-        throw new IOException("Carnet illisible. Gardez une copie de .piscine/carnet-v1.json et prévenez le formateur.");
+        throw new IOException("Carnet illisible. Gardez une copie de .piscine/carnet-v1.json puis renommez-le pour "
+            + "repartir d’un carnet vide. Vos programmes, vos missions et vos évaluations sont enregistrés à part.");
     }
 
     private static boolean validDate(String date) {

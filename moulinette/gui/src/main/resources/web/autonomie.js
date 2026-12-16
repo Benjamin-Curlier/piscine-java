@@ -4,6 +4,8 @@ const Solo = (() => {
   let data, warning = "";
   const available = () => data?.stages?.length === 9;
   const enabled = () => available() && data.solo;
+  // Seul un choix explicite « Avec formateur » autorise les textes qui renvoient vers un formateur.
+  const coached = () => data?.solo === false;
   const unit = n => data?.stages[n - 1];
   const exam = id => /^epreuve-[1-9]$/.test(id || "");
   const graded = id => exam(id) || id === "projet-final" || id === "projet-2";
@@ -436,5 +438,5 @@ const Solo = (() => {
     return plan(n);
   }
 
-  return {available,enabled,exam,graded,passed,complete,focusStep,refreshGuide,home,draw,training,help,hintAfter,ribbon,resultLink,nextTask};
+  return {available,enabled,coached,exam,graded,passed,complete,focusStep,refreshGuide,home,draw,training,help,hintAfter,ribbon,resultLink,nextTask};
 })();

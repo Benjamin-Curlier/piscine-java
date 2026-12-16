@@ -140,7 +140,8 @@ class NotebookTest {
         Path file = temp.resolve("stagiaire/.piscine/carnet-v1.json");
         Files.createDirectories(file.getParent());
         Files.writeString(file, "incomplet");
-        assertThatThrownBy(() -> answer(1, 1, 0)).isInstanceOf(IOException.class);
+        assertThatThrownBy(() -> answer(1, 1, 0)).isInstanceOf(IOException.class)
+            .hasMessageContaining("renommez-le").hasMessageNotContaining("formateur");
         assertThat(Files.readString(file)).isEqualTo("incomplet");
     }
 }
