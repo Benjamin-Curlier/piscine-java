@@ -12,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Instant;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
@@ -23,6 +24,7 @@ import java.util.concurrent.TimeoutException;
  */
 public final class PracticeServer {
     static final String PREVIOUS = "Le serveur resté ouvert après une fermeture de l’application a été arrêté.\n";
+    private static final boolean WINDOWS = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win");
     private static final Gson JSON = new Gson();
     private final InetSocketAddress address;
     private volatile Process process;
@@ -81,10 +83,7 @@ public final class PracticeServer {
         String note = "";
         if (!portFree()) {
             note = stopPrevious(workspace);
-            if (note.isEmpty() || !portFree()) {
-                return CommandResult.error("Le port " + address.getPort() + " est occupé par un autre programme. "
-                    + "Fermez-le puis réessayez.\n");
-            }
+            if (note.isEmpty() || !portFree()) return CommandResult.error(busy(address.getPort()));
         }
         Path log = project.resolve("target/serveur.log");
         var command = new java.util.ArrayList<>(java.util.List.of(MavenTool.java(), "-jar", jar.toString(),
@@ -176,10 +175,7 @@ public final class PracticeServer {
             handle.destroy();
             if (!ended(handle)) {
                 handle.destroyForcibly();
-                if (!ended(handle)) {
-                    throw new IOException("Le serveur précédent ne s’arrête pas. Fermez le processus "
-                        + handle.pid() + " avec le gestionnaire de tâches.");
-                }
+                if (!ended(handle)) throw new IOException(stuck(handle.pid(), WINDOWS));
             }
             Files.deleteIfExists(file);
             return PREVIOUS;
@@ -187,6 +183,25 @@ public final class PracticeServer {
         // Processus terminé ou numéro réattribué à un autre programme : la note ne sert plus.
         Files.deleteIfExists(file);
         return "";
+    }
+
+    /**
+     * Le serveur noté par la Piscine a déjà été arrêté : le port est tenu par un programme qu’elle ne connaît pas.
+     * Il n’est jamais arrêté à la place du stagiaire.
+     */
+    static String busy(int port) {
+        return "Le port " + port + " est déjà utilisé par un autre programme, par exemple une application lancée depuis "
+            + "un autre éditeur ou une deuxième Piscine Java. Fermez ce programme, ou redémarrez l’ordinateur si vous "
+            + "ne le trouvez pas, puis réessayez.\n";
+    }
+
+    /** L’onglet Processus du Gestionnaire des tâches n’affiche pas les PID : l’onglet Détails les montre. */
+    static String stuck(long pid, boolean windows) {
+        return windows
+            ? "Le serveur précédent ne s’arrête pas. Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), onglet Détails, "
+                + "puis terminez le processus java.exe dont le PID est " + pid + ". Sinon, redémarrez l’ordinateur."
+            : "Le serveur précédent ne s’arrête pas. Terminez le processus java dont le PID est " + pid
+                + ", par exemple avec la commande kill -9 " + pid + ". Sinon, redémarrez l’ordinateur.";
     }
 
     static boolean same(ProcessHandle handle, Trace trace) {
