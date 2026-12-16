@@ -6,12 +6,17 @@ import org.junit.jupiter.api.io.TempDir;
 import piscine.moulinette.console.commands.CommandResult;
 
 import java.io.IOException;
+import java.nio.file.AccessDeniedException;
+import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DisplayName("ProjectCopy — projet Maven vérifié hors de l’espace de travail")
@@ -76,6 +81,69 @@ class ProjectCopyTest {
             .isInstanceOf(IOException.class).hasMessageContaining("Projet de référence introuvable");
         assertThatThrownBy(() -> ProjectCopy.create(content.getParent(), workspace, tmp.resolve("ailleurs")))
             .isInstanceOf(IOException.class);
+    }
+
+    @Test
+    @DisplayName("la copie est supprimée même avec un fichier en lecture seule")
+    void lectureSeule(@TempDir Path tmp) throws IOException {
+        Path content = tmp.resolve("contenu");
+        write(content, "ateliers/03-titres/pom.xml", "<reference/>");
+        Path workspace = tmp.resolve("espace");
+        write(workspace, "ateliers/03-titres/src/main/java/Titres.java", "class Titres {}\n");
+
+        Path temporary;
+        try (var copy = ProjectCopy.create(content, workspace, workspace.resolve("ateliers/03-titres"))) {
+            temporary = copy.project().getParent().getParent();
+            Path booter = copy.project().resolve("target/surefire/surefirebooter-1.jar");
+            write(copy.project(), "target/surefire/surefirebooter-1.jar", "");
+            // Sous Windows, l’attribut lecture seule empêche la suppression : il est retiré.
+            assertThat(booter.toFile().setWritable(false)).isTrue();
+        }
+        assertThat(temporary).doesNotExist();
+    }
+
+    @Test
+    @DisplayName("un fichier encore verrouillé est retenté jusqu’à sa libération")
+    void suppressionRetentee(@TempDir Path tmp) throws IOException {
+        Path root = tmp.resolve("copie");
+        write(root, "target/surefire/surefirebooter-1.jar", "");
+        write(root, "src/main/java/Titres.java", "class Titres {}\n");
+        Path locked = root.resolve("target/surefire/surefirebooter-1.jar");
+        var attempts = new AtomicInteger();
+
+        ProjectCopy.deleteQuietly(root, Duration.ofSeconds(10), path -> {
+            if (path.equals(locked) && attempts.incrementAndGet() < 3) {
+                throw new FileSystemException(path.toString(), null, "fichier utilisé par un autre processus");
+            }
+            Files.deleteIfExists(path);
+        });
+
+        assertThat(attempts).hasValue(3);
+        assertThat(root).doesNotExist();
+    }
+
+    @Test
+    @DisplayName("un fichier resté verrouillé n’empêche ni la fin de la vérification ni le reste du nettoyage")
+    void suppressionAuMieux(@TempDir Path tmp) throws IOException {
+        Path root = tmp.resolve("copie");
+        write(root, "target/surefire/surefirebooter-1.jar", "");
+        write(root, "src/main/java/Titres.java", "class Titres {}\n");
+        Path locked = root.resolve("target/surefire/surefirebooter-1.jar");
+        var attempts = new AtomicInteger();
+        long start = System.nanoTime();
+
+        assertThatCode(() -> ProjectCopy.deleteQuietly(root, Duration.ofMillis(300), path -> {
+            if (path.equals(locked)) {
+                attempts.incrementAndGet();
+                throw new AccessDeniedException(path.toString());
+            }
+            Files.deleteIfExists(path);
+        })).doesNotThrowAnyException();
+
+        assertThat(Duration.ofNanos(System.nanoTime() - start)).isLessThan(Duration.ofSeconds(5));
+        assertThat(attempts.get()).isGreaterThan(2);
+        assertThat(locked).exists();
+        assertThat(root.resolve("src")).doesNotExist();
     }
 
     private static List<Path> files(Path root) throws IOException {

@@ -62,6 +62,44 @@ class JavaToolkitIT {
     }
 
     @Test
+    void unTestDesactiveOuInterrompuNeManquePasAuBilan(@TempDir Path tmp) throws IOException {
+        Path classes = compiler(tmp, "package demo;\npublic class Demo { public static int f() { return 1; } }\n",
+            """
+            package demo;
+            import org.junit.jupiter.api.Disabled;
+            import org.junit.jupiter.api.Test;
+            import static org.junit.jupiter.api.Assertions.assertEquals;
+            import static org.junit.jupiter.api.Assumptions.assumeTrue;
+            class DemoTest {
+              @Test void un() { assertEquals(1, Demo.f()); }
+              @Test @Disabled("plus tard") void desactive() { assertEquals(2, Demo.f()); }
+              @Test void interrompu() { assumeTrue(false, "hors sujet"); }
+            }
+            """);
+        var run = tk.runJUnit(classes, classpath(classes), List.of("demo.DemoTest"), true);
+        assertThat(run.success()).as(run.stdout()).isTrue();
+        assertThat(run.stdout()).isEqualTo("1/1 tests réussis.\n");
+    }
+
+    @Test
+    void desTestsTousDesactivesNeSuffisentPas(@TempDir Path tmp) throws IOException {
+        Path classes = compiler(tmp, "package demo;\npublic class Demo { public static int f() { return 1; } }\n",
+            """
+            package demo;
+            import org.junit.jupiter.api.Disabled;
+            import org.junit.jupiter.api.Test;
+            import static org.junit.jupiter.api.Assertions.assertEquals;
+            @Disabled
+            class DemoTest {
+              @Test void un() { assertEquals(1, Demo.f()); }
+            }
+            """);
+        var run = tk.runJUnit(classes, classpath(classes), List.of("demo.DemoTest"), true);
+        assertThat(run.success()).isFalse();
+        assertThat(run.stdout()).isEqualTo("0/0 tests réussis.\nDes tests manquent.\n");
+    }
+
+    @Test
     void uneJvmDeTestQuiNeDemarrePasResteUnePanneDeLOutil(@TempDir Path tmp) throws IOException {
         Path classes = compiler(tmp, "package demo;\npublic class Demo { public static int f() { return 1; } }\n");
         // Sans l'outillage au classpath, TestLauncher est introuvable : rien n'a été testé.
@@ -93,8 +131,12 @@ class JavaToolkitIT {
     }
 
     private Path compiler(Path tmp, String demo) throws IOException {
+        return compiler(tmp, demo, TEST);
+    }
+
+    private Path compiler(Path tmp, String demo, String test) throws IOException {
         Path classes = tmp.resolve("classes");
-        var compilation = tk.compile(List.of(sources(tmp, demo)), classes, tk.toolingClasspath());
+        var compilation = tk.compile(List.of(sources(tmp, demo, test)), classes, tk.toolingClasspath());
         assertThat(compilation.success()).as(compilation.stderr()).isTrue();
         assertThat(diagnostics(compilation.stderr())).isEmpty();
         return classes;
@@ -106,9 +148,13 @@ class JavaToolkitIT {
     }
 
     private static Path sources(Path tmp, String demo) throws IOException {
+        return sources(tmp, demo, TEST);
+    }
+
+    private static Path sources(Path tmp, String demo, String test) throws IOException {
         Path src = Files.createDirectories(tmp.resolve("src/demo"));
         Files.writeString(src.resolve("Demo.java"), demo);
-        Files.writeString(src.resolve("DemoTest.java"), TEST);
+        Files.writeString(src.resolve("DemoTest.java"), test);
         return tmp.resolve("src");
     }
 

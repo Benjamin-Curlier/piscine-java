@@ -3,9 +3,14 @@ package piscine.moulinette.console.ateliers;
 import piscine.moulinette.console.commands.CommandResult;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.AccessDeniedException;
+import java.nio.file.FileSystemException;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.time.Duration;
 import java.util.Comparator;
 import java.util.List;
 
@@ -15,6 +20,7 @@ import java.util.List;
  */
 public final class ProjectCopy implements AutoCloseable {
     private static final Path TESTS = Path.of("src/test/java");
+    private static final Duration CLEANUP_PATIENCE = Duration.ofSeconds(2);
     private final Path temporary;
     private final Path workspace;
     private final Path project;
@@ -49,7 +55,7 @@ public final class ProjectCopy implements AutoCloseable {
                 name -> true);
             return new ProjectCopy(temporary, workspace, copy, plan);
         } catch (IOException | RuntimeException e) {
-            delete(temporary);
+            deleteQuietly(temporary, Duration.ZERO);
             throw e;
         }
     }
@@ -74,8 +80,12 @@ public final class ProjectCopy implements AutoCloseable {
         return new CommandResult(result.exitCode(), output, result.shouldExit());
     }
 
-    @Override public void close() throws IOException {
-        delete(temporary);
+    /**
+     * Suppression au mieux : un échec ne remplace jamais le verdict déjà établi (délai dépassé, tests en échec).
+     * Sous Windows, Maven arrêté après un délai dépassé peut garder quelques instants ses fichiers ouverts.
+     */
+    @Override public void close() {
+        deleteQuietly(temporary, CLEANUP_PATIENCE);
     }
 
     // Une ressource de test supprimée par erreur est reprise de la distribution, comme un test absent.
@@ -115,10 +125,55 @@ public final class ProjectCopy implements AutoCloseable {
         }
     }
 
-    private static void delete(Path root) throws IOException {
-        if (!Files.exists(root)) return;
+    /** Suppression d’un chemin. Les tests simulent ainsi un fichier verrouillé par un processus. */
+    interface Removal {
+        void remove(Path path) throws IOException;
+    }
+
+    static void deleteQuietly(Path root, Duration patience) {
+        deleteQuietly(root, patience, Files::deleteIfExists);
+    }
+
+    /**
+     * Supprime {@code root} au mieux. Un chemin refusé est retenté jusqu’à épuisement de {@code patience},
+     * partagée par toute la suppression ; les erreurs restantes sont ignorées.
+     */
+    static void deleteQuietly(Path root, Duration patience, Removal removal) {
+        if (Files.notExists(root, LinkOption.NOFOLLOW_LINKS)) return;
+        long deadline = System.nanoTime() + patience.toNanos();
+        List<Path> paths;
         try (var walk = Files.walk(root)) {
-            for (Path path : walk.sorted(Comparator.reverseOrder()).toList()) Files.deleteIfExists(path);
+            paths = walk.sorted(Comparator.reverseOrder()).toList();
+        } catch (IOException | UncheckedIOException e) {
+            return;
+        }
+        for (Path path : paths) remove(path, deadline, removal);
+    }
+
+    // Un thread interrompu le reste : les chemins suivants ne sont alors essayés qu’une fois.
+    private static void remove(Path path, long deadline, Removal removal) {
+        boolean writable = false;
+        while (true) {
+            try {
+                removal.remove(path);
+                return;
+            } catch (FileSystemException e) {
+                if (!writable && e instanceof AccessDeniedException) {
+                    // Windows refuse de supprimer un fichier en lecture seule.
+                    writable = true;
+                    if (path.toFile().setWritable(true)) continue;
+                }
+                // Un processus arrêté (Maven, Surefire) libère ses fichiers quelques instants après sa fin.
+                if (System.nanoTime() >= deadline) return;
+                try {
+                    Thread.sleep(100);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    return;
+                }
+            } catch (IOException | RuntimeException e) {
+                return;
+            }
         }
     }
 }
