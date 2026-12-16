@@ -9,6 +9,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
 import java.nio.file.*;
+import java.time.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -45,6 +46,15 @@ class TestCheckersIT {
         // ne doit pas échouer, il doit être considéré comme OK (rien à vérifier).
         var ctx = scenario(tmp, SOLUTION_MAIN, false);
         CheckResult r = new PrivateTestChecker(tk).check(ctx);
+        assertThat(r.status()).isEqualTo(CheckResult.Status.OK);
+    }
+
+    @Test
+    void thread_non_demon_ne_transforme_pas_une_reussite_en_delai(@TempDir Path tmp) throws IOException {
+        var ctx = scenario(tmp, SOLUTION_MAIN.replace("System.out.println(\"Hello, world!\");",
+            "System.out.println(\"Hello, world!\");\n"
+                + "  new Thread(() -> { try { Thread.sleep(60_000); } catch (InterruptedException e) { } }).start();"));
+        CheckResult r = new PublicTestChecker(new JavaToolkit(new ProcessRunner(Duration.ofSeconds(15)))).check(ctx);
         assertThat(r.status()).isEqualTo(CheckResult.Status.OK);
     }
 

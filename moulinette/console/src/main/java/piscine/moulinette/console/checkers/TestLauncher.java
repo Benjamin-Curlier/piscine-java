@@ -6,7 +6,6 @@ import org.junit.platform.launcher.core.LauncherFactory;
 import org.junit.platform.launcher.listeners.SummaryGeneratingListener;
 import org.opentest4j.AssertionFailedError;
 
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -18,7 +17,25 @@ import java.util.Arrays;
 public final class TestLauncher {
     private TestLauncher() {}
 
-    public static void main(String[] args) throws IOException {
+    /**
+     * Arrête la JVM dès le verdict écrit : un thread non démon laissé par le code testé
+     * (Timer, ExecutorService, serveur) la garderait sinon en vie jusqu'au délai.
+     */
+    public static void main(String[] args) {
+        int status = 1;
+        try {
+            Files.writeString(Path.of(args[0]), verdict(args));
+            status = 0;
+        } catch (Throwable e) {
+            System.err.println(e);
+        } finally {
+            System.out.flush();
+            System.err.flush();
+            Runtime.getRuntime().halt(status);
+        }
+    }
+
+    private static String verdict(String[] args) {
         boolean counts = args.length > 1 && args[1].equals("--bilan");
         var request = LauncherDiscoveryRequestBuilder.request().selectors(
             Arrays.stream(args).skip(counts ? 2 : 1).map(DiscoverySelectors::selectClass).toList()).build();
@@ -43,7 +60,7 @@ public final class TestLauncher {
             else if ("EMPTY".equals(verdict) || "OK".equals(verdict)) verdict = message + "Des tests manquent.\n";
             else verdict = message + verdict;
         }
-        Files.writeString(Path.of(args[0]), verdict);
+        return verdict;
     }
 
     static String describe(String title, Throwable error) {

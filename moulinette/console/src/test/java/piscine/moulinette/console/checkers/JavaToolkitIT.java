@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,6 +13,7 @@ import java.time.Duration;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** Compilation et JVM de test réelles, sur le classpath d'outillage de JavaToolkit. */
 @Tag("tools")
@@ -27,6 +29,37 @@ class JavaToolkitIT {
           @Test void un() { assertEquals(1, Demo.f()); }
         }
         """;
+
+    @Test
+    void unThreadNonDemonDuCodeTesteNeRetardePasLeVerdict(@TempDir Path tmp) throws IOException {
+        Path classes = compiler(tmp, """
+            package demo;
+            public class Demo {
+              public static int f() {
+                new Thread(() -> {
+                  try { Thread.sleep(60_000); } catch (InterruptedException e) { }
+                }).start();
+                return 1;
+              }
+            }
+            """);
+        var run = tk.runJUnit(classes, classpath(classes), List.of("demo.DemoTest"));
+        assertThat(run.timedOut()).isFalse();
+        assertThat(run.success()).isTrue();
+    }
+
+    @Test
+    void unSystemExitAvantLeVerdictResteDetecte(@TempDir Path tmp) throws IOException {
+        Path classes = compiler(tmp, """
+            package demo;
+            public class Demo {
+              public static int f() { System.exit(0); return 1; }
+            }
+            """);
+        assertThatThrownBy(() -> tk.runJUnit(classes, classpath(classes), List.of("demo.DemoTest")))
+            .isInstanceOf(IOException.class)
+            .hasMessageContaining("System.exit");
+    }
 
     @Test
     void uneErreurDeCompilationNEstPasNoyeeSousLesAvertissements(@TempDir Path tmp) throws IOException {
@@ -46,10 +79,15 @@ class JavaToolkitIT {
 
     @Test
     void desTestsJupiterCompilentSansAvertissement(@TempDir Path tmp) throws IOException {
-        Path src = sources(tmp, "package demo;\npublic class Demo { public static int f() { return 1; } }\n");
-        var compilation = tk.compile(List.of(src), tmp.resolve("classes"), tk.toolingClasspath());
+        compiler(tmp, "package demo;\npublic class Demo { public static int f() { return 1; } }\n");
+    }
+
+    private Path compiler(Path tmp, String demo) throws IOException {
+        Path classes = tmp.resolve("classes");
+        var compilation = tk.compile(List.of(sources(tmp, demo)), classes, tk.toolingClasspath());
         assertThat(compilation.success()).as(compilation.stderr()).isTrue();
         assertThat(diagnostics(compilation.stderr())).isEmpty();
+        return classes;
     }
 
     /** Messages de javac, sans l'annonce des options de la JVM propre à certains postes. */
@@ -62,5 +100,9 @@ class JavaToolkitIT {
         Files.writeString(src.resolve("Demo.java"), demo);
         Files.writeString(src.resolve("DemoTest.java"), TEST);
         return tmp.resolve("src");
+    }
+
+    private String classpath(Path classes) {
+        return classes + File.pathSeparator + tk.toolingClasspath();
     }
 }
