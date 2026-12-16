@@ -26,6 +26,10 @@ MANIFEST = "ateliers/versions-precedentes.json"
 PROJECT_2 = "exercises/projets-binome/projet-2-persistance/sujet.md"
 DEFAULT_TAGS = ["1.0.0"]
 STEPS = range(1, 10)
+# Classes fournies que la mise à jour ne remplace jamais : leur nouvelle version retire des méthodes que le
+# code du stagiaire écrit avec une version publiée peut appeler. Au défi 9, une solution 1.0.0 lit
+# Avis.getPort() et isPublie() ; remplacer Avis.java ferait échouer un défi déjà réussi.
+GARDER = {"ateliers/escales/defi-9/src/main/java/fr/piscine/escale/Avis.java"}
 
 
 def copied(paths):
@@ -147,7 +151,7 @@ def manifest(tags):
         digests = published(tag)
         for target, source in copied(digests).items():
             # Un fichier retiré du contenu n’a plus de version actuelle : il reste tel quel chez le stagiaire.
-            if target in today and digests[source] != today[target]:
+            if target in today and target not in GARDER and digests[source] != today[target]:
                 files.setdefault(target, set()).add(digests[source])
     return {
         "source": "scripts/anciennes-versions.py",
@@ -165,7 +169,9 @@ def limited_check(data):
     today = current()
     problems = []
     for path, hashes in data.get("fichiers", {}).items():
-        if path not in today:
+        if path in GARDER:
+            problems.append(f"{path} doit rester hors de la mise à jour (voir GARDER)")
+        elif path not in today:
             problems.append(f"{path} n’est plus copié dans les espaces de travail")
         elif today[path] in hashes:
             problems.append(f"{path} cite sa version actuelle")

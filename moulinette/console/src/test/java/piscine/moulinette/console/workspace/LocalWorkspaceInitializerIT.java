@@ -226,12 +226,9 @@ class LocalWorkspaceInitializerIT {
         assertThat(PreviousVersions.summary(List.of())).isEmpty();
     }
 
-    /**
-     * Git sous Windows peut réécrire un original en CRLF : il reste reconnu. Une classe fournie n’est pas
-     * remplacée quand le stagiaire a modifié une autre source principale du même projet, qui peut l’appeler.
-     */
+    /** Git sous Windows peut réécrire un original en CRLF, un éditeur peut ajouter un BOM : il reste reconnu. */
     @Test
-    void reconnait_un_original_en_crlf_et_garde_les_sources_principales_ensemble(@TempDir Path tmp) throws IOException {
+    void reconnait_un_original_en_crlf_ou_avec_bom(@TempDir Path tmp) throws IOException {
         Path piscine = miniPiscine(tmp);
         String paquet = "src/main/java/fr/piscine/escale/";
         String essai = "src/test/java/fr/piscine/escale/FilTest.java";
@@ -245,7 +242,7 @@ class LocalWorkspaceInitializerIT {
         Path dest = tmp.resolve("espace");
         new LocalWorkspaceInitializer(new ProcessGitClient())
             .init(new InitRequest("curlier", dest, piscine, "module-1-fondamentaux"));
-        // Défi 9 : le stagiaire a écrit Fil.java. Défi 8 : rien de modifié, mais Avis.java est revenu en CRLF.
+        // Défi 9 : le stagiaire a écrit Fil.java. Défi 8 : Avis.java est revenu en CRLF avec un BOM.
         write(dest.resolve("ateliers/escales/defi-9/" + paquet + "Fil.java"), "// ma solution\nclass X {}\n");
         write(dest.resolve("ateliers/escales/defi-8/" + paquet + "Avis.java"),
             "﻿" + anciens.get("ateliers/escales/defi-8/" + paquet + "Avis.java").replace("\n", "\r\n"));
@@ -266,10 +263,11 @@ class LocalWorkspaceInitializerIT {
 
         assertThat(remplaces).containsExactlyInAnyOrder(
             "ateliers/escales/defi-8/" + paquet + "Avis.java", "ateliers/escales/defi-8/" + paquet + "Fil.java",
-            "ateliers/escales/defi-8/" + essai, "ateliers/escales/defi-9/" + essai);
-        assertThat(dest.resolve("ateliers/escales/defi-8/" + paquet + "Avis.java")).hasContent("// corrigé\nclass X {}");
-        assertThat(dest.resolve("ateliers/escales/defi-9/" + paquet + "Avis.java"))
-            .hasContent(anciens.get("ateliers/escales/defi-9/" + paquet + "Avis.java").strip());
+            "ateliers/escales/defi-8/" + essai, "ateliers/escales/defi-9/" + paquet + "Avis.java",
+            "ateliers/escales/defi-9/" + essai);
+        assertThat(Files.readString(dest.resolve("ateliers/escales/defi-8/" + paquet + "Avis.java")))
+            .isEqualTo("// corrigé\nclass X {}\n");
+        assertThat(Files.readString(dest.resolve("ateliers/escales/defi-9/" + essai))).isEqualTo("// corrigé\nclass X {}\n");
         assertThat(dest.resolve("ateliers/escales/defi-9/" + paquet + "Fil.java")).hasContent("// ma solution\nclass X {}");
         assertThat(dest.resolve(PreviousVersions.STAGING)).doesNotExist();
         assertThat(LocalWorkspaceInitializer.supplyPublicFiles(dest, cat)).isEmpty();

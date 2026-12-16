@@ -34,8 +34,8 @@ import java.util.stream.Stream;
  * l’ait touché. Le manifeste est produit par {@code scripts/anciennes-versions.py}, qui applique la même
  * normalisation. Un fichier modifié, même d’un caractère, reste tel quel. Rien n’est supprimé.
  *
- * <p>Les sources principales d’un projet ({@code src/main}) forment un tout : le code du stagiaire peut
- * appeler une classe fournie. Si l’une d’elles a été modifiée ou ajoutée, aucune n’est remplacée.
+ * <p>Une classe fournie dont la nouvelle version retire une méthode que le code du stagiaire peut appeler
+ * n’est pas citée dans le manifeste : le script la garde explicitement hors de la mise à jour.
  */
 public final class PreviousVersions {
     /** Manifeste livré avec le contenu, relatif à la racine du contenu. */
@@ -45,8 +45,6 @@ public final class PreviousVersions {
 
     /** Dossier des fichiers en cours d’écriture, dans {@code .piscine/} que Git ignore. */
     static final String STAGING = ".piscine/maj";
-
-    private static final String MAIN_SOURCES = "/src/main/";
 
     /** Champs lus dans le manifeste : chemin dans l’espace de travail vers les empreintes publiées. */
     private record Manifest(Map<String, List<String>> fichiers) {}
@@ -66,7 +64,7 @@ public final class PreviousVersions {
         var refreshed = new ArrayList<String>();
         for (var entry : manifest.entrySet()) {
             try {
-                if (refresh(workspace, content, staging, manifest, entry.getKey(), entry.getValue())) {
+                if (refresh(workspace, content, staging, entry.getKey(), entry.getValue())) {
                     refreshed.add(entry.getKey());
                 }
             } catch (IOException | InvalidPathException e) {
@@ -101,8 +99,8 @@ public final class PreviousVersions {
         }
     }
 
-    private static boolean refresh(Path workspace, Path content, Path staging, Map<String, List<String>> manifest,
-                                   String name, List<String> previous) throws IOException {
+    private static boolean refresh(Path workspace, Path content, Path staging, String name, List<String> previous)
+            throws IOException {
         Path folder = workspace.resolve("ateliers").normalize();
         Path target = workspace.resolve(name).normalize();
         Path source = content.resolve(LocalWorkspaceInitializer.contentPath(name)).normalize();
@@ -116,30 +114,9 @@ public final class PreviousVersions {
         byte[] current = Files.readAllBytes(source);
         if (!previous.contains(sha256(normalized(before)))) return false;
         if (Arrays.equals(normalized(before), normalized(current))) return false;
-        if (name.contains(MAIN_SOURCES) && !mainSourcesIntact(workspace, content, manifest, name)) return false;
         return replace(target, staging, current, before);
     }
 
-    /**
-     * Vrai si chaque fichier de {@code src/main} du projet est une version publiée ou la version actuelle.
-     * Un fichier ajouté par le stagiaire compte comme une modification.
-     */
-    private static boolean mainSourcesIntact(Path workspace, Path content, Map<String, List<String>> manifest,
-                                             String name) throws IOException {
-        String main = name.substring(0, name.indexOf(MAIN_SOURCES) + MAIN_SOURCES.length() - 1);
-        try (Stream<Path> files = Files.walk(workspace.resolve(main))) {
-            for (Path file : (Iterable<Path>) files::iterator) {
-                if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) continue;
-                String sibling = workspace.relativize(file).toString().replace('\\', '/');
-                byte[] text = normalized(Files.readAllBytes(file));
-                if (manifest.getOrDefault(sibling, List.of()).contains(sha256(text))) continue;
-                Path original = content.resolve(LocalWorkspaceInitializer.contentPath(sibling));
-                if (Files.isRegularFile(original) && Arrays.equals(text, normalized(Files.readAllBytes(original)))) continue;
-                return false;
-            }
-        }
-        return true;
-    }
 
     /** Texte comparé : sans marque d’ordre des octets UTF-8, avec des fins de ligne LF. */
     static byte[] normalized(byte[] bytes) {
