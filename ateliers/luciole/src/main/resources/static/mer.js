@@ -461,7 +461,7 @@
 
   function pseudo() {
     const name = $("pseudo").value.trim();
-    if (!/^[\p{L}0-9][\p{L}0-9_-]{1,15}$/u.test(name)) throw new Error("Choisissez de 2 à 16 lettres ou chiffres. Les tirets sont permis après le premier caractère.");
+    if (name.length > 16 || !/^[\p{L}0-9][\p{L}0-9_-]{1,15}$/u.test(name)) throw new Error("Choisissez de 2 à 16 lettres ou chiffres. Les tirets sont permis après le premier caractère.");
     return name;
   }
 

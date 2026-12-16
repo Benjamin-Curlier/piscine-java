@@ -62,4 +62,14 @@ class Etape8Test {
                 .content("{\"pseudo\":\" \"}")).andExpect(status().isBadRequest());
         api.perform(get("/api/parties/999999")).andExpect(status().isNotFound());
     }
+
+    @Test
+    void unPseudoAccepteTientDansLaBase() throws Exception {
+        // Cette lettre occupe deux caractères Java. La colonne pseudo en garde 16.
+        String lettre = "\uD835\uDC00";
+        api.perform(post("/api/parties").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"pseudo\":\"" + lettre.repeat(9) + "\"}")).andExpect(status().isBadRequest());
+        api.perform(post("/api/parties").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"pseudo\":\"" + lettre.repeat(8) + "\"}")).andExpect(status().isCreated());
+    }
 }
