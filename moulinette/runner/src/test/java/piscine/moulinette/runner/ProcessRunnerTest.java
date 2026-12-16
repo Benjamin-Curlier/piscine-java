@@ -104,7 +104,11 @@ class ProcessRunnerTest {
         var result = new ProcessRunner(Duration.ofSeconds(3)).run(temp, command("petit-enfant", pid.toString(), "attend"));
         assertThat(result.timedOut()).isTrue();
         assertThat(pid).exists();
-        assertThat(terminated(Long.parseLong(Files.readString(pid).strip()))).isTrue();
+        long grandChild = Long.parseLong(Files.readString(pid).strip());
+        // Le verdict attend leur fin : sous Windows, un processus tué garde ses fichiers ouverts jusque-là.
+        boolean aliveOnReturn = ProcessHandle.of(grandChild).map(ProcessHandle::isAlive).orElse(false);
+        assertThat(terminated(grandChild)).isTrue();
+        assertThat(aliveOnReturn).as("petit-enfant encore actif au retour du délai dépassé").isFalse();
     }
 
     @Test

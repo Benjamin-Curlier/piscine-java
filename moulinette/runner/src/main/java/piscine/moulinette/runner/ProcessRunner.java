@@ -8,7 +8,9 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 /**
  * Commandes locales non interactives. Le délai et la taille de capture sont bornés.
@@ -16,6 +18,7 @@ import java.util.concurrent.TimeUnit;
  */
 public class ProcessRunner {
     private static final int MAX_BYTES = 256 * 1024;
+    private static final Duration STOP_WAIT = Duration.ofSeconds(5);
     private final Duration timeout;
 
     public ProcessRunner() { this(Duration.ofSeconds(30)); }
@@ -63,9 +66,30 @@ public class ProcessRunner {
         }
     }
 
+    /**
+     * Arrête le processus et ses descendants, puis attend leur fin. Sous Windows, un processus tué garde ses
+     * fichiers ouverts jusqu'à sa sortie effective : le dossier temporaire supprimé juste après resterait sinon
+     * verrouillé (JAR de Surefire, rapports). L'attente est bornée pour ne jamais bloquer le verdict.
+     */
     private static void stop(Process process) {
-        process.descendants().forEach(ProcessHandle::destroyForcibly);
+        List<ProcessHandle> descendants = process.descendants().toList();
+        descendants.forEach(ProcessHandle::destroyForcibly);
         process.destroyForcibly();
+        long deadline = System.nanoTime() + STOP_WAIT.toNanos();
+        awaitExit(process.toHandle(), deadline);
+        descendants.forEach(handle -> awaitExit(handle, deadline));
+    }
+
+    private static void awaitExit(ProcessHandle handle, long deadline) {
+        long remaining = deadline - System.nanoTime();
+        if (remaining <= 0 || !handle.isAlive()) return;
+        try {
+            handle.onExit().get(remaining, TimeUnit.NANOSECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (ExecutionException | TimeoutException e) {
+            // Attente au mieux : le délai dépassé reste le verdict rapporté.
+        }
     }
 
     private static final class Capture {
