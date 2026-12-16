@@ -28,7 +28,10 @@ const Cle = (() => {
       banner = document.createElement("div");
       banner.id = "cle-refusee";
       banner.setAttribute("role", "alert");
-      document.body.prepend(banner);
+      // En haut de la colonne des pages : le menu et le logo restent visibles, la page descend d’autant.
+      (document.getElementById("frame") || document.body).prepend(banner);
+      // Sans clé, la page reste vide : le texte d’attente « Ouverture… » ne s’affiche plus.
+      document.body.classList?.add("cle-refusee");
     }
     banner.textContent = message;
   }

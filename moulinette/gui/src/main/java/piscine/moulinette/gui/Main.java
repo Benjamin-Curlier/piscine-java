@@ -30,6 +30,9 @@ import java.util.Optional;
  */
 public final class Main {
 
+    /** Entrée du menu de l’icône qui rouvre la page avec la clé : le message de refus de clé la cite. */
+    static final String OPEN_ITEM = "Ouvrir Piscine Java";
+
     public static void main(String[] args) throws InterruptedException {
         List<String> a = List.of(args);
         if (a.contains("--help")) { printUsage(); System.exit(0); }
@@ -86,16 +89,18 @@ public final class Main {
                 : Paths.get(System.getProperty("user.home"), "PiscineJava");
             repo = dataDir.resolve("workspace");
             var git = new ProcessGitClient();
-            setAsideInterrupted(repo, git, Clock.systemDefaultZone()).ifPresent(notice -> {
-                System.out.println("[gui] " + notice);
-                notices.add(notice);
-            });
+            Optional<String> setAside = setAsideInterrupted(repo, git, Clock.systemDefaultZone());
             if (FirstLaunch.empty(repo)) {
                 System.out.println("[gui] Premier lancement : initialisation du workspace dans " + repo);
                 new LocalWorkspaceInitializer(git)
                     .init(new InitRequest(System.getProperty("user.name", "stagiaire"),
                         repo, piscine, "module-1-fondamentaux"));
             }
+            // Annoncé une fois le nouveau dossier créé : en cas d’échec, le démarrage s’arrête avant.
+            setAside.ifPresent(notice -> {
+                System.out.println("[gui] " + notice);
+                notices.add(notice);
+            });
         }
 
         int port = Integer.parseInt(optional(a, "--port", "0"));
@@ -125,14 +130,15 @@ public final class Main {
 
     /**
      * Une première initialisation coupée (application fermée, git absent) laisse un espace
-     * inutilisable que l’initialisation refuserait. Il est mis de côté, jamais effacé. Rend le
-     * message à montrer au stagiaire sous la bannière du terminal, ou rien si l’espace reste en place.
+     * inutilisable que l’initialisation refuserait. Il est renommé à côté de lui, jamais effacé. Rend le
+     * message à montrer au stagiaire, une fois le nouvel espace créé, ou rien si l’espace reste en place.
      */
     static Optional<String> setAsideInterrupted(Path repo, GitClient git, Clock clock) throws IOException {
         if (!FirstLaunch.interrupted(repo, git)) return Optional.empty();
         Path aside = FirstLaunch.moveAside(repo, clock);
-        return Optional.of("Espace de travail incomplet : initialisation précédente interrompue. "
-            + "Dossier déplacé dans " + aside + " (rien n’a été supprimé). Nouvelle initialisation.");
+        return Optional.of("Votre dossier de travail était incomplet : sa création avait été interrompue. "
+            + "Il a été renommé en " + aside + " sans rien supprimer, et un nouveau dossier de travail a été créé. "
+            + "Vous pourrez supprimer l’ancien.");
     }
 
     /**
@@ -156,7 +162,7 @@ public final class Main {
         try {
             if (!java.awt.SystemTray.isSupported()) return false;
             java.awt.PopupMenu menu = new java.awt.PopupMenu();
-            java.awt.MenuItem open = new java.awt.MenuItem("Ouvrir Piscine Java");
+            java.awt.MenuItem open = new java.awt.MenuItem(OPEN_ITEM);
             open.addActionListener(e -> tryOpenBrowser(address));
             java.awt.MenuItem quit = new java.awt.MenuItem("Quitter");
             quit.addActionListener(e -> System.exit(0));

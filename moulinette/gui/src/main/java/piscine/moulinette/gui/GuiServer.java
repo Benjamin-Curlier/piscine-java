@@ -55,9 +55,13 @@ public final class GuiServer {
     /** Forme d'une clé de session : base64url sans remplissage, 32 à 128 caractères. */
     static final Pattern KEY = Pattern.compile("[A-Za-z0-9_-]{32,128}");
     static final String KEY_HEADER = "X-Piscine-Cle";
-    /** Début reconnu par l'interface pour afficher ce refus tel quel. */
-    static final String KEY_REFUSED = "Clé de session absente ou périmée. Rouvrez Piscine Java depuis son "
-        + "icône ou avec l’adresse complète affichée au démarrage.";
+    /**
+     * Début reconnu par l'interface pour afficher ce refus tel quel. L'application installée n'a pas de
+     * console : seule l'entrée du menu de l'icône (Main) rouvre la page avec la clé. Relancer l'application
+     * démarrerait une seconde instance sur le même espace de travail.
+     */
+    static final String KEY_REFUSED = "Clé de session absente ou périmée. Ouvrez le menu de l’icône Piscine Java "
+        + "près de l’horloge, puis cliquez sur Ouvrir Piscine Java. Ne relancez pas l’application : elle tourne déjà.";
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private static final Gson JSON = new GsonBuilder().serializeNulls().create();
@@ -114,7 +118,7 @@ public final class GuiServer {
 
     /**
      * Variante avec les messages du lancement préparés avant la session (espace de travail mis
-     * de côté) : ils s’affichent sous la bannière du terminal, avant ceux de la session.
+     * de côté) : ils s’affichent en haut des pages et sous la bannière du terminal, avant ceux de la session.
      */
     public static GuiServer start(ConsoleSession session, int port, String coursesUrl, String key, List<String> notices) {
         return start(session, port, coursesUrl, key, notices, SYSTEM);
@@ -319,7 +323,7 @@ public final class GuiServer {
 
     /**
      * {@code notices} : messages du démarrage (espace mis de côté, fichiers d’origine mis à jour),
-     * affichés sous la bannière du terminal.
+     * affichés en haut des pages jusqu’au clic sur « Compris » et sous la bannière du terminal.
      */
     private record State(String branch, String repoRoot, String coursesUrl, boolean serverRunning, String activeLesson,
                          List<String> notices) {}
