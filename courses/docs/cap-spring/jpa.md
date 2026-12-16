@@ -17,6 +17,7 @@ une tâche terminée aujourd’hui doit être encore terminée au prochain déma
 - Relier les champs d’une entité aux colonnes d’une table.
 - Retrouver la ligne gérée par le dépôt, la modifier et la relire.
 - Vérifier une conservation de données sur deux démarrages successifs.
+- Suivre un filtre facultatif depuis l’adresse HTTP jusqu’à une recherche dans la base.
 
 ## 1. Distinguer une entité de la réponse JSON
 
@@ -189,6 +190,87 @@ la lancez. La configuration pédagogique `ddl-auto=update` permet de créer le s
 et de le conserver. Dans les tests, un autre réglage ouvre une base en mémoire
 et recrée le schéma. Vous pouvez relancer les tests sans effacer votre démonstration.
 
+## 5. Filtrer dans la base
+
+Au chapitre suivant, vous ajouterez un filtre par statut à l’API des tâches. Voici
+le même travail dans le projet qui prête du matériel. Une personne veut voir
+seulement le matériel prêté avec `GET /materiels?etat=PRETE`. Sans paramètre,
+`GET /materiels` doit toujours renvoyer toute la liste.
+
+Dans ce projet, `ControleurMateriel` reçoit les requêtes et `ServiceMateriel`
+applique les règles. L’interface `DepotMateriel` décrit le dépôt et `DepotMaterielJpa`
+l’implémente avec `TableMateriel`. Un matériel est disponible à sa création :
+son état vaut `DISPONIBLE`, puis `PRETE` après un prêt.
+
+### Exemple
+
+Le travail commence par un test rouge. Il se place dans une classe de test Spring
+comme `FiltreMaterielTest`, avec ses champs `api` et `table`.
+
+```java
+@Test
+void aucunMaterielPreteDonneUneListeVide() throws Exception {
+    table.save(new EntiteMateriel("Perceuse"));  // un matériel neuf est DISPONIBLE
+
+    api.perform(get("/materiels?etat=PRETE"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$", hasSize(0)));
+}
+```
+
+Avant toute modification, Spring ignore le paramètre `etat` : la réponse contient
+la perceuse et l’attente `hasSize(0)` échoue. C’est l’échec prévu. Il prouve que le
+test observe bien le filtre et pas seulement le code 200.
+
+Le paramètre traverse ensuite quatre couches, du contrôleur jusqu’à la table.
+Chacune fait une seule chose.
+
+1. **Contrôleur.** La méthode `lister` de `ControleurMateriel` reçoit un paramètre
+   `etat` de type `Etat`. L’annotation `@RequestParam(required = false)` se place
+   juste devant ce paramètre, comme `@PathVariable` devant le numéro d’une adresse
+   `/materiels/{id}`. Quand l’adresse ne contient pas `?etat=`, le paramètre vaut
+   `null`. Le contrôleur le transmet au service sans le tester.
+2. **Service.** `ServiceMateriel.lister` reçoit cet état. S’il vaut `null`, le service
+   appelle `tous()`, la lecture qui existait déjà : `GET /materiels` ne change pas.
+   Sinon, il appelle la nouvelle opération `parEtat` du dépôt.
+3. **Interface et dépôt.** L’interface `DepotMateriel` déclare `parEtat`.
+   `DepotMaterielJpa` l’implémente : il appelle la recherche de `TableMateriel`, puis
+   convertit chaque entité reçue avec `versMateriel()`. Sa méthode `tous()` fait déjà
+   cette conversion sur une liste. Java ne trie et ne filtre rien.
+4. **Table.** `TableMateriel` déclare la recherche. Vous écrivez seulement sa signature :
+   Spring Data écrit la requête à partir du nom de la méthode.
+
+```java
+// TableMateriel : aucune classe n’implémente cette méthode, Spring Data s’en charge
+List<EntiteMateriel> findByEtatOrderByIdAsc(Etat etat);
+```
+
+Le nom de la recherche se lit morceau par morceau.
+
+| Morceau | Sens |
+|---|---|
+| `findBy` | Chercher des lignes |
+| `Etat` | Dont la propriété `etat` vaut le paramètre |
+| `OrderBy` | Puis trier le résultat |
+| `IdAsc` | Par `id` croissant |
+
+La requête produite ressemble à `SELECT ... FROM materiel WHERE etat = ? ORDER BY id`.
+Sans `OrderByIdAsc`, la base choisirait elle-même l’ordre des lignes. Le paramètre
+a le type `Etat` : Spring convertit le texte `PRETE` de l’adresse en constante de
+l’`enum`. Une valeur inconnue, comme `?etat=PERDU`, lève
+`MethodArgumentTypeMismatchException`. Un gestionnaire d’erreurs comme `ErreursHttp`
+la transforme en réponse 400.
+
+Cet exemple montre une démarche, pas du code à recopier. Le chapitre suivant
+vous fait écrire le filtre de l’atelier 9 dans votre projet, à partir de vos
+propres classes.
+
+### À retenir
+
+> - Un filtre facultatif traverse le contrôleur, le service, le dépôt et la table.
+> - `@RequestParam(required = false)` donne `null` quand l’adresse ne contient pas le paramètre.
+> - Le nom `findBy…OrderBy…Asc` suffit à Spring Data pour sélectionner et trier dans la base.
+
 ## Erreurs fréquentes
 
 - Modifier seulement le `record` envoyé au client et laisser la base intacte. Le
@@ -211,6 +293,7 @@ serveur. Redémarrez-le, relisez chaque adresse et vérifiez les deux statuts.
 1. Comment le `record` est-il construit à partir d’une entité ?
 2. Quelle ligne est modifiée par votre transaction ?
 3. Qu’avez-vous contrôlé après l’arrêt complet du serveur ?
+4. Dans le projet de prêt, quelle couche choisit entre toute la liste et la recherche par état ?
 
 ## Ressources
 

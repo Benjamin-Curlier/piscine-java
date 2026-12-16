@@ -78,6 +78,10 @@ ORDER BY id;
 les lignes qui vérifient la condition. `ORDER BY` précise l’ordre du résultat.
 La requête affiche donc les numéros 2 puis 7 et leurs titres.
 
+Sans `ORDER BY`, la base rend les lignes dans l’ordre qui lui convient. Elle peut
+par exemple suivre un **index** : un classement qu’elle tient à jour pour chercher
+plus vite. Les numéros n’arrivent alors plus forcément dans l’ordre croissant.
+
 Pour enregistrer une nouvelle tâche, fournissez les deux colonnes dont vous connaissez
 la valeur. Dans ce texte SQL, les deux apostrophes entre `l` et `a` représentent
 une apostrophe dans le titre. Dans le code Java, nous utiliserons des paramètres.
@@ -107,7 +111,8 @@ vérifier le résultat après un redémarrage du serveur.
 ## Erreurs fréquentes
 
 - Employer le titre dans la condition de mise à jour touche plusieurs tâches si elles ont le même nom.
-- Oublier `ORDER BY` laisse l’ordre de retour indéterminé.
+- Oublier `ORDER BY` laisse l’ordre de retour indéterminé. Le test de l’atelier
+  ajoute un index pour rendre cet oubli visible.
 - Compter les lignes pour inventer le prochain numéro risque de reprendre un numéro utilisé.
 
 ## Exercice guidé
@@ -126,9 +131,12 @@ maintenant le résultat pour `FAITE`. Vérifiez que vous obtenez 7 puis 8.
 
 Ouvrez `schema.sql` sous le sujet de l’atelier 7. Repérez la contrainte sur le
 statut. Ce fichier crée seulement la table : il ne contient aucune ligne. Ouvrez
-ensuite `07-sql/src/test/java/fr/piscine/taches/DepotJdbcTest.java`. Repérez les deux
-tâches ajoutées par `retrouveLesTitresEtLesIdentifiantsDansLOrdre`, puis l’`INSERT`
-refusé par `laBaseRefuseUnStatutInconnu`. Sur Internet, la
+ensuite `07-sql/src/test/java/fr/piscine/taches/DepotJdbcTest.java`. Dans
+`ouvrirUneBaseVide`, repérez l’index créé sur le statut et le titre. Avec lui, H2
+rend les lignes dans l’ordre des titres si la requête ne demande aucun tri.
+`retrouveLesTitresEtLesIdentifiantsDansLOrdre` ajoute trois tâches dont les titres
+ne suivent pas l’ordre des numéros : seul `ORDER BY id` fait passer ce test.
+Repérez enfin l’`INSERT` refusé par `laBaseRefuseUnStatutInconnu`. Sur Internet, la
 [référence SQL de H2](https://h2database.com/html/commands.html) détaille les instructions.
 
 ## Étape suivante

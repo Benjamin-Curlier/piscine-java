@@ -60,7 +60,7 @@ Essayez une condition avant d’ajouter une boucle. Pour Fibonacci, suivez les d
 
 Séparer le calcul, la saisie et l’affichage. Vérifier une règle sans retaper toutes les données.
 
-**Dans `Titres.java`** — Prévoyez le résultat de titreValide pour trois chaînes. Expliquez le premier test en échec, corrigez la méthode puis ajoutez votre propre test.
+**Dans `Titres.java`** — Prévoyez le résultat de titreValide pour trois chaînes. Expliquez le premier test en échec et corrigez la méthode. Ajoutez ensuite votre propre test dans TitresTest.java, pour un titre entouré d’espaces.
 
 Commencez avec des titres non nuls. Comparez une chaîne vide à trois espaces. Repérez le compteur de tests avant de modifier le code.
 
@@ -72,7 +72,7 @@ Commencez avec des titres non nuls. Comparez une chaîne vide à trois espaces. 
 
 > Un test échoue si j’accepte un titre uniquement composé d’espaces. Après correction, ce test et le cas normal passent.
 
-**Pour aller plus loin** — Ajoutez un quatrième test pour un titre entouré d’espaces. Retrouvez ensuite le premier titre lisible dans un tableau.
+**Pour aller plus loin** — Retrouvez avec une boucle le premier titre lisible dans un tableau de trois titres. Décidez du résultat si aucun titre n’est lisible.
 
 ## 4. Une tâche avec un état
 
@@ -132,7 +132,7 @@ Le projet 2 continue après une ligne incorrecte. L’exercice 5.3.1 demande au 
 
 Savoir expliquer comment une tâche devient une ligne de table et comment retrouver cette ligne.
 
-**Dans `DepotJdbc.java`** — Lisez le schéma H2 et les deux tâches ajoutées par les tests. Complétez la requête de lecture et la mise à jour par numéro.
+**Dans `DepotJdbc.java`** — Lisez le schéma H2 puis les tâches ajoutées par chaque test. Complétez la requête de lecture et la mise à jour par numéro.
 
 Commencez avec le schéma et deux lignes sur papier. Repérez quelle valeur remplace chaque point d’interrogation.
 
