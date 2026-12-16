@@ -195,7 +195,11 @@ public final class PracticeServer {
             + "ne le trouvez pas, puis réessayez.\n";
     }
 
-    /** L’onglet Processus du Gestionnaire des tâches n’affiche pas les PID : l’onglet Détails les montre. */
+    /**
+     * L’onglet Processus du Gestionnaire des tâches n’affiche pas les PID : l’onglet Détails les montre.
+     * La fin de tâche comme kill -9 répètent l’arrêt forcé déjà tenté (TerminateProcess, SIGKILL) : ils ne
+     * réussissent que si le processus s’est débloqué entre-temps. Le redémarrage reste donc le recours sûr.
+     */
     static String stuck(long pid, boolean windows) {
         return windows
             ? "Le serveur précédent ne s’arrête pas. Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), onglet Détails, "
