@@ -61,15 +61,18 @@ public final class TestLauncher {
         } else {
             verdict = summary.getTestsSucceededCount() > 0 ? "OK" : "EMPTY";
         }
-        if (counts) {
-            long passed = summary.getTestsSucceededCount();
-            long total = summary.getTestsFoundCount();
-            String message = passed + "/" + total + " tests réussis.\n";
-            if ("OK".equals(verdict) && passed == total) verdict = "OK\n" + message;
-            else if ("EMPTY".equals(verdict) || "OK".equals(verdict)) verdict = message + "Des tests manquent.\n";
-            else verdict = message + verdict;
-        }
-        return verdict;
+        if (!counts) return verdict;
+        // Comme avec Maven, un test désactivé (@Disabled) ou interrompu par une hypothèse ne compte pas.
+        long total = summary.getTestsFoundCount() - summary.getTestsSkippedCount() - summary.getTestsAbortedCount();
+        return count(verdict, summary.getTestsSucceededCount(), total);
+    }
+
+    /** Bilan chiffré : tous les tests exécutés doivent réussir, et au moins un doit avoir été exécuté. */
+    static String count(String verdict, long passed, long total) {
+        String message = passed + "/" + total + " tests réussis.\n";
+        if ("OK".equals(verdict) && passed == total) return "OK\n" + message;
+        if ("EMPTY".equals(verdict) || "OK".equals(verdict)) return message + "Des tests manquent.\n";
+        return message + verdict;
     }
 
     static String describe(String title, Throwable error) {
