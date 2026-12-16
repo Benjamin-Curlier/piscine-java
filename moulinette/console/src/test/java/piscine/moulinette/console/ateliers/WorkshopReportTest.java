@@ -314,7 +314,7 @@ class WorkshopReportTest {
     }
 
     @Test
-    @DisplayName("atelier 7 : une liste de records est comparée sur deux lignes, avec la première différence")
+    @DisplayName("atelier 7 : une liste de records est comparée sur deux lignes, sans première différence, comme sans Maven")
     void atelier7(@TempDir Path project) throws Exception {
         copy(project, "atelier-7", "TEST-fr.piscine.taches.DepotJdbcTest.xml");
 
@@ -327,7 +327,6 @@ class WorkshopReportTest {
             + "statut=A_FAIRE], Tache[id=3, titre=Appeler Zoé, statut=A_FAIRE]]\n"
             + "  obtenu  : [Tache[id=3, titre=Appeler Zoé, statut=A_FAIRE], Tache[id=1, titre=Lire l'article, "
             + "statut=A_FAIRE], Tache[id=2, titre=L’équipe d’Ana, statut=A_FAIRE]]\n"
-            + "  Première différence, ligne 1, colonne 11. Attendu « 1 », obtenu « 3 ».\n"
             + "Ouvrez le premier test en échec. Comparez son exemple au résultat de votre méthode.\n");
     }
 
@@ -462,7 +461,7 @@ class WorkshopReportTest {
     }
 
     @Test
-    @DisplayName("tableaux et collections : raison de JUnit traduite, sans première différence pour une collection vide ou une constante")
+    @DisplayName("tableaux et collections : raison de JUnit traduite, sans première différence pour une collection ou une constante")
     void collectionsEtConstantes(@TempDir Path project) throws Exception {
         copy(project, "regroupes", "TEST-fr.piscine.taches.RegroupesTest.xml");
 
@@ -475,9 +474,9 @@ class WorkshopReportTest {
             "• listeVide\n  Durées triées\n  attendu : [2, 4, 5, 6, 7]\n  obtenu  : []\n•",
             "• dictionnaireVide\n  attendu : {Lire=2}\n  obtenu  : {}\n•",
             "• statut\n  Statut après redémarrage\n  attendu : FAITE\n  obtenu  : A_FAIRE\n•",
-            // Deux listes non vides gardent la position du premier écart, comme la liste de records de l’atelier 7.
-            "• listesDeLongueursDifferentes\n  attendu : [1, 2]\n  obtenu  : [1, 2, 3]\n"
-                + "  Première différence, ligne 1, colonne 6. Attendu « ] », obtenu « , ».\n");
+            // Deux listes non vides n’ont pas non plus de première différence : la vérification sans Maven n’en
+            // donne aucune pour une valeur qui n’est pas un texte, et la colonne d’un « ] » n’apprend rien.
+            "• listesDeLongueursDifferentes\n  attendu : [1, 2]\n  obtenu  : [1, 2, 3]\nOuvrez");
     }
 
     @Test

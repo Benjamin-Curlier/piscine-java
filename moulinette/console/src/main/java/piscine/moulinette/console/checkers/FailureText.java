@@ -45,11 +45,20 @@ public final class FailureText {
     /** Valeurs lues dans un texte qui ne peuvent pas venir d’une chaîne de caractères. */
     private static final Pattern NOT_TEXT = Pattern.compile("-?\\d+(?:\\.\\d+)?(?:[eE][-+]?\\d+)?|true|false|null");
     /**
-     * Valeurs JUnit sans texte à comparer caractère par caractère : une collection vide, ou deux constantes
-     * d’énumération (« FAITE » et « A_FAIRE »). La première différence n’y apprendrait rien.
+     * Valeurs JUnit sans texte à comparer caractère par caractère : une collection (« [Corail, Brise] »), un
+     * dictionnaire (« {Lire=2} ») ou un record (« Tache[id=1, titre=Lire] »). La vérification sans Maven les
+     * reconnaît à leur type et n’y cherche pas de première différence : leur colonne n’apprendrait rien.
      */
-    private static final Pattern EMPTY_COLLECTION = Pattern.compile("\\[]|\\{}");
+    private static final Pattern STRUCTURE = Pattern.compile("(?s)\\[.*]|\\{.*}|[\\p{L}_$][\\w$]*\\[.*]");
+    /**
+     * Deux constantes d’énumération (« FAITE » et « A_FAIRE ») n’ont pas non plus de première différence utile.
+     * Un texte court en capitales reste un texte : les phares de Cap Luciole (« CB » et « C ») et les caps
+     * (« N », « S ») se comparent caractère par caractère, comme sans Maven. Deux valeurs en capitales se lisent
+     * donc comme des constantes seulement si l’une contient un tiret bas (« A_FAIRE ») ou si chacune a au moins
+     * quatre lettres (« FAITE », « PRETE », « SENIOR »).
+     */
     private static final Pattern CONSTANT = Pattern.compile("[A-Z][A-Z0-9_]*");
+    private static final int CONSTANT_LENGTH = 4;
     /** Raison de JUnit pour deux tableaux ou deux collections : longueurs, ou indice du premier élément différent. */
     private static final Pattern SEQUENCE = Pattern.compile(
         "(?<kind>array|iterable) (?:lengths differ|contents differ at index (?<index>(?:\\[\\d+])+))");
@@ -213,8 +222,8 @@ public final class FailureText {
                 return true;
             }
             values(lines, margin, plain(expected), plain(actual));
-            boolean readable = !EMPTY_COLLECTION.matcher(expected).matches() && !EMPTY_COLLECTION.matcher(actual).matches()
-                && !(CONSTANT.matcher(expected).matches() && CONSTANT.matcher(actual).matches());
+            boolean readable = !STRUCTURE.matcher(expected).matches() && !STRUCTURE.matcher(actual).matches()
+                && !constants(expected, actual);
             if (texts && readable && !expected.equals(actual)) {
                 lines.append(margin).append(difference(expected, actual)).append('\n');
             }
@@ -258,6 +267,13 @@ public final class FailureText {
             lines.append("Premier élément différent à l’indice ").append(position).append('.');
         }
         lines.append('\n');
+    }
+
+    /** Deux constantes d’énumération, selon la règle de {@link #CONSTANT}. */
+    private static boolean constants(String expected, String actual) {
+        if (!CONSTANT.matcher(expected).matches() || !CONSTANT.matcher(actual).matches()) return false;
+        return expected.contains("_") || actual.contains("_")
+            || (expected.length() >= CONSTANT_LENGTH && actual.length() >= CONSTANT_LENGTH);
     }
 
     /** « java.lang.Integer@1b&lt;1&gt; » devient « 1 (java.lang.Integer) » : seul le type distingue les valeurs. */

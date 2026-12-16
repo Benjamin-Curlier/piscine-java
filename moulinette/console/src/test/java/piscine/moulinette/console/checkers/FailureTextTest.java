@@ -38,6 +38,14 @@ class FailureTextTest {
             catchThrowable(() -> assertThat(false).as("x ==> y").isTrue()),
             new AssertionError(),
             new NullPointerException("Cannot invoke \"String.length()\" because \"s\" is null"),
+            // Records (Etape4Test, BaliseTest, PontTest), listes et listes de records : ni guillemets ni première
+            // différence, que la valeur soit lue dans l’exception ou dans le texte de JUnit.
+            catchThrowable(() -> Assertions.assertEquals(new Traversee(15, 9, "CA"), new Traversee(20, 10, "C"))),
+            catchThrowable(() -> Assertions.assertEquals(new Traversee(15, 9, "CA"), null, "Après le cap N")),
+            catchThrowable(() -> Assertions.assertEquals(null, new Traversee(0, 10, ""))),
+            catchThrowable(() -> Assertions.assertEquals(List.of("Corail", "Brise"), List.of("Brise", "Halo", "Corail"))),
+            catchThrowable(() -> Assertions.assertEquals(List.of(new Traversee(1, 2, "A")), List.of())),
+            catchThrowable(() -> Assertions.assertEquals(java.util.Map.of("Lire", 2), java.util.Map.of("Lire", 3))),
             // assertAll de LivraisonTest (projet final), puis un groupe sans titre aux échecs variés.
             catchThrowable(() -> Assertions.assertAll("Bilan du port",
                 () -> Assertions.assertEquals(1L, 1L, "Nombre à faire"),
@@ -72,6 +80,30 @@ class FailureTextTest {
         Throwable texte = catchThrowable(() -> Assertions.assertEquals("CA", new Traversee(15, 9, "CA")));
         assertThat(TestLauncher.describe("t", texte))
             .isEqualTo("✗ t\n   attendu : \"CA\"\n   obtenu  : Traversee[position=15, energie=9, phares=CA]\n");
+    }
+
+    @Test
+    @DisplayName("un texte en capitales reste un texte ; deux constantes d’énumération n’ont pas de première différence")
+    void capitalesEtConstantes() {
+        // Etape3Test de Cap Luciole : la vérification sans Maven donne aussi la première différence.
+        Throwable phares = catchThrowable(() -> Assertions.assertEquals("CB", "C"));
+        assertThat(TestLauncher.describe("t", phares)).isEqualTo("✗ t\n   attendu : \"CB\"\n   obtenu  : \"C\"\n"
+            + "   Première différence, ligne 1, colonne 2. Attendu « B », obtenu la fin du texte.\n");
+        assertThat(FailureText.describe(phares.getMessage(), phares.getClass().getName(), true, "  ")).isEqualTo(
+            "  attendu : CB\n  obtenu  : C\n  Première différence, ligne 1, colonne 2. Attendu « B », obtenu la fin du texte.\n");
+        for (String[] texts : new String[][]{{"CBA", "CB"}, {"N", "S"}, {"CA", "CAB"}, {"OUEST", "EST"}}) {
+            Throwable failure = catchThrowable(() -> Assertions.assertEquals(texts[0], texts[1]));
+            assertThat(FailureText.describe(failure.getMessage(), failure.getClass().getName(), true, "  "))
+                .as(texts[0] + " et " + texts[1]).contains("Première différence");
+        }
+        // Statut des ateliers 4 à 9 et du projet final, et constantes d’au moins quatre lettres.
+        for (String[] constants : new String[][]{{"FAITE", "A_FAIRE"}, {"A_FAIRE", "FAITE"}, {"FAITE", "PRETE"},
+                {"SENIOR", "LEAD"}, {"X_Y", "Z"}}) {
+            Throwable failure = catchThrowable(() -> Assertions.assertEquals(constants[0], constants[1]));
+            assertThat(FailureText.describe(failure.getMessage(), failure.getClass().getName(), true, "  "))
+                .as(constants[0] + " et " + constants[1])
+                .isEqualTo("  attendu : " + constants[0] + "\n  obtenu  : " + constants[1] + "\n");
+        }
     }
 
     @Test
