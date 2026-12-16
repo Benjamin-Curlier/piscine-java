@@ -19,17 +19,34 @@ telle quelle : l’initialisation peut être relancée.
 
 À chaque ouverture, `supplyPublicFiles` ajoute les fichiers manquants sans recopier un
 dossier `src` existant. `PreviousVersions` remplace ensuite un fichier des ateliers
-seulement si ses octets exacts ont l’empreinte SHA-256 d’une version publiée du même
-chemin. Ces empreintes viennent de `ateliers/versions-precedentes.json`, produit par
-`scripts/anciennes-versions.py` à partir des étiquettes de version. Un fichier modifié
+seulement si son texte normalisé a l’empreinte SHA-256 d’une version publiée du même
+chemin. La normalisation retire la marque BOM UTF-8 et ramène les fins de ligne CRLF
+à LF : un original réécrit par Git sous Windows reste reconnu. Ces empreintes viennent
+de `ateliers/versions-precedentes.json`, produit par `scripts/anciennes-versions.py`
+à partir des étiquettes de version, avec la même normalisation. Un fichier modifié
 par le stagiaire reste tel quel et rien n’est supprimé. Le remplacement passe par un
-fichier voisin renommé d’un seul mouvement, avec les droits du fichier remplacé. La
-console et le terminal web de la GUI annoncent le nombre de fichiers mis à jour sous leur bannière.
+fichier voisin renommé d’un seul mouvement, avec les droits du fichier remplacé. Les
+fichiers remplacés sont ensuite enregistrés dans un commit séparé, « piscine: mise à
+jour des fichiers fournis », sur la branche courante : ils n’entrent ni dans
+`git status` ni dans le rendu suivant. Si Git ne peut pas créer ce commit (HEAD
+détachée, opération en cours), les fichiers restent remplacés sans commit. La console
+et le terminal web de la GUI annoncent le nombre de fichiers mis à jour sous leur
+bannière. **Mon parcours** affiche la même annonce dans un bandeau à fermer.
+
 Après une modification d’un départ, d’un test, d’un sujet ou d’un POM copié dans les
-ateliers, relancez le script. Son option `--check` signale un manifeste en retard.
-Après chaque publication, ajoutez la nouvelle étiquette à la liste, par exemple
-`python3 scripts/anciennes-versions.py 1.0.0 1.1.0`, pour que la version suivante
-mette aussi à jour les dossiers créés avec celle-ci. Le CI lance `--check`.
+ateliers, relancez le script et enregistrez le manifeste avec la modification. Une
+classe fournie dont la nouvelle version retire quelque chose qu’un code de stagiaire
+écrit avec une version publiée peut appeler (méthode, champ, constructeur) doit rester
+hors de la mise à jour : ajoutez son chemin à `GARDER` dans le script. C’est le cas
+aujourd’hui de `Avis.java` au défi 9, dont les accesseurs `getPort` et `isPublie` ont
+disparu. Après chaque publication, ajoutez la nouvelle étiquette, par exemple
+`python3 scripts/anciennes-versions.py 1.1.0`, pour que la version suivante mette
+aussi à jour les dossiers créés avec celle-ci. Indiquez l’étiquette exactement comme
+sur GitHub, avec ou sans v : 1.0.0 n’en a pas, une étiquette poussée pour le workflow
+de publication commence par v. Le script signale une étiquette qui n’existe qu’avec ou
+sans v. Les étiquettes indiquées s’ajoutent à la liste sans retirer les versions déjà
+recensées. Le CI lance `--check` : il signale un manifeste en retard et une étiquette
+de version publiée absente de la liste.
 
 `ConsoleSession.open` relie le catalogue, les commandes, les vérifications et Git.
 Le terminal et la GUI appellent `ConsoleSession.execute`. Les serveurs des cours et

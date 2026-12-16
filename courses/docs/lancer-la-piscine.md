@@ -43,7 +43,7 @@ menu. Aux étapes 8 et 9, utilisez d’abord **Arrêter le serveur**.
 | Symptôme | Premier geste |
 | --- | --- |
 | L’application ne s’ouvre pas | Vérifiez l’extraction complète du ZIP et la zone de notification. Demandez de l’aide si le poste bloque le lancement. |
-| La page affiche « Clé de session absente ou périmée » | L’adresse a été recopiée à la main ou date d’un lancement précédent. Rouvrez la page avec **Ouvrir Piscine Java** dans le menu de l’icône près de l’horloge. |
+| La page affiche « Clé de session absente ou périmée » | L’adresse a été recopiée à la main ou date d’un lancement précédent. Ouvrez le menu de l’icône **Piscine Java** près de l’horloge, puis cliquez sur **Ouvrir Piscine Java**. Ne relancez pas l’application : elle tourne déjà. |
 | Le fichier a changé dans un autre éditeur | Copiez votre version en attente avant de recharger le fichier du disque. Choisissez ensuite un seul éditeur. |
 | Le bouton de vérification semble lent | Laissez la première préparation de Maven se terminer. Elle décompresse les outils localement. |
 | Un test échoue dès l’ouverture d’un atelier | Lisez le nom du test et la valeur attendue. Les ateliers 2 à 9 contiennent volontairement une partie à compléter. |

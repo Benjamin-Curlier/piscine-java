@@ -148,6 +148,11 @@ ouvrez la fiche proposée. Rejouez le cas sans lire la solution et expliquez vot
 - Le nom de fichier au-dessus du code ouvre la liste des fichiers modifiables.
   Dans les exercices 6.1, vous écrivez les tests. Dans les autres, vous modifiez
   le programme. Dans les ateliers, vous pouvez également ajouter des cas de test.
+  Les tests fournis (« tests d’origine ») des ateliers, des missions de Cap Luciole
+  et des escales s’exécutent toujours, même si vous modifiez ou supprimez leur fichier.
+  Dans les ateliers et les escales, vos propres tests comptent aussi, mais les tests
+  fournis doivent réussir. À Cap Luciole, seuls les tests des missions (`Etape1Test`,
+  `Etape2Test`…) s’exécutent : un test que vous ajoutez n’est pas lancé.
 - Gardez un seul éditeur à la fois. Si un autre éditeur a modifié un fichier,
   copiez vos changements en attente avant de recharger sa version sur le disque.
 - Pour demander un indice, indiquez ce que vous attendiez, le premier résultat
@@ -220,7 +225,32 @@ fichier. Pour reprendre votre travail, gardez aussi le dossier complet.
 Si vous avez fermé l’onglet, ouvrez le menu de l’icône **Piscine Java** près de
 l’horloge puis cliquez sur **Ouvrir Piscine Java**. Passez aussi par ce menu si la page
 affiche « Clé de session absente ou périmée » : une adresse recopiée à la main ne suffit pas.
+Ne relancez pas l’application : elle tourne déjà.
 Pour arrêter l’application, utilisez **Quitter** dans ce menu.
+
+## Passer à une nouvelle version
+
+1. Enregistrez vos fichiers. Fermez la Piscine avec **Quitter** dans le menu de
+   l’icône **Piscine Java** près de l’horloge.
+2. Copiez votre dossier de travail complet dans un endroit sûr, fichiers cachés
+   compris. Sous Windows, c’est par défaut `%USERPROFILE%\PiscineJava\workspace`.
+   Vérifiez que la copie contient le dossier `.piscine`.
+3. Faites **Extraire tout** sur le nouveau ZIP, dans un **nouveau dossier**. Lancez
+   **Piscine Java.exe** depuis ce dossier, avec votre compte habituel.
+
+Vous retrouvez vos fichiers et vos résultats. Dans `ateliers`, les fichiers fournis
+que vous n’aviez pas modifiés (sujets, tests, fichiers de départ) reçoivent leur
+version corrigée. Les fichiers que vous avez modifiés ne changent pas. Rien n’est
+supprimé. En général, ces remplacements sont enregistrés à part dans Git : ils
+n’apparaissent pas dans votre prochain rendu. Si des fichiers ont été mis à jour, un
+bandeau dans **Mon parcours** indique leur nombre. Lisez-le puis cliquez sur
+**Compris**. La fiche de chaque activité affiche toujours le sujet et les tests de
+la nouvelle version.
+
+Une activité déjà réussie peut échouer après la mise à jour. Votre travail n’a pas
+régressé : le contrôle vérifie maintenant un cas oublié. Lisez le message du test,
+il indique quoi changer. Corrigez votre code puis relancez la vérification. Si vous
+êtes bloqué, montrez ce message à votre formateur.
 
 ## Terminal facultatif
 

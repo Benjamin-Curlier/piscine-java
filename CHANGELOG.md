@@ -11,8 +11,22 @@ Corrections issues de la revue de la 1.0.0.
 - Au démarrage, les fichiers d’origine des ateliers restés intacts (départs, tests, POM, sujets)
   passent à leur version corrigée. Un fichier modifié n’est jamais remplacé ; un original réécrit en
   CRLF par Git reste reconnu. La console et le terminal web annoncent le nombre de fichiers mis à jour.
-- Un départ 1.0.0 déjà modifié à l’enquête 1, au défi 1 ou à l’épreuve 1 reçoit une explication
-  quand le test mis à jour attend les variables partagées.
+- Au premier lancement après une mise à jour, **Mon parcours** affiche un bandeau à fermer avec
+  **Compris** : nombre de fichiers fournis remplacés, modifications du stagiaire intactes, conduite à
+  tenir si une activité réussie échoue. L’avis d’espace incomplet apparaît aussi dans ce bandeau.
+- Les fichiers remplacés sont enregistrés dans un commit séparé « piscine: mise à jour des fichiers
+  fournis » sur la branche courante : ils n’apparaissent plus dans `git status` ni dans le rendu
+  suivant. Si Git ne peut pas créer ce commit (HEAD détachée, opération en cours), ils restent
+  remplacés sans commit.
+- À l’enquête 1, au défi 1 et à l’épreuve 1, un départ 1.0.0 déjà modifié qui ne suit pas le test
+  mis à jour affiche « Compilation interrompue. », puis une note : le fichier, les variables et les
+  déclarations exactes à écrire au-dessus de `main` (par exemple `static String bateau = "Lune";`,
+  sans `final` ni `private`), avec la déclaration restée dans `main` à supprimer. Viennent ensuite
+  « Détail du compilateur : » et la sortie de javac.
+- Quelques activités réussies avec la 1.0.0 peuvent échouer de nouveau, car leur test vérifie un cas
+  oublié : atelier 6, ateliers 7 et 9, enquête 1, défi 1, épreuve 1, missions 6 et 7 de Cap Luciole
+  (et les missions suivantes, qui rejouent leurs tests). Le guide de déploiement donne la liste et
+  une phrase à dire au stagiaire.
 - Mockito reste disponible aux ateliers 8 et 9 pour les tests écrits avec la 1.0.0.
 - Un espace à l’initialisation interrompue est mis de côté puis recréé. Un espace placé derrière un
   lien, ou dont la branche est abîmée mais qui a déjà servi, reste tel quel. Un dossier `src` vidé
@@ -32,26 +46,43 @@ Corrections issues de la revue de la 1.0.0.
 ### Interface locale
 
 - L’API locale exige une clé de session propre à chaque lancement, transmise aussi au plateau.
+- Une clé refusée affiche « Clé de session absente ou périmée. Ouvrez le menu de l’icône Piscine
+  Java près de l’horloge, puis cliquez sur Ouvrir Piscine Java. Ne relancez pas l’application :
+  elle tourne déjà. » La page ne reste plus sur « Ouverture… ».
+- Port 8080 occupé : le message cite un programme lancé depuis un autre éditeur ou une deuxième
+  Piscine Java, et propose de le fermer ou de redémarrer l’ordinateur. Lumi donne le même conseil et
+  ne confond plus l’avis « serveur resté ouvert … a été arrêté » avec un port occupé.
 - Fiches en windows-1252 ouvertes, droits du fichier conservés à l’enregistrement, échecs
   d’ouverture expliqués, plus de conflit entre un essai libre et le terminal.
 - MinGit est vérifié par son empreinte SHA-256. jpackage fonctionne sous une locale POSIX.
 
 ### Ateliers, jeu et cours
 
-- Atelier 2 : la boucle sans relecture s’arrête en deux secondes. Atelier 6 : un CSV précédé d’une
-  marque BOM est lu. Ateliers 7 et 9 : l’oubli du tri par identifiant est détecté. Ateliers 8 et 9 :
+- Atelier 2 : face à une boucle qui ne lit pas de nouveau nombre, le test abandonne après deux
+  secondes avec un conseil au lieu d’attendre sans fin. Atelier 6 : un CSV précédé d’une marque BOM
+  est lu ; le message du test explique la marque et donne les deux lignes à ajouter après
+  `Files.readAllLines`. Ateliers 7 et 9 : l’oubli du tri par identifiant est détecté. Ateliers 8 et 9 :
   faux dépôt écrit à la main, adresse `Location` complète acceptée, aussi par le client HTTP.
-- Cap Luciole : pseudo trop long refusé par un 400, adresse `Location` complète acceptée.
-  Escales : variables partagées vérifiées à l’étape 1, liste vérifiée au défi 5, requête dérivée
+- Cap Luciole : pseudo trop long refusé par un 400, adresse `Location` complète acceptée. Mission 6 :
+  les lignes « Mia,100 » et « Lou,99 » vérifient la borne de 100 points. Mission 7 : la ligne
+  « (5,'Eve',110,FALSE) » impose la colonne `gagnee` au lieu des points.
+- Escales : variables partagées vérifiées à l’étape 1, liste vérifiée au défi 5, requête dérivée
   exigée au défi 9. H2, JUnit et les plugins Maven sont alignés sur le POM parent.
+- Enquête 1, défi 1 et épreuve 1 : le deuxième test rappelle que `main` ne doit pas redéclarer les
+  variables. À l’épreuve 1, il essaie une réserve de 15 et attend 12.
 - Cours : exemples dans chaque chapitre Spring, encodage selon Java 25, `split(",", -1)` testé dès
   les tests publics, lectures de l’étape 7 accordées avec H2 et JDBC.
 
 ### Distribution
 
-- `outils.zip` est préparé et rejoué hors connexion sous Linux et macOS ; le paquet doit contenir
-  H2 et Mockito. Le CI rejoue les ateliers et l’image Linux à chaque PR, et vérifie le manifeste
-  des fichiers d’origine (`scripts/anciennes-versions.py --check`).
+- Préparé sous Linux ou macOS, `outils.zip` contient désormais les dépendances Maven : le script
+  `mvn` de ces systèmes recevait un chemin erroné pour le dépôt local. Le paquet est préparé puis
+  rejoué hors connexion depuis son extraction, sous Windows et sous Linux ; il doit contenir H2 et
+  Mockito. Le CI rejoue les ateliers et l’image Linux à chaque PR, et vérifie le manifeste des
+  fichiers d’origine (`scripts/anciennes-versions.py --check`).
+- `scripts/anciennes-versions.py <version>` ajoute l’étiquette au manifeste sans retirer les versions
+  déjà recensées. `--check` échoue quand une version publiée manque et indique la commande à lancer.
+  Une étiquette qui n’existe qu’avec ou sans v est signalée avec la commande corrigée.
 
 ## [1.0.0] — 2026-12-16
 
@@ -216,6 +247,8 @@ est absent (fréquent sous Git-Bash Windows).
 - **À venir (Phase 4)** : isolation Docker du runner (#30), PMD/SpotBugs, anti-triche JPlag (#29),
   GitLab CE on-premise (#26), branding Piscine Java du site (#33).
 
+[Unreleased]: https://github.com/Benjamin-Curlier/piscine-java/compare/1.0.0...HEAD
 [1.0.0]: https://github.com/Benjamin-Curlier/piscine-java/releases/tag/1.0.0
+[1.0.0-rc.1]: https://github.com/Benjamin-Curlier/piscine-java/releases/tag/v1.0.0-rc.1
 [0.7.0]: https://github.com/Benjamin-Curlier/piscine-java/releases/tag/v0.7.0
 [0.6.0-rc.1]: https://github.com/Benjamin-Curlier/piscine-java
