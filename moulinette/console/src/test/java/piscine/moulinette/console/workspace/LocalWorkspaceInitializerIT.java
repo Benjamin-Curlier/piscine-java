@@ -8,10 +8,14 @@ import piscine.moulinette.console.git.RefUpdate;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
 import java.nio.file.*;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.nio.file.attribute.PosixFileAttributeView;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -329,6 +333,70 @@ class LocalWorkspaceInitializerIT {
         assertThat(git(dest, "rev-parse", "HEAD")).isEqualTo(avant);
         assertThat(git(dest, "diff", "--cached", "--name-only")).isBlank();
         for (String fourni : maj.fournis()) assertThat(dest.resolve(fourni)).hasContent("corrigé " + fourni);
+    }
+
+    /**
+     * Hooks copiés par {@code init.templateDir} ou désignés par le {@code core.hooksPath} de l’utilisateur :
+     * aucun ne s’exécute. {@code --no-verify} seul laisserait passer prepare-commit-msg, qui bloquerait le
+     * démarrage jusqu’au délai et laisserait {@code index.lock} derrière lui.
+     */
+    @ParameterizedTest(name = "hooks configurés par core.hooksPath : {0}")
+    @ValueSource(booleans = {false, true})
+    void aucun_hook_de_l_utilisateur_ne_s_execute(boolean hooksPath, @TempDir Path tmp) throws IOException {
+        MiseAJour maj = miseAJourPrete(tmp);
+        Path dest = maj.dest();
+        Path marque = tmp.resolve("hooks-lances.txt");
+        Path hooks = hooksPath ? tmp.resolve("hooks-utilisateur") : dest.resolve(".git/hooks");
+        if (hooksPath) git(dest, "config", "core.hooksPath", hooks.toString().replace('\\', '/'));
+        for (String hook : List.of("pre-commit", "prepare-commit-msg", "commit-msg", "post-commit",
+                "post-index-change", "reference-transaction")) {
+            Path script = hooks.resolve(hook);
+            write(script, "#!/bin/sh\necho " + hook + " >> '" + marque.toString().replace('\\', '/') + "'\nexit 1\n");
+            if (Files.getFileStore(script).supportsFileAttributeView(PosixFileAttributeView.class)) {
+                Files.setPosixFilePermissions(script, PosixFilePermissions.fromString("rwxr-xr-x"));
+            }
+        }
+
+        assertThat(LocalWorkspaceInitializer.supplyPublicFiles(dest, maj.cat(), new ProcessGitClient()))
+            .containsExactlyElementsOf(maj.fournis());
+
+        assertThat(marque).doesNotExist();
+        assertThat(dest.resolve(".git/index.lock")).doesNotExist();
+        assertThat(git(dest, "log", "-1", "--format=%s").strip()).isEqualTo(PreviousVersions.COMMIT_MESSAGE);
+        assertThat(git(dest, "status", "--porcelain")).isBlank();
+        // Témoin : ces hooks sont bien actifs, et --no-verify n’arrête pas prepare-commit-msg.
+        GitResult temoin = new ProcessGitClient().run(dest,
+            List.of("commit", "--allow-empty", "--no-verify", "--quiet", "-m", "temoin"));
+        assertThat(temoin.ok()).isFalse();
+        assertThat(Files.readString(marque)).contains("prepare-commit-msg");
+    }
+
+    /**
+     * Sous Linux avec la locale C, la JVM écrit les arguments d’une commande en ASCII : « à » deviendrait « ? ».
+     * Le message part dans un fichier UTF-8, effacé ensuite ; aucun argument passé à Git n’est accentué.
+     */
+    @Test
+    void le_message_du_commit_ne_depend_pas_de_la_locale(@TempDir Path tmp) throws IOException {
+        MiseAJour maj = miseAJourPrete(tmp);
+        Path dest = maj.dest();
+        var real = new ProcessGitClient();
+        var arguments = new java.util.ArrayList<String>();
+        GitClient espion = new GitClient() {
+            @Override public GitResult run(Path repo, List<String> args) {
+                arguments.addAll(args);
+                return real.run(repo, args);
+            }
+            @Override public String currentBranch(Path repo) { return real.currentBranch(repo); }
+            @Override public List<RefUpdate> lastPushRefs(Path repo) { return real.lastPushRefs(repo); }
+        };
+
+        assertThat(PreviousVersions.record(dest, PreviousVersions.refresh(dest, maj.cat().contentRoot()), espion))
+            .isTrue();
+
+        assertThat(arguments).isNotEmpty()
+            .allSatisfy(argument -> assertThat(argument).matches("\\p{ASCII}*"));
+        assertThat(git(dest, "log", "-1", "--format=%B").strip()).isEqualTo(PreviousVersions.COMMIT_MESSAGE);
+        assertThat(dest.resolve(PreviousVersions.STAGING)).doesNotExist();
     }
 
     /** Espace créé avec trois fichiers 1.0.0 de l’enquête 1, puis distribution qui les corrige tous les trois. */

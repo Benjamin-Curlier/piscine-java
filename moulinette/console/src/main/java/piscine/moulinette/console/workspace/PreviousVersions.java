@@ -54,6 +54,19 @@ public final class PreviousVersions {
     public static final String COMMIT_MESSAGE = "piscine: mise à jour des fichiers fournis";
 
     /**
+     * Message lu par Git dans un fichier UTF-8 : passé en argument, son « à » deviendrait « ? » sous Linux avec
+     * la locale C, où la JVM encode les arguments en ASCII.
+     */
+    static final String MESSAGE_FILE = STAGING + "/message.txt";
+
+    /**
+     * Dossier de hooks qui n’existe pas : aucun hook ne s’exécute, ni ceux copiés par {@code init.templateDir}
+     * ni ceux de {@code core.hooksPath}. {@code --no-verify} n’arrête que pre-commit et commit-msg ; un
+     * prepare-commit-msg bloqué ferait attendre le démarrage jusqu’au délai et laisserait {@code index.lock}.
+     */
+    static final String NO_HOOKS = STAGING + "/sans-hooks";
+
+    /**
      * Présents dans {@code .git} pendant une autre écriture ou une opération Git en cours (fusion,
      * rebasage, cherry-pick, revert) : le commit est alors remis au démarrage suivant.
      */
@@ -97,28 +110,34 @@ public final class PreviousVersions {
      * modifications du stagiaire, indexées ou non, restent telles quelles. Au mieux et sans attente : rien
      * n’est fait sur une tête détachée, pendant une opération Git en cours ou une autre écriture de l’index.
      * Après un échec, les fichiers restent remplacés, non commités et retirés de l’index ; rien n’est levé.
-     * La configuration de l’utilisateur ne peut pas bloquer le démarrage : pas de signature ni de hook
-     * de vérification. L’identité est celle que l’initialisation a écrite dans le dépôt.
+     * La configuration de l’utilisateur ne peut pas bloquer le démarrage : aucun hook ({@link #NO_HOOKS}) et
+     * pas de signature. L’identité est celle que l’initialisation a écrite dans le dépôt.
      *
      * @param refreshed chemins relatifs à l’espace de travail, avec {@code /} pour séparateur
      * @return vrai si le commit a été créé
      */
     public static boolean record(Path workspace, List<String> refreshed, GitClient git) {
         if (refreshed.isEmpty() || busy(workspace.resolve(".git"))) return false;
+        Path staging = workspace.resolve(STAGING);
         try {
             // Code 1 : tête détachée. Le commit n’appartiendrait à aucune branche.
             if (!git.run(workspace, List.of("symbolic-ref", "-q", "HEAD")).ok()) return false;
+            // Écrit avant l’ajout : un échec ici ne laisse rien d’indexé.
+            Files.createDirectories(staging);
+            Files.writeString(workspace.resolve(MESSAGE_FILE), COMMIT_MESSAGE + "\n");
             // Un fichier fourni copié après la création de l’espace n’est peut-être pas encore suivi.
             if (!git.run(workspace, pathspecs(List.of("add"), refreshed)).ok()) return false;
             if (git.run(workspace, pathspecs(List.of("-c", "commit.gpgsign=false", "commit", "--no-verify",
-                    "--quiet", "-m", COMMIT_MESSAGE), refreshed)).ok()) {
+                    "--quiet", "-F", MESSAGE_FILE), refreshed)).ok()) {
                 return true;
             }
             // L’index de ces chemins revient à son état d’avant : le stagiaire ne les trouve pas indexés.
             git.run(workspace, pathspecs(List.of("reset", "--quiet"), refreshed));
             return false;
-        } catch (RuntimeException e) {
+        } catch (IOException | RuntimeException e) {
             return false;
+        } finally {
+            clean(staging);
         }
     }
 
@@ -126,10 +145,15 @@ public final class PreviousVersions {
         return GIT_BUSY.stream().anyMatch(name -> Files.exists(gitDir.resolve(name), LinkOption.NOFOLLOW_LINKS));
     }
 
-    /** Commande Git suivie des chemins, lus tels quels : un crochet ou une étoile n’est pas un motif. */
+    /**
+     * Commande Git suivie des chemins, lus tels quels : un crochet ou une étoile n’est pas un motif. Chaque
+     * écriture de l’index peut lancer un hook (post-index-change) : aucun ne s’exécute.
+     */
     private static List<String> pathspecs(List<String> command, List<String> paths) {
         var args = new ArrayList<String>();
         args.add("--literal-pathspecs");
+        args.add("-c");
+        args.add("core.hooksPath=" + NO_HOOKS);
         args.addAll(command);
         args.add("--");
         args.addAll(paths);
