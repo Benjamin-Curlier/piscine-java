@@ -67,7 +67,7 @@ Corrections issues de la revue de la 1.0.0.
   secondes avec un conseil au lieu d’attendre sans fin. Atelier 6 : un CSV précédé d’une marque BOM
   est lu ; le message du test explique la marque et donne les deux lignes à ajouter après
   `Files.readAllLines`. Ateliers 7 et 9 : l’oubli du tri par identifiant est détecté. Ateliers 8 et 9 :
-  faux dépôt écrit à la main, adresse `Location` complète acceptée, aussi par le client HTTP.
+  espion écrit à la main à la place de Mockito, adresse `Location` complète acceptée, aussi par le client HTTP.
 - Cap Luciole : pseudo trop long refusé par un 400, adresse `Location` complète acceptée. Mission 6 :
   les lignes « Mia,100 » et « Lou,99 » vérifient la borne de 100 points. Mission 7 : la ligne
   « (5,'Eve',110,FALSE) » impose la colonne `gagnee` au lieu des points.

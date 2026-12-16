@@ -110,7 +110,7 @@ Leur test vérifie maintenant un cas que l’ancien test laissait passer :
 | Enquête 1, défi 1 et épreuve 1 | Les variables sont partagées en haut de la classe, avec `static`, et l’affichage suit leurs valeurs. |
 | Cap Luciole, mission 6 | Un score de 100 points exactement est gardé, un score de 99 est refusé. |
 | Cap Luciole, mission 7 | Seule la colonne `gagnee` désigne une victoire, quels que soient les points. |
-| Escales 8 et 9, missions 7 à 9 de Cap Luciole | Un test personnel écrit avec Mockito ne compile plus : Mockito n’y est plus fourni. Réécrivez-le avec un faux objet écrit à la main, comme `DepotEspion` à l’atelier 8. |
+| Escales 8 et 9, missions 7 à 9 de Cap Luciole | Un test personnel écrit avec Mockito ne compile plus : Mockito n’y est plus fourni. Réécrivez-le avec une doublure écrite à la main (chapitre 6-3), comme l’espion `DepotEspion` à l’atelier 8. |
 
 Une mission de Cap Luciole rejoue les tests des précédentes : un écart aux
 missions 6 ou 7 fait aussi échouer les missions suivantes. Une activité réussie en

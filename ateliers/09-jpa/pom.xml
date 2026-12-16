@@ -40,7 +40,7 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc-test</artifactId>
             <scope>test</scope>
-            <!-- Les tests actuels fabriquent leur propre faux dépôt avec Proxy. Mockito reste disponible
+            <!-- Les tests actuels fabriquent leur propre espion avec Proxy. Mockito reste disponible
                  pour les tests écrits avec la version 1.0.0 de l’atelier. -->
         </dependency>
     </dependencies>

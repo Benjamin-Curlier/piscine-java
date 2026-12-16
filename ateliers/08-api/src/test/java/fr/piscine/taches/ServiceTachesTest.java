@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ServiceTachesTest {
-    /** Un faux dépôt écrit pour le test : il note chaque méthode appelée et ne range rien. */
+    /** Un espion écrit pour le test, c’est-à-dire un mock sans Mockito : il note chaque méthode appelée et ne range rien. */
     static class DepotEspion implements DepotTaches {
         final List<String> appels = new ArrayList<>();
 
