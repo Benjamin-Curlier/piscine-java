@@ -42,9 +42,11 @@ aujourd’hui de `Avis.java` au défi 9, dont les accesseurs `getPort` et `isPub
 disparu. Après chaque publication, ajoutez la nouvelle étiquette, par exemple
 `python3 scripts/anciennes-versions.py 1.1.0`, pour que la version suivante mette
 aussi à jour les dossiers créés avec celle-ci. Indiquez l’étiquette exactement comme
-sur GitHub (par exemple 1.1.0, sans v). Les étiquettes indiquées s’ajoutent à la liste
-sans retirer les versions déjà recensées. Le CI lance `--check` : il signale un
-manifeste en retard et une étiquette de version publiée absente de la liste.
+sur GitHub, avec ou sans v : 1.0.0 n’en a pas, une étiquette poussée pour le workflow
+de publication commence par v. Le script signale une étiquette qui n’existe qu’avec ou
+sans v. Les étiquettes indiquées s’ajoutent à la liste sans retirer les versions déjà
+recensées. Le CI lance `--check` : il signale un manifeste en retard et une étiquette
+de version publiée absente de la liste.
 
 `ConsoleSession.open` relie le catalogue, les commandes, les vérifications et Git.
 Le terminal et la GUI appellent `ConsoleSession.execute`. Les serveurs des cours et

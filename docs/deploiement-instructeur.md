@@ -238,7 +238,9 @@ des installeurs et des images portables. Il publie des artefacts sur GitHub.
 Pour une vérification privée, utilisez les commandes locales ci-dessus.
 Après avoir publié une version, ajoutez son étiquette au manifeste des fichiers
 d’origine : `python -X utf8 scripts/anciennes-versions.py <nouvelle-version>`.
-Indiquez l’étiquette exactement comme sur GitHub (par exemple 1.1.0, sans v).
+Indiquez l’étiquette exactement comme sur GitHub, avec ou sans v : 1.0.0 n’en a
+pas, mais une étiquette poussée pour lancer ce workflow commence par v, comme
+v1.1.0. Si le nom ne correspond pas, le script indique la commande corrigée.
 Les versions déjà recensées restent dans la liste. Enregistrez ensuite
 `ateliers/versions-precedentes.json` dans un commit. Les dossiers des stagiaires
 créés avec cette version recevront ainsi les corrections suivantes. Le CI refuse
