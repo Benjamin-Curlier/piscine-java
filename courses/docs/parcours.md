@@ -174,7 +174,7 @@ Testez une règle Java, une réponse HTTP puis une opération sur les données. 
 
 > Une tâche créée avant le redémarrage est encore lisible après. Le filtre renvoie uniquement les tâches demandées. Sans filtre, la liste complète reste disponible. Je peux suivre une demande de l’entrée HTTP à la base.
 
-**Pour aller plus loin** — Avant de coder, testez un filtre sans résultat. Comparez la réponse à celle obtenue pour un statut inconnu.
+**Pour aller plus loin** — Ajoutez un second filtre facultatif, par exemple un mot du titre. Décidez de la réponse quand les deux paramètres sont présents.
 
 ## Bilan
 
