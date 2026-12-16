@@ -110,7 +110,7 @@ class PracticeServerIT {
         var result = new PracticeServer(port).start(workspace, project, "atelier-8");
 
         assertThat(result.exitCode()).isOne();
-        assertThat(result.output()).isEqualTo("Le port " + port + " est occupé par un autre programme. Fermez-le puis réessayez.\n");
+        assertThat(result.output()).isEqualTo(PracticeServer.busy(port));
         assertThat(other.isAlive()).isTrue();
         assertThat(PracticeServer.traceFile(workspace)).doesNotExist();
     }
