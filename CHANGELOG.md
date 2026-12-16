@@ -44,6 +44,18 @@ Corrections issues de la revue de la 1.0.0.
 - Un arrêt de Java (`System.exit`, mémoire épuisée) ou un délai dépassé reçoit un message clair
   au lieu d’un faux verdict. Le message des assertions JUnit est affiché, et un test désactivé ne
   compte plus comme manquant.
+- Sur les activités vérifiées avec Maven (ateliers, missions et escales 7 à 9, épreuves 7 à 9 et
+  projet final), un arrêt de Java donne le même message qu’aux escales 1 à 6, avec le fichier de
+  test concerné ou sa version fournie quand Surefire l’indique, au lieu de la sortie de Maven. Une
+  JVM de test qui ne démarre pas n’est pas présentée comme un arrêt de votre code.
+- Sur ces mêmes activités, un test en échec affiche son message, « attendu : », « obtenu  : » et la
+  première différence entre deux textes, sans le texte anglais de JUnit. Un `assertAll` détaille
+  chaque vérification avec ses valeurs ; les écarts de tableaux et de collections sont expliqués.
+  Une erreur de compilation garde les lignes de javac, sans l’aide générale de Maven.
+- Si vos tests réussissent mais qu’un test fourni échoue, le bilan indique « Vos tests : 3/3
+  réussis, mais un test fourni échoue. » et explique que la version fournie du fichier modifié
+  s’exécute aussi. Seuls les fichiers dont la version fournie échoue sont nommés. Les messages
+  disent « version fournie » au lieu de « version d’origine ».
 - La JVM de test s’arrête dès le verdict écrit. Après un délai, les processus arrêtés sont attendus
   et la copie de vérification est supprimée sans masquer le résultat. Le serveur d’exercice resté
   ouvert est arrêté au démarrage suivant. L’initialisation de l’espace est atomique.
@@ -57,6 +69,8 @@ Corrections issues de la revue de la 1.0.0.
 - Port 8080 occupé : le message cite un programme lancé depuis un autre éditeur ou une deuxième
   Piscine Java, et propose de le fermer ou de redémarrer l’ordinateur. Lumi donne le même conseil et
   ne confond plus l’avis « serveur resté ouvert … a été arrêté » avec un port occupé.
+- Lumi conseille de chercher `System.exit` ou une boucle sans fin après un arrêt de Java, et ne
+  donne plus le conseil de saisie pour un `Optional` vide (« No value present »).
 - Fiches en windows-1252 ouvertes, droits du fichier conservés à l’enregistrement, échecs
   d’ouverture expliqués, plus de conflit entre un essai libre et le terminal.
 - MinGit est vérifié par son empreinte SHA-256. jpackage fonctionne sous une locale POSIX.
@@ -77,6 +91,18 @@ Corrections issues de la revue de la 1.0.0.
   deuxième fois les variables, ni leur affecter une valeur fixe. À l’épreuve 1, il essaie une réserve de 15 et attend 12.
 - Cours : exemples dans chaque chapitre Spring, encodage selon Java 25, `split(",", -1)` testé dès
   les tests publics, lectures de l’étape 7 accordées avec H2 et JDBC.
+- Cours : « Ajouter un filtre » ne donne plus le code de l’atelier 9 ; il pose des questions et
+  renvoie au filtre par état du projet de prêt, décrit dans le chapitre JPA sans code à renommer. Le
+  lexique de l’étape 9 montre cet exemple. Le chapitre SQL définit l’index qui rend visible l’oubli
+  de `ORDER BY`, la découverte de la persistance modifie et supprime par `id`, et `DepotEspion` est
+  un espion (un mock écrit à la main) comme au chapitre 6-3, dont l’horloge figée devient un stub.
+  Le parcours nomme `TitresTest.java` à l’étape 3 et ne compte plus de « deux tâches » à l’étape 7.
+- Enquête 1, défi 1 et épreuve 1 : le sujet demande `static` sans `final` ni `private` ; l’enquête 1
+  parle de la valeur de `bateau`, plus de son nom, et son exemple ne donne plus la réponse attendue.
+  Enquête 9 : le troisième indice nomme le paquetage de `@Transactional`. Exercice 5.3.1 : les
+  exemples d’erreur montrent les messages exacts attendus. Atelier 2 : le sujet parle de méthodes.
+- Atelier 6, carnet de Cap Luciole, corrigés et tests fournis des défi et épreuve 6 : l’encodage
+  UTF-8 est écrit à chaque lecture et écriture de fichier, comme le demande le chapitre 5.6.
 
 ### Distribution
 

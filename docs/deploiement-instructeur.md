@@ -114,8 +114,9 @@ Leur test vérifie maintenant un cas que l’ancien test laissait passer :
 
 Une mission de Cap Luciole rejoue les tests des précédentes : un écart aux
 missions 6 ou 7 fait aussi échouer les missions suivantes. Une activité réussie en
-retirant ou en affaiblissant un test fourni échoue aussi : les tests d’origine
-s’exécutent maintenant toujours. Vous pouvez dire au stagiaire : « Votre travail
+retirant ou en affaiblissant un test fourni échoue aussi : les tests fournis
+s’exécutent maintenant toujours, à côté de ceux du stagiaire. Le bilan l’indique,
+par exemple « Vos tests : 3/3 réussis, mais un test fourni échoue. » Vous pouvez dire au stagiaire : « Votre travail
 n’a pas régressé : le contrôle vérifie maintenant un cas oublié. Lisez le message
 du test et comparez la valeur attendue à la valeur obtenue : l’écart montre ce
 cas. »
