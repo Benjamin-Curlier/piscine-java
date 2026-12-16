@@ -35,7 +35,7 @@ const samples = [
   "Première différence, ligne 2, colonne 7. Attendu une espace, obtenu « : ».",
   busy,
   "Arrêtez d’abord l’application avec atelier arreter.\n",
-  "Impossible de lancer l’atelier. Le serveur précédent ne s’arrête pas. Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), onglet Détails, puis terminez le processus java.exe dont le PID est 4242. Sinon, redémarrez l’ordinateur.",
+  "Impossible de lancer l’atelier. Le serveur précédent ne s’arrête pas. Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), cliquez sur Plus de détails s’il apparaît, ouvrez Détails, puis terminez le processus java.exe dont le PID est 4242. Sinon, redémarrez l’ordinateur.",
   "Outils Maven absents. Utilisez la version complète de Piscine Java.",
   "[console] ▶ Exo 1.1.2  Tests réussis — terminez d’abord les exercices précédents du groupe",
   "org.h2.jdbc.JdbcSQLSyntaxErrorException: Column \"QUAI\" not found",
@@ -67,7 +67,7 @@ for (const output of ["Arrêtez d’abord l’application avec atelier arreter."
   assert.match(Rescue.advice(output), /commande atelier arreter/, output);
 }
 for (const output of [
-  "Le serveur précédent ne s’arrête pas. Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), onglet Détails, puis terminez le processus java.exe dont le PID est 4242. Sinon, redémarrez l’ordinateur.",
+  "Le serveur précédent ne s’arrête pas. Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), cliquez sur Plus de détails s’il apparaît, ouvrez Détails, puis terminez le processus java.exe dont le PID est 4242. Sinon, redémarrez l’ordinateur.",
   "Vérification impossible. Le serveur précédent ne s’arrête pas. Terminez le processus java dont le PID est 4242, par exemple avec la commande kill -9 4242. Sinon, redémarrez l’ordinateur.\nVérifiez les fichiers de la mission avec Mes fichiers, puis réessayez."
 ]) {
   assert.match(Rescue.advice(output), /Gestionnaire des tâches/, output);

@@ -8,8 +8,9 @@ const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(process.argv[2], "cle.js"), "utf8");
 const KEY = "Kc9_-".repeat(8) + "abc";
-const REFUSAL = "Clé de session absente ou périmée. Ouvrez le menu de l’icône Piscine Java près de l’horloge, "
-  + "puis cliquez sur Ouvrir Piscine Java. Ne relancez pas l’application : elle tourne déjà.";
+const REFUSAL = "Clé de session absente ou périmée. Près de l’horloge, faites un clic droit sur l’icône Piscine Java "
+  + "(au besoin, cliquez d’abord sur la flèche ^), puis choisissez Ouvrir Piscine Java. "
+  + "Ne relancez pas l’application : elle tourne déjà.";
 
 /** Charge cle.js comme le navigateur à cette adresse. blocked : stockage refusé par le navigateur. */
 function load(address, {stored = null, blocked = false} = {}) {

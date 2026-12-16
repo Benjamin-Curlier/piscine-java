@@ -43,14 +43,14 @@ menu. Aux étapes 8 et 9, utilisez d’abord **Arrêter le serveur**.
 | Symptôme | Premier geste |
 | --- | --- |
 | L’application ne s’ouvre pas | Vérifiez l’extraction complète du ZIP et la zone de notification. Demandez de l’aide si le poste bloque le lancement. |
-| La page affiche « Clé de session absente ou périmée » | L’adresse a été recopiée à la main ou date d’un lancement précédent. Ouvrez le menu de l’icône **Piscine Java** près de l’horloge, puis cliquez sur **Ouvrir Piscine Java**. Ne relancez pas l’application : elle tourne déjà. |
+| La page affiche « Clé de session absente ou périmée » | L’adresse a été recopiée à la main ou date d’un lancement précédent. Près de l’horloge, faites un clic droit sur l’icône **Piscine Java** (au besoin, cliquez d’abord sur la flèche ^), puis choisissez **Ouvrir Piscine Java**. Ne relancez pas l’application : elle tourne déjà. |
 | Le fichier a changé dans un autre éditeur | Copiez votre version en attente avant de recharger le fichier du disque. Choisissez ensuite un seul éditeur. |
 | Le bouton de vérification semble lent | Laissez la première préparation de Maven se terminer. Elle décompresse les outils localement. |
 | Un test échoue dès l’ouverture d’un atelier | Lisez le nom du test et la valeur attendue. Les ateliers 2 à 9 contiennent volontairement une partie à compléter. |
 | Je bloque sur une mission | Ouvrez **Indices**. Testez le premier conseil sur un exemple avant de lire la suite. |
 | Mon bateau n’a pas changé | Validez de nouveau la mission concernée. Rouvrez **Jouer avec mon Java** depuis cette fiche. |
 | Je ne retrouve pas ma partie | La reprise correspond à la mission 9. Démarrez son serveur et utilisez le même pseudo, majuscules comprises. |
-| Le port 8080 est occupé | Vérifiez si un autre atelier tourne encore. Arrêtez votre propre serveur dans la Piscine. Si une autre application utilise ce port, laissez-la tourner et reprenez les tests sur une copie avec **Mon guide**. |
+| « Le port 8080 est déjà utilisé par un autre programme » | La Piscine a déjà arrêté son propre serveur. Fermez l’autre programme, par exemple une application lancée depuis un autre éditeur ou une deuxième Piscine Java. Si vous ne le trouvez pas, redémarrez l’ordinateur, puis relancez le serveur. |
 
 Pour travailler avec un éditeur externe ou depuis le terminal système, consultez
 [Installer Java et comprendre la compilation](module-1-fondamentaux/1-1-installer-java.md).

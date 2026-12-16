@@ -60,8 +60,9 @@ public final class GuiServer {
      * console : seule l'entrée du menu de l'icône (Main) rouvre la page avec la clé. Relancer l'application
      * démarrerait une seconde instance sur le même espace de travail.
      */
-    static final String KEY_REFUSED = "Clé de session absente ou périmée. Ouvrez le menu de l’icône Piscine Java "
-        + "près de l’horloge, puis cliquez sur Ouvrir Piscine Java. Ne relancez pas l’application : elle tourne déjà.";
+    static final String KEY_REFUSED = "Clé de session absente ou périmée. Près de l’horloge, faites un clic droit "
+        + "sur l’icône Piscine Java (au besoin, cliquez d’abord sur la flèche ^), puis choisissez "
+        + Main.OPEN_ITEM + ". Ne relancez pas l’application : elle tourne déjà.";
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private static final Gson JSON = new GsonBuilder().serializeNulls().create();

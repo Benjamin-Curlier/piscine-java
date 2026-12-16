@@ -196,13 +196,14 @@ public final class PracticeServer {
     }
 
     /**
-     * L’onglet Processus du Gestionnaire des tâches n’affiche pas les PID : l’onglet Détails les montre.
+     * La vue Processus du Gestionnaire des tâches n’affiche pas les PID : la vue Détails les montre. Windows 10
+     * ouvre parfois une vue réduite (« Plus de détails »), Windows 11 range Détails dans le menu de gauche.
      * La fin de tâche comme kill -9 répètent l’arrêt forcé déjà tenté (TerminateProcess, SIGKILL) : ils ne
      * réussissent que si le processus s’est débloqué entre-temps. Le redémarrage reste donc le recours sûr.
      */
     static String stuck(long pid, boolean windows) {
         return windows
-            ? "Le serveur précédent ne s’arrête pas. Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), onglet Détails, "
+            ? "Le serveur précédent ne s’arrête pas. Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), cliquez sur Plus de détails s’il apparaît, ouvrez Détails, "
                 + "puis terminez le processus java.exe dont le PID est " + pid + ". Sinon, redémarrez l’ordinateur."
             : "Le serveur précédent ne s’arrête pas. Terminez le processus java dont le PID est " + pid
                 + ", par exemple avec la commande kill -9 " + pid + ". Sinon, redémarrez l’ordinateur.";

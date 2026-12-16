@@ -27,11 +27,13 @@ de `ateliers/versions-precedentes.json`, produit par `scripts/anciennes-versions
 par le stagiaire reste tel quel et rien n’est supprimé. Le remplacement passe par un
 fichier voisin renommé d’un seul mouvement, avec les droits du fichier remplacé. Les
 fichiers remplacés sont ensuite enregistrés dans un commit séparé, « piscine: mise à
-jour des fichiers fournis », sur la branche courante : ils n’entrent ni dans
-`git status` ni dans le rendu suivant. Si Git ne peut pas créer ce commit (HEAD
-détachée, opération en cours), les fichiers restent remplacés sans commit. La console
-et le terminal web de la GUI annoncent le nombre de fichiers mis à jour sous leur
-bannière. **Mon parcours** affiche la même annonce dans un bandeau à fermer.
+jour des fichiers fournis », sur la branche courante et sans lancer de hook : ils
+n’entrent ni dans `git status` ni dans le rendu suivant. Si Git ne peut pas créer ce
+commit (HEAD détachée, opération en cours, index verrouillé), les fichiers restent
+remplacés sans commit. La console et le terminal web de la GUI annoncent le nombre de
+fichiers mis à jour sous leur bannière. La GUI affiche aussi les messages du démarrage
+en haut des pages, à commencer par **Mon parcours**, dans un bandeau à fermer avec
+**Compris**.
 
 Après une modification d’un départ, d’un test, d’un sujet ou d’un POM copié dans les
 ateliers, relancez le script et enregistrez le manifeste avec la modification. Une
@@ -144,7 +146,9 @@ Gradle embarque les deux fichiers JSON dans les ressources web.
   version s’applique donc aussi aux espaces existants, à côté de la copie du stagiaire.
   Après la 1.0.0, les tests d’origine de l’enquête 1, du défi 1 et de l’épreuve 1 lisent
   des variables partagées. Si le code du stagiaire compile seul mais pas avec ces tests,
-  `EarlyCheck` et `Assessment` ajoutent une explication à « Compilation interrompue. ».
+  `EarlyCheck` et `Assessment` placent juste après « Compilation interrompue. » une note
+  qui nomme le fichier, les variables et les déclarations à écrire, puis la sortie de
+  javac sous « Détail du compilateur : ».
 - `PracticeServer` lance une seule API locale à la fois, depuis le dossier de l’atelier
   concerné. Le serveur exécute la dernière version compilée à son démarrage.
   `.piscine/serveur-exercice.json` note son numéro de processus, sa date de démarrage et

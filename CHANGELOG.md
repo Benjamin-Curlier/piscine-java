@@ -46,9 +46,9 @@ Corrections issues de la revue de la 1.0.0.
 ### Interface locale
 
 - L’API locale exige une clé de session propre à chaque lancement, transmise aussi au plateau.
-- Une clé refusée affiche « Clé de session absente ou périmée. Ouvrez le menu de l’icône Piscine
-  Java près de l’horloge, puis cliquez sur Ouvrir Piscine Java. Ne relancez pas l’application :
-  elle tourne déjà. » La page ne reste plus sur « Ouverture… ».
+- Une clé refusée affiche « Clé de session absente ou périmée. Près de l’horloge, faites un clic
+  droit sur l’icône Piscine Java (au besoin, cliquez d’abord sur la flèche ^), puis choisissez
+  Ouvrir Piscine Java. Ne relancez pas l’application : elle tourne déjà. » La page ne reste plus sur « Ouverture… ».
 - Port 8080 occupé : le message cite un programme lancé depuis un autre éditeur ou une deuxième
   Piscine Java, et propose de le fermer ou de redémarrer l’ordinateur. Lumi donne le même conseil et
   ne confond plus l’avis « serveur resté ouvert … a été arrêté » avec un port occupé.

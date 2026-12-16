@@ -42,10 +42,11 @@ class PracticeServerTest {
     }
 
     @Test
-    @DisplayName("sous Windows, le PID se lit dans l’onglet Détails du Gestionnaire des tâches")
+    @DisplayName("sous Windows, le PID se lit dans la vue Détails du Gestionnaire des tâches")
     void processusBloqueSousWindows() {
         assertThat(PracticeServer.stuck(4242, true)).isEqualTo("Le serveur précédent ne s’arrête pas. "
-            + "Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), onglet Détails, "
+            + "Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), cliquez sur Plus de détails s’il apparaît, "
+            + "ouvrez Détails, "
             + "puis terminez le processus java.exe dont le PID est 4242. Sinon, redémarrez l’ordinateur.");
     }
 

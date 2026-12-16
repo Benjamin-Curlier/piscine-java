@@ -627,7 +627,7 @@ class GuiServerTest {
     void leRefusDeCleCiteLEntreeDuMenuDeLIcone() {
         assertThat(GuiServer.KEY_REFUSED)
             .startsWith("Clé de session absente ou périmée. ")
-            .contains("cliquez sur " + Main.OPEN_ITEM + ".", "Ne relancez pas l’application")
+            .contains("clic droit", "choisissez " + Main.OPEN_ITEM + ".", "Ne relancez pas l’application")
             .doesNotContain("adresse");
     }
 

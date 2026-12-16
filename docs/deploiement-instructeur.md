@@ -258,7 +258,7 @@ un manifeste qui oublie une version publiée.
 | Symptôme | Action |
 | --- | --- |
 | Onglet fermé ou introuvable | Menu de l’icône de notification puis **Ouvrir Piscine Java**. |
-| « Clé de session absente ou périmée » | L’adresse a été recopiée sans sa clé ou date d’un lancement précédent. Ouvrez le menu de l’icône près de l’horloge puis **Ouvrir Piscine Java**. Ne relancez pas l’application : elle tourne déjà. |
+| « Clé de session absente ou périmée » | L’adresse a été recopiée sans sa clé ou date d’un lancement précédent. Faites un clic droit sur l’icône près de l’horloge (au besoin, flèche ^), puis **Ouvrir Piscine Java**. Ne relancez pas l’application : elle tourne déjà. |
 | Le cours manque | Vérifiez `app/piscine/site/docs/parcours/index.html` et reconstruisez le site avant l’image. |
 | Le rendu échoue dès 1.1.1 | Vérifiez `runtime/bin/java.exe`, `runtime/bin/javac.exe` et `app/git/cmd/git.exe`. Rejouez le test sur le paquet extrait. |
 | Maven ne démarre pas | Vérifiez `app/piscine/outils.zip` et la place disponible pour l’extraire dans `.piscine`. |
