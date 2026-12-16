@@ -32,9 +32,12 @@
 La PR ne se merge pas tant que les jobs de [`.github/workflows/ci.yml`](.github/workflows/ci.yml) ne passent pas :
 
 - **Moulinette (build + tests)** — `gradlew build shadowJar` + suites taguées (`testGit`, `testTools`, `testE2e`).
-- **Lint exercices** — présence des fichiers obligatoires + cohérence YAML (`scripts/lint-exercices.sh`).
-- **Build site Docusaurus** — `npm run build` ; un lien cassé casse le build (`onBrokenLinks: throw`).
+- **Premier rendu sans JDK ni Git dans le PATH** (Windows, une vingtaine de minutes) — `scripts/preparer-ateliers.py`, site de cours, image portable, guide formateur et plateau, recette `scripts/test-image.py` avec le navigateur, puis ZIP portable et kit formateur.
+- **Ateliers hors connexion et image Linux** (`ateliers-linux`, une dizaine de minutes, limite de 75 min) — détection de Java par `scripts/piscine-bootstrap.sh`, `scripts/preparer-ateliers.py` (construit `outils.zip` puis rejoue les corrigés sans réseau depuis le paquet extrait), site de cours, app-image Linux et sa recette `scripts/test-image.py`.
+- **Lint exercices** — liens et progression des neuf étapes (`scripts/sync-parcours.py --check`), manifeste des fichiers d’origine (`scripts/anciennes-versions.py --check`), présence des fichiers obligatoires + cohérence YAML (`scripts/lint-exercices.sh`).
+- **Build site Docusaurus** — `npm run typecheck` puis `npm run build` ; un lien cassé casse le build (`onBrokenLinks: throw`).
 - **Valider les solutions de référence** — chaque `solution/` doit passer **tous** ses tests (publics + privés).
+- **Compiler les exemples de cours marqués** — `scripts/check-lesson-snippets.py` compile les blocs ` ```java compile `.
 
 ## 4. Checklist — ajouter un **exercice**
 
@@ -62,6 +65,7 @@ Référence complète : [`docs/charte-redaction.md`](docs/charte-redaction.md) (
 - [ ] `python scripts/sync-parcours.py --check` confirme les liens entre sujets, chapitres et étapes. Pour les mettre à jour, relancer sans `--check` et relire les changements.
 - [ ] Si le changement touche le parcours ou le guide, vérifier `node scripts/guide-formateur.cjs Guide-formateur.html` et reproduire le scénario concerné dans l’application.
 - [ ] Si le changement touche les ateliers, vérifier les départs, les corrigés et les deux API avec `python scripts/test-ateliers.py`.
+- [ ] Après la modification d’un fichier fourni sous `ateliers/` (départ, test, sujet, POM), lancer `python scripts/anciennes-versions.py` et committer `ateliers/versions-precedentes.json`. Si la nouvelle version d’une classe fournie retire une méthode, un champ ou un constructeur que le code d’un stagiaire peut appeler, ajouter son chemin à `GARDER` dans ce script (voir [`docs/architecture-moulinette.md`](docs/architecture-moulinette.md)).
 
 ## 6. Critères de blocage à la revue
 
