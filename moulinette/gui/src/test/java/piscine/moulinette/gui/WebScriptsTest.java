@@ -26,6 +26,14 @@ class WebScriptsTest {
         assertThat(node("cle.test.cjs")).contains("Clé de session vérifiée");
     }
 
+    /**
+     * Les messages du démarrage s’affichent en tête des pages comme du texte, jusqu’au clic sur « Compris ».
+     * Ce clic vaut pour le lancement en cours, même si le navigateur refuse le stockage.
+     */
+    @Test void lesMessagesDuDemarrageRestentJusquAuClicSurCompris() throws Exception {
+        assertThat(node("avis.test.cjs")).contains("Messages du démarrage vérifiés");
+    }
+
     private static String node(String script) throws Exception {
         Process node;
         try {

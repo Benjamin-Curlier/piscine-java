@@ -193,6 +193,8 @@ main:has(#page.wide) #avis { max-width:1500px }
   border:1px solid #bbe1d9; border-radius:var(--radius); background:var(--light) }
 .avis p { flex:1; min-width:0; color:var(--ink); overflow-wrap:anywhere }
 .avis .outline { flex:none }
+/* Un bilan imprimé ne reprend ni les messages du démarrage ni le refus de clé. */
+@media print { #avis,#cle-refusee { display:none } }
 
 .lesson-title { margin-bottom:22px; align-items:baseline }
 .lesson-title h1 { font-size:clamp(23px,2.7vw,32px) }
