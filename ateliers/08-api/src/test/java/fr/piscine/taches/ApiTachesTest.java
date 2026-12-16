@@ -7,6 +7,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.hamcrest.Matchers.anyOf;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -30,7 +31,9 @@ class ApiTachesTest {
         String adresse = api.perform(post("/taches").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"titre\":\"  Lire l'article  \"}"))
             .andExpect(status().isCreated())
-            .andExpect(header().string("Location", startsWith("/taches/")))
+            // L’adresse peut être relative ou complète, avec l’hôte du client de test.
+            .andExpect(header().string("Location",
+                anyOf(startsWith("/taches/"), startsWith("http://localhost/taches/"))))
             .andExpect(jsonPath("$.id").isNumber())
             .andExpect(jsonPath("$.statut").value("A_FAIRE"))
             .andExpect(jsonPath("$.titre").value("Lire l'article"))
