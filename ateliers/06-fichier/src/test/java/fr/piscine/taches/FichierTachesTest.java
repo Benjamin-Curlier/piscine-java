@@ -33,20 +33,22 @@ class FichierTachesTest {
     }
 
     /** Un fichier FichierTaches.java commencé avec une version précédente n’a pas encore ce retrait. */
-    private static final String MARQUE_EXCEL = "La première ligne commence par la marque invisible U+FEFF "
-        + "qu’Excel ajoute. Retirez-la avant de lire le numéro, comme le code fourni en haut de charger. "
-        + "Juste après Files.readAllLines, ajoutez :\n"
-        + "if (!lignes.isEmpty() && lignes.getFirst().startsWith(\"\\uFEFF\"))\n"
-        + "    lignes.set(0, lignes.getFirst().substring(1));\n";
+    private static final String MARQUE_EXCEL = "La première ligne commence par une marque invisible (BOM) "
+        + "qu’Excel ou le Bloc-notes ajoutent parfois au début d’un fichier. Retirez-la avant de lire le numéro. "
+        + "Dans la méthode charger, juste après la ligne qui appelle Files.readAllLines, ajoutez :\n"
+        + "    if (!lignes.isEmpty() && lignes.getFirst().startsWith(\"\\uFEFF\"))\n"
+        + "        lignes.set(0, lignes.getFirst().substring(1));\n";
 
     @Test
     void ignoreLaMarqueInvisibleAjouteeParExcel() throws IOException {
         Path csv = dossier.resolve("taches.csv");
         Files.writeString(csv, "\uFEFF7,Écrire,FAITE\r\n2,Lire,A_FAIRE\r\n");
         var resultat = stockage.charger(csv);
-        assertEquals(List.of(), resultat.lignesIgnorees(), MARQUE_EXCEL);
+        // Tant que la boucle de lecture reste à écrire, la ligne 2 manque aussi : la marque n’est pas en cause.
+        String message = resultat.taches().contains(new Tache(2, "Lire", Statut.A_FAIRE)) ? MARQUE_EXCEL : null;
+        assertEquals(List.of(), resultat.lignesIgnorees(), message);
         assertEquals(List.of(new Tache(7, "Écrire", Statut.FAITE), new Tache(2, "Lire", Statut.A_FAIRE)),
-            resultat.taches(), MARQUE_EXCEL);
+            resultat.taches(), message);
     }
 
     @Test
