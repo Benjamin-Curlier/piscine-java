@@ -92,6 +92,30 @@ class GuiServerTest {
         assertThat(r.body()).contains("\"branch\":\"main\"").contains("\"notices\":[]");
     }
 
+    /** L’application installée n’a pas de console : l’espace mis de côté s’annonce dans le terminal web. */
+    @Test
+    void lEspaceMisDeCoteSAnnonceSousLaBanniereDuTerminal(@TempDir Path tmp) throws Exception {
+        Path repo = Files.createDirectories(tmp.resolve("workspace/.piscine/remote.git"));
+        Files.writeString(repo.getParent().getParent().resolve("notes.txt"), "à garder");
+        var clock = java.time.Clock.fixed(java.time.Instant.parse("2027-01-04T09:30:00Z"), java.time.ZoneOffset.UTC);
+        String notice = Main.setAsideInterrupted(tmp.resolve("workspace"), new StubGit(), clock).orElseThrow();
+        Path aside = tmp.resolve("workspace-incomplet-20270104-093000");
+        assertThat(aside.resolve("notes.txt")).hasContent("à garder");
+        assertThat(notice).contains("Espace de travail incomplet", aside.toString(), "rien n’a été supprimé");
+        assertThat(Main.setAsideInterrupted(tmp.resolve("workspace"), new StubGit(), clock))
+            .as("Un emplacement libéré ne donne aucun message").isEmpty();
+
+        var ctx = new ReplContext(Paths.get("."), new StubGit(), null, Mode.LOCAL);
+        GuiServer s = GuiServer.start(ConsoleSession.of(ctx, CommandRegistry.defaults(null)), 0, null,
+            GuiServer.randomKey(), List.of(notice));
+        try {
+            var state = new Gson().fromJson(get(s, "api/state").body(), java.util.Map.class);
+            assertThat(state.get("notices")).isEqualTo(List.of(notice));
+        } finally {
+            s.stop();
+        }
+    }
+
     @Test
     void racine_sert_la_page_html() throws Exception {
         var r = get("/");
@@ -119,7 +143,7 @@ class GuiServerTest {
         var ctx = new ReplContext(tmp.resolve("repo"), new StubGit(),
             ExerciseCatalog.scan(tmp.resolve("piscine/exercises")), Mode.LOCAL);
         return GuiServer.start(ConsoleSession.of(ctx, CommandRegistry.defaults(null)), 0, null,
-            GuiServer.randomKey(), launcher);
+            GuiServer.randomKey(), List.of(), launcher);
     }
 
     private HttpResponse<String> open(GuiServer s, String json) throws Exception {
