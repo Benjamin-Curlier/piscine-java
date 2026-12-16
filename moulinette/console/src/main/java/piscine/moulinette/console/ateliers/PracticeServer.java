@@ -1,5 +1,7 @@
 package piscine.moulinette.console.ateliers;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonParseException;
 import piscine.moulinette.console.commands.CommandResult;
 
 import java.io.IOException;
@@ -9,13 +11,29 @@ import java.net.Socket;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.time.Instant;
+import java.util.Optional;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
-/** Un seul serveur d’entraînement à la fois. Seul le processus démarré ici peut être arrêté. */
+/**
+ * Un seul serveur d’entraînement à la fois. Le processus démarré est noté dans {@code .piscine} : après une
+ * fermeture forcée de l’application, il peut encore être arrêté. Un autre programme n’est jamais arrêté.
+ */
 public final class PracticeServer {
-    private static final InetSocketAddress ADDRESS = new InetSocketAddress("127.0.0.1", 8080);
+    static final String PREVIOUS = "Le serveur resté ouvert après une fermeture de l’application a été arrêté.\n";
+    private static final Gson JSON = new Gson();
+    private final InetSocketAddress address;
     private volatile Process process;
     private volatile String lesson;
+
+    /** Le numéro du processus et sa date de démarrage l’identifient sans ambiguïté. */
+    record Trace(long pid, long start, String jar, String lesson) {}
+
+    public PracticeServer() { this(8080); }
+
+    PracticeServer(int port) { address = new InetSocketAddress("127.0.0.1", port); }
 
     public String lesson() { return running() ? lesson : ""; }
 
@@ -24,13 +42,14 @@ public final class PracticeServer {
         return active != null && active.isAlive();
     }
 
-    public synchronized CommandResult start(Path project, String lessonId) throws IOException, InterruptedException {
+    public synchronized CommandResult start(Path workspace, Path project, String lessonId)
+            throws IOException, InterruptedException {
         if (running()) return CommandResult.error("Un atelier tourne déjà. Tapez atelier arreter.\n");
-        return launch(project, lessonId, applicationJar(project));
+        return launch(workspace, project, lessonId, applicationJar(project));
     }
 
     /** Le compilateur travaille dans un dossier temporaire. Seuls le JAR et les données de l’essai restent. */
-    synchronized CommandResult startFinal(Path project, Path build) throws IOException, InterruptedException {
+    synchronized CommandResult startFinal(Path workspace, Path project, Path build) throws IOException, InterruptedException {
         if (running()) return CommandResult.error("Un atelier tourne déjà. Tapez atelier arreter.\n");
         Path target = Files.createDirectories(project.resolve("target"));
         if (!target.toRealPath().startsWith(project.toRealPath())) {
@@ -38,7 +57,7 @@ public final class PracticeServer {
         }
         Path jar = target.resolve("piscine-releve.jar");
         Files.copy(applicationJar(build), jar, StandardCopyOption.REPLACE_EXISTING);
-        return launch(project, "projet-final", jar);
+        return launch(workspace, project, "projet-final", jar);
     }
 
     private static Path applicationJar(Path project) throws IOException {
@@ -48,25 +67,40 @@ public final class PracticeServer {
         }
     }
 
-    private CommandResult launch(Path project, String lessonId, Path jar) throws IOException, InterruptedException {
+    private boolean portFree() {
         try (ServerSocket socket = new ServerSocket()) {
-            socket.bind(ADDRESS);
+            socket.bind(address);
+            return true;
         } catch (IOException e) {
-            return CommandResult.error("Le port 8080 est occupé. Fermez le serveur précédent et réessayez.\n");
+            return false;
+        }
+    }
+
+    private CommandResult launch(Path workspace, Path project, String lessonId, Path jar)
+            throws IOException, InterruptedException {
+        String note = "";
+        if (!portFree()) {
+            note = stopPrevious(workspace);
+            if (note.isEmpty() || !portFree()) {
+                return CommandResult.error("Le port " + address.getPort() + " est occupé par un autre programme. "
+                    + "Fermez-le puis réessayez.\n");
+            }
         }
         Path log = project.resolve("target/serveur.log");
         var command = new java.util.ArrayList<>(java.util.List.of(MavenTool.java(), "-jar", jar.toString(),
-            "--server.address=127.0.0.1", "--server.port=8080"));
+            "--server.address=127.0.0.1", "--server.port=" + address.getPort()));
         if ("luciole-8".equals(lessonId)) command.add("--spring.datasource.url=jdbc:h2:mem:escale8");
         lesson = lessonId;
         process = new ProcessBuilder(command)
             .directory(project.toFile()).redirectErrorStream(true).redirectOutput(log.toFile()).start();
         Process started = process;
+        record(workspace, started, jar);
         Thread shutdown = new Thread(() -> {
             if (started.isAlive()) started.destroy();
         }, "arret-atelier");
         Runtime.getRuntime().addShutdownHook(shutdown);
-        process.onExit().thenRun(() -> {
+        started.onExit().thenRun(() -> {
+            forget(workspace, started.pid());
             try {
                 Runtime.getRuntime().removeShutdownHook(shutdown);
             } catch (IllegalStateException ignored) {
@@ -77,14 +111,14 @@ public final class PracticeServer {
         try {
             while (running() && System.nanoTime() < deadline) {
                 try (var probe = new Socket()) {
-                    probe.connect(ADDRESS, 300);
+                    probe.connect(address, 300);
                     String query = switch (lessonId) {
                         case "luciole-8" -> "?mode=memoire";
                         case "projet-final" -> "?projet=final";
                         default -> "";
                     };
-                    return CommandResult.ok("Serveur prêt sur http://127.0.0.1:8080/" + query
-                        + " — arrêt avec atelier arreter.\n");
+                    return CommandResult.ok(note + "Serveur prêt sur http://127.0.0.1:" + address.getPort() + "/"
+                        + query + " — arrêt avec atelier arreter.\n");
                 } catch (IOException notReady) {
                     Thread.sleep(250);
                 }
@@ -93,17 +127,111 @@ public final class PracticeServer {
             process.destroyForcibly();
             throw interrupted;
         }
-        stop();
+        stopActive();
         return CommandResult.error("Le serveur n’a pas démarré. Consultez " + log + ".\n");
     }
 
-    public synchronized CommandResult stop() throws InterruptedException {
+    public synchronized CommandResult stop(Path workspace) throws InterruptedException, IOException {
+        if (running()) {
+            stopActive();
+            forget(workspace, process.pid());
+            return CommandResult.ok("Serveur d’exercice arrêté.\n");
+        }
+        String note = stopPrevious(workspace);
+        return CommandResult.ok(note.isEmpty() ? "Serveur d’exercice arrêté.\n" : note);
+    }
+
+    private void stopActive() throws InterruptedException {
         if (running()) {
             process.destroy();
             if (!process.waitFor(5, TimeUnit.SECONDS)) {
                 process.destroyForcibly().waitFor(5, TimeUnit.SECONDS);
             }
         }
-        return CommandResult.ok("Serveur d’exercice arrêté.\n");
+    }
+
+    /**
+     * Arrête le serveur noté par une session précédente si c’est bien le même processus : même numéro, même date
+     * de démarrage et, si le système la fournit, même ligne de commande. À appeler avant une construction : sous
+     * Windows, ce processus verrouille encore son JAR.
+     *
+     * @return un message pour le stagiaire, vide si aucun serveur n’a été arrêté
+     * @throws IOException si le serveur précédent refuse de s’arrêter
+     */
+    public synchronized String stopPrevious(Path workspace) throws IOException, InterruptedException {
+        Path file = traceFile(workspace);
+        if (!Files.isRegularFile(file)) return "";
+        Trace trace;
+        try {
+            trace = JSON.fromJson(Files.readString(file), Trace.class);
+        } catch (JsonParseException | IOException unreadable) {
+            trace = null;
+        }
+        Process active = process;
+        if (trace != null && active != null && active.isAlive() && active.pid() == trace.pid()) return "";
+        var previous = trace == null ? Optional.<ProcessHandle>empty() : ProcessHandle.of(trace.pid());
+        if (previous.isPresent() && same(previous.get(), trace)) {
+            ProcessHandle handle = previous.get();
+            handle.descendants().forEach(ProcessHandle::destroy);
+            handle.destroy();
+            if (!ended(handle)) {
+                handle.destroyForcibly();
+                if (!ended(handle)) {
+                    throw new IOException("Le serveur précédent ne s’arrête pas. Fermez le processus "
+                        + handle.pid() + " avec le gestionnaire de tâches.");
+                }
+            }
+            Files.deleteIfExists(file);
+            return PREVIOUS;
+        }
+        // Processus terminé ou numéro réattribué à un autre programme : la note ne sert plus.
+        Files.deleteIfExists(file);
+        return "";
+    }
+
+    static boolean same(ProcessHandle handle, Trace trace) {
+        if (!handle.isAlive() || trace.start() <= 0 || trace.jar() == null) return false;
+        var info = handle.info();
+        Optional<Instant> start = info.startInstant();
+        if (start.isEmpty() || start.get().toEpochMilli() != trace.start()) return false;
+        // Windows ne fournit pas la ligne de commande : le numéro et la date suffisent alors.
+        return info.commandLine().map(line -> line.contains(trace.jar())).orElse(true);
+    }
+
+    private static boolean ended(ProcessHandle handle) throws InterruptedException {
+        try {
+            handle.onExit().get(5, TimeUnit.SECONDS);
+            return true;
+        } catch (ExecutionException | TimeoutException e) {
+            return !handle.isAlive();
+        }
+    }
+
+    static Path traceFile(Path workspace) {
+        return workspace.resolve(".piscine/serveur-exercice.json");
+    }
+
+    private void record(Path workspace, Process started, Path jar) throws IOException {
+        long start = started.info().startInstant().map(Instant::toEpochMilli).orElse(0L);
+        Path file = traceFile(workspace);
+        Files.createDirectories(file.getParent());
+        Path tmp = Files.createTempFile(file.getParent(), ".serveur-", ".tmp");
+        try {
+            Files.writeString(tmp, JSON.toJson(new Trace(started.pid(), start, jar.toString(), lesson)));
+            Files.move(tmp, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            Files.deleteIfExists(tmp);
+        }
+    }
+
+    private static void forget(Path workspace, long pid) {
+        Path file = traceFile(workspace);
+        try {
+            if (Files.isRegularFile(file) && JSON.fromJson(Files.readString(file), Trace.class).pid() == pid) {
+                Files.deleteIfExists(file);
+            }
+        } catch (IOException | RuntimeException ignored) {
+            // La note restera vérifiée au prochain démarrage.
+        }
     }
 }

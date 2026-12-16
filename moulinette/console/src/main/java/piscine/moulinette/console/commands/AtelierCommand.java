@@ -4,6 +4,7 @@ import piscine.moulinette.console.ateliers.Assessment;
 import piscine.moulinette.console.ateliers.MavenTool;
 import piscine.moulinette.console.ateliers.ConsoleProject;
 import piscine.moulinette.console.ateliers.PracticeServer;
+import piscine.moulinette.console.ateliers.ProjectCopy;
 import piscine.moulinette.console.ateliers.WorkshopReport;
 import piscine.moulinette.console.repl.ReplContext;
 import piscine.moulinette.runner.ProcessRunner;
@@ -39,7 +40,7 @@ public final class AtelierCommand implements Command {
     @Override
     public CommandResult execute(ReplContext ctx, List<String> args) {
         try {
-            if (args.equals(List.of("arreter"))) return server.stop();
+            if (args.equals(List.of("arreter"))) return server.stop(ctx.repoRoot());
             if (args.equals(List.of("projet", "verifier"))) {
                 return new Assessment("projet-2").check(content, ctx.repoRoot(), maven);
             }
@@ -78,9 +79,12 @@ public final class AtelierCommand implements Command {
                 if (number >= 8 && server.running()) {
                     return CommandResult.error("Arrêtez d’abord l’application avec atelier arreter.\n");
                 }
-                var run = maven.run(ctx.repoRoot(), project, start);
-                if (start) return run.success() ? server.start(project, "atelier-" + number) : WorkshopReport.diagnostic(run);
-                result = WorkshopReport.summarize(project, run);
+                if (start) return start(ctx.repoRoot(), project, number);
+                // Les tests du stagiaire comptent, ceux de la distribution décident aussi du verdict.
+                try (var copy = ProjectCopy.create(content, ctx.repoRoot(), project)) {
+                    var run = maven.run(ctx.repoRoot(), copy.project(), false);
+                    result = copy.clean(WorkshopReport.summarize(copy.project(), run, copy.plan()));
+                }
             }
             Path history = ctx.repoRoot().resolve(".piscine/ateliers");
             Files.createDirectories(history);
@@ -94,6 +98,15 @@ public final class AtelierCommand implements Command {
             Thread.currentThread().interrupt();
             return CommandResult.error("Atelier interrompu.\n");
         }
+    }
+
+    /** Essai manuel : le JAR reste dans le dossier de l’atelier. Aucun résultat n’est enregistré. */
+    private CommandResult start(Path root, Path project, int number) throws IOException, InterruptedException {
+        String previous = server.stopPrevious(root);
+        var run = maven.run(root, project, true);
+        CommandResult launched = run.success() ? server.start(root, project, "atelier-" + number)
+            : WorkshopReport.diagnostic(run);
+        return new CommandResult(launched.exitCode(), previous + launched.output(), false);
     }
 
     public static Path folder(Path root, int number) throws IOException {

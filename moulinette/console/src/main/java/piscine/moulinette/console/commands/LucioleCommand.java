@@ -5,6 +5,8 @@ import piscine.moulinette.console.ateliers.BoardRunner;
 import piscine.moulinette.console.ateliers.EarlyCheck;
 import piscine.moulinette.console.ateliers.Mission;
 import piscine.moulinette.console.ateliers.PracticeServer;
+import piscine.moulinette.console.ateliers.ProjectCopy;
+import piscine.moulinette.console.ateliers.ReferenceTests;
 import piscine.moulinette.console.ateliers.WorkshopReport;
 import piscine.moulinette.console.repl.ReplContext;
 
@@ -35,7 +37,7 @@ public final class LucioleCommand implements Command {
     @Override public CommandResult execute(ReplContext ctx, List<String> args) {
         Path root = ctx.repoRoot();
         try {
-            if (args.equals(List.of("arreter"))) return server.stop();
+            if (args.equals(List.of("arreter"))) return server.stop(root);
             if (!args.isEmpty() && List.of("trajet", "pont", "regate").contains(args.getFirst())) {
                 return BoardRunner.run(root, maven, args);
             }
@@ -53,41 +55,53 @@ public final class LucioleCommand implements Command {
             if (server.running() && (start || (mission.game() && server.lesson().startsWith("luciole-")))) {
                 return CommandResult.error("Arrêtez d’abord le serveur avec luciole arreter.\n");
             }
-            CommandResult result;
-            if (mission.step() <= 6) {
-                result = EarlyCheck.verify(mission, content, root);
-            } else {
-                var run = maven.run(root, project, start, mission.game() && !start ? mission.testFilter() : null);
-                if (start) return run.success() ? server.start(project, mission.id()) : WorkshopReport.diagnostic(run);
-                result = WorkshopReport.summarize(project, run);
+            if (start) {
+                // Essai manuel : le JAR reste dans le projet du stagiaire. Aucun résultat n’est enregistré.
+                String previous = server.stopPrevious(root);
+                var run = maven.run(root, project, true);
+                CommandResult launched = run.success() ? server.start(root, project, mission.id())
+                    : WorkshopReport.diagnostic(run);
+                return new CommandResult(launched.exitCode(), previous + launched.output(), false);
             }
+            CommandResult result = mission.step() <= 6 ? EarlyCheck.verify(mission, content, root) : verify(mission, root);
             if (result.exitCode() == 0) {
-                if (mission.game() && mission.step() > 6) {
-                    for (int step = 1; step <= mission.step(); step++) {
-                        Path report = project.resolve("target/surefire-reports/TEST-fr.piscine.luciole.Etape" + step + "Test.xml");
-                        if (!Files.isRegularFile(report)) {
-                            return CommandResult.error("Tests de la mission " + step + " introuvables.\n");
-                        }
-                    }
-                }
-                if (mission.game() && mission.step() == 7) {
-                    BoardRunner.keep(root, project.resolve("target/classes"), mission.step());
-                }
                 String note = switch (mission.type()) {
                     case "enquete" -> "Expliquez la cause et donnez un second exemple qui aurait échoué.";
-                    case "defi" -> "Défi réussi. Inventez une variante et montrez-la au formateur.";
+                    case "defi" -> "Défi réussi. Inventez une variante et prévoyez son résultat avant de la tester.";
                     default -> mission.step() == 4 ? "Votre moteur est prêt. Prenez la barre avec votre code."
-                        : "Mission réussie. Présentez votre variante avant de continuer.";
+                        : "Mission réussie. Essayez une variante de votre choix avant de continuer.";
                 };
                 result = CommandResult.ok(result.output().lines().findFirst().orElse("") + "\n" + note + "\n");
             }
             mission.recordResult(root, result.exitCode() == 0, result.output());
             return result;
         } catch (IOException e) {
-            return CommandResult.error("Vérifiez les fichiers de la mission avec le formateur. " + e.getMessage() + "\n");
+            return CommandResult.error("Vérification impossible. " + e.getMessage()
+                + "\nVérifiez les fichiers de la mission avec Mes fichiers, puis réessayez.\n");
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return CommandResult.error("Mission interrompue.\n");
+        }
+    }
+
+    /** Étapes 7 à 9 et escales correspondantes : Maven sur une copie, avec les tests d’origine. */
+    private CommandResult verify(Mission mission, Path root) throws IOException {
+        try (var copy = ProjectCopy.create(content, root, mission.folder(root))) {
+            Path project = copy.project();
+            var run = maven.run(root, project, false, mission.game() ? copy.plan().filter(mission.testFilter()) : null);
+            CommandResult result = copy.clean(WorkshopReport.summarize(project, run, copy.plan()));
+            if (result.exitCode() != 0 || !mission.game()) return result;
+            for (int step = 1; step <= mission.step(); step++) {
+                Path reports = project.resolve("target/surefire-reports");
+                String name = "TEST-" + Mission.PACKAGE.replace('/', '.') + "%sEtape" + step + "Test.xml";
+                // Un fichier vidé de ses tests est représenté par sa version d’origine.
+                if (!Files.isRegularFile(reports.resolve(name.formatted("")))
+                        && !Files.isRegularFile(reports.resolve(name.formatted(ReferenceTests.PREFIX)))) {
+                    return CommandResult.error("Tests de la mission " + step + " introuvables.\n");
+                }
+            }
+            if (mission.step() == 7) BoardRunner.keep(root, project.resolve("target/classes"), mission.step());
+            return result;
         }
     }
 }

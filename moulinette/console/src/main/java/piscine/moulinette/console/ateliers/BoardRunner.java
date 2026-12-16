@@ -31,7 +31,7 @@ public final class BoardRunner {
                  var files = Files.list(classes.resolve(Mission.PACKAGE))) {
                 for (Path entry : files.sorted().toList()) {
                     String name = entry.getFileName().toString();
-                    if (!name.endsWith(".class") || name.matches("Etape\\d+Test.*")) continue;
+                    if (!name.endsWith(".class") || name.matches("(" + ReferenceTests.PREFIX + ")?Etape\\d+Test.*")) continue;
                     jar.putNextEntry(new JarEntry(Mission.PACKAGE + name));
                     Files.copy(entry, jar);
                     jar.closeEntry();

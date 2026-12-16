@@ -171,6 +171,8 @@ public record Assessment(String id) {
         if (!api()) throw new IllegalStateException("Seul le projet final fournit cette API.");
         if (server.running()) return CommandResult.error("Arrêtez d’abord l’application avec atelier arreter.\n");
         Map<String, byte[]> files = sources(workspace);
+        // Sous Windows, un serveur resté ouvert verrouille encore le JAR du dossier target.
+        String previous = server.stopPrevious(workspace);
         Path temporary = Files.createTempDirectory("pj-api-");
         try {
             // Le POM de l’atelier 9 embarque aussi le client HTTP situé dans le dossier voisin.
@@ -184,8 +186,9 @@ public record Assessment(String id) {
             Files.copy(labs.resolve("client/index.html"), client.resolve("index.html"));
             writeFiles(project.resolve(JAVA), files);
             var build = maven.run(workspace, project, true);
-            return build.success() ? server.startFinal(folder(workspace), project)
+            CommandResult result = build.success() ? server.startFinal(workspace, folder(workspace), project)
                 : cleanOutput(WorkshopReport.diagnostic(build), project);
+            return new CommandResult(result.exitCode(), previous + result.output(), false);
         } finally {
             removeTemporaryProject(temporary);
         }

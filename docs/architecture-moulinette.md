@@ -71,8 +71,20 @@ Gradle embarque les deux fichiers JSON dans les ressources web.
 - Les ateliers 2 à 9 lancent Maven. `MavenTool` extrait la distribution et le cache
   préparés dans l’espace de travail puis invoque Maven en mode hors connexion.
   En mode dépôt, le wrapper fournit Maven. `WorkshopReport` lit les rapports Surefire.
+- `ProjectCopy` vérifie une copie temporaire du projet : sources et tests du stagiaire,
+  POM de la distribution. Rien n’est écrit dans l’atelier, pas même `target`.
+- `ReferenceTests` garde les tests livrés comme juges. Un test identique à l’original
+  sert tel quel. Un test supprimé est remplacé par l’original. Un test modifié est
+  complété par une copie de l’original, `ReferenceX` dans le même paquetage, avec ses
+  propres bases H2 en mémoire. Les tests ajoutés par le stagiaire s’exécutent et comptent.
+  Les chiffres affichés restent ceux de ses fichiers. Une copie d’origine en échec
+  empêche la réussite et le retour l’explique. Un test livré corrigé dans une nouvelle
+  version s’applique donc aussi aux espaces existants, à côté de la copie du stagiaire.
 - `PracticeServer` lance une seule API locale à la fois, depuis le dossier de l’atelier
   concerné. Le serveur exécute la dernière version compilée à son démarrage.
+  `.piscine/serveur-exercice.json` note son numéro de processus, sa date de démarrage et
+  son JAR. Après une fermeture forcée de l’application, `demarrer` et `arreter` arrêtent
+  ce processus s’il correspond encore à la note. Un autre programme n’est jamais arrêté.
 - `.piscine/ateliers/` contient les derniers retours et marqueurs de réussite.
   L’exécution du scénario du projet n’attribue aucun point.
 
@@ -107,12 +119,21 @@ et le test de l’étape. Après un premier essai, la correction peut être dema
 explicitement. Les fichiers de solution restent dans la distribution de référence.
 
 - `EarlyCheck` compile les étapes 1 à 6 dans un répertoire temporaire, exécute
-  les tests JUnit puis conserve le moteur validé avec `BoardRunner`. Les signatures
-  des deux adaptateurs de jeu sont complétées avec les départs de référence pour
-  ne pas dépendre du futur code de l’apprenant.
-- À partir de l’étape 7, `LucioleCommand` utilise Maven. La régate SQL relit les
+  les tests JUnit puis conserve le moteur validé avec `BoardRunner`. Les fichiers des
+  missions suivantes, jusqu’à la 7, viennent des départs de référence pour ne pas
+  dépendre du futur code de l’apprenant. Les autres classes du jeu, dont celles
+  ajoutées par l’apprenant, sont compilées dès qu’un fichier vérifié les utilise.
+  Les classes Spring des missions 8 et 9 ne sont jamais demandées.
+- Les tests de l’apprenant pour les missions atteintes s’exécutent dans une première
+  JVM, qui fournit les chiffres affichés. Les copies d’origine de ses tests modifiés
+  s’exécutent ensuite dans une seconde JVM, avec les mêmes règles que `ReferenceTests`.
+  Les escales 1 à 6 suivent le même chemin.
+- À partir de l’étape 7, `LucioleCommand` utilise Maven sur une `ProjectCopy`. Le filtre
+  Surefire ajoute les copies d’origine des missions demandées. La régate SQL relit les
   scores locaux dans une base H2 temporaire. `PracticeServer` est partagé avec
   les ateliers. La mission 8 utilise la mémoire, la 9 une base fichier.
+- Les épreuves et le projet final restent des évaluations : `Assessment` n’utilise que
+  les tests de la distribution.
 - Le plateau est servi par la console graphique sous `/cap/` et par Spring à la
   racine du serveur du jeu. Avant Spring Boot, les demandes passent par des
   commandes qui rejouent les caps dans une JVM distincte. La version autonome
