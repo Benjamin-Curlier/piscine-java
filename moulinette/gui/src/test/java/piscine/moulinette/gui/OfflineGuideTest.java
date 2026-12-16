@@ -5,12 +5,25 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import piscine.moulinette.console.ateliers.Assessment;
+import piscine.moulinette.console.ConsoleSession;
+import piscine.moulinette.console.Mode;
+import piscine.moulinette.console.commands.CommandRegistry;
 import piscine.moulinette.console.commands.CommandResult;
+import piscine.moulinette.console.git.GitClient;
+import piscine.moulinette.console.git.GitResult;
+import piscine.moulinette.console.git.RefUpdate;
+import piscine.moulinette.console.repl.ReplContext;
+import piscine.moulinette.console.trigger.MoulinetteRunner;
+import piscine.moulinette.console.trigger.MoulinetteRunner.ExoOutcome;
+import piscine.moulinette.console.trigger.MoulinetteRunner.GroupReport;
+import piscine.moulinette.console.trigger.MoulinetteRunner.Outcome;
+import piscine.moulinette.console.trigger.SubmissionTrigger;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -70,8 +83,22 @@ class OfflineGuideTest {
         assertThat(guide.snapshot().stages().getFirst().practice().attempts()).isEqualTo(1);
     }
 
+    /** Sortie réelle de {@code submit 1.1}, mise en forme par la console à partir des résultats donnés. */
+    private CommandResult submit(Outcome first, Outcome second, Outcome third) {
+        MoulinetteRunner runner = (group, root) -> new GroupReport(group, List.of(
+            new ExoOutcome("1.1.1", first, first == Outcome.FAIL ? "Première différence, ligne 1.\n" : ""),
+            new ExoOutcome("1.1.2", second, ""), new ExoOutcome("1.1.3", third, "")), false, root.resolve("rapport.md"));
+        GitClient git = new GitClient() {
+            @Override public GitResult run(Path repo, List<String> args) { return new GitResult(0, "", ""); }
+            @Override public String currentBranch(Path repo) { return "rendu/1.1"; }
+            @Override public List<RefUpdate> lastPushRefs(Path repo) { return List.of(new RefUpdate("refs/heads/rendu/1.1", "", "")); }
+        };
+        var context = new ReplContext(workspace, git, null, Mode.LOCAL);
+        return ConsoleSession.of(context, CommandRegistry.defaults(new SubmissionTrigger(runner))).execute("submit 1.1");
+    }
+
     @Test void leDiagnosticSuitLaFicheEtNonLeGroupe() throws IOException {
-        var failure = CommandResult.ok("Exo 1.1.1  ✓ OK\nExo 1.1.2  ÉCHEC\nExo 1.1.3  À FAIRE");
+        var failure = submit(Outcome.OK, Outcome.FAIL, Outcome.TODO);
         for (int i = 0; i < 2; i++) {
             guide.observe("1.1.1", "submit 1.1", failure);
             guide.observe("1.1.2", "submit 1.1", failure);
@@ -79,8 +106,23 @@ class OfflineGuideTest {
         }
         guide.observe("atelier-9", "atelier 9 demarrer", CommandResult.error("port occupé"));
         assertThat(guide.snapshot().blocks()).containsOnlyKeys("1.1.2").containsEntry("1.1.2", 2);
-        guide.observe("1.1.2", "submit 1.1", CommandResult.ok("Exo 1.1.2  ✓ OK"));
+        guide.observe("1.1.2", "submit 1.1", submit(Outcome.OK, Outcome.OK, Outcome.TODO));
         assertThat(guide.snapshot().blocks()).isEmpty();
+    }
+
+    /** Des tests réussis en attente des exercices précédents ne sont pas un essai manqué. */
+    @Test void unExerciceReussiEnAttenteNEstPasUnEchec() throws IOException {
+        var pending = submit(Outcome.FAIL, Outcome.PENDING, Outcome.TODO);
+        assertThat(pending.output()).contains("Exo 1.1.2  Tests réussis");
+        for (int i = 0; i < 3; i++) guide.observe("1.1.2", "submit 1.1", pending);
+        assertThat(guide.snapshot().blocks()).isEmpty();
+        guide.observe("1.1.1", "submit 1.1", pending);
+        guide.observe("1.1.2", "submit 1.1", submit(Outcome.OK, Outcome.FAIL, Outcome.TODO));
+        assertThat(guide.snapshot().blocks()).containsEntry("1.1.1", 1).containsEntry("1.1.2", 1);
+        guide.observe("1.1.2", "submit 1.1", pending);
+        guide.observe("1.1.1", "submit 1.1", submit(Outcome.ERROR, Outcome.PENDING, Outcome.TODO));
+        assertThat(guide.snapshot().blocks()).containsOnlyKeys("1.1.1").containsEntry("1.1.1", 1);
+        assertThat(OfflineGuide.outcome("1.1.2", "Exo 1.1.2  libellé inconnu")).isEmpty();
     }
 
     @Test void unPaquetPartielNeBloquePasLeLancementNiNeffaceLeCarnet() throws IOException {
