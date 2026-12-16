@@ -13,8 +13,15 @@ import java.util.Arrays;
 /**
  * Point d'entrée de la JVM de test. Lit les échecs de JUnit directement, sans dépendre
  * de l'indentation, de la langue ou des couleurs du rapport texte de la console.
+ *
+ * <p>Le fichier de verdict contient {@link #STARTED} pendant les tests, puis le verdict.
+ * Un fichier vide signale une JVM qui n'a pas démarré les tests ; {@link #STARTED} seul,
+ * une JVM arrêtée par le code testé ({@code System.exit}, mémoire épuisée, plantage).
  */
 public final class TestLauncher {
+    /** Contenu provisoire du fichier de verdict pendant l'exécution des tests. */
+    static final String STARTED = "EN COURS";
+
     private TestLauncher() {}
 
     /**
@@ -24,7 +31,9 @@ public final class TestLauncher {
     public static void main(String[] args) {
         int status = 1;
         try {
-            Files.writeString(Path.of(args[0]), verdict(args));
+            Path file = Path.of(args[0]);
+            Files.writeString(file, STARTED);
+            Files.writeString(file, verdict(args));
             status = 0;
         } catch (Throwable e) {
             System.err.println(e);

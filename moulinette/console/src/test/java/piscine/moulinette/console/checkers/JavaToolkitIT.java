@@ -57,8 +57,18 @@ class JavaToolkitIT {
             }
             """);
         assertThatThrownBy(() -> tk.runJUnit(classes, classpath(classes), List.of("demo.DemoTest")))
-            .isInstanceOf(IOException.class)
+            .isInstanceOf(JavaToolkit.StoppedBeforeVerdictException.class)
             .hasMessageContaining("System.exit");
+    }
+
+    @Test
+    void uneJvmDeTestQuiNeDemarrePasResteUnePanneDeLOutil(@TempDir Path tmp) throws IOException {
+        Path classes = compiler(tmp, "package demo;\npublic class Demo { public static int f() { return 1; } }\n");
+        // Sans l'outillage au classpath, TestLauncher est introuvable : rien n'a été testé.
+        assertThatThrownBy(() -> tk.runJUnit(classes, classes.toString(), List.of("demo.DemoTest")))
+            .isInstanceOf(IOException.class)
+            .isNotInstanceOf(JavaToolkit.StoppedBeforeVerdictException.class)
+            .hasMessageContaining("n’a pas démarré");
     }
 
     @Test

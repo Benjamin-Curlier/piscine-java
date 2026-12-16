@@ -46,15 +46,21 @@ abstract class AbstractTestChecker implements Checker {
         String tooling = toolkit.toolingClasspath();
         try {
             ProcessResult comMain = toolkit.compile(List.of(mainSrc), classesMain, tooling);
+            if (comMain.timedOut()) return CheckResult.error("Délai dépassé pendant la compilation.");
             if (comMain.exitCode() != 0) {
                 return CheckResult.fail("Le code ne compile pas, impossible de lancer les " + label() + ".",
                     "Vérifiez d’abord que votre code compile (checker `compile`).");
             }
             String cpCompileTests = tooling + File.pathSeparator + classesMain;
             ProcessResult comTest = toolkit.compile(compiledTestDirs(ctx), classesTest, cpCompileTests);
+            if (comTest.timedOut()) return CheckResult.error("Délai dépassé pendant la compilation des " + label() + ".");
             if (comTest.exitCode() != 0) {
-                return CheckResult.error("Compilation des " + label() + " impossible (problème côté référence) :\n"
-                    + CompileChecker.tronquer(comTest.stderr()));
+                // Les tests de référence compilent avec la solution (vérifié en CI) : seul le code
+                // du stagiaire peut les empêcher de compiler (nom, paramètres ou type de retour).
+                return CheckResult.fail("Les " + label() + " ne compilent pas avec votre code :\n"
+                        + CompileChecker.tronquer(comTest.stderr()),
+                    "Vérifiez le nom, les paramètres et le type de retour demandés par le sujet "
+                        + "pour chaque classe et chaque méthode.");
             }
             List<String> select = FqcnExtractor.fqcnsUnder(ctx.exerciseRefPath().resolve(selectedTestDir(ctx)));
             if (select.isEmpty()) {
@@ -70,6 +76,8 @@ abstract class AbstractTestChecker implements Checker {
             return CheckResult.fail(
                 "Des " + label() + " ont échoué.\n" + run.stdout(),
                 "Reproduisez le premier cas qui échoue, puis comparez le résultat avec la consigne.");
+        } catch (JavaToolkit.StoppedBeforeVerdictException e) {
+            return stopped("Les " + label(), e);
         } catch (IOException e) {
             return CheckResult.error("Échec technique sur les " + label() + " : " + e.getMessage());
         }
@@ -78,5 +86,13 @@ abstract class AbstractTestChecker implements Checker {
     static CheckResult timeout(ProcessResult result) {
         return CheckResult.fail(result.stderr().lines().findFirst().orElse("Délai dépassé."),
             "Vérifiez la condition d’arrêt de vos boucles et les éventuelles attentes de saisie.");
+    }
+
+    /** Le code testé a arrêté la JVM de test : c'est un échec du rendu, pas une panne de l'outil. */
+    static CheckResult stopped(String tests, JavaToolkit.StoppedBeforeVerdictException e) {
+        String details = e.details().isBlank() ? "" : "\n" + e.details().strip();
+        return CheckResult.fail(tests + " se sont arrêtés avant leur verdict : votre code a arrêté Java "
+                + "(appel à System.exit, mémoire épuisée ou plantage)." + details,
+            "Retirez les appels à System.exit et vérifiez qu’aucune boucle ne remplit la mémoire sans fin.");
     }
 }
