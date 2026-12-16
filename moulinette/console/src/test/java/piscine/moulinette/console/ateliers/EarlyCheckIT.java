@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.List;
 import java.util.jar.JarFile;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -121,11 +122,12 @@ class EarlyCheckIT {
     }
 
     @Test
-    @DisplayName("un départ 1.0.0 déjà réparé ne compile pas avec le test mis à jour : la raison est donnée")
+    @DisplayName("un départ 1.0.0 déjà réparé ne compile pas avec le test d’origine : l’explication passe en premier")
     void departAncienModifie() throws IOException {
         var escale = new Mission("enquete", 1);
         Path project = escale.folder(workspace);
         copy(escale.folder(content), project);
+        String note = ReferenceTests.updateNote("enquete-1");
         // Réparation du départ 1.0.0, avec une variable locale : la mise à jour au démarrage le laisse intact.
         Path depart = project.resolve("src/main/java/fr/piscine/escale/Etiquette.java");
         Files.writeString(depart, """
@@ -142,8 +144,7 @@ class EarlyCheckIT {
         // Le test du stagiaire est resté l’original, déjà remplacé par sa nouvelle version.
         var refreshed = EarlyCheck.verify(escale, content, workspace);
         assertThat(refreshed.exitCode()).isOne();
-        assertThat(refreshed.output()).startsWith("Compilation interrompue.\n")
-            .contains("EtiquetteTest.java", "Etiquette.bateau").endsWith(ReferenceTests.updateNote());
+        assertThat(refreshed.output()).startsWith(explained(note)).contains("EtiquetteTest.java", "Etiquette.bateau");
 
         // Le stagiaire a écrit son propre test : seule la copie du test d’origine ne compile pas.
         Path test = project.resolve("src/test/java/fr/piscine/escale/EtiquetteTest.java");
@@ -162,8 +163,22 @@ class EarlyCheckIT {
             }
             """);
         var copied = EarlyCheck.verify(escale, content, workspace);
-        assertThat(copied.output()).contains("ReferenceEtiquetteTest.java est la version d’origine")
-            .endsWith(ReferenceTests.updateNote());
+        assertThat(copied.output()).startsWith(explained(note)).contains("ReferenceEtiquetteTest.java:")
+            .endsWith("ReferenceEtiquetteTest.java est la version d’origine de votre fichier EtiquetteTest.java, "
+                + "ajoutée pour la vérification. Gardez les noms de classes et de méthodes demandés par le sujet.\n");
+        copy(escale.folder(content).resolve("src/test/java"), project.resolve("src/test/java"));
+
+        // Départ actuel, mais variable finale ou privée : la même explication, toujours avant javac.
+        String current = Files.readString(escale.folder(content).resolve("solution/fr/piscine/escale/Etiquette.java"));
+        for (String modifier : List.of("static final String bateau", "private static String bateau")) {
+            Files.writeString(depart, current.replace("static String bateau", modifier));
+            var result = EarlyCheck.verify(escale, content, workspace);
+            assertThat(result.exitCode()).as(modifier).isOne();
+            assertThat(result.output()).as(modifier).startsWith(explained(note));
+            // Le compilateur, en anglais ou en français, cite bien le mot ajouté.
+            assertThat(result.output().substring(explained(note).length())).as(modifier)
+                .contains("EtiquetteTest.java:", modifier.startsWith("private") ? "private" : "final");
+        }
 
         // Les variables partagées sont là, mais main est privée : seule l’erreur du compilateur est donnée.
         Files.writeString(depart, """
@@ -178,18 +193,47 @@ class EarlyCheckIT {
             }
             """);
         assertThat(EarlyCheck.verify(escale, content, workspace).output())
-            .startsWith("Compilation interrompue.\n").contains("private").doesNotContain("mise à jour");
+            .startsWith("Compilation interrompue.\n").contains("EtiquetteTest.java:", "private")
+            .doesNotContain(note, "Détail du compilateur");
 
         // Une erreur dans le code du stagiaire ne reçoit pas cette explication.
         Files.writeString(depart, Files.readString(depart).replace("println(bateau);", "println(bateau)"));
         assertThat(EarlyCheck.verify(escale, content, workspace).output())
-            .startsWith("Compilation interrompue.\n").doesNotContain("mise à jour");
+            .startsWith("Compilation interrompue.\n").doesNotContain(note, "Détail du compilateur");
     }
 
     @Test
-    @DisplayName("épreuve 1 : un départ 1.0.0 déjà modifié reçoit la même explication")
+    @DisplayName("défi 1 : les trois variables d’un départ 1.0.0 réparé sont citées avant javac")
+    void defiAncienModifie() throws IOException {
+        var escale = new Mission("defi", 1);
+        Path project = escale.folder(workspace);
+        copy(escale.folder(content), project);
+        Files.writeString(project.resolve("src/main/java/fr/piscine/escale/Billet.java"), """
+            package fr.piscine.escale;
+
+            public class Billet {
+                public static void main(String[] args) {
+                    String destination = "Brume";
+                    int places = 12;
+                    int visiteurs = 5;
+                    System.out.println(destination);
+                    System.out.println(places - visiteurs);
+                }
+            }
+            """);
+
+        var result = EarlyCheck.verify(escale, content, workspace);
+
+        assertThat(result.exitCode()).isOne();
+        assertThat(result.output()).startsWith(explained(ReferenceTests.updateNote("defi-1")))
+            .contains("BilletTest.java:", "Billet.destination");
+    }
+
+    @Test
+    @DisplayName("épreuve 1 : un départ 1.0.0 déjà modifié reçoit la même explication, avant javac")
     void epreuveAncienneModifiee() throws IOException {
         var exam = new Assessment("epreuve-1");
+        String note = ReferenceTests.updateNote("epreuve-1");
         Path depart = exam.folder(workspace).resolve("src/main/java/fr/piscine/releve/Affiche.java");
         Files.createDirectories(depart.getParent());
         Files.writeString(depart, """
@@ -208,10 +252,28 @@ class EarlyCheckIT {
         var result = exam.check(content, workspace, null);
 
         assertThat(result.exitCode()).isOne();
-        assertThat(result.output()).startsWith("Compilation interrompue.\n").contains("Affiche.phare")
-            .endsWith(ReferenceTests.updateNote());
+        assertThat(result.output()).startsWith(explained(note)).contains("EpreuveTest.java:", "Affiche.phare");
+
+        // Départ actuel, mais variables finales ou privées.
+        String current = Files.readString(exam.folder(content).resolve("solution/fr/piscine/releve/Affiche.java"));
+        for (String modifier : List.of("static final", "private static")) {
+            Files.writeString(depart, current.replace("static String", modifier + " String")
+                .replace("static int", modifier + " int"));
+            var changed = exam.check(content, workspace, null);
+            assertThat(changed.exitCode()).as(modifier).isOne();
+            assertThat(changed.output()).as(modifier).startsWith(explained(note));
+            assertThat(changed.output().substring(explained(note).length())).as(modifier)
+                .contains("EpreuveTest.java:", modifier.startsWith("private") ? "private" : "final");
+        }
+
         Files.writeString(depart, Files.readString(depart).replace("public class", "public klass"));
-        assertThat(exam.check(content, workspace, null).output()).doesNotContain("mise à jour");
+        assertThat(exam.check(content, workspace, null).output())
+            .startsWith("Compilation interrompue.\n").doesNotContain(note, "Détail du compilateur");
+    }
+
+    /** Début attendu quand l’explication s’applique : elle précède les erreurs de javac, sous leur titre. */
+    private static String explained(String note) {
+        return "Compilation interrompue.\n" + note + "Détail du compilateur :\n";
     }
 
     @Test

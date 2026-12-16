@@ -200,4 +200,55 @@ class ReferenceTestsTest {
               symbol:   variable Etiquette""")).isFalse();
         assertThat(ReferenceTests.updated("enquete-2", "symbol:   variable bateau")).isFalse();
     }
+
+    @Test
+    @DisplayName("l’explication nomme la variable, la ligne à écrire et la ligne à retirer de main")
+    void noteEnquete() {
+        assertThat(ReferenceTests.updateNote("enquete-1")).isEqualTo("""
+            Le test de cette activité lit et modifie lui-même la variable bateau. Dans Etiquette.java, déclarez-la \
+            en haut de la classe, juste au-dessus de main, avec static, sans final ni private :
+                static String bateau = "Lune";
+            Si main déclare encore String bateau, supprimez cette ligne. Les fichiers commencés avec une version \
+            précédente de Piscine Java déclaraient cette variable dans main.
+            """);
+    }
+
+    @Test
+    @DisplayName("au défi 1 et à l’épreuve 1, l’explication cite chaque variable et chaque déclaration")
+    void notesAuPluriel() {
+        assertThat(ReferenceTests.updateNote("defi-1"))
+            .startsWith("Le test de cette activité lit et modifie lui-même les variables destination, places et "
+                + "visiteurs. Dans Billet.java, déclarez-les en haut de la classe")
+            .contains("""
+                :
+                    static String destination = "Brume";
+                    static int places = 12;
+                    static int visiteurs = 5;
+                Si main déclare encore String destination, int places ou int visiteurs, supprimez ces lignes.\s""")
+            .endsWith("déclaraient ces variables dans main.\n");
+        assertThat(ReferenceTests.updateNote("epreuve-1"))
+            .startsWith("Le test de cette activité lit et modifie lui-même les variables phare et reserve. "
+                + "Dans Affiche.java, déclarez-les")
+            .contains("""
+                :
+                    static String phare = "Aube";
+                    static int reserve = 20;
+                Si main déclare encore String phare ou int reserve, supprimez ces lignes.\s""");
+        for (String activity : List.of("enquete-1", "defi-1", "epreuve-1")) {
+            String note = ReferenceTests.updateNote(activity);
+            // Vraie aussi pour qui n’a jamais utilisé la 1.0.0 : la version précédente n’est qu’une explication finale.
+            assertThat(note.lines().findFirst().orElseThrow()).as(activity)
+                .doesNotContain("mise à jour", "version", "d’origine");
+            assertThat(note).as(activity).contains("avec static, sans final ni private").doesNotContain("`", "\u00A0");
+        }
+    }
+
+    @Test
+    @DisplayName("l’explication passe avant les erreurs de javac, un retour sans explication reste celui de javac")
+    void ordreDuRetour() {
+        String errors = "EtiquetteTest.java:30: error: cannot find symbol\n1 error\n";
+        assertThat(ReferenceTests.interrupted("", errors)).isEqualTo("Compilation interrompue.\n" + errors);
+        assertThat(ReferenceTests.interrupted("Explication.\n", errors))
+            .isEqualTo("Compilation interrompue.\nExplication.\nDétail du compilateur :\n" + errors);
+    }
 }
