@@ -273,6 +273,50 @@ class LocalWorkspaceInitializerIT {
         assertThat(LocalWorkspaceInitializer.supplyPublicFiles(dest, cat)).isEmpty();
     }
 
+    /** L’interface recrée vide un dossier manquant avant de l’ouvrir : le départ y revient au démarrage suivant. */
+    @Test
+    void un_dossier_src_sans_fichier_java_recoit_de_nouveau_le_depart(@TempDir Path tmp) throws IOException {
+        Path piscine = miniPiscine(tmp);
+        List<String> departs = List.of("ateliers/01-demarrage/src/main/java/fr/piscine/Taches.java",
+            "ateliers/06-fichier/projet/src/Main.java",
+            "ateliers/luciole/src/main/java/fr/piscine/luciole/Bateau.java",
+            "ateliers/escales/enquete-1/src/main/java/fr/piscine/escale/Etiquette.java",
+            "ateliers/autonomie/epreuve-1/src/Depart.java");
+        for (String depart : departs) write(piscine.resolve(depart), "// départ");
+        String plateau = "ateliers/luciole/src/main/resources/static/mer.js";
+        write(piscine.resolve(plateau), "// plateau");
+        Path dest = tmp.resolve("espace");
+        new LocalWorkspaceInitializer(new ProcessGitClient())
+            .init(new InitRequest("curlier", dest, piscine, "module-1-fondamentaux"));
+        for (String depart : departs) {
+            Path file = dest.resolve(depart);
+            assertThat(file).hasContent("// départ");
+            deleteTree(dest.resolve(depart.substring(0, depart.indexOf("/src/") + "/src".length())));
+            Files.createDirectories(file.getParent()); // Comme Classroom.folder() avant d’ouvrir le dossier.
+        }
+        // Une ressource gardée sans aucun fichier Java : elle n’est pas remplacée, le départ Java revient.
+        write(dest.resolve(plateau), "// mon plateau");
+        var cat = ExerciseCatalog.scan(piscine.resolve("exercises"));
+
+        LocalWorkspaceInitializer.supplyPublicFiles(dest, cat);
+
+        for (String depart : departs) assertThat(dest.resolve(depart)).as(depart).hasContent("// départ");
+        assertThat(dest.resolve(plateau)).hasContent("// mon plateau");
+
+        // Dès que l’apprenant a un fichier Java, une classe qu’il a renommée n’est pas recréée.
+        Path depart = dest.resolve(departs.getFirst());
+        Files.move(depart, depart.resolveSibling("MesTaches.java"));
+        LocalWorkspaceInitializer.supplyPublicFiles(dest, cat);
+        assertThat(depart).doesNotExist();
+        assertThat(depart.resolveSibling("MesTaches.java")).hasContent("// départ");
+    }
+
+    private static void deleteTree(Path dir) throws IOException {
+        try (var walk = Files.walk(dir)) {
+            for (Path p : walk.sorted(java.util.Comparator.reverseOrder()).toList()) Files.delete(p);
+        }
+    }
+
     private static void write(Path file, String text) {
         try {
             Files.createDirectories(file.getParent());
