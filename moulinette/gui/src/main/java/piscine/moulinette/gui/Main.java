@@ -1,18 +1,22 @@
 package piscine.moulinette.gui;
 
 import piscine.moulinette.console.ConsoleSession;
+import piscine.moulinette.console.git.GitClient;
 import piscine.moulinette.console.git.ProcessGitClient;
 import piscine.moulinette.console.repl.CourseSiteServer;
 import piscine.moulinette.console.workspace.InitRequest;
 import piscine.moulinette.console.workspace.LocalWorkspaceInitializer;
 
+import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.Clock;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 /**
  * Point d'entrée GUI : démarre le serveur local et ouvre le navigateur.
@@ -57,6 +61,7 @@ public final class Main {
     private static GuiServer start(List<String> a) throws Exception {
         Path repo;
         Path piscine;
+        List<String> notices = new ArrayList<>();
         if (a.contains("--repo")) {
             repo = Paths.get(required(a, "--repo"));
             Path defaultPiscine = repo.toAbsolutePath().normalize().getParent().resolve("piscine-java");
@@ -81,13 +86,10 @@ public final class Main {
                 : Paths.get(System.getProperty("user.home"), "PiscineJava");
             repo = dataDir.resolve("workspace");
             var git = new ProcessGitClient();
-            if (FirstLaunch.interrupted(repo, git)) {
-                // Une première initialisation coupée (application fermée, git absent) laisse un espace
-                // inutilisable que l’initialisation refuserait. Il est mis de côté, jamais effacé.
-                Path aside = FirstLaunch.moveAside(repo, Clock.systemDefaultZone());
-                System.out.println("[gui] Espace de travail incomplet : initialisation précédente interrompue. "
-                    + "Dossier déplacé dans " + aside + " (rien n’a été supprimé). Nouvelle initialisation.");
-            }
+            setAsideInterrupted(repo, git, Clock.systemDefaultZone()).ifPresent(notice -> {
+                System.out.println("[gui] " + notice);
+                notices.add(notice);
+            });
             if (FirstLaunch.empty(repo)) {
                 System.out.println("[gui] Premier lancement : initialisation du workspace dans " + repo);
                 new LocalWorkspaceInitializer(git)
@@ -113,12 +115,24 @@ public final class Main {
         CourseSiteServer siteServer = site != null ? CourseSiteServer.start(site, 8800, 8899) : null;
         String coursesUrl = siteServer != null ? siteServer.url().toString() : null;
         String key = sessionKey(System.getenv("PISCINE_GUI_CLE"), System.err);
-        GuiServer server = GuiServer.start(session, port, coursesUrl, key);
+        GuiServer server = GuiServer.start(session, port, coursesUrl, key, notices);
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             server.stop();
             if (siteServer != null) siteServer.stop();
         }));
         return server;
+    }
+
+    /**
+     * Une première initialisation coupée (application fermée, git absent) laisse un espace
+     * inutilisable que l’initialisation refuserait. Il est mis de côté, jamais effacé. Rend le
+     * message à montrer au stagiaire sous la bannière du terminal, ou rien si l’espace reste en place.
+     */
+    static Optional<String> setAsideInterrupted(Path repo, GitClient git, Clock clock) throws IOException {
+        if (!FirstLaunch.interrupted(repo, git)) return Optional.empty();
+        Path aside = FirstLaunch.moveAside(repo, clock);
+        return Optional.of("Espace de travail incomplet : initialisation précédente interrompue. "
+            + "Dossier déplacé dans " + aside + " (rien n’a été supprimé). Nouvelle initialisation.");
     }
 
     /**

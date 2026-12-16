@@ -45,8 +45,9 @@ import java.util.stream.Stream;
  *
  * <p>Les routes {@code /api/*} exigent un Host local, refusent les Origin étrangères et
  * demandent la clé de session du lancement dans l'en-tête {@code X-Piscine-Cle}. Le Host et
- * l'Origin arrêtent les pages web. La clé arrête les autres programmes du poste, y compris
- * ceux d'un autre compte, qui peuvent joindre le port local mais ignorent la clé.
+ * l'Origin arrêtent les pages web. La clé arrête les programmes qui joignent le port local sans
+ * la connaître, par exemple ceux d'un autre compte. Elle ne protège pas des programmes lancés
+ * sous le compte du stagiaire ; ses limites sont décrites dans docs/architecture-moulinette.md.
  */
 public final class GuiServer {
 
@@ -79,12 +80,15 @@ public final class GuiServer {
     private final ConsoleSession session;
     private final String coursesUrl; // URL du site de cours (serveur dédié), peut être null
     private final String key;
+    private final List<String> notices;
 
-    private GuiServer(HttpServer server, ConsoleSession session, String coursesUrl, String key, Launcher launcher) {
+    private GuiServer(HttpServer server, ConsoleSession session, String coursesUrl, String key, List<String> notices,
+                      Launcher launcher) {
         this.server = server;
         this.launcher = launcher;
         this.session = session;
         this.key = key;
+        this.notices = Stream.concat(notices.stream(), session.notices().stream()).toList();
         this.classroom = new Classroom(session);
         this.notebook = new Notebook(session.catalog() == null ? null : session.catalog().contentRoot(),
             session.repoRoot(), java.time.Clock.systemDefaultZone());
@@ -105,17 +109,26 @@ public final class GuiServer {
      * serveur ({@code CourseSiteServer}) et la GUI ne fait que pointer dessus.
      */
     public static GuiServer start(ConsoleSession session, int port, String coursesUrl, String key) {
-        return start(session, port, coursesUrl, key, SYSTEM);
+        return start(session, port, coursesUrl, key, List.of());
     }
 
-    static GuiServer start(ConsoleSession session, int port, String coursesUrl, String key, Launcher launcher) {
+    /**
+     * Variante avec les messages du lancement préparés avant la session (espace de travail mis
+     * de côté) : ils s’affichent sous la bannière du terminal, avant ceux de la session.
+     */
+    public static GuiServer start(ConsoleSession session, int port, String coursesUrl, String key, List<String> notices) {
+        return start(session, port, coursesUrl, key, notices, SYSTEM);
+    }
+
+    static GuiServer start(ConsoleSession session, int port, String coursesUrl, String key, List<String> notices,
+                           Launcher launcher) {
         if (key == null || !KEY.matcher(key).matches()) {
             throw new IllegalArgumentException("Clé de session invalide");
         }
         try {
             var addr = new InetSocketAddress(InetAddress.getByName("127.0.0.1"), port);
             HttpServer s = HttpServer.create(addr, 0);
-            GuiServer gui = new GuiServer(s, session, coursesUrl, key, launcher);
+            GuiServer gui = new GuiServer(s, session, coursesUrl, key, notices, launcher);
             s.createContext("/", gui::handleStatic);
             gui.route("/api/terminal", gui::handleTerminal);
             gui.route("/api/state", gui::handleState);
@@ -304,13 +317,16 @@ public final class GuiServer {
         sendJson(ex, result);
     }
 
-    /** {@code notices} : messages du démarrage (fichiers d’origine mis à jour), affichés sous la bannière du terminal. */
+    /**
+     * {@code notices} : messages du démarrage (espace mis de côté, fichiers d’origine mis à jour),
+     * affichés sous la bannière du terminal.
+     */
     private record State(String branch, String repoRoot, String coursesUrl, boolean serverRunning, String activeLesson,
                          List<String> notices) {}
 
     private void handleState(HttpExchange ex) throws IOException {
         sendJson(ex, new State(session.currentBranch(), session.repoRoot().toString(), coursesUrl,
-            session.serverRunning(), session.activeLesson(), session.notices()));
+            session.serverRunning(), session.activeLesson(), notices));
     }
 
     /** Profil de jeu (XP, niveau, progression, badges) calculé à partir de progress.json. */

@@ -251,14 +251,14 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
                     copyMissing(dir.resolve(file), dest.resolve(file));
                 }
                 // Une mise à jour ne recrée pas une classe que l'apprenant a renommée.
-                if (Files.notExists(dest.resolve("src"))) copyTree(dir.resolve("src"), dest.resolve("src"));
+                supplySources(dir.resolve("src"), dest.resolve("src"));
                 Path project = dir.resolve("projet");
                 if (Files.isDirectory(project)) {
                     Path target = Files.createDirectories(dest.resolve("projet"));
                     for (String file : List.of("sujet.md", "scenario.txt", "README.md")) {
                         copyMissing(project.resolve(file), target.resolve(file));
                     }
-                    if (Files.notExists(target.resolve("src"))) copyTree(project.resolve("src"), target.resolve("src"));
+                    supplySources(project.resolve("src"), target.resolve("src"));
                 }
             }
         }
@@ -269,7 +269,7 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
             for (String file : List.of("pom.xml", "README.md", "essai.http")) {
                 copyMissing(game.resolve(file), dest.resolve(file));
             }
-            if (Files.notExists(dest.resolve("src"))) copyTree(game.resolve("src"), dest.resolve("src"));
+            supplySources(game.resolve("src"), dest.resolve("src"));
             for (int step = 1; step <= 9; step++) {
                 Path brief = Path.of("missions", String.valueOf(step), "sujet.md");
                 Files.createDirectories(dest.resolve(brief).getParent());
@@ -283,7 +283,7 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
             Path dest = mission.folder(root);
             Files.createDirectories(dest);
             for (String file : List.of("pom.xml", "sujet.md")) copyMissing(dir.resolve(file), dest.resolve(file));
-            if (Files.notExists(dest.resolve("src"))) copyTree(dir.resolve("src"), dest.resolve("src"));
+            supplySources(dir.resolve("src"), dest.resolve("src"));
         }
         for (var assessment : piscine.moulinette.console.ateliers.Assessment.all()) {
             if (assessment.menu()) continue; // Le menu existe déjà dans l’atelier 6.
@@ -292,9 +292,25 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
             Path dest = assessment.folder(root);
             Files.createDirectories(dest);
             copyMissing(dir.resolve("sujet.md"), dest.resolve("sujet.md"));
-            if (Files.notExists(dest.resolve("src"))) copyTree(dir.resolve("src"), dest.resolve("src"));
+            supplySources(dir.resolve("src"), dest.resolve("src"));
         }
         copyMissing(content.resolve(PROJECT_2_BRIEF), root.resolve(PROJECT_2));
+    }
+
+    /**
+     * Copie les sources de départ dans un dossier {@code src} qui ne contient encore aucun fichier
+     * {@code .java} : absent, ou recréé vide quand l’interface ouvre un dossier manquant. Dès que
+     * l’apprenant a un fichier Java, rien n’est ajouté. Les fichiers présents ne sont jamais remplacés.
+     */
+    private static void supplySources(Path src, Path dest) throws IOException {
+        if (Files.isDirectory(dest)) {
+            try (Stream<Path> files = Files.walk(dest)) {
+                if (files.anyMatch(f -> f.getFileName().toString().endsWith(".java") && Files.isRegularFile(f))) return;
+            }
+        } else if (Files.exists(dest)) {
+            return;
+        }
+        copyTree(src, dest);
     }
 
     private static void copyMissing(Path src, Path target) throws IOException {

@@ -18,7 +18,10 @@ class WebScriptsTest {
         assertThat(node("aide.test.cjs")).contains("Règles de diagnostic vérifiées");
     }
 
-    /** La clé de l’adresse de lancement est rangée, retirée de l’adresse et renvoyée à chaque appel. */
+    /**
+     * La clé de l’adresse de lancement est rangée, retirée de l’adresse et renvoyée à chaque appel.
+     * Si le stockage est refusé, les liens du plateau en mode Java la portent.
+     */
     @Test void laCleDeSessionEstCaptureeEtEnvoyee() throws Exception {
         assertThat(node("cle.test.cjs")).contains("Clé de session vérifiée");
     }

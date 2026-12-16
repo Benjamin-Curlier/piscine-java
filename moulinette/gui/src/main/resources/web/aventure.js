@@ -169,7 +169,7 @@ const Cap = (() => {
         "Comparez les records de la régate avant et après votre victoire.",
         "Enregistrez une victoire et rouvrez le plateau pour retrouver le fichier.",
         "Lancez votre sélection SQL et comparez les lignes avec le classement."];
-      links = navLink("Jouer avec mon Java","/cap/index.html?mode=java&mission="+n) +
+      links = navLink("Jouer avec mon Java","/cap/index.html?mode=java&mission="+n+Cle.query()) +
         "<small>"+touch[n]+" Le plateau utilise la dernière version validée de cette mission.</small>";
     } else if (n<8) {
       links = navLink("Découvrir le jeu","/cap/index.html?mode=essai") +
@@ -193,7 +193,7 @@ const Cap = (() => {
     }
     const next = items(n).find(m=>!m.passed && m.id!==id);
     const play = task?.passed && kind(id)==="luciole" && n<8 ?
-      navLink("Jouer avec mon Java","/cap/index.html?mode=java&mission="+n) : "";
+      navLink("Jouer avec mon Java","/cap/index.html?mode=java&mission="+n+Cle.query()) : "";
     return `<div class="mission-help ${task?.passed?"achieved":""}"><span>${detail}</span>${play}
       ${task?.passed && next ? link("#fiche/"+next.id,labelling[kind(next.id)]+" · "+next.title) :
         task?.passed && n<9 ? link("#escales/"+(n+1),"Escale suivante") :
