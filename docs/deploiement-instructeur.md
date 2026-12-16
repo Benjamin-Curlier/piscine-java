@@ -93,7 +93,7 @@ python -X utf8 scripts/emballer-windows.py "$image" "moulinette/gui/build/$sorti
 
 `preparer-ateliers.py` vérifie les départs et les corrigés des ateliers, essaie les
 deux modes de persistance et construit `moulinette/gui/build/ateliers/outils.zip`.
-Il refuse un paquet sans dépendances ou sans pilote H2. Il extrait ensuite ce paquet
+Il refuse un paquet sans dépendances, sans pilote H2 ou sans Mockito. Il extrait ensuite ce paquet
 et rejoue sans réseau les corrigés des ateliers, du jeu, des enquêtes, des défis et
 des épreuves. Le projet final y est aussi contrôlé avec un défaut de persistance
 introduit volontairement, que ses tests doivent refuser. Le même script tourne sous

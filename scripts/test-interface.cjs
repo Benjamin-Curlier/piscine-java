@@ -126,6 +126,16 @@ async function client(browser) {
   };
   assert.match(await send(1,201), /Lire le chapitre/);
   assert.match(await page.locator("#entetes").innerText(), /Location: \/taches\/\d+/);
+  // Les tests des ateliers acceptent aussi une adresse absolue : la page n’en reprend que le chemin.
+  await page.route("**/taches", async route => {
+    const response = await route.fetch();
+    const absolute = new URL(response.headers().location, "http://127.0.0.1:8080/").href;
+    await route.fulfill({response, headers:{...response.headers(), location:absolute}});
+  }, {times:1});
+  const created = JSON.parse(await send(1,201));
+  assert.match(await page.locator("#entetes").innerText(), /Location: http:\/\/127\.0\.0\.1:8080\/taches\/\d+/);
+  await page.locator("#exemple").selectOption({index:2});
+  assert.equal(await page.locator("#chemin").inputValue(), "/taches/" + created.id);
   assert.match(await send(2,200), /A_FAIRE/);
   assert.match(await send(3,200), /FAITE/);
   assert.match(await send(6,200), /Lire le chapitre/);
