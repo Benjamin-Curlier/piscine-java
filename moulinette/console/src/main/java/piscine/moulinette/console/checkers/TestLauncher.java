@@ -78,8 +78,9 @@ public final class TestLauncher {
             verdict = summary.getTestsSucceededCount() > 0 ? "OK" : "EMPTY";
         }
         if (!counts) return verdict;
-        // Comme avec Maven, un test désactivé (@Disabled) ou interrompu par une hypothèse ne compte pas.
-        long total = summary.getTestsFoundCount() - summary.getTestsSkippedCount() - summary.getTestsAbortedCount();
+        // Comme avec Maven, un test désactivé (@Disabled) ne compte pas. Un test interrompu (hypothèse, ou
+        // TestAbortedException lancée par le code vérifié) reste compté : il n’a rien prouvé.
+        long total = summary.getTestsFoundCount() - summary.getTestsSkippedCount();
         return count(verdict, summary.getTestsSucceededCount(), total);
     }
 

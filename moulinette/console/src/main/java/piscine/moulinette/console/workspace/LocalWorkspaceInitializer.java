@@ -70,7 +70,10 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
 
     /** Dossier caché voisin, sur le même disque, avec les permissions habituelles d'un dossier. */
     private static Path createStaging(Path root) throws IOException {
-        Path parent = Files.createDirectories(root.getParent());
+        // Préparé à côté de la vraie destination : si root est un lien vers un autre disque, les déplacements
+        // de install() restent sur le même volume. Un lien vers la racine d’un disque garde le parent du lien.
+        Path anchor = Files.isDirectory(root) ? root.toRealPath() : root;
+        Path parent = Files.createDirectories(anchor.getParent() != null ? anchor.getParent() : root.getParent());
         for (int attempt = 1; ; attempt++) {
             String name = "." + root.getFileName() + ".init-" + ThreadLocalRandom.current().nextInt(1_000_000);
             try {
@@ -304,7 +307,8 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
      */
     private static void supplySources(Path src, Path dest) throws IOException {
         if (Files.isDirectory(dest)) {
-            try (Stream<Path> files = Files.walk(dest)) {
+            // Un dossier src lié ailleurs est parcouru à sa vraie place : Files.walk ne suit pas le lien de départ.
+            try (Stream<Path> files = Files.walk(dest.toRealPath())) {
                 if (files.anyMatch(f -> f.getFileName().toString().endsWith(".java") && Files.isRegularFile(f))) return;
             }
         } else if (Files.exists(dest)) {

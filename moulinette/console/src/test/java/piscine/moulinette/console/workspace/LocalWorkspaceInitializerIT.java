@@ -317,6 +317,57 @@ class LocalWorkspaceInitializerIT {
         }
     }
 
+    /** Un dossier src lié ailleurs, qui contient déjà du Java, ne reçoit pas les fichiers de départ. */
+    @Test
+    void un_dossier_src_lie_ailleurs_n_est_pas_complete(@TempDir Path tmp) throws IOException {
+        Path piscine = miniPiscine(tmp);
+        Path depart = Path.of("ateliers/escales/enquete-1/src/main/java/fr/piscine/escale/Etiquette.java");
+        write(piscine.resolve(depart), "class Etiquette {}\n");
+        Path dest = tmp.resolve("espace");
+        new LocalWorkspaceInitializer(new ProcessGitClient())
+            .init(new InitRequest("curlier", dest, piscine, "module-1-fondamentaux"));
+        Path ailleurs = tmp.resolve("ailleurs/src");
+        write(ailleurs.resolve("main/java/fr/piscine/escale/Renomme.java"), "class Renomme {}\n");
+        Path src = dest.resolve("ateliers/escales/enquete-1/src");
+        deleteTree(src);
+        try {
+            Files.createSymbolicLink(src, ailleurs);
+        } catch (UnsupportedOperationException | IOException e) {
+            org.junit.jupiter.api.Assumptions.abort("liens symboliques indisponibles : " + e.getMessage());
+        }
+
+        LocalWorkspaceInitializer.supplyPublicFiles(dest, ExerciseCatalog.scan(piscine.resolve("exercises")));
+
+        assertThat(ailleurs.resolve("main/java/fr/piscine/escale/Etiquette.java")).doesNotExist();
+        assertThat(Files.isSymbolicLink(src)).isTrue();
+    }
+
+    /** Un espace placé derrière un lien vers un dossier vide est construit à côté de la vraie destination. */
+    @Test
+    void initialise_a_travers_un_lien_vers_un_dossier_vide(@TempDir Path tmp) throws IOException {
+        Path piscine = miniPiscine(tmp);
+        Path cible = Files.createDirectories(tmp.resolve("autre-disque/espace"));
+        Path lien = tmp.resolve("PiscineJava/workspace");
+        Files.createDirectories(lien.getParent());
+        try {
+            Files.createSymbolicLink(lien, cible);
+        } catch (UnsupportedOperationException | IOException e) {
+            org.junit.jupiter.api.Assumptions.abort("liens symboliques indisponibles : " + e.getMessage());
+        }
+
+        new LocalWorkspaceInitializer(new ProcessGitClient())
+            .init(new InitRequest("curlier", lien, piscine, "module-1-fondamentaux"));
+
+        assertThat(cible.resolve(".piscine/remote.git/HEAD")).isRegularFile();
+        assertThat(Files.isSymbolicLink(lien)).isTrue();
+        try (var restes = Files.list(lien.getParent())) {
+            assertThat(restes.map(p -> p.getFileName().toString())).containsExactly("workspace");
+        }
+        try (var restes = Files.list(cible.getParent())) {
+            assertThat(restes.map(p -> p.getFileName().toString())).containsExactly("espace");
+        }
+    }
+
     private static void write(Path file, String text) {
         try {
             Files.createDirectories(file.getParent());

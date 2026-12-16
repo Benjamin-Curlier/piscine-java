@@ -62,7 +62,7 @@ class JavaToolkitIT {
     }
 
     @Test
-    void unTestDesactiveOuInterrompuNeManquePasAuBilan(@TempDir Path tmp) throws IOException {
+    void unTestDesactiveNeManquePasMaisUnTestInterrompuSi(@TempDir Path tmp) throws IOException {
         Path classes = compiler(tmp, "package demo;\npublic class Demo { public static int f() { return 1; } }\n",
             """
             package demo;
@@ -77,8 +77,24 @@ class JavaToolkitIT {
             }
             """);
         var run = tk.runJUnit(classes, classpath(classes), List.of("demo.DemoTest"), true);
-        assertThat(run.success()).as(run.stdout()).isTrue();
-        assertThat(run.stdout()).isEqualTo("1/1 tests réussis.\n");
+        // Le test désactivé sort du total ; le test interrompu y reste, faute de preuve.
+        assertThat(run.success()).as(run.stdout()).isFalse();
+        assertThat(run.stdout()).isEqualTo("1/2 tests réussis.\nDes tests manquent.\n");
+
+        Path seul = compiler(tmp.resolve("desactive"), "package demo;\npublic class Demo { public static int f() { return 1; } }\n",
+            """
+            package demo;
+            import org.junit.jupiter.api.Disabled;
+            import org.junit.jupiter.api.Test;
+            import static org.junit.jupiter.api.Assertions.assertEquals;
+            class DemoTest {
+              @Test void un() { assertEquals(1, Demo.f()); }
+              @Test @Disabled("plus tard") void desactive() { assertEquals(2, Demo.f()); }
+            }
+            """);
+        var desactive = tk.runJUnit(seul, classpath(seul), List.of("demo.DemoTest"), true);
+        assertThat(desactive.success()).as(desactive.stdout()).isTrue();
+        assertThat(desactive.stdout()).isEqualTo("1/1 tests réussis.\n");
     }
 
     @Test
