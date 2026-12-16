@@ -27,6 +27,9 @@ fichier voisin renommé d’un seul mouvement, avec les droits du fichier rempla
 terminal et la console de la GUI annoncent une fois le nombre de fichiers mis à jour.
 Après une modification d’un départ, d’un test, d’un sujet ou d’un POM copié dans les
 ateliers, relancez le script. Son option `--check` signale un manifeste en retard.
+Après chaque publication, ajoutez la nouvelle étiquette à la liste, par exemple
+`python3 scripts/anciennes-versions.py 1.0.0 1.1.0`, pour que la version suivante
+mette aussi à jour les dossiers créés avec celle-ci. Le CI lance `--check`.
 
 `ConsoleSession.open` relie le catalogue, les commandes, les vérifications et Git.
 Le terminal et la GUI appellent `ConsoleSession.execute`. Les serveurs des cours et

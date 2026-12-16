@@ -189,6 +189,9 @@ comparez les résultats du jeu et de la commande affichée sous **Relire mon tra
 Le [workflow de publication](../.github/workflows/release.yml) décrit les commandes
 des installeurs et des images portables. Il publie des artefacts sur GitHub.
 Pour une vérification privée, utilisez les commandes locales ci-dessus.
+Après avoir publié une version, ajoutez son étiquette au manifeste des fichiers
+d’origine : `python3 scripts/anciennes-versions.py 1.0.0 <nouvelle-version>`.
+Les dossiers des stagiaires créés avec cette version recevront ainsi les corrections suivantes.
 
 - Installeur Windows par utilisateur avec WiX. Utilisez `:gui:jpackageApp` sans
   `-PjpackageType=app-image`. `-PwixDir=...` ou `WIX_DIR` précise le répertoire WiX.

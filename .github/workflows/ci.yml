@@ -168,6 +168,11 @@ jobs:
         run: python3 -c "import yaml" 2>/dev/null || python3 -m pip install --quiet pyyaml
       - name: Vérifier les liens et la progression des neuf étapes
         run: python3 scripts/sync-parcours.py --check
+      - name: Vérifier le manifeste des versions publiées
+        # Le checkout est superficiel : on récupère seulement les étiquettes, sans leur historique.
+        run: |
+          git fetch --no-tags --depth=1 origin '+refs/tags/*:refs/tags/*'
+          python3 scripts/anciennes-versions.py --check
       - name: Vérifier la conformité des exercices
         run: bash scripts/lint-exercices.sh
 
