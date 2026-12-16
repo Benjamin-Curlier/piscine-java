@@ -3,6 +3,8 @@ package piscine.moulinette.gui;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.nio.charset.StandardCharsets;
@@ -38,5 +40,38 @@ class MainTest {
             assertThat(gui.exitValue()).isEqualTo(1);
             assertThat(Files.readString(log, StandardCharsets.UTF_8)).contains("[gui] Démarrage impossible");
         }
+    }
+
+    private final ByteArrayOutputStream err = new ByteArrayOutputStream();
+    private final PrintStream stream = new PrintStream(err, true, StandardCharsets.UTF_8);
+
+    private String warnings() {
+        return err.toString(StandardCharsets.UTF_8);
+    }
+
+    @Test void sansVariableLaCleEstTireeAuHasard() {
+        String cle = Main.sessionKey(null, stream);
+        assertThat(cle).hasSize(43).matches(GuiServer.KEY);
+        assertThat(Main.sessionKey(null, stream)).isNotEqualTo(cle);
+        assertThat(warnings()).isEmpty();
+    }
+
+    /** Les bancs de test fixent la clé avec PISCINE_GUI_CLE pour appeler l’API locale. */
+    @Test void uneCleImposeeBienFormeeEstReprise() {
+        String imposee = "banc-de-test_" + "0123456789abcdefghijKLMNOPQRST";
+        assertThat(Main.sessionKey(imposee, stream)).isEqualTo(imposee);
+        String longue = "a".repeat(128);
+        assertThat(Main.sessionKey(longue, stream)).isEqualTo(longue);
+        assertThat(warnings()).isEmpty();
+    }
+
+    @Test void uneCleImposeeMalFormeeEstIgnoreeAvecUnAvertissement() {
+        for (String invalide : new String[] {"", "courte", "a".repeat(31), "a".repeat(129),
+                "a".repeat(40) + "=", "a".repeat(40) + " ", "é".repeat(40), "a".repeat(40) + "\n"}) {
+            String cle = Main.sessionKey(invalide, stream);
+            assertThat(cle).as(invalide).isNotEqualTo(invalide).hasSize(43).matches(GuiServer.KEY);
+        }
+        assertThat(warnings()).contains("PISCINE_GUI_CLE ignorée").doesNotContain("courte");
+        assertThat(warnings().lines()).hasSize(8);
     }
 }

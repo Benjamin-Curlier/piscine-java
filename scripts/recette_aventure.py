@@ -16,6 +16,12 @@ def plateau(url, mode, reprise=False):
     subprocess.run(cmd, check=True, timeout=100)
 
 
+def page(address, chemin):
+    """Page de la console graphique. La clé de session de l’adresse (?cle=…) la suit."""
+    base, _, cle = address.partition('?')
+    return base + chemin + ('&' + cle if cle else '')
+
+
 def navigateur(url, workspace, fin=False):
     cmd = ['node', str(Path(__file__).with_name('test-aventure.cjs')), url, str(workspace)]
     subprocess.run(cmd + (['--fin'] if fin else []), check=True, timeout=160)
@@ -81,7 +87,7 @@ def verify(api, address, workspace, interface):
     check((root / 'luciole/src/main/resources/static/mer.js').is_file(), 'Plateau absent')
     if interface:
         navigateur(address, workspace)
-        plateau(address + 'cap/index.html?mode=essai', 'essai')
+        plateau(page(address, 'cap/index.html?mode=essai'), 'essai')
     verified = 0
     for step in range(1, 10):
         for kind in ('luciole', 'enquete', 'defi'):
@@ -94,7 +100,7 @@ def verify(api, address, workspace, interface):
                 expected = ['22|20|', '22|20|', '22|20|ABC'][step-1] if step < 4 else '22|4|ABC|true|true|120'
                 check(expected == actual['output'].splitlines()[0], actual)
                 if interface:
-                    plateau(address + f'cap/index.html?mode=java&mission={step}', 'java')
+                    plateau(page(address, f'cap/index.html?mode=java&mission={step}'), 'java')
                 elif step >= 5:
                     podium = api('terminal', cmd=f'luciole regate {step} OONNNNEEEESSSSOO')
                     check('Nova,120' in podium['output'] and 'Ali' not in podium['output'], podium)

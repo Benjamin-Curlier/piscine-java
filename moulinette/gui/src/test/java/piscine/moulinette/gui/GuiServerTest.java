@@ -15,7 +15,6 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.google.gson.Gson;
 import java.net.Socket;
-import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystems;
 import java.nio.file.attribute.PosixFilePermissions;
@@ -30,6 +29,7 @@ import java.util.Collections;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class GuiServerTest {
@@ -57,16 +57,18 @@ class GuiServerTest {
         server.stop();
     }
 
+    /** Requête de l’interface : la clé de session du serveur accompagne chaque appel. */
+    private static HttpRequest.Builder api(GuiServer s, String path) {
+        return HttpRequest.newBuilder(s.url().resolve(path)).header("X-Piscine-Cle", s.key());
+    }
+
     private HttpResponse<String> post(String path, String body) throws Exception {
-        var req = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + server.port() + path))
-            .POST(HttpRequest.BodyPublishers.ofString(body))
-            .build();
+        var req = api(server, path).POST(HttpRequest.BodyPublishers.ofString(body)).build();
         return http.send(req, HttpResponse.BodyHandlers.ofString());
     }
 
     private HttpResponse<String> get(String path) throws Exception {
-        var req = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + server.port() + path)).build();
-        return http.send(req, HttpResponse.BodyHandlers.ofString());
+        return http.send(api(server, path).build(), HttpResponse.BodyHandlers.ofString());
     }
 
     @Test
@@ -116,11 +118,12 @@ class GuiServerTest {
     private static GuiServer demarrer(Path tmp, GuiServer.Launcher launcher) {
         var ctx = new ReplContext(tmp.resolve("repo"), new StubGit(),
             ExerciseCatalog.scan(tmp.resolve("piscine/exercises")), Mode.LOCAL);
-        return GuiServer.start(ConsoleSession.of(ctx, CommandRegistry.defaults(null)), 0, null, launcher);
+        return GuiServer.start(ConsoleSession.of(ctx, CommandRegistry.defaults(null)), 0, null,
+            GuiServer.randomKey(), launcher);
     }
 
     private HttpResponse<String> open(GuiServer s, String json) throws Exception {
-        var request = HttpRequest.newBuilder(s.url().resolve("api/open"))
+        var request = api(s, "api/open")
             .POST(HttpRequest.BodyPublishers.ofString(json)).build();
         return http.send(request, HttpResponse.BodyHandlers.ofString());
     }
@@ -194,8 +197,7 @@ class GuiServerTest {
     void progress_rend_les_statuts_sequentiels(@TempDir Path tmp) throws Exception {
         GuiServer s = serverAvecWorkspace(tmp);
         try {
-            var r = http.send(HttpRequest.newBuilder(
-                    URI.create("http://127.0.0.1:" + s.port() + "/api/progress")).build(),
+            var r = http.send(api(s, "/api/progress").build(),
                 HttpResponse.BodyHandlers.ofString());
             assertThat(r.statusCode()).isEqualTo(200);
             assertThat(r.body())
@@ -207,7 +209,7 @@ class GuiServerTest {
     }
 
     private HttpResponse<String> save(GuiServer s, Classroom.Edit edit, String origin) throws Exception {
-        var request = HttpRequest.newBuilder(s.url().resolve("api/save"))
+        var request = api(s, "api/save")
             .header("Content-Type", "application/json").header("Origin", origin)
             .POST(HttpRequest.BodyPublishers.ofString(new Gson().toJson(edit))).build();
         return http.send(request, HttpResponse.BodyHandlers.ofString());
@@ -305,7 +307,7 @@ class GuiServerTest {
     }
 
     private HttpResponse<String> trial(GuiServer s, String id, String input) throws Exception {
-        var request = HttpRequest.newBuilder(s.url().resolve("api/trial")).header("Content-Type", "application/json")
+        var request = api(s, "api/trial").header("Content-Type", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString(new Gson().toJson(new Classroom.Trial(id, input)))).build();
         return http.send(request, HttpResponse.BodyHandlers.ofString());
     }
@@ -346,10 +348,14 @@ class GuiServerTest {
         }
     }
 
-    /** Requête HTTP écrite à la main : HttpClient ne laisse pas choisir l’en-tête Host. */
+    /**
+     * Requête HTTP écrite à la main : HttpClient ne laisse pas choisir l’en-tête Host. Elle porte la
+     * bonne clé de session : un refus vient donc du contrôle Host/Origin.
+     */
     private static String brut(GuiServer s, String method, String path, String host, String origin, String body)
             throws Exception {
-        var request = new StringBuilder(method + " " + path + " HTTP/1.1\r\nHost: " + host + "\r\n");
+        var request = new StringBuilder(method + " " + path + " HTTP/1.1\r\nHost: " + host + "\r\n"
+            + "X-Piscine-Cle: " + s.key() + "\r\n");
         if (origin != null) request.append("Origin: ").append(origin).append("\r\n");
         byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
         request.append("Content-Type: application/json\r\nContent-Length: ").append(bytes.length)
@@ -421,7 +427,7 @@ class GuiServerTest {
                 List.of("api/accompagnement", "{\"type\":\"mode\",\"value\":\"accompagne\"}"));
             for (String origin : List.of("http://evil.example", "null", "http://localhost:" + s.port())) {
                 for (var request : requests) {
-                    var r = http.send(HttpRequest.newBuilder(s.url().resolve(request.get(0)))
+                    var r = http.send(api(s, request.get(0))
                         .header("Content-Type", "application/json").header("Origin", origin)
                         .POST(HttpRequest.BodyPublishers.ofString(request.get(1))).build(),
                         HttpResponse.BodyHandlers.ofString());
@@ -438,7 +444,7 @@ class GuiServerTest {
     }
 
     private HttpResponse<String> post(GuiServer s, String path, String json) throws Exception {
-        var request = HttpRequest.newBuilder(s.url().resolve(path)).header("Content-Type", "application/json")
+        var request = api(s, path).header("Content-Type", "application/json")
             .header("Origin", "http://127.0.0.1:" + s.port()).POST(HttpRequest.BodyPublishers.ofString(json)).build();
         return http.send(request, HttpResponse.BodyHandlers.ofString());
     }
@@ -479,7 +485,7 @@ class GuiServerTest {
             var again = post(s, "api/pratique", review);
             assertThat(again.statusCode()).isEqualTo(409);
             assertThat(again.body()).contains("déjà été enregistrée");
-            assertThat(http.send(HttpRequest.newBuilder(s.url().resolve("api/pratique"))
+            assertThat(http.send(api(s, "api/pratique")
                 .header("Origin", "http://127.0.0.1:" + s.port())
                 .POST(HttpRequest.BodyPublishers.ofString(review)).build(), HttpResponse.BodyHandlers.ofString())
                 .statusCode()).isEqualTo(415);
@@ -504,7 +510,7 @@ class GuiServerTest {
     void correctionSurDemandeApresUnVraiEssai(@TempDir Path temp) throws Exception {
         GuiServer s = serverAvecWorkspace(temp);
         try {
-            var req = HttpRequest.newBuilder(s.url().resolve("api/lesson?id=9.9.2&correction=1")).build();
+            var req = api(s, "api/lesson?id=9.9.2&correction=1").build();
             assertThat(http.send(req, HttpResponse.BodyHandlers.ofString()).body())
                 .contains("Lisez le code.", "// TODO").doesNotContain("Une piste");
             Path report = temp.resolve("repo/exercises/9.9.2-beta/.piscine/reports/9.9.2.json");
@@ -514,7 +520,7 @@ class GuiServerTest {
             Files.writeString(report, "{\"results\":{\"compile\":{\"messages\":[\"Erreur\"],\"suggestions\":[]}}}");
             assertThat(http.send(req, HttpResponse.BodyHandlers.ofString()).body())
                 .contains("Une piste", "Erreur");
-            var simple = HttpRequest.newBuilder(s.url().resolve("api/lesson?id=9.9.2")).build();
+            var simple = api(s, "api/lesson?id=9.9.2").build();
             assertThat(http.send(simple, HttpResponse.BodyHandlers.ofString()).body()).doesNotContain("Une piste");
         } finally {
             s.stop();
@@ -529,7 +535,7 @@ class GuiServerTest {
         Files.write(ateliers.resolve("indices.json"), new byte[]{'{', '"', (byte) 0xE9, '"', ':', '['});
         GuiServer s = demarrer(tmp);
         try {
-            var r = http.send(HttpRequest.newBuilder(s.url().resolve("api/aventure")).build(),
+            var r = http.send(api(s, "api/aventure").build(),
                 HttpResponse.BodyHandlers.ofString());
             assertThat(r.statusCode()).isEqualTo(200);
             assertThat(r.body()).contains("revisions.json", "indices.json", "\"cards\":[]");
@@ -540,30 +546,128 @@ class GuiServerTest {
     }
 
     private HttpResponse<String> get(GuiServer s, String path) throws Exception {
-        return http.send(HttpRequest.newBuilder(s.url().resolve(path)).build(), HttpResponse.BodyHandlers.ofString());
+        return http.send(api(s, path).build(), HttpResponse.BodyHandlers.ofString());
     }
 
     @Test
     void reports_liste_et_sert_les_rapports(@TempDir Path tmp) throws Exception {
         GuiServer s = serverAvecWorkspace(tmp);
         try {
-            var list = http.send(HttpRequest.newBuilder(
-                    URI.create("http://127.0.0.1:" + s.port() + "/api/reports")).build(),
+            var list = http.send(api(s, "/api/reports").build(),
                 HttpResponse.BodyHandlers.ofString());
             assertThat(list.body()).contains("9.9-2026-01-01-0900.md");
 
-            var one = http.send(HttpRequest.newBuilder(
-                    URI.create("http://127.0.0.1:" + s.port() + "/api/report?name=9.9-2026-01-01-0900.md")).build(),
+            var one = http.send(api(s, "/api/report?name=9.9-2026-01-01-0900.md").build(),
                 HttpResponse.BodyHandlers.ofString());
             assertThat(one.statusCode()).isEqualTo(200);
             assertThat(one.body()).contains("Rapport moulinette");
 
-            var bad = http.send(HttpRequest.newBuilder(
-                    URI.create("http://127.0.0.1:" + s.port() + "/api/report?name=../../secret.md")).build(),
+            var bad = http.send(api(s, "/api/report?name=../../secret.md").build(),
                 HttpResponse.BodyHandlers.ofString());
             assertThat(bad.statusCode()).isEqualTo(404);
         } finally {
             s.stop();
+        }
+    }
+
+    /** Appel d’un autre programme du poste : Host local, sans Origin, sans clé ou avec {@code cle}. */
+    private HttpResponse<String> sansLaBonneCle(GuiServer s, String method, String path, String cle) throws Exception {
+        var builder = HttpRequest.newBuilder(s.url().resolve(path)).header("Content-Type", "application/json");
+        if (cle != null) builder.header("X-Piscine-Cle", cle);
+        builder.method(method, method.equals("GET") ? HttpRequest.BodyPublishers.noBody()
+            : HttpRequest.BodyPublishers.ofString(switch (path) {
+                case "api/terminal" -> "{\"cmd\":\"help\"}";
+                case "api/open" -> "{\"target\":\"terminal\"}";
+                default -> new Gson().toJson(new Classroom.Edit("9.9.2", "starter/src/main/java/Test.java",
+                    "// TODO", "class Pirate {}"));
+            }));
+        return http.send(builder.build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    private static final List<List<String>> ROUTES_SENSIBLES = List.of(List.of("GET", "api/state"),
+        List.of("POST", "api/terminal"), List.of("POST", "api/save"), List.of("POST", "api/open"));
+
+    /** Un autre programme du poste, ou d’un autre compte, joint le port local mais ignore la clé. */
+    @Test
+    void unAppelSansCleDeSessionEstRefuse(@TempDir Path tmp) throws Exception {
+        preparerWorkspace(tmp);
+        var opened = new ArrayList<List<String>>();
+        GuiServer s = demarrer(tmp, (command, directory) -> opened.add(command));
+        try {
+            for (var route : ROUTES_SENSIBLES) {
+                var r = sansLaBonneCle(s, route.get(0), route.get(1), null);
+                assertThat(r.statusCode()).as(route.get(1)).isEqualTo(403);
+                assertThat(r.body()).as(route.get(1)).startsWith("Clé de session absente ou périmée.")
+                    .doesNotContain("branch", "Commandes supportées");
+            }
+            assertThat(opened).isEmpty();
+            assertThat(tmp.resolve("repo/exercises/9.9.2-beta/starter/src/main/java/Test.java")).hasContent("// TODO");
+        } finally {
+            s.stop();
+        }
+    }
+
+    @Test
+    void uneCleErroneeEstRefuseeEtLaBonneAcceptee(@TempDir Path tmp) throws Exception {
+        preparerWorkspace(tmp);
+        var opened = new ArrayList<List<String>>();
+        GuiServer s = demarrer(tmp, (command, directory) -> opened.add(command));
+        try {
+            String cle = s.key();
+            String unCaractereDifferent = (cle.charAt(0) == 'A' ? "B" : "A") + cle.substring(1);
+            for (String fausse : List.of(unCaractereDifferent, cle.substring(1), cle + "A", "", GuiServer.randomKey())) {
+                for (var route : ROUTES_SENSIBLES) {
+                    assertThat(sansLaBonneCle(s, route.get(0), route.get(1), fausse).statusCode())
+                        .as(route.get(1) + " avec " + fausse).isEqualTo(403);
+                }
+            }
+            assertThat(opened).isEmpty();
+            assertThat(tmp.resolve("repo/exercises/9.9.2-beta/starter/src/main/java/Test.java")).hasContent("// TODO");
+
+            var state = sansLaBonneCle(s, "GET", "api/state", cle);
+            assertThat(state.statusCode()).isEqualTo(200);
+            assertThat(state.body()).contains("\"branch\":\"main\"");
+            assertThat(sansLaBonneCle(s, "POST", "api/terminal", cle).body()).contains("Commandes supportées");
+            assertThat(sansLaBonneCle(s, "POST", "api/open", cle).statusCode()).isEqualTo(200);
+            assertThat(opened).hasSize(1);
+            assertThat(sansLaBonneCle(s, "POST", "api/save", cle).statusCode()).isEqualTo(200);
+            assertThat(tmp.resolve("repo/exercises/9.9.2-beta/starter/src/main/java/Test.java"))
+                .hasContent("class Pirate {}");
+        } finally {
+            s.stop();
+        }
+    }
+
+    /** Les fichiers statiques sont du contenu public : la page doit se charger avant de connaître la clé. */
+    @Test
+    void lesFichiersStatiquesRestentPublics() throws Exception {
+        for (String path : List.of("/", "/index.html", "/cle.js", "/app.js", "/dashboard.js", "/cap/index.html",
+                "/cap/mer.js", "/parcours.json")) {
+            var r = http.send(HttpRequest.newBuilder(server.url().resolve(path)).build(),
+                HttpResponse.BodyHandlers.ofString());
+            assertThat(r.statusCode()).as(path).isEqualTo(200);
+        }
+    }
+
+    @Test
+    void laPageChargeLaCleAvantLesScriptsQuiAppellentLApi() throws Exception {
+        String page = get("/").body();
+        assertThat(page.indexOf("src=\"/cle.js\"")).isPositive()
+            .isLessThan(page.indexOf("src=\"/app.js\"")).isLessThan(page.indexOf("src=\"/dashboard.js\""));
+        assertThat(server.launchUrl()).hasToString(server.url() + "?cle=" + server.key());
+    }
+
+    @Test
+    void laCleDeSessionEstAleatoireEtBienFormee() {
+        String cle = GuiServer.randomKey();
+        assertThat(cle).hasSize(43).matches(GuiServer.KEY);
+        assertThat(GuiServer.randomKey()).isNotEqualTo(cle);
+        assertThat(server.key()).matches(GuiServer.KEY);
+        var ctx = new ReplContext(Paths.get("."), new StubGit(), null, Mode.LOCAL);
+        var session = ConsoleSession.of(ctx, CommandRegistry.defaults(null));
+        for (String invalide : java.util.Arrays.asList(null, "", "trop-courte", "x".repeat(31) + "!")) {
+            assertThatThrownBy(() -> GuiServer.start(session, 0, null, invalide))
+                .isInstanceOf(IllegalArgumentException.class);
         }
     }
 }
