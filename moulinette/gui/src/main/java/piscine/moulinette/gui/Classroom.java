@@ -264,12 +264,20 @@ final class Classroom {
             .findFirst().orElseThrow();
     }
 
+    /** Un dossier prévu par le catalogue mais absent (supprimé, pas encore copié) est recréé, vide. */
     Path folder(String id, String path) throws IOException {
         var item = find(id);
         Path dir = item.workspace();
         if (path != null) dir = dir.resolve(selected(item, path)).getParent();
         else if (!item.files().isEmpty()) dir = dir.resolve(item.files().getFirst()).getParent();
-        if (!dir.toRealPath().startsWith(session.repoRoot().toRealPath())) throw new NoSuchElementException();
+        Path root = session.repoRoot().toRealPath();
+        if (Files.notExists(dir, LinkOption.NOFOLLOW_LINKS)) {
+            Path existing = dir.toAbsolutePath().normalize();
+            while (existing != null && Files.notExists(existing, LinkOption.NOFOLLOW_LINKS)) existing = existing.getParent();
+            if (existing == null || !existing.toRealPath().startsWith(root)) throw new NoSuchElementException();
+            Files.createDirectories(dir);
+        }
+        if (!dir.toRealPath().startsWith(root)) throw new NoSuchElementException();
         return dir;
     }
 

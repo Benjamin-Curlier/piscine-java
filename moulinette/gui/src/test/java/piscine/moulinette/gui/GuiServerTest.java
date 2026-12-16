@@ -107,9 +107,58 @@ class GuiServerTest {
     }
 
     private static GuiServer demarrer(Path tmp) {
+        return demarrer(tmp, (command, directory) -> { throw new AssertionError("Aucun programme attendu"); });
+    }
+
+    private static GuiServer demarrer(Path tmp, GuiServer.Launcher launcher) {
         var ctx = new ReplContext(tmp.resolve("repo"), new StubGit(),
             ExerciseCatalog.scan(tmp.resolve("piscine/exercises")), Mode.LOCAL);
-        return GuiServer.start(ConsoleSession.of(ctx, CommandRegistry.defaults(null)), 0);
+        return GuiServer.start(ConsoleSession.of(ctx, CommandRegistry.defaults(null)), 0, null, launcher);
+    }
+
+    private HttpResponse<String> open(GuiServer s, String json) throws Exception {
+        var request = HttpRequest.newBuilder(s.url().resolve("api/open"))
+            .POST(HttpRequest.BodyPublishers.ofString(json)).build();
+        return http.send(request, HttpResponse.BodyHandlers.ofString());
+    }
+
+    @Test
+    void unOutilDeBureauAbsentNestPasUnePanneDuDossier(@TempDir Path tmp) throws Exception {
+        preparerWorkspace(tmp);
+        GuiServer s = demarrer(tmp, (command, directory) -> {
+            throw new java.io.IOException("Cannot run program \"" + command.getFirst() + "\": error=2");
+        });
+        try {
+            var r = open(s, "{\"target\":\"terminal\"}");
+            assertThat(r.statusCode()).isEqualTo(501);
+            assertThat(r.body()).contains("n’a pas pu ouvrir un terminal", "Ouvrez vous-même ce dossier",
+                tmp.resolve("repo").toString()).doesNotContain("Accès impossible au dossier de travail");
+        } finally {
+            s.stop();
+        }
+    }
+
+    @Test
+    void ouvrirUnDossierSupprimeLeRecreeDansLEspace(@TempDir Path tmp) throws Exception {
+        preparerWorkspace(tmp);
+        var opened = new java.util.ArrayList<Path>();
+        GuiServer s = demarrer(tmp, (command, directory) -> {
+            assertThat(command).contains(directory.toAbsolutePath().toString());
+            opened.add(directory);
+        });
+        try {
+            Path folder = tmp.resolve("repo/exercises/9.9.2-beta/starter/src/main/java");
+            Files.delete(folder.resolve("Test.java"));
+            Files.delete(folder);
+            var r = open(s, "{\"target\":\"explorer\",\"id\":\"9.9.2\",\"path\":\"starter/src/main/java/Test.java\"}");
+            assertThat(r.statusCode()).isEqualTo(200);
+            assertThat(folder).isEmptyDirectory();
+            assertThat(opened).containsExactly(folder);
+            assertThat(open(s, "{\"target\":\"explorer\",\"id\":\"9.9.2\",\"path\":\"../../x\"}").statusCode())
+                .isEqualTo(404);
+        } finally {
+            s.stop();
+        }
     }
 
     private static void preparerWorkspace(Path tmp) throws Exception {

@@ -52,7 +52,8 @@ function notify(message) {
   $("toast").textContent = message;
   $("toast").hidden = false;
   clearTimeout(timer);
-  timer = setTimeout(() => { $("toast").hidden = true; }, 5000);
+  // Un message long, par exemple avec un chemin à recopier, reste affiché plus longtemps.
+  timer = setTimeout(() => { $("toast").hidden = true; }, Math.max(5000, 60 * message.length));
 }
 
 async function request(path, data) {

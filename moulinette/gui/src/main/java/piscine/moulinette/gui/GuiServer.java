@@ -45,7 +45,18 @@ public final class GuiServer {
     private static final Pattern REPORT_NAME = Pattern.compile("[A-Za-z0-9._-]+\\.md");
 
     private static final Gson JSON = new GsonBuilder().serializeNulls().create();
+
+    /** Lance l’explorateur de fichiers ou le terminal du système dans un dossier. */
+    @FunctionalInterface
+    interface Launcher {
+        void open(List<String> command, Path directory) throws IOException;
+    }
+
+    private static final Launcher SYSTEM = (command, directory) ->
+        new ProcessBuilder(command).directory(directory.toFile()).start();
+
     private final AtomicBoolean executing = new AtomicBoolean();
+    private final Launcher launcher;
     private final Classroom classroom;
     private final Notebook notebook;
     private final OfflineGuide guide;
@@ -53,8 +64,9 @@ public final class GuiServer {
     private final ConsoleSession session;
     private final String coursesUrl; // URL du site de cours (serveur dédié), peut être null
 
-    private GuiServer(HttpServer server, ConsoleSession session, String coursesUrl) throws IOException {
+    private GuiServer(HttpServer server, ConsoleSession session, String coursesUrl, Launcher launcher) {
         this.server = server;
+        this.launcher = launcher;
         this.session = session;
         this.classroom = new Classroom(session);
         this.notebook = new Notebook(session.catalog() == null ? null : session.catalog().contentRoot(),
@@ -76,10 +88,14 @@ public final class GuiServer {
      * ({@code CourseSiteServer}) et la GUI ne fait que pointer dessus.
      */
     public static GuiServer start(ConsoleSession session, int port, String coursesUrl) {
+        return start(session, port, coursesUrl, SYSTEM);
+    }
+
+    static GuiServer start(ConsoleSession session, int port, String coursesUrl, Launcher launcher) {
         try {
             var addr = new InetSocketAddress(InetAddress.getByName("127.0.0.1"), port);
             HttpServer s = HttpServer.create(addr, 0);
-            GuiServer gui = new GuiServer(s, session, coursesUrl);
+            GuiServer gui = new GuiServer(s, session, coursesUrl, launcher);
             s.createContext("/", gui::handleStatic);
             gui.route("/api/terminal", gui::handleTerminal);
             gui.route("/api/state", gui::handleState);
@@ -320,7 +336,11 @@ public final class GuiServer {
         respond(ex, 200, "text/markdown; charset=utf-8", TextFiles.text(file));
     }
 
-    /** Ouvre le workspace dans l'explorateur de fichiers ou un terminal (fire-and-forget). */
+    /**
+     * Ouvre le workspace dans l'explorateur de fichiers ou un terminal (fire-and-forget). Un outil
+     * absent du système (xdg-open, x-terminal-emulator…) n’est pas une panne du dossier de travail :
+     * le message nomme l’outil et donne le chemin à ouvrir soi-même.
+     */
     private record OpenInput(String target, String id, String path) {}
 
     private void handleOpen(HttpExchange ex) throws IOException {
@@ -344,7 +364,14 @@ public final class GuiServer {
             respond(ex, 400, "application/json", "{\"error\":\"target inconnu\"}");
             return;
         }
-        new ProcessBuilder(cmd).directory(directory.toFile()).start();
+        try {
+            launcher.open(cmd, directory);
+        } catch (IOException unavailable) {
+            String tool = "explorer".equals(target) ? "l’explorateur de fichiers" : "un terminal";
+            respond(ex, 501, "text/plain", "Piscine Java n’a pas pu ouvrir " + tool + " sur cet ordinateur ("
+                + cmd.getFirst() + " introuvable ou refusé). Ouvrez vous-même ce dossier : " + dir);
+            return;
+        }
         sendJson(ex, Map.of("ok", true));
     }
 
