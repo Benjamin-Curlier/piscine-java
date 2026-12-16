@@ -37,7 +37,7 @@ public final class LucioleCommand implements Command {
     @Override public CommandResult execute(ReplContext ctx, List<String> args) {
         Path root = ctx.repoRoot();
         try {
-            if (args.equals(List.of("arreter"))) return server.stop();
+            if (args.equals(List.of("arreter"))) return server.stop(root);
             if (!args.isEmpty() && List.of("trajet", "pont", "regate").contains(args.getFirst())) {
                 return BoardRunner.run(root, maven, args);
             }
@@ -57,8 +57,11 @@ public final class LucioleCommand implements Command {
             }
             if (start) {
                 // Essai manuel : le JAR reste dans le projet du stagiaire. Aucun résultat n’est enregistré.
+                String previous = server.stopPrevious(root);
                 var run = maven.run(root, project, true);
-                return run.success() ? server.start(project, mission.id()) : WorkshopReport.diagnostic(run);
+                CommandResult launched = run.success() ? server.start(root, project, mission.id())
+                    : WorkshopReport.diagnostic(run);
+                return new CommandResult(launched.exitCode(), previous + launched.output(), false);
             }
             CommandResult result = mission.step() <= 6 ? EarlyCheck.verify(mission, content, root) : verify(mission, root);
             if (result.exitCode() == 0) {
