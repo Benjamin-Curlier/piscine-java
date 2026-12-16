@@ -75,12 +75,14 @@ Corrections issues de la revue de la 1.0.0.
 
 ### Distribution
 
-- `outils.zip` contient de nouveau les dépendances Maven avec le script `mvn` de Linux et de macOS.
-  Le paquet est préparé puis rejoué hors connexion depuis son extraction, sous Windows et sous
-  Linux ; il doit contenir H2 et Mockito. Le CI rejoue les ateliers et l’image Linux à chaque PR, et
-  vérifie le manifeste des fichiers d’origine (`scripts/anciennes-versions.py --check`).
+- Préparé sous Linux ou macOS, `outils.zip` contient désormais les dépendances Maven : le script
+  `mvn` de ces systèmes recevait un chemin erroné pour le dépôt local. Le paquet est préparé puis
+  rejoué hors connexion depuis son extraction, sous Windows et sous Linux ; il doit contenir H2 et
+  Mockito. Le CI rejoue les ateliers et l’image Linux à chaque PR, et vérifie le manifeste des
+  fichiers d’origine (`scripts/anciennes-versions.py --check`).
 - `scripts/anciennes-versions.py <version>` ajoute l’étiquette au manifeste sans retirer les versions
   déjà recensées. `--check` échoue quand une version publiée manque et indique la commande à lancer.
+  Une étiquette qui n’existe qu’avec ou sans v est signalée avec la commande corrigée.
 
 ## [1.0.0] — 2026-12-16
 
