@@ -7,7 +7,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.hamcrest.Matchers.startsWith;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -22,7 +22,8 @@ class Etape8Test {
         return api.perform(post("/api/parties").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"pseudo\":\"Nova\"}"))
             .andExpect(status().isCreated())
-            .andExpect(header().string("Location", startsWith("/api/parties/")))
+            // L’adresse peut être relative ou complète, par exemple http://localhost/api/parties/1.
+            .andExpect(header().string("Location", matchesPattern("(https?://[^/]+)?/api/parties/\\d+")))
             .andExpect(jsonPath("$.position").value(22))
             .andExpect(jsonPath("$.energie").value(20))
             .andReturn().getResponse().getHeader("Location");
