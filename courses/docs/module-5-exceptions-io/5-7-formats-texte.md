@@ -130,9 +130,39 @@ champs[2] = "1963"
 
 Le format CSV standard définit des règles pour les guillemets et les champs échappés, mais les implémenter à la main est fastidieux et source de bugs. **Dans la Piscine, vous ne travaillez qu'avec des CSV simples, sans virgule dans un champ.** En production, on utilise une bibliothèque dédiée (Apache Commons CSV, OpenCSV) qui gère les cas complexes.
 
+### Exemple : les champs vides en fin de ligne
+
+`split(",")` cache un second piège, plus discret : il **supprime les champs vides en fin de ligne**. Une ligne qui se termine par une virgule perd donc ses derniers champs. Pour les conserver, passez une *limite* négative en second paramètre : `split(",", -1)`.
+
+```java compile
+public class ChampsVides {
+
+    public static void main(String[] args) {
+        String[] lignes = {"Germinal,1885", "Germinal,", "Germinal,1885,"};
+        for (String ligne : lignes) {
+            int naif = ligne.split(",").length;
+            int complet = ligne.split(",", -1).length;
+            System.out.println(ligne + " → " + naif + " champ(s) avec split(\",\"), "
+                + complet + " avec split(\",\", -1)");
+        }
+    }
+}
+```
+
+Ce code affiche :
+
+```text
+Germinal,1885 → 2 champ(s) avec split(","), 2 avec split(",", -1)
+Germinal, → 1 champ(s) avec split(","), 2 avec split(",", -1)
+Germinal,1885, → 2 champ(s) avec split(","), 3 avec split(",", -1)
+```
+
+Avec `split(",")`, la ligne `Germinal,` donne un seul champ : `champs[1]` lève une `ArrayIndexOutOfBoundsException` au lieu de signaler une année manquante. Et `Germinal,1885,` donne deux champs : elle passe pour valide alors qu'elle contient une virgule de trop. Avec `split(",", -1)`, vous voyez les vrais champs. Vous pouvez alors vérifier `champs.length` avant de lire les champs, puis repérer un champ vide avec `champs[1].isBlank()`.
+
 ### À retenir
 
 > - `split(",")` suffit pour un CSV **simple** (aucun champ ne contient de virgule ni de guillemets).
+> - `split(",")` supprime les champs vides en fin de ligne. Utilisez `split(",", -1)` dès que vous contrôlez le nombre de champs.
 > - Dès que les données peuvent contenir des virgules dans un champ, il faut une bibliothèque CSV dédiée.
 > - Cette limite s'applique aussi aux autres séparateurs (`;`, `\t`) : choisissez un séparateur absent de vos données.
 
@@ -248,6 +278,8 @@ Le JSON supporte des **types** (chaînes, nombres, booléens, tableaux, objets i
 - **`getProperty` renvoie `null` et provoque une `NullPointerException` plus loin** : la clé est absente ou mal orthographiée. Cause : utilisation de `getProperty(clé)` sans valeur par défaut. Correction : utiliser `getProperty(clé, valeurParDefaut)` et tester le `null` si la valeur par défaut n'a pas de sens.
 
 - **`champs[1]` manquant** : une ligne du CSV est vide ou ne contient qu'un seul champ, et `Integer.parseInt(champs[1])` lève `ArrayIndexOutOfBoundsException`. Cause : ligne mal formée ou ligne vide en fin de fichier. Correction : vérifier `champs.length` avant d'accéder aux indices, et ignorer les lignes vides.
+
+- **Virgule finale acceptée ou mal signalée** : `Durand,SENIOR,5,` passe pour une ligne de trois champs, et `Durand,SENIOR,` pour une ligne de deux. Cause : `split(",")` supprime les champs vides en fin de ligne. Correction : découper avec `split(",", -1)`, qui conserve ces champs vides, puis contrôler `champs.length`.
 
 ## Exercice guidé
 

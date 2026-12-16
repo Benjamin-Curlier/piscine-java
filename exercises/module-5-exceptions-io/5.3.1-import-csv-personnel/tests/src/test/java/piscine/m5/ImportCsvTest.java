@@ -126,6 +126,21 @@ class ImportCsvTest {
     }
 
     @Test
+    @DisplayName("virgule finale : split(\",\", -1) compte 4 champs, la ligne est refusée")
+    void virgule_finale_quatre_champs_leve_iae(@TempDir Path tempDir) throws Exception {
+        Path csv = tempDir.resolve("personnel.csv");
+        // split(",") supprimerait le champ vide final et accepterait la ligne à tort
+        Files.writeString(csv,
+                "nom,niveau,anciennete\n"
+                        + "Martin,SENIOR,5,\n",
+                StandardCharsets.UTF_8);
+
+        assertThatThrownBy(() -> ImportCsv.importer(csv))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Martin,SENIOR,5,");
+    }
+
+    @Test
     @DisplayName("le message d'erreur de ligne invalide contient la ligne fautive")
     void message_contient_ligne_fautive(@TempDir Path tempDir) throws Exception {
         Path csv = tempDir.resolve("personnel.csv");
