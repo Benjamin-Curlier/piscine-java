@@ -47,8 +47,9 @@ const Rescue = (() => {
     // Un serveur que la Piscine suit encore tourne : son arrêt suffit.
     {pattern:/Arrêtez d[’']abord/i,
       advice:"Arrêtez le serveur lancé depuis la Piscine avec son bouton ou la commande atelier arreter. Relancez ensuite une seule vérification."},
+    // Windows 10 ouvre parfois le Gestionnaire des tâches sans onglets ; Windows 11 range Détails dans le menu de gauche.
     {pattern:/serveur précédent ne s[’']arrête pas/i,
-      advice:"Le serveur d’une session précédente refuse de s’arrêter. Terminez le processus dont le numéro (PID) figure dans le message. Sous Windows, utilisez l’onglet Détails du Gestionnaire des tâches. Si vous n’y arrivez pas, redémarrez l’ordinateur, puis relancez le serveur."},
+      advice:"Le serveur d’une session précédente refuse de s’arrêter. Terminez le processus dont le numéro (PID) figure dans le message. Sous Windows, ouvrez le Gestionnaire des tâches avec Ctrl+Maj+Échap. Cliquez sur Plus de détails s’il apparaît, puis ouvrez Détails. Si vous n’y arrivez pas, redémarrez l’ordinateur, puis relancez le serveur."},
     {pattern:/outils Maven absents|offline mode|could not resolve|introuvable.*dossier|accès impossible au dossier/i,
       advice:"Vérifiez que le ZIP complet est extrait, que les dossiers app et runtime sont présents et que vous pouvez écrire dans Mes fichiers. Sauvegardez le dossier de travail avant de réinstaller."},
     {pattern:/test[s]? réussi[s]?.*précédent|ordre du groupe/i,

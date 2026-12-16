@@ -71,6 +71,7 @@ for (const output of [
   "Vérification impossible. Le serveur précédent ne s’arrête pas. Terminez le processus java dont le PID est 4242, par exemple avec la commande kill -9 4242. Sinon, redémarrez l’ordinateur.\nVérifiez les fichiers de la mission avec Mes fichiers, puis réessayez."
 ]) {
   assert.match(Rescue.advice(output), /Gestionnaire des tâches/, output);
+  assert.match(Rescue.advice(output), /Plus de détails/, output);
   assert.match(Rescue.advice(output), /redémarrez l’ordinateur/, output);
 }
 // La note de PracticeServer.PREVIOUS précède la sortie de luciole 8 demarrer : seule l’erreur qui suit compte.
