@@ -4,7 +4,9 @@ Un petit port délivre un billet aux visiteurs.
 
 ## Votre défi
 
-Dans `Billet.java`, affichez le nom de la destination sur la première ligne et le nombre de places restantes sur la deuxième. Utilisez les trois variables fournies.
+Dans `Billet.java`, affichez le nom de la destination sur la première ligne et le nombre de places restantes sur la deuxième. Utilisez les trois variables fournies. Un test change leurs valeurs pour vérifier que le billet suit.
+
+En haut de la classe, ces trois valeurs sont partagées, comme `NOM` et `RESERVE` dans la mission 1. Laissez le mot `static` qui les précède.
 
 ## Exemple
 

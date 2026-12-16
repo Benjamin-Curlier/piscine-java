@@ -24,4 +24,22 @@ class BilletTest {
     void destinationPuisPlacesRestantes() {
         assertEquals("Brume\n7\n", affichage());
     }
+
+    @Test
+    void leBilletSuitChaqueVariable() {
+        String destination = Billet.destination;
+        int places = Billet.places;
+        int visiteurs = Billet.visiteurs;
+        try {
+            Billet.destination = "Corail";
+            Billet.places = 30;
+            Billet.visiteurs = 18;
+            assertEquals("Corail\n12\n", affichage(),
+                "Le test a changé les trois variables. Le billet doit afficher leurs nouvelles valeurs.");
+        } finally {
+            Billet.destination = destination;
+            Billet.places = places;
+            Billet.visiteurs = visiteurs;
+        }
+    }
 }

@@ -24,4 +24,16 @@ class EtiquetteTest {
     void laCaissePorteLeNomDuBateau() {
         assertEquals("Lune\n", affichage());
     }
+
+    @Test
+    void laCaisseSuitLeContenuDeLaVariable() {
+        String depart = Etiquette.bateau;
+        try {
+            Etiquette.bateau = "Marin";
+            assertEquals("Marin\n", affichage(),
+                "Le test a remplacé Lune par Marin. L’affichage doit suivre la variable bateau.");
+        } finally {
+            Etiquette.bateau = depart;
+        }
+    }
 }

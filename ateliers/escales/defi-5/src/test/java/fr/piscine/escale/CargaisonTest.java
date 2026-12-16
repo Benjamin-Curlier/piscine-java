@@ -1,6 +1,7 @@
 package fr.piscine.escale;
 
 import org.junit.jupiter.api.Test;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -8,9 +9,9 @@ import static org.junit.jupiter.api.Assertions.*;
 class CargaisonTest {
     @Test
     void premiereLectureDansSonOrdre() {
-        var lectures = List.of("B7", "A3", "B7", "C1", "A3");
+        var lectures = new ArrayList<>(List.of("B7", "A3", "B7", "C1", "A3"));
         assertEquals(List.of("B7", "A3", "C1"), Cargaison.charger(lectures));
-        assertEquals(5, lectures.size());
+        assertEquals(List.of("B7", "A3", "B7", "C1", "A3"), lectures, "La liste reçue doit rester intacte.");
     }
 
     @Test

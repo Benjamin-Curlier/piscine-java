@@ -376,7 +376,7 @@
   ],
   "defi-1": [
     "Il faut écrire deux lignes. Faites-en afficher une avant d’ajouter l’autre.",
-    "Placez une variable sans guillemets entre les parenthèses de println.",
+    "Placez une variable sans guillemets entre les parenthèses de println. Le second test change les valeurs. Un texte ou un nombre écrit à la main ne suivrait pas.",
     "Un calcul avec places et visiteurs peut être écrit directement dans le deuxième affichage."
   ],
   "defi-2": [
@@ -421,8 +421,8 @@
   ],
   "enquete-1": [
     "Comparez le nom affiché au texte entre guillemets dans le programme.",
-    "Un même mot peut être écrit comme du texte ou désigner une variable.",
-    "Gardez les guillemets qui définissent le nom. Le problème se trouve entre les parenthèses de println."
+    "Un même mot peut être écrit comme du texte ou désigner une variable. Le second test place un autre nom dans bateau.",
+    "Gardez les guillemets qui définissent le nom. Le problème se trouve entre les parenthèses de println. Écrire Lune à cet endroit laisserait un texte fixe."
   ],
   "enquete-2": [
     "Comparez une victoire avec une unité et une victoire sans unité.",
