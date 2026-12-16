@@ -22,6 +22,9 @@ Get-Content -LiteralPath .\Piscine-Java-Windows-portable.zip.sha256
 Le navigateur communique avec la machine locale. Le serveur des cours utilise
 un port libre entre 8800 et 8899. Les ateliers et missions 8 et 9 utilisent à tour de rôle
 `127.0.0.1:8080`. Le serveur de l’interface utilise un autre port local libre.
+L’application ouvre son adresse avec une clé propre au lancement (`?cle=…`). Les autres
+programmes du poste, y compris ceux d’un autre compte, ne peuvent donc pas commander
+l’interface. Une adresse recopiée sans la clé affiche « Clé de session absente ou périmée ».
 
 ## Vérifier le démarrage sans toucher au profil du stagiaire
 
@@ -194,6 +197,7 @@ Pour une vérification privée, utilisez les commandes locales ci-dessus.
 | Symptôme | Action |
 | --- | --- |
 | Onglet fermé ou introuvable | Menu de l’icône de notification puis **Ouvrir Piscine Java**. |
+| « Clé de session absente ou périmée » | L’adresse a été recopiée sans sa clé ou date d’un lancement précédent. Rouvrez la page avec **Ouvrir Piscine Java**. |
 | Le cours manque | Vérifiez `app/piscine/site/docs/parcours/index.html` et reconstruisez le site avant l’image. |
 | Le rendu échoue dès 1.1.1 | Vérifiez `runtime/bin/java.exe`, `runtime/bin/javac.exe` et `app/git/cmd/git.exe`. Rejouez le test sur le paquet extrait. |
 | Maven ne démarre pas | Vérifiez `app/piscine/outils.zip` et la place disponible pour l’extraire dans `.piscine`. |

@@ -22,6 +22,35 @@ Le terminal et la GUI appellent `ConsoleSession.execute`. Les serveurs des cours
 de l’interface utilisent deux ports locaux distincts. L’application Spring Boot
 d’exercice a son propre cycle de vie sur `127.0.0.1:8080`.
 
+### Accès à l’API locale
+
+`GuiServer` écoute sur `127.0.0.1` uniquement. Les routes `/api/` exécutent du code,
+démarrent des serveurs et réécrivent les sources du stagiaire. Elles cumulent trois contrôles :
+
+- l’en-tête `Host` doit nommer `127.0.0.1` ou `localhost` avec le port de l’interface. Une page
+  qui ferait pointer son propre domaine vers le poste est refusée ;
+- une `Origin` présente doit être celle de l’interface. Un autre site ouvert dans le navigateur
+  ne peut pas envoyer de requête ;
+- l’en-tête `X-Piscine-Cle` doit porter la clé de session du lancement. Les deux premiers
+  contrôles arrêtent les pages web, pas les autres programmes du poste. Un programme d’un
+  autre compte peut joindre le port local sur une machine partagée, mais ignore la clé.
+
+`Main` tire la clé à chaque lancement : 32 octets de `SecureRandom` en base64url. Les bancs de
+test la fixent avec `PISCINE_GUI_CLE`, 32 à 128 caractères parmi `A-Z a-z 0-9 _ -`. Une valeur
+mal formée est ignorée avec un avertissement. L’adresse ouverte au démarrage, par l’icône de
+notification ou affichée dans la console porte `?cle=…`. `cle.js` range la clé dans le
+`localStorage` de l’origine, port compris, puis la retire de la barre d’adresse. Chaque appel
+à `/api/` la renvoie. Le serveur compare en temps constant. Sans la bonne clé, il répond 403
+avec un message que l’interface affiche en haut de la page. Les fichiers statiques restent
+publics. Aucun cookie ne porte la clé : un cookie ne dépend pas du port et partirait aussi
+vers le serveur Spring Boot de `127.0.0.1:8080`. Le plateau `/cap/` lit la même clé et ne
+l’envoie qu’à `/api/terminal`. Servi par Spring, il n’en a pas besoin.
+
+Sous Windows, un compte standard ne lit pas la ligne de commande des processus d’un autre
+compte. Sous Linux, l’adresse complète passe dans celle du navigateur que l’application
+démarre. Sur un poste Linux partagé, masquez les processus des autres comptes avec l’option
+`hidepid=2` de `/proc`.
+
 ## Un exercice du catalogue
 
 1. `Classroom` résout une fiche depuis le catalogue de référence. L’éditeur modifie
