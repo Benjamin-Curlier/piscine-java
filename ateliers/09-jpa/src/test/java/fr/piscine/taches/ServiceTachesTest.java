@@ -1,17 +1,32 @@
 package fr.piscine.taches;
 
+import java.lang.reflect.Proxy;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verifyNoInteractions;
 
 class ServiceTachesTest {
     @Test
     void refuseUnTitreBlancAvantToutAccesAuDepot() {
-        DepotTaches depot = mock(DepotTaches.class);
-        ServiceTaches service = new ServiceTaches(depot);
+        List<String> appels = new ArrayList<>();
+        ServiceTaches service = new ServiceTaches(depotQuiNoteLesAppels(appels));
         assertThrows(IllegalArgumentException.class, () -> service.ajouter("   "));
-        verifyNoInteractions(depot);
+        assertEquals(List.of(), appels, "Le service ne doit pas utiliser le dépôt pour un titre blanc.");
+    }
+
+    /**
+     * Faux dépôt qui note le nom de chaque méthode appelée, comme celui de l’atelier 8.
+     * Vous allez ajouter une méthode de filtre à DepotTaches : Java fabrique donc ce faux
+     * à partir de l’interface (Proxy), au lieu d’une classe qu’il faudrait compléter à la main.
+     */
+    private static DepotTaches depotQuiNoteLesAppels(List<String> appels) {
+        return (DepotTaches) Proxy.newProxyInstance(DepotTaches.class.getClassLoader(),
+            new Class<?>[] {DepotTaches.class}, (faux, methode, arguments) -> {
+                appels.add(methode.getName());
+                return null;
+            });
     }
 }
