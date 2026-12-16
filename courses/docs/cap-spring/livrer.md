@@ -53,15 +53,16 @@ tâche et que le compteur de tests a augmenté.
 
 ### Exemple
 
-Le chapitre JPA écrit ce premier test dans un autre projet, qui prête du matériel.
+Le chapitre JPA écrit un test du même genre dans un autre projet, qui prête du matériel.
 Lisez-le dans la partie [Filtrer dans la base](jpa.md#5-filtrer-dans-la-base).
 Le test demande le matériel prêté alors que la table contient seulement un matériel
 disponible. Avant toute modification, la réponse contient ce matériel et l’attente
 `hasSize(0)` échoue. C’est l’échec prévu. Il prouve que le test observe bien le
 filtre et pas seulement le code 200.
 
-Votre test suit la même idée dans `FiltreTest`, avec une tâche à faire et le statut
-`FAITE`. Écrivez-le vous-même : les classes et les valeurs ne sont pas les mêmes.
+Dans `FiltreTest`, votre test vérifie la même chose avec une tâche à faire et le
+statut `FAITE`. Partez du premier test de cette classe plutôt que de l’exemple :
+il utilise déjà vos classes et vos valeurs.
 
 ## 3. Faire circuler une information
 
@@ -88,9 +89,13 @@ Montrez ensuite les quatre requêtes dans le client HTTP.
 
 Le même chapitre JPA suit un filtre par état à travers ces quatre couches, dans le
 projet de prêt de matériel. Il décompose aussi le nom de sa recherche. Relisez
-[cet exemple](jpa.md#5-filtrer-dans-la-base) couche par couche. Pour chaque couche,
-notez la classe du projet des tâches qui joue le même rôle et ce qui change : la
-propriété, son type et ses valeurs. Écrivez ensuite votre code sans copier l’exemple.
+[cet exemple](jpa.md#5-filtrer-dans-la-base), puis répondez à ces questions avant
+d’écrire votre code.
+
+- Que doit renvoyer `ServiceTaches` quand le paramètre `statut` manque ?
+- Quelle méthode de `DepotJpa` transforme déjà une liste d’entités en liste de tâches ?
+- Quelle propriété de `EntiteTache` cherchez-vous ? Quel nom de recherche en déduisez-vous ?
+- Quel test de `FiltreTest` échoue si votre recherche oublie le tri par numéro ?
 
 Pour le statut, le paramètre a le type `Statut`. Spring convertit `FAITE` en
 constante de l’`enum`. Une valeur inconnue lève `MethodArgumentTypeMismatchException`,

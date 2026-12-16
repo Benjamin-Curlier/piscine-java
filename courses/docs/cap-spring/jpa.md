@@ -223,29 +223,25 @@ la perceuse et l’attente `hasSize(0)` échoue. C’est l’échec prévu. Il p
 test observe bien le filtre et pas seulement le code 200.
 
 Le paramètre traverse ensuite quatre couches, du contrôleur jusqu’à la table.
+Chacune fait une seule chose.
+
+1. **Contrôleur.** La méthode `lister` de `ControleurMateriel` reçoit un paramètre
+   `etat` de type `Etat`. L’annotation `@RequestParam(required = false)` se place
+   juste devant ce paramètre, comme `@PathVariable` devant le numéro d’une adresse
+   `/materiels/{id}`. Quand l’adresse ne contient pas `?etat=`, le paramètre vaut
+   `null`. Le contrôleur le transmet au service sans le tester.
+2. **Service.** `ServiceMateriel.lister` reçoit cet état. S’il vaut `null`, le service
+   appelle `tous()`, la lecture qui existait déjà : `GET /materiels` ne change pas.
+   Sinon, il appelle la nouvelle opération `parEtat` du dépôt.
+3. **Interface et dépôt.** L’interface `DepotMateriel` déclare `parEtat`.
+   `DepotMaterielJpa` l’implémente : il appelle la recherche de `TableMateriel`, puis
+   convertit chaque entité reçue avec `versMateriel()`. Sa méthode `tous()` fait déjà
+   cette conversion sur une liste. Java ne trie et ne filtre rien.
+4. **Table.** `TableMateriel` déclare la recherche. Vous écrivez seulement sa signature :
+   Spring Data écrit la requête à partir du nom de la méthode.
 
 ```java
-// ControleurMateriel : le paramètre vaut null quand l’adresse ne le contient pas
-@GetMapping
-public List<Materiel> lister(@RequestParam(required = false) Etat etat) {
-    return service.lister(etat);
-}
-
-// ServiceMateriel : sans filtre, le comportement actuel est conservé
-public List<Materiel> lister(Etat etat) {
-    return etat == null ? depot.tous() : depot.parEtat(etat);
-}
-
-// DepotMateriel : l’interface annonce la nouvelle opération
-List<Materiel> parEtat(Etat etat);
-
-// DepotMaterielJpa : la base sélectionne les lignes, Java convertit seulement le résultat
-@Override
-public List<Materiel> parEtat(Etat etat) {
-    return table.findByEtatOrderByIdAsc(etat).stream().map(EntiteMateriel::versMateriel).toList();
-}
-
-// TableMateriel : Spring Data écrit la requête à partir du nom de la méthode
+// TableMateriel : aucune classe n’implémente cette méthode, Spring Data s’en charge
 List<EntiteMateriel> findByEtatOrderByIdAsc(Etat etat);
 ```
 
@@ -265,9 +261,9 @@ l’`enum`. Une valeur inconnue, comme `?etat=PERDU`, lève
 `MethodArgumentTypeMismatchException`. Un gestionnaire d’erreurs comme `ErreursHttp`
 la transforme en réponse 400.
 
-Dans l’atelier 9, la propriété, son type, ses valeurs et les classes changent.
-Le chapitre suivant indique les couches à modifier. Pour chacune, retrouvez la
-ligne de cet exemple qui joue le même rôle, puis écrivez la vôtre.
+Cet exemple montre une démarche, pas du code à recopier. Le chapitre suivant
+vous fait écrire le filtre de l’atelier 9 dans votre projet, à partir de vos
+propres classes.
 
 ### À retenir
 
