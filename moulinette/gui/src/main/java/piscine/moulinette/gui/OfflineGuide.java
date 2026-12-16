@@ -9,7 +9,6 @@ import piscine.moulinette.console.commands.CommandResult;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -105,14 +104,7 @@ final class OfflineGuide {
     }
 
     private void save(Log log) throws IOException {
-        Files.createDirectories(file.getParent());
-        Path tmp = Files.createTempFile(file.getParent(), ".guide-", ".tmp");
-        try {
-            Files.writeString(tmp, JSON.toJson(log));
-            Files.move(tmp, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-        } finally {
-            Files.deleteIfExists(tmp);
-        }
+        TextFiles.replace(file, JSON.toJson(log), ".guide-");
     }
 
     private Drill current(int step, Practice practice) {

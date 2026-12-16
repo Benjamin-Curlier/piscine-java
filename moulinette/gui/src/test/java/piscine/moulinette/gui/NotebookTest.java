@@ -6,8 +6,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -15,6 +17,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class NotebookTest {
     @TempDir Path temp;
@@ -119,6 +122,18 @@ class NotebookTest {
         Files.writeString(revisions, "[{\"id\":\"r1-2\",\"prompt\":\"?\",\"choices\":[\"a\"],\"answer\":3,\"why\":\"\"}]");
         assertThat(at(0).warnings()).hasSize(3);
         assertThat(at(0).snapshot().cards()).isEmpty();
+    }
+
+    @Test void leCarnetGardeLesDroitsHabituelsDuDossier() throws IOException {
+        assumeTrue(FileSystems.getDefault().supportedFileAttributeViews().contains("posix"));
+        at(0).apply(new Notebook.Action("hint", "1.1.1", 1, null));
+        Path file = temp.resolve("stagiaire/.piscine/carnet-v1.json");
+        Path probe = Files.createFile(file.resolveSibling("temoin.json"));
+        assertThat(Files.getPosixFilePermissions(file)).isEqualTo(Files.getPosixFilePermissions(probe));
+        var chosen = PosixFilePermissions.fromString("rw-r-----");
+        Files.setPosixFilePermissions(file, chosen);
+        at(0).apply(new Notebook.Action("hint", "1.1.1", 2, null));
+        assertThat(Files.getPosixFilePermissions(file)).isEqualTo(chosen);
     }
 
     @Test void unCarnetIllisibleNestJamaisRemplace() throws IOException {

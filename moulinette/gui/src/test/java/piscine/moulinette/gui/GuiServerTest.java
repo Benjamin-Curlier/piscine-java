@@ -16,6 +16,8 @@ import org.junit.jupiter.api.io.TempDir;
 import com.google.gson.Gson;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileSystems;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -25,6 +27,7 @@ import java.nio.file.Paths;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class GuiServerTest {
 
@@ -212,6 +215,26 @@ class GuiServerTest {
             var one = get(s, "api/report?name=9.9-2026-01-02-0900.md");
             assertThat(one.statusCode()).isEqualTo(200);
             assertThat(one.body()).contains("Créé");
+        } finally {
+            s.stop();
+        }
+    }
+
+    @Test
+    void lEnregistrementConserveLesDroitsDuFichier(@TempDir Path temp) throws Exception {
+        assumeTrue(FileSystems.getDefault().supportedFileAttributeViews().contains("posix"));
+        GuiServer s = serverAvecWorkspace(temp);
+        try {
+            Path file = temp.resolve("repo/exercises/9.9.2-beta/starter/src/main/java/Test.java");
+            var shared = PosixFilePermissions.fromString("rw-r-----");
+            Files.setPosixFilePermissions(file, shared);
+            var edit = new Classroom.Edit("9.9.2", "starter/src/main/java/Test.java", "// TODO", "class Test {}");
+            assertThat(save(s, edit, "http://127.0.0.1:" + s.port()).statusCode()).isEqualTo(200);
+            assertThat(file).hasContent("class Test {}");
+            assertThat(Files.getPosixFilePermissions(file)).isEqualTo(shared);
+            try (var left = Files.list(file.getParent())) {
+                assertThat(left).extracting(f -> f.getFileName().toString()).containsExactly("Test.java");
+            }
         } finally {
             s.stop();
         }

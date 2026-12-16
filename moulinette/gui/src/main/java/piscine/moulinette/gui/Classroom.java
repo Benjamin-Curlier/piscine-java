@@ -14,7 +14,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -284,15 +283,8 @@ final class Classroom {
         Path target = safeFile(item.workspace().resolve(rel));
         // Comparaison avec le texte tel qu’il a été envoyé à l’éditeur, même s’il n’était pas en UTF-8.
         if (!TextFiles.text(target).equals(edit.initial())) return false;
-        Path tmp = Files.createTempFile(target.getParent(), ".edition-", ".tmp");
-        try {
-            Files.writeString(tmp, edit.content());
-            if (!TextFiles.text(target).equals(edit.initial())) return false;
-            Files.move(tmp, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-            return true;
-        } finally {
-            Files.deleteIfExists(tmp);
-        }
+        return TextFiles.replace(target, edit.content(), ".edition-",
+            () -> TextFiles.text(target).equals(edit.initial()));
     }
 
     /** Un rendu de groupe peut générer un rapport sans tentative individuelle. */
