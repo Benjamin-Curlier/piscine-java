@@ -33,6 +33,7 @@ def check_student_package_copy(source, file):
         if "Piscine Java/Piscine Java.exe" not in package.namelist():
             raise SystemExit("Le lanceur Windows manque dans le ZIP.")
         for path in ("parcours.json", "indices.json", "revisions.json",
+                     "autonomie/guide.json", "autonomie/final/sujet.md", "06-fichier/projet/sujet.md",
                      "luciole/src/main/resources/static/mer.js"):
             member = "Piscine Java/app/piscine/ateliers/" + path
             if (member not in package.namelist()
@@ -56,8 +57,8 @@ def prepare(folder, source):
     images.mkdir()
     shutil.copyfile(ROOT / "moulinette/gui/src/main/resources/web/archipel.svg", images / "archipel.svg")
     views = re.findall(r'^\s+"(\d{2}-[a-zA-Z-]+)",', page, re.MULTILINE)
-    if len(views) != 18 or len(set(views)) != 18:
-        raise SystemExit("Il faut 18 vues distinctes dans la visite guidée.")
+    if len(views) != 22 or len(set(views)) != 22:
+        raise SystemExit("Il faut 22 vues distinctes dans la visite guidée.")
     for name in views:
         shutil.copyfile(KIT / "Apercu" / (name + ".png"), images / (name + ".png"))
     for script, output in (("guide-formateur.cjs", "Guide-formateur.html"),

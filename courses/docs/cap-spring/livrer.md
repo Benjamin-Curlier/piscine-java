@@ -10,8 +10,8 @@ title: "Ajouter un filtre et présenter son travail"
 
 Une utilisatrice vient de terminer une dizaine de tâches. Elle veut contrôler son
 travail et demande « Pouvez-vous me montrer seulement les tâches terminées ? ».
-Vous allez partir de cette demande, préciser le résultat, écrire un test et présenter
-votre modification au formateur.
+Vous allez partir de cette demande, préciser le résultat, écrire un test puis
+vérifier le résultat sur une autre liste de tâches.
 
 ## Ce que vous saurez faire
 
@@ -74,12 +74,24 @@ Montrez ensuite les quatre requêtes dans le client HTTP.
 Préparez un commit qui décrit le besoin. Dans le terminal système de votre espace
 de travail, vérifiez les changements avec `git status` et `git diff`. Relisez
 uniquement les fichiers de l’atelier 9 avant de les inclure dans le commit.
-Décrivez au formateur le résultat attendu, le premier échec observé, les changements
-effectués et la façon de relancer l’application sur sa machine.
+Notez le résultat attendu, le premier échec observé, les changements effectués et la façon
+de relancer l’application. Rejouez votre exemple en suivant uniquement vos notes.
+
+## Livrer le bilan du port
+
+Dans **Mon guide**, ouvrez le projet final de l’étape 9. Vous allez ajouter
+`GET /taches/bilan` à votre API. Prévoyez le résultat après deux créations et
+deux changements de statut sur la même tâche. Gardez cette prévision pour la suite.
+
+Le bouton **Évaluer mon API** lance les tests sur une copie de votre code.
+Pour voir la nouvelle route, démarrez le serveur **depuis le projet final** et
+ouvrez le client HTTP. Essayez **Bilan du port**, réalisez vos deux créations puis
+vos deux modifications. Qu’est-ce qui a changé ? Arrêtez puis relancez le serveur
+et vérifiez les nombres une dernière fois. Le projet utilise sa propre base H2.
 
 ## Points de contrôle
 
-- Le formateur peut-il changer les données de départ sans invalider votre explication ?
+- Pouvez-vous changer les données de départ et prévoir le nouveau résultat ?
 - Pouvez-vous montrer où une valeur inconnue devient une réponse 400 ?
 - La modification fonctionne-t-elle toujours si le serveur est redémarré ?
 - Si une personne demande un tri par titre, par quel exemple commenceriez-vous ?
@@ -91,4 +103,4 @@ et [le chapitre sur les revues Git](../module-6-tests-git/6-8-git-workflow-pr.md
 
 ## Étape suivante
 
-[Faire le bilan du parcours avec votre formateur](../parcours.md)
+[Faire le bilan du parcours](../parcours.md)

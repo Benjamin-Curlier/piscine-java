@@ -76,7 +76,9 @@ async function scenario(browser, file) {
   page.on("pageerror", e => errors.push(e.message));
   page.on("request", r => { if (/^https?:/.test(r.url())) errors.push(r.url()); });
   await page.goto(pathToFileURL(path.resolve(file)).href);
-  assert.equal(await page.locator("article section").count(),8);
+  assert.equal(await page.locator("article section").count(),9);
+  assert.match(await page.innerText("article"),/Laisser le stagiaire avancer seul/);
+  assert.match(await page.innerText("article"),/Mon guide → Mes compétences/);
   assert.equal(await page.locator("article a").count(),0);
   await page.click("#openGrid");
   assert.equal(await page.locator(".step").count(),9);

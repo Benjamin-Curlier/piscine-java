@@ -15,7 +15,7 @@ async function visit(browser, file) {
   const links = await page.locator("a[href]:not([href^='#'])").evaluateAll(items => items.map(a => a.href));
   for (const link of links) assert.ok(fs.statSync(fileURLToPath(link)).isFile(), link);
   const count = await page.locator("#jump option").count();
-  assert.equal(count, 18);
+  assert.equal(count, 22);
   const seen = new Set();
   for (let i = 0; i < count; i++) {
     await page.locator("#photo").evaluate(img => img.decode());
@@ -35,7 +35,7 @@ async function visit(browser, file) {
   assert.equal(await page.locator("#photo").getAttribute("src"), "Apercu/01-Parcours.png");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
   assert.deepEqual(errors, []);
-  console.log("Kit vérifié hors connexion. Liens, 18 vues, questions, clavier et largeur mobile.");
+  console.log("Kit vérifié hors connexion. Liens, 22 vues, questions, clavier et largeur mobile.");
 }
 
 (async () => {

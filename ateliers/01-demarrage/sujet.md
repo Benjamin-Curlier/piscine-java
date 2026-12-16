@@ -15,6 +15,7 @@ Le mot `titre` désigne la valeur du texte et `minutes` désigne le nombre.
 À quoi servent les guillemets dans `println("titre")` par rapport à `println(titre)` ?
 
 **À montrer** — Ajoutez une cinquième ligne qui affiche le nom du responsable.
-Présentez les deux versions au formateur. Cet essai reste personnel.
+Comparez les deux versions à voix haute. Masquez le code et dites quelle ligne a changé.
+Cet essai reste personnel.
 
 Dans un terminal ouvert ici, la commande équivalente est `java MesTaches.java`.

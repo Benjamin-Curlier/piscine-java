@@ -115,6 +115,36 @@ def adventure(entries):
     return rows
 
 
+def autonomy(stages, courses):
+    base = LABS / "autonomie"
+    units = json.loads(read(base / "guide.json"))
+    require(len(units) == len(stages) == 9, "Une compétence est attendue à chaque étape")
+    require((base / "pom.xml").is_file(), "POM partagé des épreuves absent")
+    prompts = set()
+    for number, unit in enumerate(units, 1):
+        require(all(unit[k].strip() for k in ("skill", "focus", "tip", "repair")), f"Guide incomplet {number}")
+        require(unit["course"] in courses, f"Chapitre du guide inconnu {number}")
+        require(len(unit["drills"]) == 3, f"Trois prévisions attendues à l’étape {number}")
+        for card in unit["drills"]:
+            pair = (card["prompt"], card["code"])
+            require(pair not in prompts, f"Prévision répétée {number}")
+            prompts.add(pair)
+            answers = card["answers"]
+            require(all(x.strip() for x in (*pair, card["why"])) and isinstance(answers, list)
+                    and answers and all(answer.strip() for answer in answers), f"Prévision incomplète {number}")
+    for name in [f"epreuve-{i}" for i in range(1, 10)] + ["final"]:
+        folder = base / name
+        require(all(read(folder / f).strip() for f in ("sujet.md", "correction.md")),
+                f"Consigne ou explication manquante dans {name}")
+        sources = folder / "src/main/java"
+        # Les classes de support, comme l’entité JPA de l’étape 9, sont fournies telles quelles.
+        solution = folder / "solution"
+        paths = [src.relative_to(solution) for src in solution.rglob("*.java")]
+        require(paths and all((sources / path).is_file() for path in paths)
+                and any((folder / "src/test/java").rglob("*Test.java")), f"Épreuve incomplète {name}")
+    print(f"{len(units)} épreuves, {len(prompts)} prévisions et un projet final vérifiés.")
+
+
 def roadmap(stages, courses, entries, rows):
     require(len(stages) == 9, "L’interface et la console attendent neuf ateliers.")
     out = [
@@ -128,6 +158,10 @@ def roadmap(stages, courses, entries, rows):
         "Commencez par [le premier essai](demarrage-rapide.md). Dans l’application, cliquez sur "
         "**Mon parcours** pour ouvrir les ateliers et les exercices. Les chapitres sont des ressources "
         "à consulter au fil des besoins. Vous pouvez revenir sur une étape à tout moment.", "",
+        "Vous apprenez seul ? **Mon guide** propose une prochaine action. Lisez le conseil de Lumi "
+        "dans la fiche, puis essayez de prévoir deux résultats de suite et passez l’épreuve de l’étape. "
+        "Si vous bloquez, reprenez l’exemple proposé et relancez vos tests. Pour les démonstrations, "
+        "expliquez la modification à voix haute et testez une variante sans rouvrir le corrigé.", "",
         "Pour essayer le jeu, ouvrez **Cap Luciole → Jouer en découverte**. Retrouvez la même escale "
         "après chaque atelier. Les missions font évoluer un seul jeu. Les enquêtes vous proposent "
         "une panne à expliquer et les défis une nouvelle règle à tester.", "",
@@ -165,7 +199,10 @@ def roadmap(stages, courses, entries, rows):
                     f"> {stage['preuve']}", "", f"**Pour aller plus loin** — {stage['variante']}", ""])
     out.extend(["## Bilan", "", f"Le parcours recommande {len(visited)} des {len(entries)} exercices du catalogue. "
                 "Montrez une modification que vous avez choisie, expliquez le résultat d’un test puis retrouvez "
-                "une tâche après redémarrage. Notez avec votre formateur un point à retravailler."])
+                "une tâche après redémarrage. Notez un point à retravailler.", "",
+                "Dans **Mon guide**, vérifiez le menu de l’étape 6 et livrez **La relève du port** à l’étape 9. "
+                "Le contrôle final utilise vos classes Spring Boot et redémarre le serveur sur une base d’essai. "
+                "Consultez ensuite **Mes compétences** pour reprendre un essai ou imprimer votre bilan."])
     return "\n".join(out), visited
 
 
@@ -209,6 +246,7 @@ def main():
     courses, sections = chapters()
     entries, links = exercises(courses)
     stages = json.loads(read(LABS / "parcours.json"))
+    autonomy(stages, courses)
     rows = adventure(entries)
     page, visited = roadmap(stages, courses, entries, rows)
     generated = {

@@ -17,10 +17,11 @@ ligne sans en-tête. Le titre n’accepte ni virgule ni saut de ligne.
    si l’identifiant existe déjà. Seules les lignes retenues participent au maximum.
 3. Attendez deux tâches, les lignes 2 et 4 refusées et le prochain identifiant 8.
    Vérifiez le premier démarrage sans fichier, puis une sauvegarde et une relecture.
-4. Reprenez le **projet 2 individuel** avec le formateur. Reliez le menu, le service
+4. Ouvrez le **projet 2 individuel**. Reliez le menu, le service
    et le fichier. Affichez les numéros refusés et gérez les erreurs de lecture dans le menu.
 
 **À montrer** — Redémarrez sur un autre fichier avec des numéros non consécutifs,
-créez une tâche, marquez-la comme faite, quittez et recommencez. Faites relire votre
-historique Git. Les tests de ce dossier couvrent la lecture du fichier. Le formateur
-vérifie l’application complète.
+créez une tâche, marquez-la comme faite, quittez et recommencez. Relisez votre
+historique Git. Les tests de ce dossier couvrent la lecture du fichier. Dans le projet,
+cliquez sur **Vérifier mon projet** pour tester l’application complète sur une copie.
+Si un contrôle échoue, lisez son nom et reproduisez le cas avec votre scénario.

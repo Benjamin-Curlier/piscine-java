@@ -11,6 +11,30 @@ Cette cible correspond à une première contribution encadrée. L’exploitation
 production, l’authentification, les migrations de schéma et les systèmes distribués
 demandent une formation complémentaire.
 
+## Laisser le stagiaire avancer seul
+
+Le ZIP du stagiaire contient **Mon guide**. Le mode **En autonomie** est actif par
+défaut. Lumi conseille un essai d’après les résultats, les indices et les révisions.
+Son aide repose sur des règles locales. Le stagiaire peut ouvrir **Comprendre
+l’erreur**, retrouver une ligne ou résoudre un exemple court avant de revenir au code.
+
+Une étape rassemble l’atelier, les exercices guidés éventuels, deux prévisions
+justes de suite et une épreuve. Le menu de l’étape 6 et l’API finale sont évalués
+sur des copies. Les tests de **La relève du port** réutilisent l’atelier 9. Ils
+redémarrent le serveur et vérifient les données H2 par HTTP. Pour une démonstration,
+démarrez le serveur depuis la fiche finale puis choisissez **Bilan du port** dans
+le client HTTP. Les tâches de cet essai sont conservées séparément.
+
+**Mon guide → Mes compétences** donne un bilan imprimable ou enregistrable en texte.
+Une source modifiée après un contrôle est signalée. Le stagiaire décide de montrer
+ce bilan. Le fichier JSON de **Mes résultats** conserve son format pour le tableau
+de bord et reste indépendant du bilan personnel.
+
+Pour reprendre en binôme, sélectionnez **Avec formateur** dans **Mon guide**.
+L’avancement courant suit alors les ateliers et les exercices. Les épreuves restent
+accessibles et les travaux sont conservés. Une réussite automatique décrit les
+cas vérifiés. Pour juger de la compréhension, choisissez une variante inédite.
+
 ## Préparer le poste
 
 - Remettez la [version portable complète](deploiement-instructeur.md) et le
@@ -189,7 +213,9 @@ faites montrer dans `ServiceJeu.avancer` la condition qui produit chaque statut.
 Le bouton **Ouvrir le projet individuel** à l’étape 6 réunit le menu et les classes
 du stagiaire. `scenario.txt` remplace la saisie au clavier pour assurer des essais
 reproductibles. Un lancement réussi indique que le programme s’est terminé.
-La démonstration reste indispensable.
+**Vérifier mon projet** teste séparément quatre situations de création, de sauvegarde
+et de relecture, y compris les lignes incorrectes et les numéros manquants.
+Pour observer la démarche, ajoutez une courte démonstration.
 
 - Faites créer deux tâches identiques. Terminez seulement la seconde et tapez
   `quitter` sans demander `sauver`. Rejouez `lister` et `quitter`.

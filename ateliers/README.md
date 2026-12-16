@@ -7,7 +7,14 @@ exécute le fichier tel qu’il est enregistré dans votre espace de travail.
 Les ateliers suivants se lancent avec `atelier 2` jusqu’à `atelier 9`. Ils contiennent
 du code à compléter et des tests publics. **Les premiers échecs sont prévus.**
 Travaillez sur un seul exemple à la fois. Après un premier essai, le bouton de
-correction permet de comparer votre démarche. Le formateur vérifie les démonstrations.
+correction permet de comparer votre démarche. Essayez une autre entrée et décrivez le résultat.
+
+Dans **Mon guide**, prévoyez deux résultats de suite puis lancez `atelier epreuve 1`
+en remplaçant le numéro par l’étape voulue. Les neuf épreuves reprennent une notion
+dans un contexte nouveau. Les fichiers de départ sont dans `autonomie/epreuve-N`.
+Après l’atelier 9, ouvrez [La relève du port](autonomie/final/sujet.md). La commande
+`atelier final` teste votre API et le bilan des tâches après un redémarrage sur H2.
+Vous pouvez lancer chaque contrôle depuis les boutons de l’éditeur.
 
 Pour mettre ces notions en pratique dans un jeu, ouvrez
 [Cap Luciole](luciole/README.md). Les neuf missions s’enchaînent dans le même
@@ -38,6 +45,8 @@ essayé une conception différente à la précédente. Le passage entre les éta
 La commande `atelier projet` compile les sources de `06-fichier/src/main/java` avec le
 menu de `06-fichier/projet/src` puis rejoue ces lignes. Elle ne modifie aucun score.
 Les tests de l’atelier 6 restent indépendants du menu en cours de construction.
+`atelier projet verifier` effectue les quatre contrôles du [projet individuel](06-fichier/projet/sujet.md)
+sur une copie, en conservant votre propre CSV et votre scénario.
 
 Le formateur dispose d’un [exemple de réalisation](06-fichier/exemple-formateur/README.md).
 La démonstration porte sur les cinq commandes du [sujet complet](../exercises/projets-binome/projet-2-persistance/sujet.md).

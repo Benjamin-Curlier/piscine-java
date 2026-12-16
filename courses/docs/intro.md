@@ -13,7 +13,7 @@ un navigateur, la terminer et la retrouver après avoir fermé l’application.
 
 ## Par où commencer ?
 
-- Vous avez reçu l’application de votre formateur. [Ouvrez-la et faites votre premier essai](demarrage-rapide.md).
+- Vous avez extrait le ZIP de la Piscine. [Ouvrez-la et faites votre premier essai](demarrage-rapide.md).
 - Vous avez besoin d’aide pour retrouver l’application ou vos fichiers. [Consultez le mode d’emploi](lancer-la-piscine.md).
 - Vous avez déjà fait le premier essai. [Retrouvez votre étape et ses lectures](parcours.md).
 
@@ -24,7 +24,7 @@ un navigateur, la terminer et la retrouver après avoir fermé l’application.
 3. **Changez une chose** puis refaites l’essai. Si vous obtenez une erreur, repérez le premier
    fichier et le premier numéro de ligne cités.
 4. **Expliquez** le lien entre le changement et l’affichage. Inventez une autre entrée
-   ou une petite variante à montrer à votre formateur.
+   ou une petite variante, cachez le modèle et recommencez.
 
 ## Comment pratiquer ?
 
@@ -41,8 +41,16 @@ Vous pouvez aussi essayer un **mini-jeu** pour préparer l’étape, ouvrir une 
 pour réparer une panne ou choisir **Révisions** pour retrouver quatre questions
 sur les notions déjà travaillées.
 
-Le score de l’application compte les exercices recommandés. Votre formateur vous demandera
-aussi de montrer votre démarche. Vous pouvez consacrer plusieurs séances à une même étape.
+## Avancer seul
+
+Dans **Mon guide**, Lumi propose une action selon vos derniers essais. Lisez le conseil,
+essayez, puis testez votre modification. En cas d’erreur, ouvrez **Lumi** dans la fiche.
+Vous pouvez consacrer plusieurs séances à une même étape.
+
+La barre des exercices indique combien des 40 exercices guidés sont validés.
+**Mes compétences** suit aussi les ateliers, les prévisions de résultat, les épreuves
+et les deux projets. Le premier vérifie un menu qui conserve les tâches dans un fichier.
+Le dernier vérifie votre API Spring Boot, y compris après un redémarrage.
 
 Les chapitres et le code sont inclus dans la version portable complète. Seules les références
 externes en fin de chapitre demandent une connexion.

@@ -9,7 +9,7 @@ slug: /lancer-la-piscine
 
 ## Avec la version portable Windows
 
-1. Sur le ZIP fourni par le formateur, choisissez **Extraire tout**. Sélectionnez un chemin
+1. Sur le ZIP de la Piscine, choisissez **Extraire tout**. Sélectionnez un chemin
    court et accessible, par exemple `C:\Formation`.
 2. Dans le dossier extrait **Piscine Java**, lancez **Piscine Java.exe**. Gardez les
    dossiers `app` et `runtime` à côté du programme.
@@ -28,6 +28,8 @@ de travail. Par défaut, sous Windows, vous pouvez également saisir
 
 - `ateliers` contient le code des neuf étapes, le jeu dans `luciole` et les enquêtes et défis dans `escales`.
 - `exercises` contient les exercices. Cherchez leur numéro puis le dossier `starter`.
+- **Mon guide** propose la prochaine action. Retrouvez vos épreuves dans `ateliers/autonomie`.
+  **Mes compétences** permet d’enregistrer un bilan personnel ou de l’imprimer.
 - **Mes résultats** regroupe les rapports et les fanions des escales. **Exporter le bilan**
   prépare un fichier de progression à remettre au formateur si vous le souhaitez.
 
@@ -47,7 +49,7 @@ menu. Aux étapes 8 et 9, utilisez d’abord **Arrêter le serveur**.
 | Je bloque sur une mission | Ouvrez **Indices**. Testez le premier conseil sur un exemple avant de lire la suite. |
 | Mon bateau n’a pas changé | Validez de nouveau la mission concernée. Rouvrez **Jouer avec mon Java** depuis cette fiche. |
 | Je ne retrouve pas ma partie | La reprise correspond à la mission 9. Démarrez son serveur et utilisez le même pseudo, majuscules comprises. |
-| Le port 8080 est occupé | Vérifiez si un autre atelier tourne encore. Arrêtez votre propre serveur ou demandez conseil au formateur. |
+| Le port 8080 est occupé | Vérifiez si un autre atelier tourne encore. Arrêtez votre propre serveur dans la Piscine. Si une autre application utilise ce port, laissez-la tourner et reprenez les tests sur une copie avec **Mon guide**. |
 
 Pour travailler avec un éditeur externe ou depuis le terminal système, consultez
 [Installer Java et comprendre la compilation](module-1-fondamentaux/1-1-installer-java.md).

@@ -146,7 +146,7 @@ code{font:95% Consolas,monospace;overflow-wrap:anywhere}
     <section class="hand">
       <div class="medal"><svg width="27" height="27" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" fill="none" aria-hidden="true"><rect x="2.5" y="3" width="19" height="14" rx="2.5"/><path d="m8 8-2 2 2 2m8-4 2 2-2 2m-5 1 2-6M12 17v4M8 21h8"/></svg></div>
       <div><h3>Pour le stagiaire</h3>
-        <p>Remettez le ZIP et son empreinte. Après extraction, ouvrez <strong>Piscine Java.exe</strong>. L’éditeur, les cours et les outils Java sont inclus.</p>
+        <p>Remettez le ZIP et son empreinte. Après extraction, ouvrez <strong>Piscine Java.exe</strong>. Le mode <strong>En autonomie</strong> est actif. Ouvrez <strong>Mon guide</strong> pour retrouver la prochaine action.</p>
         <div class="actions"><a href="Piscine-Java-Windows-portable.zip" download>ZIP Windows x64 · @@TAILLE@@ Mio</a><a href="Piscine-Java-Windows-portable.zip.sha256" class="dim" download>SHA-256</a></div>
       </div>
     </section>
@@ -160,7 +160,7 @@ code{font:95% Consolas,monospace;overflow-wrap:anywhere}
   </div>
   <section id="visite" aria-labelledby="galleryTitle">
     <div class="topic">
-      <div><h2 id="galleryTitle">Visite guidée</h2><p>18 vues de l’application et une question à poser à chaque arrêt.</p></div>
+      <div><h2 id="galleryTitle">Visite guidée</h2><p>22 vues de l’application et une question à poser à chaque arrêt.</p></div>
       <select id="jump" aria-label="Choisir une vue"></select>
     </div>
     <div class="viewer">
@@ -198,6 +198,20 @@ const views=[
     "Modifier une valeur",
     "Ouvrez « Mon parcours » puis « Ouvrir l’atelier ». Faites lire les quatre lignes de sortie avant de passer la durée de 15 à 20.",
     "Quelle ligne va changer ?"
+  ],
+  [
+    "19-Autonomie",
+    "Avancer seul",
+    "Reprendre après une difficulté",
+    "Lumi utilise les essais enregistrés sur le poste. Après deux difficultés sur une boucle, le guide propose une trace sur papier et un exemple court. Le plan conserve la première étape réussie.",
+    "Quelle valeur faut-il surveiller pour savoir si la boucle va s’arrêter ?"
+  ],
+  [
+    "20-Lumi",
+    "Avancer seul",
+    "Décoder la première erreur",
+    "L’onglet Lumi propose une explication, un raccourci vers la ligne et un essai à part. Son lexique donne un exemple pour chaque notion. Le stagiaire peut revenir à son brouillon.",
+    "Que manque-t-il à la fin de la ligne 6 ?"
   ],
   [
     "02-Escale",
@@ -310,6 +324,20 @@ const views=[
     "Tester un doublon",
     "« Renvoyer le même coup » réutilise la demande à l’identique. Après le refus 409, « Relire ma partie » vérifie le résultat sur le serveur.",
     "Pourquoi appuyer à nouveau sur la flèche produit-il un autre résultat ?"
+  ],
+  [
+    "21-Livraison",
+    "Du jeu à Spring Boot",
+    "Livrer le bilan du port",
+    "Le projet final utilise l’API de l’atelier 9 et le contrôleur du bilan. « Évaluer mon API » vérifie le redémarrage avec H2. « Démarrer le serveur » permet de manipuler ses propres données dans le client HTTP.",
+    "Que doit afficher le bilan si on termine deux fois la même tâche ?"
+  ],
+  [
+    "22-Bilan",
+    "Avancer seul",
+    "Lire son bilan personnel",
+    "Dans « Mes compétences », chaque ligne ouvre une étape. On peut imprimer le bilan ou l’enregistrer en texte. Les épreuves et les deux projets restent à vérifier si leur code évolue.",
+    "Quelle étape peux-tu déjà refaire sans aide ?"
   ],
   [
     "12-Tableau-de-bord",

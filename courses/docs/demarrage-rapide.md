@@ -66,11 +66,16 @@ Rétablissez le point-virgule et exécutez à nouveau. Si vous restez bloqué, c
 
 ## 4. Passez au premier exercice
 
-Ajoutez le nom du responsable sur une cinquième ligne. Montrez votre résultat.
+Ajoutez le nom du responsable sur une cinquième ligne. Prévoyez le résultat, puis vérifiez-le.
 Revenez à **Mon parcours** et ouvrez **1.1.1 · Hello World**. Lisez le **Sujet**,
 remplacez le commentaire `TODO` par votre instruction, puis cliquez sur
 **Vérifier le groupe 1.1**. Le retour porte sur votre fichier. Consultez **Mes résultats**
 pour retrouver le détail du groupe. Les exercices encore intacts restent à faire.
+
+**Un doute ?** Ouvrez **Lumi** dans la fiche. Si un message signale un point-virgule
+absent, retrouvez la ligne, vérifiez aussi la fin de la ligne précédente et relancez.
+Dans **Mon guide**, retrouvez votre prochaine action et l’épreuve de la première étape.
+Les questions d’entraînement ne modifient pas votre programme.
 
 ## 5. Donnez un nom au bateau
 

@@ -9,7 +9,11 @@ description: "Pousser vers un dépôt distant, proposer une Pull Request, mener 
 
 ## Pourquoi ce chapitre
 
-Vous savez versionner et fusionner en local. Reste la dernière pièce : **collaborer à distance**. Quand plusieurs personnes travaillent sur un même projet, on ne fusionne pas directement dans `main` — on **propose** ses changements via une **Pull Request** (en français « demande de fusion »), qui ouvre une discussion et une **revue** avant intégration. C'est exactement le workflow que vous suivrez sur le projet final en binôme, et celui que les formateurs utilisent pour construire cette Piscine. Ce chapitre clôt le parcours.
+Vous savez versionner et fusionner en local. À plusieurs, une **Pull Request**
+(ou demande de fusion) permet de proposer une modification, de discuter des choix
+et de relire le code avant son intégration. Pour suivre le parcours seul et hors
+connexion, reproduisez la relecture sur une branche locale. La publication sur
+un dépôt distant est facultative.
 
 ## Ce que vous saurez faire à la fin
 
@@ -177,8 +181,8 @@ Points à noter :
 ## Mettre ces acquis en pratique
 
 Choisissez une modification de votre gestionnaire de tâches. Créez une branche locale,
-écrivez un test qui décrit le résultat attendu, puis faites relire la modification au
-formateur. En binôme, vous pouvez aussi réaliser le projet de mini-moulinette.
+écrivez un test qui décrit le résultat attendu puis relisez le changement avec
+`git diff` avant le commit. Refaites l’essai sur une autre entrée. En binôme, vous pouvez aussi réaliser le projet de mini-moulinette.
 
 Pour poursuivre vers une API, ouvrez [le projet de tâches en individuel](../cap-spring/projet.md).
 Vous réutiliserez ses règles en passant du fichier à la base de données puis au navigateur.

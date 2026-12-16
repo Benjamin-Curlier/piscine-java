@@ -15,9 +15,18 @@ Remettez le [ZIP Windows portable](Piscine-Java-Windows-portable.zip) et son [em
 
 Java 25, MinGit, Maven, les cours et les dépendances des ateliers sont inclus. Les lectures externes nécessitent Internet. Les ateliers et missions 8 et 9 utilisent le port local 8080 à tour de rôle. Arrêtez le serveur avant de lancer les tests ou de changer de serveur. Utilisez des pseudos fictifs. L’application exécute les programmes avec les droits du compte local.
 
+## Et si le stagiaire avance seul ?
+
+Le ZIP du stagiaire suffit. **Mon guide** est déjà en mode **En autonomie**. Lumi propose une prochaine action,
+un lexique et des exercices de dépannage à partir des essais locaux. Les neuf épreuves, les deux prévisions
+consécutives à chaque étape et les contrôles du menu et de l’API permettent d’avancer sans validation humaine.
+
+**Mon guide → Mes compétences** affiche un bilan personnel imprimable. L’export JSON de **Mes résultats** reste
+facultatif et distinct. Pour accompagner une séance, changez le mode dans **Mon guide**. Le travail est conservé.
+
 ## Essayer le kit
 
-L’[accueil local](Accueil.html) propose une visite en 18 vues et un déroulé de 45 minutes modulable. La [démo navigateur](Cap-Luciole.html) permet d’essayer la traversée sans installer Java. Les six ordres de passage servent de défi facultatif dans l’onglet en cours. Un rechargement efface ces marques. La version complète utilise progressivement le code écrit par le stagiaire.
+L’[accueil local](Accueil.html) propose une visite en 22 vues et un déroulé de 45 minutes modulable. La [démo navigateur](Cap-Luciole.html) permet d’essayer la traversée sans installer Java. Les six ordres de passage servent de défi facultatif dans l’onglet en cours. Un rechargement efface ces marques. La version complète utilise progressivement le code écrit par le stagiaire.
 
 Pour essayer l’application complète dans votre propre profil de test, ouvrez une **nouvelle fenêtre PowerShell dans le dossier décompressé du stagiaire**. Exécutez ces deux lignes. Après votre essai, quittez le programme par son icône puis fermez la fenêtre PowerShell.
 

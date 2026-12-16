@@ -3,7 +3,7 @@
 > Liste des tâches à venir, organisée en phases. Tenue à jour à chaque session.
 > Une session reprend ce backlog, choisit une tâche **non bloquée**, suit le [workflow par validation](#convention) et coche les critères d'acceptation avant de marquer la tâche `Faite`.
 
-## Parcours accompagné jusqu’à Spring Boot
+## Parcours en autonomie ou accompagné jusqu’à Spring Boot
 
 Le [guide du formateur](guide-formateur.md) et le [catalogue généré](catalogue.md)
 décrivent la version de travail. Les anciens jalons ci-dessous conservent les chiffres
@@ -11,10 +11,12 @@ et les décisions de leur époque.
 
 La version Cap Luciole ajoute neuf missions, neuf enquêtes, neuf défis, quatre
 mini-jeux, des indices progressifs, des rappels et un tableau de bord hors connexion.
-Les [sources de cette version](https://github.com/Benjamin-Curlier/piscine-java/commit/f942905bdb195c09437490e6a5cb1f2a44ab2dbd)
+Le mode autonome ajoute Lumi, un lexique, le dépannage ciblé, neuf épreuves,
+deux projets évalués et un bilan personnel. Les [sources de cette version](https://github.com/Benjamin-Curlier/piscine-java/pull/72)
 et la [procédure pour préparer le kit](deploiement-instructeur.md#assembler-le-kit-formateur)
 permettent de répéter la séance avec un profil neuf. Pour le pilote, relever les observations suivantes.
 
+- [ ] Sans aide, le stagiaire sait retrouver sa prochaine action, corriger une erreur avec Lumi et interpréter son bilan.
 - [ ] Le stagiaire distingue le mode découverte du plateau qui exécute son propre Java.
 - [ ] Après un indice ou une carte ratée, il explique sa correction sur un autre exemple.
 - [ ] Le formateur et le stagiaire choisissent une démonstration à partir de deux bilans successifs.

@@ -10,7 +10,7 @@ une anomalie et montrer une solution sur un autre exemple.
 ## 2. Principe de progression
 
 - L’apprenant commence par lire, prévoir et modifier un programme exécutable.
-- La première erreur de compilation est provoquée puis réparée avec le formateur.
+- La première erreur de compilation est provoquée puis réparée à l’aide du numéro de ligne.
 - Le premier test JUnit arrive au moment où une règle devient vérifiable. Les tests
   avancés et Git sont répartis selon les besoins du projet.
 - Les ateliers utilisent un même domaine, avec un dossier indépendant à chaque étape.
@@ -20,8 +20,13 @@ une anomalie et montrer une solution sur un autre exemple.
   Le défi de fin d’étape propose un changement à réaliser en autonomie.
 - Les trois indices de chaque fiche et les cartes de révision aident à choisir le
   prochain essai. Les quatre mini-jeux et les fanions n’interviennent pas dans la note.
-- L’application informe de l’exécution des tests. Le formateur demande une démonstration
-  à partir d’une entrée ou d’une règle différente avant de passer à la suite.
+- En autonomie, une étape validée associe l’atelier, les exercices guidés éventuels,
+  deux prévisions justes consécutives et une épreuve de transfert en Java. L’étape 6
+  exige aussi les quatre contrôles du menu. Le parcours se termine avec les neuf
+  étapes et le [projet Spring Boot](../ateliers/autonomie/final/sujet.md).
+- En mode accompagné, l’avancement des étapes repose sur les ateliers et les exercices.
+  Le formateur peut demander une démonstration sur une nouvelle entrée. Les épreuves
+  restent disponibles. Les tests ne mesurent ni l’aisance orale ni le recours à une aide.
 
 ## 3. Deux modes de lecture
 
@@ -58,7 +63,7 @@ de tests et de Git peuvent être consultés avant la fin des modules Java.
 | Projet | Moment possible | Livrable |
 | --- | --- | --- |
 | [1 · Mini-domaine](../exercises/projets-binome/projet-1-mini-domaine/) | Après les objets | Domaine modélisé et opérations sur ses membres. |
-| [2 · Gestionnaire de tâches](../exercises/projets-binome/projet-2-persistance/) | Étape 6 | Menu, service, CSV et reprise après erreur. La variante individuelle prévoit une relecture par le formateur. |
+| [2 · Gestionnaire de tâches](../exercises/projets-binome/projet-2-persistance/) | Étape 6 | Menu, service, CSV et reprise après erreur. La variante individuelle comporte quatre contrôles automatiques. Une relecture peut les compléter. |
 | [3 · Mini-moulinette](../exercises/projets-binome/projet-3-mini-moulinette/) | Après les tests et Git | Application complète avec tests, couverture et revue de code. |
 | [Projets ludiques](../exercises/projets-jeux/) | En complément | Mise en pratique suivant le sujet choisi. |
 

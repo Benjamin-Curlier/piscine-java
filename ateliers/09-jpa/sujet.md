@@ -27,8 +27,9 @@ Attendez 200 et un tableau vide. Observez ce test en échec.
 
 Faites circuler le paramètre facultatif depuis le contrôleur jusqu’au dépôt.
 Ajoutez à `TableTaches` une méthode de recherche dérivée triée par numéro.
-Vérifiez aussi l’absence de filtre. Préparez une petite modification Git que le
-formateur pourra relire.
+Vérifiez aussi l’absence de filtre. Relisez votre modification Git et notez la ligne qui fait
+passer le test. Dans **Mon guide**, ouvrez ensuite le projet **La relève du port**.
+Il réutilise votre API pour calculer un bilan et contrôle les données après redémarrage.
 
 **À montrer** — Expliquez le trajet complet de la requête et reproduisez la
 démonstration après redémarrage. Présentez le test ajouté et son premier échec.

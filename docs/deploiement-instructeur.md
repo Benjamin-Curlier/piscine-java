@@ -80,7 +80,7 @@ python -X utf8 scripts/preparer-ateliers.py
 $sortie = "jpackage/portable-" + (Get-Date -Format yyyyMMdd-HHmmss)
 .\moulinette\gradlew.bat -p moulinette :gui:jpackageApp -PjpackageType=app-image "-PpackageOutput=$sortie"
 $image = "moulinette/gui/build/$sortie/Piscine Java"
-python -X utf8 scripts/test-image.py "$image" --require-courses --require-labs --catalogue --aventure
+python -X utf8 scripts/test-image.py "$image" --require-courses --require-labs --catalogue --aventure --autonomie
 python -X utf8 scripts/emballer-windows.py "$image" "moulinette/gui/build/$sortie/Piscine-Java-Windows-portable.zip"
 ```
 
@@ -106,7 +106,7 @@ $controle = Join-Path $env:TEMP ("pj-ui-" + [guid]::NewGuid())
 npm install --prefix "$controle" --no-fund --no-audit playwright-core@1.58.2
 $env:NODE_PATH = Join-Path $controle "node_modules"
 $env:PISCINE_BROWSER = "msedge"
-python -X utf8 scripts/test-image.py "$image" --require-courses --require-labs --interface --catalogue --aventure
+python -X utf8 scripts/test-image.py "$image" --require-courses --require-labs --interface --catalogue --aventure --autonomie
 ```
 
 L’option `--aventure` vérifie chaque départ et chaque corrigé, les scores, la
@@ -114,6 +114,19 @@ reprise et les fanions. Avec `--interface`, le navigateur joue aussi les mini-je
 et les versions successives du plateau, ouvre les indices, révise, exporte deux
 bilans et vérifie leur comparaison dans le guide. Le script utilise un profil
 temporaire. Gardez le port 8080 disponible pour ce test.
+
+L’option `--autonomie` contrôle les neuf épreuves et les projets console et Spring Boot.
+Les départs doivent échouer et les solutions réussir. Les tests vérifient les 27
+prévisions, le maintien du scénario et des données, puis la détection d’une modification
+après validation. Avec `--interface`, ils exercent aussi Lumi, le lexique, la conservation
+du brouillon et le bilan personnel. Avec `--require-labs`, le contrôle lance aussi le
+serveur du projet final et retrouve une tâche après redémarrage. Depuis les sources, `python scripts/test-autonomie.py`
+teste les épreuves et introduit un défaut de persistance que le contrôle final doit refuser.
+
+Pour mettre à jour un poste, fermez la Piscine et sauvegardez le dossier de travail complet,
+y compris `.piscine`. Décompressez l’application dans un **nouveau dossier** et relancez-la
+avec le même compte et le même `PISCINE_HOME`. Les nouveaux fichiers de départ manquants
+sont ajoutés. Contrôlez un ancien exercice puis ouvrez **Mon guide**.
 
 Pour une vérification séparée des 66 solutions et des mutations depuis les sources,
 utilisez `python scripts/valider-solutions.py` avec `mvn` accessible ou indiquez le
@@ -123,7 +136,7 @@ des sujets avec `bash scripts/lint-exercices.sh`.
 ### Assembler le kit formateur
 
 Le kit contient le ZIP du stagiaire et son empreinte. Il y ajoute `Accueil.html`,
-une visite en 18 vues avec des questions, le guide interactif, la démo autonome,
+une visite en 22 vues avec des questions, le guide interactif, la démo autonome,
 la fiche de bord A4 et les empreintes des fichiers. Les captures montrent des
 réussites. Gardez le kit et remettez au stagiaire son ZIP et son fichier `.sha256`.
 

@@ -14,8 +14,13 @@ signatures, découpage).
 ## Variante individuelle du parcours Java vers Spring Boot
 
 Vous pouvez réaliser ce projet seul après l’atelier 6. Gardez les mêmes commandes,
-les mêmes règles et la démonstration ci-dessous. Le formateur tient le rôle de
-relecteur. Présentez-lui une modification courte, notez son retour, corrigez un
+les mêmes règles et la démonstration ci-dessous. Dans **Mon guide**, ouvrez le projet
+console puis **Vérifier mon projet**. Les quatre contrôles automatiques utilisent
+le menu, le service et le lecteur CSV de l’atelier 6. Testez ensuite un fichier de
+votre choix et notez dans le README une erreur que vous savez reproduire.
+Les contrôles suffisent pour poursuivre le parcours en autonomie.
+
+Pour une évaluation accompagnée, le formateur tient le rôle de relecteur. Présentez-lui une modification courte, notez son retour, corrigez un
 point et montrez le changement dans votre historique Git. Pour le critère de
 collaboration (3 points), le formateur examine la clarté des commits, la prise
 en compte de sa remarque et les instructions de lancement, à raison d’un point
@@ -121,9 +126,9 @@ Ce projet utilise les notions des **modules 1 à 5**.
 
 ## Démonstration attendue
 
-Le programme expose un **menu console interactif** (à l'aide de `Scanner`). Le
-formateur lance le programme et saisit des commandes. Votre menu doit au minimum
-proposer :
+Le programme expose un **menu console interactif** avec `Scanner`. Dans la Piscine,
+vous pouvez écrire ces commandes dans `scenario.txt` et les rejouer. Le menu
+comprend au minimum les cinq commandes suivantes.
 
 - `ajouter` — saisir le titre d'une nouvelle tâche ;
 - `lister` — afficher les tâches (identifiant, titre, statut) ;
@@ -131,11 +136,10 @@ proposer :
 - `sauver` — enregistrer l'état dans le fichier ;
 - `quitter` — sauvegarder puis terminer le programme.
 
-Ces commandes minimales sont **imposées** : elles permettent au formateur
-d'évaluer chaque rendu sur la même base.
+Ces cinq commandes permettent de comparer les rendus sur la même base.
 
-La **persistance doit être prouvée** : on ajoute des tâches, on `quitter`, on
-**relance** le programme, et les tâches sont toujours là.
+Pour prouver la **persistance**, ajoutez des tâches, saisissez `quitter` puis
+**relancez** le programme. Retrouvez chaque tâche avec son dernier statut.
 
 ## Bonus (facultatifs, valorisés)
 

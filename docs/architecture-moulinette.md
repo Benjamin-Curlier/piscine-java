@@ -69,6 +69,25 @@ Ces contrôles s’exécutent avec les droits de l’utilisateur. Le délai et l
 de sortie limitent certains incidents ordinaires. L’environnement convient à des
 programmes de formation de confiance sur un poste individuel.
 
+## Guide local, contrôles et projet final
+
+- `OfflineGuide` lit les neuf étapes de `ateliers/autonomie/guide.json`. Le client
+  demande une question à `/api/autonomie`. La réponse attendue arrive après
+  `POST /api/accompagnement`. Le numéro de tentative empêche deux onglets de compter
+  deux fois la même prévision. `.piscine/autonomie-v1.json` conserve les séries, les
+  blocages et le mode de progression. Les recherches du lexique restent dans le navigateur.
+- `Assessment` assemble les sources dans un répertoire temporaire, utilise les tests
+  de la distribution, puis enregistre le dernier résultat et l’empreinte des fichiers Java
+  dans `.piscine/autonomie/`. Les six premières épreuves utilisent JUnit directement.
+  Les trois suivantes et le projet Spring Boot utilisent Maven. `MenuCheck` exécute
+  le menu sur un CSV isolé. Le contrôle final redémarre Spring et interroge H2 par HTTP.
+- `atelier final demarrer` assemble le contrôleur du bilan et les sources de l’atelier 9
+  avec le POM et le client HTTP de la distribution. Le JAR et la base H2 de démonstration
+  restent dans `ateliers/autonomie/final/target` et `donnees`. Un essai manuel ne change
+  ni les fichiers de l’atelier ni les tentatives d’évaluation.
+- `Mes compétences` produit un texte local ou une impression. Le format version 1 du
+  bilan JSON volontaire destiné au guide du formateur reste inchangé.
+
 ## Cap Luciole, carnet et bilan
 
 `Mission` porte les identifiants des neuf missions cumulatives et des 18 activités

@@ -17,7 +17,7 @@ pas perdre les autres.
 
 - Réunir le menu, les règles de gestion et la lecture d’un fichier.
 - Décrire un défaut par un exemple reproductible.
-- Faire relire une modification lorsque vous travaillez seul.
+- Relire une modification et contrôler son effet lorsque vous travaillez seul.
 
 ## 1. Dessiner le chemin d’une commande
 
@@ -101,8 +101,13 @@ Simplifiez ensuite le code sans modifier le résultat du test.
 ## Points de contrôle
 
 - Pouvez-vous retrouver le numéro de la ligne refusée et expliquer le prochain identifiant ?
-- Si le formateur clone votre travail, dispose-t-il d’une commande de lancement et d’un exemple ?
-- Quelle remarque du formateur avez-vous prise en compte dans votre dernier commit ?
+- Pouvez-vous retrouver la commande de lancement et un exemple à partir de votre README ?
+- Quel défaut avez-vous corrigé dans votre dernier commit ? Comment le reproduire ?
+
+Dans **Mon guide → Étape 6**, ouvrez le projet console. **Exécuter le scénario**
+rejoue votre exemple. **Vérifier mon projet** teste le menu sur des fichiers séparés.
+Si le deuxième contrôle échoue, reprenez le cas de la ligne refusée avant d’écrire
+une autre méthode.
 
 ## Ressources
 

@@ -1,7 +1,7 @@
 # Une tâche change de statut
 
-Créez d’abord avec le formateur une classe ordinaire à trois champs. Comparez son
-constructeur avec la déclaration de `Tache`. Le `record` fourni mémorise un numéro,
+Sur papier, écrivez les trois informations d’une tâche, puis retrouvez-les dans
+la déclaration de `Tache`. Le `record` fourni mémorise un numéro,
 un titre et un statut. `Statut` donne la liste des états autorisés.
 
 1. Dessinez deux tâches de même titre avec les numéros 2 et 7. Barrez « à faire » sur la seconde.

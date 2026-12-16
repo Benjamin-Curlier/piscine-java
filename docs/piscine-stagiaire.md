@@ -24,11 +24,42 @@ l’éditeur, Java, Git, les cours et les outils de vérification sont fournis.
    `Ctrl + S`. Prévoyez le résultat et relancez avec `Ctrl + Entrée`.
 4. Supprimez le point-virgule après `20` et relancez. Trouvez le nom du fichier et
    le numéro de ligne dans le premier message. Remettez le point-virgule.
-5. Ajoutez le responsable sur une cinquième ligne. Montrez votre travail au formateur.
+5. Ajoutez le responsable sur une cinquième ligne. Prédisez le résultat et relancez. Pouvez-vous retrouver la ligne qui a produit chaque texte ?
 
 Retrouvez le détail dans **Cours → Mon premier essai**. Les exemples et les sujets
 sont disponibles hors connexion. Les ressources externes en fin de chapitre
 demandent Internet.
+
+## Avancer sans formateur
+
+**Mon guide** est disponible dès le premier lancement. Laissez **En autonomie** sélectionné.
+Lumi est un guide local. Il choisit un conseil préparé à partir de vos essais, des indices
+consultés et de vos révisions. Vous pouvez aussi ouvrir une autre étape directement.
+
+1. Ouvrez la fiche proposée. Lisez le sujet et essayez une petite modification.
+2. En cas d’erreur, sélectionnez **Lumi → Comprendre l’erreur**. Si un numéro de ligne
+   est reconnu, le bouton vous amène au bon endroit. Regardez aussi la ligne précédente.
+3. Si vous bloquez, essayez **Je bloque** puis **M’entraîner**. Résolvez un exemple
+   plus court, lisez l’explication et revenez au code. Le brouillon reste en place.
+   Enregistrez avant de quitter la fiche.
+4. Si nécessaire, consultez la **Correction** après un essai. Refermez-la et reproduisez
+   la solution de mémoire avec d’autres valeurs. Les tests ne savent pas si vous avez copié.
+5. Pour reprendre après une pause, revenez à **Mon guide**. Le bouton proposé tient
+   compte du travail déjà réussi. Changer de mode conserve vos fichiers et vos résultats.
+
+### Quand passer à la suite ?
+
+Terminez l’atelier et les exercices proposés, prévoyez correctement deux résultats
+de suite, puis passez l’épreuve. Il s’agit d’un nouveau problème à résoudre en Java.
+Cliquez sur **Vérifier mon épreuve**. Vous pouvez réessayer autant que nécessaire.
+Votre meilleure série reste acquise. Si vous changez le code d’une épreuve ou
+d’un projet évalué, relancez le contrôle pour valider cette version.
+
+À l’étape 6, vérifiez aussi le menu. Après l’étape 9, terminez le projet Spring Boot.
+**Mon guide → Mes compétences** affiche les neuf étapes et les deux projets.
+Cliquez sur une ligne pour reprendre le travail. Vous pouvez imprimer ce bilan ou
+l’enregistrer en texte, sans code ni chemin de fichier. Il est indépendant des points
+des exercices et des fanions de **Cap Luciole**. Le jeu reste facultatif.
 
 ## Premier exercice
 
@@ -42,7 +73,7 @@ Dans **Mes résultats**, ouvrez le rapport complet.
 | --- | --- |
 | À faire | Le fichier de départ est intact. Commencez par le premier commentaire `TODO`. |
 | Échec | Reproduisez le premier exemple en erreur. Comparez les valeurs attendue et obtenue, y compris les espaces et les majuscules. |
-| Erreur technique | Gardez le message et montrez-le au formateur. |
+| Erreur technique | Enregistrez le code, arrêtez votre serveur s’il tourne et réessayez. Vérifiez que le ZIP est entièrement extrait. Conservez le premier message si le problème persiste. |
 | Tests réussis, terminez d’abord les exercices précédents | L’exercice fonctionne. Terminez les exercices précédents du même groupe et vérifiez à nouveau. |
 | OK | Expliquez le résultat et essayez une autre entrée. Lisez aussi les conseils de style. |
 
@@ -102,10 +133,13 @@ points du catalogue.
 Dans **Révisions**, commencez par le rappel du jour. Une carte ratée revient dès
 la série suivante. Les réussites espacent les rappels de 1, 3, 7, 14 puis 30 jours.
 Le **défi de la semaine** mélange les étapes abordées. Après les quatre questions,
-ouvrez la fiche proposée et faites une courte démonstration à votre formateur.
+ouvrez la fiche proposée. Rejouez le cas sans lire la solution et expliquez votre choix à voix haute.
 
 ## Trouver de l’aide
 
+- **Lumi → Lexique** propose les mots de l’étape et un exemple par notion. Tapez un
+  mot comme `boucle`, `JPA`, `GET` ou `404`. Effacez le champ pour retrouver la
+  sélection de départ. La recherche reste dans l’onglet.
 - **Sujet** décrit le travail. **Tests publics** montre des exemples. **Cours**
   ouvre les notions utiles. **Correction** permet de comparer les démarches après
   un essai. Fermez-la puis refaites une variante seul.
@@ -138,13 +172,33 @@ six premières étapes. Le **Catalogue** en offre 26 de plus.
 À l’étape 6, cliquez sur **Ouvrir le projet individuel** et choisissez `scenario.txt`
 dans la liste des fichiers. Les lignes sont envoyées à votre menu comme une suite
 de saisies au clavier. Modifiez le scénario puis cliquez sur **Exécuter le scénario**.
-Le formateur vérifie le projet avec vous. Le lecteur de fichier est commun à ce
-projet et à l’atelier 6.
+Cliquez sur **Vérifier mon projet** pour lancer quatre contrôles sur des copies,
+avec des données d’essai. Ils ne remplacent ni votre scénario ni votre fichier de tâches.
+Le lecteur de fichier est commun au projet et à l’atelier 6.
 
 Aux étapes 8 et 9, utilisez **Démarrer le serveur** puis **Ouvrir le client HTTP**.
 Envoyez une création puis relisez la tâche. Arrêtez le serveur avant de relancer
 les tests ou d’essayer l’autre atelier. Les données de l’atelier 8 disparaissent à
 l’arrêt. L’atelier 9 les garde sur disque. Utilisez des exemples fictifs.
+
+### Livrer votre première API
+
+Après l’atelier 9, ouvrez **Mon guide → La relève du port**. Ajoutez le calcul demandé dans
+`BilanTaches.java` puis cliquez sur **Évaluer mon API**. Les tests démarrent votre API
+sur une adresse locale temporaire. Ils créent des tâches, contrôlent les réponses HTTP,
+les filtres et le bilan, puis redémarrent le serveur pour retrouver les données dans H2.
+Si l’erreur concerne l’enregistrement ou le filtre, revenez aux classes de **l’atelier 9**.
+Revenez ensuite au projet final et relancez le contrôle.
+
+Pour essayer vous-même la route `GET /taches/bilan`, choisissez **Démarrer le serveur**
+dans la fiche finale puis **Ouvrir le client HTTP**. L’exemple **Bilan du port** est
+sélectionné. Utilisez des tâches fictives. Votre base de démonstration se trouve dans
+`ateliers/autonomie/final/donnees`. Elle est distincte de celle de l’atelier 9 et des
+données temporaires du contrôle. Redémarrez votre serveur après un changement de code.
+
+Quand le bilan indique **Parcours terminé**, refaites la démonstration sur un exemple inédit.
+Créez deux tâches du même titre, terminez-en une puis redémarrez. Quel numéro reste à faire ?
+Quel test écririez-vous pour le prouver ?
 
 ## Retrouver votre travail
 
@@ -152,7 +206,10 @@ Cliquez sur **Mes fichiers**. Le dossier par défaut sous Windows est
 `%USERPROFILE%\PiscineJava\workspace`. Vos programmes sont dans `ateliers` et dans
 `exercises`, à l’intérieur des dossiers `starter`. Les résultats se trouvent dans
 l’application. Enregistrez puis faites une copie du dossier de travail complet avant
-de changer de poste.
+de changer de poste. Conservez les fichiers cachés, en particulier le dossier
+`.piscine`. Il contient l’état de votre guide (`autonomie-v1.json`) et les contrôles
+des projets et des épreuves (`autonomie`). Un bilan texte ou JSON ne suffit pas pour
+restaurer votre travail.
 
 Dans **Mes résultats → Exporter le bilan**, vous pouvez créer un fichier JSON
 pour le formateur. Il contient les résultats, les dates, les nombres d’essais,
@@ -174,6 +231,10 @@ commandes disponibles. Vous pouvez d’abord travailler uniquement avec les bout
 | `atelier 1` | Exécuter votre premier programme. |
 | `atelier 3` | Lancer les tests du troisième atelier. Remplacez 3 par le numéro voulu. |
 | `atelier projet` | Rejouer le menu et son scénario de l’étape 6. |
+| `atelier projet verifier` | Vérifier le menu sur des données temporaires. |
+| `atelier epreuve 1` | Vérifier l’épreuve de l’étape choisie, de 1 à 9. |
+| `atelier final` | Évaluer l’API de l’atelier 9 et le bilan des tâches après redémarrage. |
+| `atelier final demarrer` | Essayer votre API complète, avec la route `GET /taches/bilan`. |
 | `atelier 8 demarrer` ou `atelier 9 demarrer` | Démarrer l’API locale sur le port 8080. |
 | `atelier arreter` | Arrêter l’API lancée par cette session. |
 | `luciole 1` | Vérifier le bateau. Remplacez 1 par le numéro de mission voulu. |
@@ -184,7 +245,7 @@ commandes disponibles. Vous pouvez d’abord travailler uniquement avec les bout
 | `profil` | Afficher les points, le niveau et les badges du catalogue. |
 | `git status`, `git diff`, `git log` | Consulter les changements et l’historique. |
 
-Si votre formateur vous a donné les sources du dépôt, demandez-lui un espace
-initialisé avec le script `piscine-bootstrap`. Le lancement depuis les sources
+Si vous travaillez à partir des sources, initialisez votre espace avec le script
+`piscine-bootstrap`. Le lancement depuis les sources
 nécessite un JDK 25, Git et un premier téléchargement des outils. Le dossier de
 travail est celui indiqué à la fin de l’initialisation.

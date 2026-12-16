@@ -2,7 +2,7 @@
 
 Du premier affichage en Java à une API Spring Boot, un débutant construit un
 gestionnaire de tâches et programme un jeu de navigation. Il prédit le résultat,
-modifie le code, lit les retours des tests et présente une variante au formateur.
+modifie le code, lit les retours des tests et essaie une variante en autonomie ou avec un formateur.
 
 **[Commencer comme stagiaire](docs/piscine-stagiaire.md)** · **[Préparer la première séance](docs/guide-formateur.md)** · **[Construire le paquet portable](docs/deploiement-instructeur.md)**
 
@@ -17,7 +17,7 @@ modifie le code, lit les retours des tests et présente une variante au formateu
 | Préparer et animer une séance | [Kit formateur](docs/deploiement-instructeur.md#assembler-le-kit-formateur) | Extraire le kit et ouvrir `Accueil.html`. Le ZIP du stagiaire est déjà inclus. |
 | Modifier les cours, les tests ou le jeu | [Dépôt Git](docs/setup-dev.md) | Cloner le projet. Le bouton **Code → Download ZIP** fournit les sources. |
 
-Le kit ajoute une visite en 18 vues, une fiche A4, une démo et le tableau de
+Le kit ajoute une visite en 22 vues, une fiche A4, une démo et le tableau de
 bord. Chaque archive correspond à une version précise. Une mise à jour du dépôt
 laisse les fichiers téléchargés et le travail du stagiaire intacts.
 
@@ -37,6 +37,30 @@ les **66 du catalogue**. Le [référentiel](docs/referentiel.md) décrit les cri
 passage et le [catalogue](docs/catalogue.md) recense les 58 chapitres et les sujets.
 Les trois projets en binôme et les deux projets ludiques restent disponibles.
 Le projet 2 propose aussi une variante individuelle à l’étape 6.
+
+## Apprendre seul avec Lumi
+
+Le ZIP du stagiaire suffit. Ouvrez **Mon guide** dans l’application. Le parcours
+**En autonomie** est actif par défaut. Lumi utilise des règles locales et des
+conseils rédigés à l’avance. Les cours, les tests et la progression fonctionnent
+sans compte ni service distant.
+
+- Après un échec, ouvrez **Lumi** dans la fiche. Le guide peut retrouver la ligne,
+  expliquer l’erreur et proposer un exemple court sans modifier votre brouillon.
+  Le **Lexique** permet de consulter 43 notions illustrées, de la variable à la transaction.
+- Chaque étape associe un atelier, les exercices guidés éventuels, deux prévisions
+  justes de suite et une [épreuve Java](ateliers/autonomie/epreuve-1/sujet.md).
+  Vous pouvez vous entraîner et recommencer autant de fois que nécessaire.
+- À l’étape 6, [le menu](ateliers/06-fichier/projet/sujet.md) passe quatre contrôles.
+  À l’étape 9, [La relève du port](ateliers/autonomie/final/sujet.md) réutilise
+  votre API et vérifie par HTTP les réponses et la persistance après redémarrage.
+  Démarrez aussi votre serveur depuis le projet pour essayer le bilan dans le client HTTP.
+- **Mes compétences** indique les prochaines actions. Vous pouvez imprimer ce
+  bilan ou l’enregistrer en texte. Le [guide du stagiaire](docs/piscine-stagiaire.md#avancer-sans-formateur)
+  explique le passage d’une étape à la suivante.
+
+Le mode **Avec formateur** conserve l’avancement par atelier et exercice. Vous
+pouvez changer de mode sans perdre vos travaux. Les activités du jeu restent facultatives.
 
 ## Cap Luciole
 
@@ -101,7 +125,7 @@ exporte séparément les notes du formateur.
 
 | Emplacement | Rôle |
 | --- | --- |
-| [ateliers](ateliers/) | Neuf ateliers, un projet individuel, Cap Luciole, enquêtes, défis, cartes et indices. Java 25, Spring Boot 4.2.0 et H2. |
+| [ateliers](ateliers/) | Neuf ateliers, neuf épreuves, deux projets individuels, Cap Luciole, enquêtes, défis, cartes et indices. Java 25, Spring Boot 4.2.0 et H2. |
 | [courses](courses/) | Site Docusaurus des cours en français, exemples Java compilables et lectures ciblées. |
 | [exercises](exercises/) | Exercices Maven, sujets, tests, solutions et grilles. |
 | [moulinette](moulinette/) | Projet Gradle. Éditeur, console, rendu Git local, compilation, JUnit, conseils Checkstyle et rapports. |
@@ -110,7 +134,7 @@ exporte séparément les notes du formateur.
 Le [guide de déploiement](docs/deploiement-instructeur.md) fournit la recette de
 vérification. La moulinette garde les exercices intacts à faire et distingue les
 échecs d’assertion des erreurs d’outillage. Un conseil de style ne bloque pas la
-progression. Le formateur évalue les démonstrations et le projet.
+progression. Les contrôles automatiques portent sur des cas précis. En séance accompagnée, le formateur peut aussi observer le raisonnement sur un exemple inédit.
 
 Les programmes sont exécutés avec les droits du compte local. Utilisez les sources
 connues et des données fictives. Les corrigés et les tests de référence sont présents

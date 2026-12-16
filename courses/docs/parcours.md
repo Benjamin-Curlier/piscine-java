@@ -13,6 +13,8 @@ Vous allez transformer une tâche affichée dans la console en une tâche enregi
 
 Commencez par [le premier essai](demarrage-rapide.md). Dans l’application, cliquez sur **Mon parcours** pour ouvrir les ateliers et les exercices. Les chapitres sont des ressources à consulter au fil des besoins. Vous pouvez revenir sur une étape à tout moment.
 
+Vous apprenez seul ? **Mon guide** propose une prochaine action. Lisez le conseil de Lumi dans la fiche, puis essayez de prévoir deux résultats de suite et passez l’épreuve de l’étape. Si vous bloquez, reprenez l’exemple proposé et relancez vos tests. Pour les démonstrations, expliquez la modification à voix haute et testez une variante sans rouvrir le corrigé.
+
 Pour essayer le jeu, ouvrez **Cap Luciole → Jouer en découverte**. Retrouvez la même escale après chaque atelier. Les missions font évoluer un seul jeu. Les enquêtes vous proposent une panne à expliquer et les défis une nouvelle règle à tester.
 
 Dans une fiche, **Indices** donne un coup de pouce à la fois. Dans **Révisions**, quatre cartes préparent le prochain essai. Le défi de la semaine se termine par une démonstration au clavier.
@@ -123,7 +125,7 @@ Le projet 2 continue après une ligne incorrecte. L’exercice 5.3.1 demande au 
 
 > Je relance le programme avec les identifiants 2 et 7 et une ligne incorrecte. Les deux tâches sont là. La tâche suivante reçoit un identifiant supérieur à 7.
 
-**Pour aller plus loin** — Reproduisez un défaut de lecture avec un test. Corrigez-le et présentez les deux versions au formateur.
+**Pour aller plus loin** — Reproduisez un défaut de lecture avec un test. Corrigez-le et comparez les sorties avant et après la modification.
 
 ## 7. SQL et JDBC
 
@@ -161,7 +163,7 @@ Prenez une seule requête à la fois. Le contrôleur traduit la demande, le serv
 
 Remplacer le stockage en mémoire et réaliser une petite évolution de bout en bout.
 
-**Dans `DepotJpa.java`** — Conservez les tâches après redémarrage avec Spring Data JPA. Ajoutez le filtre GET /taches?statut=FAITE et faites relire la modification.
+**Dans `DepotJpa.java`** — Conservez les tâches après redémarrage avec Spring Data JPA. Ajoutez le filtre GET /taches?statut=FAITE et vérifiez les statuts renvoyés.
 
 Testez une règle Java, une réponse HTTP puis une opération sur les données. Terminez par une démonstration reproductible.
 
@@ -175,4 +177,6 @@ Testez une règle Java, une réponse HTTP puis une opération sur les données. 
 
 ## Bilan
 
-Le parcours recommande 40 des 66 exercices du catalogue. Montrez une modification que vous avez choisie, expliquez le résultat d’un test puis retrouvez une tâche après redémarrage. Notez avec votre formateur un point à retravailler.
+Le parcours recommande 40 des 66 exercices du catalogue. Montrez une modification que vous avez choisie, expliquez le résultat d’un test puis retrouvez une tâche après redémarrage. Notez un point à retravailler.
+
+Dans **Mon guide**, vérifiez le menu de l’étape 6 et livrez **La relève du port** à l’étape 9. Le contrôle final utilise vos classes Spring Boot et redémarre le serveur sur une base d’essai. Consultez ensuite **Mes compétences** pour reprendre un essai ou imprimer votre bilan.
