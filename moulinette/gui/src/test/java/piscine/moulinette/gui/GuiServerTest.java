@@ -618,6 +618,19 @@ class GuiServerTest {
     private static final List<List<String>> ROUTES_SENSIBLES = List.of(List.of("GET", "api/state"),
         List.of("POST", "api/terminal"), List.of("POST", "api/save"), List.of("POST", "api/open"));
 
+    /**
+     * L’application installée n’a pas de console : le refus renvoie vers l’entrée du menu de l’icône, et
+     * non vers l’exécutable qui lancerait une seconde instance. La première phrase sert de repère aux
+     * tableaux de dépannage de la documentation.
+     */
+    @Test
+    void leRefusDeCleCiteLEntreeDuMenuDeLIcone() {
+        assertThat(GuiServer.KEY_REFUSED)
+            .startsWith("Clé de session absente ou périmée. ")
+            .contains("cliquez sur " + Main.OPEN_ITEM + ".", "Ne relancez pas l’application")
+            .doesNotContain("adresse");
+    }
+
     /** Un autre programme du poste, ou d’un autre compte, joint le port local mais ignore la clé. */
     @Test
     void unAppelSansCleDeSessionEstRefuse(@TempDir Path tmp) throws Exception {
@@ -628,7 +641,8 @@ class GuiServerTest {
             for (var route : ROUTES_SENSIBLES) {
                 var r = sansLaBonneCle(s, route.get(0), route.get(1), null);
                 assertThat(r.statusCode()).as(route.get(1)).isEqualTo(403);
-                assertThat(r.body()).as(route.get(1)).startsWith("Clé de session absente ou périmée.")
+                assertThat(r.body()).as(route.get(1)).isEqualTo(GuiServer.KEY_REFUSED)
+                    .startsWith("Clé de session absente ou périmée.")
                     .doesNotContain("branch", "Commandes supportées");
             }
             assertThat(opened).isEmpty();

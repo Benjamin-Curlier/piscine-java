@@ -30,6 +30,9 @@ import java.util.Optional;
  */
 public final class Main {
 
+    /** Entrée du menu de l’icône qui rouvre la page avec la clé : le message de refus de clé la cite. */
+    static final String OPEN_ITEM = "Ouvrir Piscine Java";
+
     public static void main(String[] args) throws InterruptedException {
         List<String> a = List.of(args);
         if (a.contains("--help")) { printUsage(); System.exit(0); }
@@ -159,7 +162,7 @@ public final class Main {
         try {
             if (!java.awt.SystemTray.isSupported()) return false;
             java.awt.PopupMenu menu = new java.awt.PopupMenu();
-            java.awt.MenuItem open = new java.awt.MenuItem("Ouvrir Piscine Java");
+            java.awt.MenuItem open = new java.awt.MenuItem(OPEN_ITEM);
             open.addActionListener(e -> tryOpenBrowser(address));
             java.awt.MenuItem quit = new java.awt.MenuItem("Quitter");
             quit.addActionListener(e -> System.exit(0));

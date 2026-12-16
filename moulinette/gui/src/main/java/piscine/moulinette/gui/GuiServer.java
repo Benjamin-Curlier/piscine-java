@@ -55,9 +55,13 @@ public final class GuiServer {
     /** Forme d'une clé de session : base64url sans remplissage, 32 à 128 caractères. */
     static final Pattern KEY = Pattern.compile("[A-Za-z0-9_-]{32,128}");
     static final String KEY_HEADER = "X-Piscine-Cle";
-    /** Début reconnu par l'interface pour afficher ce refus tel quel. */
-    static final String KEY_REFUSED = "Clé de session absente ou périmée. Rouvrez Piscine Java depuis son "
-        + "icône ou avec l’adresse complète affichée au démarrage.";
+    /**
+     * Début reconnu par l'interface pour afficher ce refus tel quel. L'application installée n'a pas de
+     * console : seule l'entrée du menu de l'icône (Main) rouvre la page avec la clé. Relancer l'application
+     * démarrerait une seconde instance sur le même espace de travail.
+     */
+    static final String KEY_REFUSED = "Clé de session absente ou périmée. Ouvrez le menu de l’icône Piscine Java "
+        + "près de l’horloge, puis cliquez sur Ouvrir Piscine Java. Ne relancez pas l’application : elle tourne déjà.";
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private static final Gson JSON = new GsonBuilder().serializeNulls().create();
