@@ -6,7 +6,7 @@ La caisse de bord affiche le mot bateau. Le pilote attend Lune.
 
 Réparez la ligne d’affichage de `Etiquette.java`. Elle doit suivre la valeur de la variable `bateau`, même quand cette valeur change. Un test remplace Lune par un autre nom pour le vérifier.
 
-En haut de la classe, `bateau` est une variable partagée. Le test lit et modifie lui-même sa valeur. Gardez le mot `static` qui la précède. N’ajoutez ni `final` ni `private` : le test ne pourrait plus la modifier.
+En haut de la classe, `bateau` est une variable partagée avec ce test. Gardez le mot `static` qui la précède. N’ajoutez ni `final` ni `private` : le test ne pourrait plus la modifier.
 
 ## Exemple
 
