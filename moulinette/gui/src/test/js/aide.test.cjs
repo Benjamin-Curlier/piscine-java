@@ -51,6 +51,14 @@ for (const output of ["Entier attendu pour aFaire", "distinguerDeuxNumerosEtCons
 assert.match(quiz("Main.java:4: error: ';' expected"), /Quelle ligne compile/);
 assert.match(Rescue.advice("Main.java:4: error: ';' expected"), /point-virgule/);
 
+// Une valeur fausse n’est pas un problème d’espace, même si la moulinette indique une colonne.
+const wrongValue = "✗ leNomPuisLaReserveApresLeTrajet() attendu : \"Aube\\n17\\n\" obtenu : \"Port\\n10\\n\"\n"
+  + "    Première différence, ligne 1, colonne 1. Attendu « A », obtenu « P ».";
+assert.equal(Rescue.advice(wrongValue), "");
+assert.equal(quiz(wrongValue), "");
+const missingSpace = "Première différence, ligne 1, colonne 2. Attendu une espace, obtenu « B ».";
+assert.match(Rescue.advice(missingSpace), /chaque espace/);
+assert.match(quiz(missingSpace), /« A  B »/);
 assert.equal(Rescue.advice(""), "");
 assert.equal(Rescue.advice(undefined), "");
 console.log("Règles de diagnostic vérifiées : " + samples.length + " messages réels.");

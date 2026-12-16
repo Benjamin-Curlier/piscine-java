@@ -34,7 +34,8 @@ const Rescue = (() => {
       advice:"Notez deux tours de boucle. La variable de la condition doit évoluer vers la sortie. Vérifiez aussi si une lecture attend encore une ligne.",
       quiz:["Avec i = 0 et while (i < 3), quelle instruction rapproche de la sortie ?", ["i++;", "i--;", "i = 0;"], 0,
         "La valeur doit atteindre 3. Suivez deux passages en notant la nouvelle valeur de i après chacun."]},
-    {pattern:/une espace|colonne \d+/i,
+    // La moulinette écrit « une espace » seulement si le premier caractère différent est une espace.
+    {pattern:/une espace/i,
       advice:"Remplacez mentalement chaque espace par un point. Comparez les caractères un à un jusqu’à la colonne indiquée.",
       quiz:["On attend « A  B » et on obtient « A B ». Quelle correction faut-il faire ?", ["Retirer un espace", "Ajouter un espace", "Ajouter une ligne"], 1,
         "Le premier texte contient deux espaces et le second un seul. Comptez à partir du premier caractère différent."]},
