@@ -18,6 +18,9 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 class FailureTextTest {
     private static final String MARGIN = "   ";
 
+    /** Record comme ceux de Cap Luciole et des escales : il n’est pas sérialisable. */
+    private record Traversee(int position, int energie, String phares) {}
+
     @Test
     @DisplayName("le texte relu dans le rapport donne les lignes de TestLauncher")
     void memesLignesQueSansMaven() {
@@ -50,6 +53,25 @@ class FailureTextTest {
             assertThat(FailureText.describe(failure.getMessage(), failure.getClass().getName(),
                 failure instanceof AssertionError, MARGIN)).as(String.valueOf(failure.getMessage())).isEqualTo(lines);
         }
+    }
+
+    @Test
+    @DisplayName("sans Maven, un record n’est plus affiché « null » : OpenTest4J n’en garde que le texte")
+    void recordSansMaven() {
+        Throwable records = catchThrowable(() -> Assertions.assertEquals(new Traversee(15, 9, "CA"),
+            new Traversee(20, 10, "C")));
+        assertThat(TestLauncher.describe("uneNouvellePositionConserveLAncienne()", records)).isEqualTo("""
+            ✗ uneNouvellePositionConserveLAncienne()
+               attendu : Traversee[position=15, energie=9, phares=CA]
+               obtenu  : Traversee[position=20, energie=10, phares=C]
+            """);
+        Throwable absent = catchThrowable(() -> Assertions.assertEquals(new Traversee(15, 9, "CA"), null));
+        assertThat(TestLauncher.describe("t", absent))
+            .isEqualTo("✗ t\n   attendu : Traversee[position=15, energie=9, phares=CA]\n   obtenu  : null\n");
+        // Un texte face à un record garde ses guillemets.
+        Throwable texte = catchThrowable(() -> Assertions.assertEquals("CA", new Traversee(15, 9, "CA")));
+        assertThat(TestLauncher.describe("t", texte))
+            .isEqualTo("✗ t\n   attendu : \"CA\"\n   obtenu  : Traversee[position=15, energie=9, phares=CA]\n");
     }
 
     @Test
