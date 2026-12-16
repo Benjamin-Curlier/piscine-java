@@ -32,10 +32,26 @@ public final class ReferenceTests {
     private static final Pattern H2_MEMORY = Pattern.compile("jdbc:h2:mem:(?=\\w)");
     // Après la 1.0.0, le test d’origine de ces activités lit des variables partagées en haut de la classe.
     // Un départ 1.0.0 resté intact est remplacé au démarrage, un départ déjà modifié ne l’est jamais.
-    private static final Map<String, List<String>> SHARED_VARIABLES = Map.of(
-        "enquete-1", List.of("bateau"),
-        "defi-1", List.of("destination", "places", "visiteurs"),
-        "epreuve-1", List.of("phare", "reserve"));
+    private static final Map<String, Shared> SHARED_VARIABLES = Map.of(
+        "enquete-1", new Shared("Etiquette.java", List.of("bateau"), List.of("static String bateau = \"Lune\";")),
+        "defi-1", new Shared("Billet.java", List.of("destination", "places", "visiteurs"),
+            List.of("static String destination = \"Brume\";", "static int places = 12;", "static int visiteurs = 5;")),
+        "epreuve-1", new Shared("Affiche.java", List.of("phare", "reserve"),
+            List.of("static String phare = \"Aube\";", "static int reserve = 20;")));
+
+    /**
+     * Variables que le test d’origine d’une activité lit et modifie lui-même.
+     *
+     * @param file         fichier du stagiaire qui doit les déclarer
+     * @param names        noms cherchés dans les erreurs de javac
+     * @param declarations lignes à écrire en haut de la classe, avec les valeurs du sujet, dans l’ordre de names
+     */
+    record Shared(String file, List<String> names, List<String> declarations) {
+        Shared {
+            names = List.copyOf(names);
+            declarations = List.copyOf(declarations);
+        }
+    }
 
     private ReferenceTests() {}
 
@@ -104,9 +120,9 @@ public final class ReferenceTests {
      * erreur (signature de main, paquetage, nom de classe) garde son seul message du compilateur.
      */
     public static boolean updated(String activity, String errors) {
-        List<String> names = SHARED_VARIABLES.get(activity);
-        if (names == null || errors == null) return false;
-        String any = String.join("|", names);
+        Shared shared = SHARED_VARIABLES.get(activity);
+        if (shared == null || errors == null) return false;
+        String any = String.join("|", shared.names());
         // Messages de javac en anglais et en français : « symbol: variable x », « symbole : variable x »,
         // « non-static variable x », « variable non static x », « final variable x », « variable finale x »,
         // « x has private access », « x a un accès private ».
@@ -115,10 +131,40 @@ public final class ReferenceTests {
             .matcher(errors).find();
     }
 
-    /** Explication ajoutée quand le code du stagiaire compile seul, mais pas avec le test d’origine mis à jour. */
-    public static String updateNote() {
-        return "Cette activité a été mise à jour. Le test d’origine attend maintenant les variables partagées "
-            + "en haut de la classe, déclarées avec static. Comparez votre fichier avec le sujet.\n";
+    /**
+     * Explication placée avant les erreurs de javac quand le code du stagiaire compile seul, mais pas avec le test
+     * d’origine. Elle reste vraie pour un départ 1.0.0 comme pour une variable déplacée dans main, finale ou privée.
+     */
+    public static String updateNote(String activity) {
+        Shared shared = SHARED_VARIABLES.get(activity);
+        if (shared == null) throw new IllegalArgumentException("Activité sans variables partagées : " + activity);
+        boolean one = shared.names().size() == 1;
+        // « static String bateau = "Lune"; » devient « String bateau », la ligne écrite dans main en 1.0.0.
+        List<String> locals = shared.declarations().stream()
+            .map(line -> line.replaceFirst("^static\\s+", "").replaceFirst("\\s*=.*$", "")).toList();
+        var note = new StringBuilder("Le test de cette activité lit et modifie lui-même ")
+            .append(one ? "la variable " : "les variables ").append(enumerate(shared.names())).append(". Dans ")
+            .append(shared.file()).append(one ? ", déclarez-la" : ", déclarez-les")
+            .append(" en haut de la classe, juste au-dessus de main, avec static, sans final ni private :\n");
+        shared.declarations().forEach(line -> note.append("    ").append(line).append('\n'));
+        return note.append("Si main déclare encore ").append(enumerate(locals, "ou"))
+            .append(one ? ", supprimez cette ligne." : ", supprimez ces lignes.")
+            .append(" Les fichiers commencés avec une version précédente de Piscine Java déclaraient ")
+            .append(one ? "cette variable" : "ces variables").append(" dans main.\n").toString();
+    }
+
+    /** Dernière ligne d’un retour expliqué : dans le terminal, les erreurs de javac repoussent l’explication. */
+    static final String REMINDER =
+        "Remontez au début de ce message : la correction à faire est expliquée avant le détail du compilateur.\n";
+
+    /**
+     * Retour d’une compilation interrompue. Une explication passe avant les erreurs de javac, qui suivent sous leur
+     * propre titre, puis {@link #REMINDER} y renvoie. Sans explication, le retour reste celui du compilateur.
+     */
+    public static String interrupted(String note, String errors) {
+        if (note.isEmpty()) return "Compilation interrompue.\n" + errors;
+        String detail = errors.isEmpty() || errors.endsWith("\n") ? errors : errors + "\n";
+        return "Compilation interrompue.\n" + note + "Détail du compilateur :\n" + detail + REMINDER;
     }
 
     /**
@@ -199,8 +245,12 @@ public final class ReferenceTests {
     }
 
     static String enumerate(List<String> items) {
+        return enumerate(items, "et");
+    }
+
+    static String enumerate(List<String> items, String conjunction) {
         if (items.size() < 2) return String.join("", items);
-        return String.join(", ", items.subList(0, items.size() - 1)) + " et " + items.getLast();
+        return String.join(", ", items.subList(0, items.size() - 1)) + " " + conjunction + " " + items.getLast();
     }
 
     private static Map<String, Path> javaFiles(Path base, Predicate<String> selected) throws IOException {

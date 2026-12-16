@@ -31,7 +31,10 @@ class EtiquetteTest {
         try {
             Etiquette.bateau = "Marin";
             assertEquals("Marin\n", affichage(),
-                "Le test a remplacé Lune par Marin. L’affichage doit suivre la variable bateau.");
+                "Le test a placé Marin dans la variable bateau du haut de la classe, mais l’affichage n’a pas "
+                + "suivi. Affichez la variable bateau, sans guillemets. Vérifiez aussi que main ne déclare pas une "
+                + "deuxième fois bateau et ne lui affecte pas de valeur fixe comme « Lune » : la valeur de départ "
+                + "s’écrit en haut de la classe.");
         } finally {
             Etiquette.bateau = depart;
         }

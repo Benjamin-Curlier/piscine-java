@@ -35,7 +35,11 @@ class BilletTest {
             Billet.places = 30;
             Billet.visiteurs = 18;
             assertEquals("Corail\n12\n", affichage(),
-                "Le test a changé les trois variables. Le billet doit afficher leurs nouvelles valeurs.");
+                "Le test a placé Corail, 30 et 18 dans les variables destination, places et visiteurs du haut de "
+                + "la classe, mais le billet n’a pas suivi. Affichez destination et calculez les places restantes "
+                + "avec places et visiteurs, sans écrire directement Brume ou 7. Vérifiez aussi que main ne déclare "
+                + "pas une deuxième fois ces variables et ne leur affecte pas de valeur fixe : les valeurs de départ "
+                + "s’écrivent en haut de la classe.");
         } finally {
             Billet.destination = destination;
             Billet.places = places;

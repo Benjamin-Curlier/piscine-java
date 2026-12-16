@@ -56,18 +56,69 @@ $env:PISCINE_HOME = Join-Path $env:TEMP ("piscine-demo-" + [guid]::NewGuid())
 8. Fermez l’application depuis l’icône près de l’horloge et fermez la fenêtre
    PowerShell. Le stagiaire lance ensuite l’application avec son compte habituel.
 
-Le dossier par défaut est `%USERPROFILE%\PiscineJava\workspace`. Gardez une
-copie du dossier avant une mise à jour. L’application complète les anciens espaces
-avec les sujets, les tests publics et les ateliers manquants. Les fichiers de
-travail existants sont conservés. Les anciens départs intacts de 5.3.1 et 6.2
-sont reconnus par leur empreinte après normalisation des fins de ligne. Une ancienne copie annotée du sujet peut donc
-différer de l’énoncé actualisé affiché dans l’application. Les rapports et
+Le dossier par défaut est `%USERPROFILE%\PiscineJava\workspace`. Les rapports et
 les sauvegardes H2 se trouvent dans le dossier du stagiaire. Conservez aussi
 `.piscine` à la racine du dossier de travail. Ce répertoire contient le carnet,
 les versions validées du moteur et les résultats des escales.
 
 Ne lancez pas deux instances sur le même espace. Pour refaire un essai à zéro,
 choisissez un autre `PISCINE_HOME`. Conservez les travaux existants.
+
+## Mettre à jour un poste
+
+Fermez la Piscine avec **Quitter** dans le menu de l’icône près de l’horloge.
+Copiez le dossier de travail complet, y compris `.piscine`, avant la mise à jour.
+Décompressez la nouvelle version dans un **nouveau dossier** et lancez-la avec le
+même compte et le même `PISCINE_HOME`. Au premier lancement, l’application reprend
+l’espace existant :
+
+- Dans `ateliers`, chaque fichier fourni resté intact (départ, test, sujet, POM)
+  est remplacé par sa version corrigée. Seul `Avis.java` au défi 9 garde sa version
+  1.0.0, avec `getPort` et `isPublie`, pour ne pas casser une solution qui les
+  appelle. Un fichier modifié par le stagiaire est conservé, même d’un seul
+  caractère. Rien n’est supprimé. Les ateliers absents sont ajoutés, mais une
+  classe supprimée ou renommée par le stagiaire n’est pas recréée.
+- Les fichiers remplacés sont enregistrés dans un commit séparé, « piscine: mise à
+  jour des fichiers fournis », sur la branche courante, avec « Piscine Java » pour
+  auteur : le journal ne l’attribue pas au stagiaire. Ces fichiers n’apparaissent
+  donc ni dans `git status` ni dans le rendu suivant. Si Git ne peut pas créer ce
+  commit (HEAD détachée, fusion ou autre opération Git en cours), les fichiers
+  restent remplacés sans commit ; le commit est retenté au démarrage suivant avec
+  ceux que le stagiaire n’a pas modifiés entre-temps.
+- Si des fichiers ont été remplacés, un bandeau s’affiche en haut des pages, dès
+  **Mon parcours**, jusqu’au clic sur **Compris**. Il donne leur nombre, rappelle
+  que les modifications du stagiaire n’ont pas été touchées et explique quoi faire
+  si une activité réussie échoue. Le terminal web affiche le même texte.
+- Dans `exercises`, seuls les sujets et les tests publics manquants sont ajoutés.
+  Ceux déjà présents ne sont pas actualisés, et les fichiers `starter` ne sont
+  jamais remplacés. La fiche affiche toujours l’énoncé et les tests publics de la
+  nouvelle version : une ancienne copie annotée du sujet peut donc différer de
+  l’énoncé affiché. Les anciens départs intacts de 5.3.1 et 6.2 sont reconnus comme
+  non commencés grâce à leur empreinte, après normalisation des fins de ligne.
+
+Contrôlez ensuite un ancien exercice puis ouvrez **Mon guide**.
+
+### Activités à revoir après la 1.0.0
+
+Quelques activités réussies avec la 1.0.0 peuvent échouer après la mise à jour.
+Leur test vérifie maintenant un cas que l’ancien test laissait passer :
+
+| Activité | Ce que le test vérifie maintenant |
+| --- | --- |
+| Atelier 6 | Un CSV qui commence par la marque BOM ajoutée par Excel est lu sans ligne refusée. |
+| Ateliers 7 et 9 | Les tâches sont rendues dans l’ordre des identifiants, même si la base propose un autre ordre. |
+| Enquête 1, défi 1 et épreuve 1 | Les variables sont partagées en haut de la classe, avec `static`, et l’affichage suit leurs valeurs. |
+| Cap Luciole, mission 6 | Un score de 100 points exactement est gardé, un score de 99 est refusé. |
+| Cap Luciole, mission 7 | Seule la colonne `gagnee` désigne une victoire, quels que soient les points. |
+| Escales 8 et 9, missions 7 à 9 de Cap Luciole | Un test personnel écrit avec Mockito ne compile plus : Mockito n’y est plus fourni. Réécrivez-le avec un faux objet écrit à la main, comme `DepotEspion` à l’atelier 8. |
+
+Une mission de Cap Luciole rejoue les tests des précédentes : un écart aux
+missions 6 ou 7 fait aussi échouer les missions suivantes. Une activité réussie en
+retirant ou en affaiblissant un test fourni échoue aussi : les tests d’origine
+s’exécutent maintenant toujours. Vous pouvez dire au stagiaire : « Votre travail
+n’a pas régressé : le contrôle vérifie maintenant un cas oublié. Lisez le message
+du test et comparez la valeur attendue à la valeur obtenue : l’écart montre ce
+cas. »
 
 ## Construire la version Windows complète
 
@@ -133,10 +184,8 @@ du brouillon et le bilan personnel. Avec `--require-labs`, le contrôle lance au
 serveur du projet final et retrouve une tâche après redémarrage. Depuis les sources, `python scripts/test-autonomie.py`
 teste les épreuves et introduit un défaut de persistance que le contrôle final doit refuser.
 
-Pour mettre à jour un poste, fermez la Piscine et sauvegardez le dossier de travail complet,
-y compris `.piscine`. Décompressez l’application dans un **nouveau dossier** et relancez-la
-avec le même compte et le même `PISCINE_HOME`. Les nouveaux fichiers de départ manquants
-sont ajoutés. Contrôlez un ancien exercice puis ouvrez **Mon guide**.
+Pour mettre à jour un poste, suivez [Mettre à jour un poste](#mettre-à-jour-un-poste) :
+sauvegardez d’abord le dossier de travail complet, y compris `.piscine`.
 
 Pour une vérification séparée des 66 solutions et des mutations depuis les sources,
 utilisez `python scripts/valider-solutions.py` avec `mvn` accessible ou indiquez le
@@ -194,8 +243,15 @@ Le [workflow de publication](../.github/workflows/release.yml) décrit les comma
 des installeurs et des images portables. Il publie des artefacts sur GitHub.
 Pour une vérification privée, utilisez les commandes locales ci-dessus.
 Après avoir publié une version, ajoutez son étiquette au manifeste des fichiers
-d’origine : `python3 scripts/anciennes-versions.py 1.0.0 <nouvelle-version>`.
-Les dossiers des stagiaires créés avec cette version recevront ainsi les corrections suivantes.
+d’origine : `python -X utf8 scripts/anciennes-versions.py <nouvelle-version>`.
+Indiquez l’étiquette exactement comme sur GitHub, avec ou sans v : 1.0.0 n’en a
+pas, mais une étiquette poussée pour lancer ce workflow commence par v, comme
+v1.1.0. Si l’étiquette n’existe qu’avec ou sans v, le script indique la commande
+corrigée ; sinon, il liste les versions publiées présentes dans le clone.
+Les versions déjà recensées restent dans la liste. Enregistrez ensuite
+`ateliers/versions-precedentes.json` dans un commit. Les dossiers des stagiaires
+créés avec cette version recevront ainsi les corrections suivantes. Le CI refuse
+un manifeste qui oublie une version publiée.
 
 - Installeur Windows par utilisateur avec WiX. Utilisez `:gui:jpackageApp` sans
   `-PjpackageType=app-image`. `-PwixDir=...` ou `WIX_DIR` précise le répertoire WiX.
@@ -207,12 +263,12 @@ Les dossiers des stagiaires créés avec cette version recevront ainsi les corre
 | Symptôme | Action |
 | --- | --- |
 | Onglet fermé ou introuvable | Menu de l’icône de notification puis **Ouvrir Piscine Java**. |
-| « Clé de session absente ou périmée » | L’adresse a été recopiée sans sa clé ou date d’un lancement précédent. Rouvrez la page avec **Ouvrir Piscine Java**. |
+| « Clé de session absente ou périmée » | L’adresse a été recopiée sans sa clé ou date d’un lancement précédent. Faites un clic droit sur l’icône près de l’horloge (au besoin, flèche ^), puis **Ouvrir Piscine Java**. Ne relancez pas l’application : elle tourne déjà. |
 | Le cours manque | Vérifiez `app/piscine/site/docs/parcours/index.html` et reconstruisez le site avant l’image. |
 | Le rendu échoue dès 1.1.1 | Vérifiez `runtime/bin/java.exe`, `runtime/bin/javac.exe` et `app/git/cmd/git.exe`. Rejouez le test sur le paquet extrait. |
 | Maven ne démarre pas | Vérifiez `app/piscine/outils.zip` et la place disponible pour l’extraire dans `.piscine`. |
 | Un fichier est déjà modifié dans l’éditeur externe | Gardez une copie des deux versions avant de recharger. |
-| L’API ne démarre pas | Vérifiez le port 8080 et le fichier `target/serveur.log` de l’atelier. Fermez votre serveur avant les tests. |
+| L’API ne démarre pas | Vérifiez le fichier `target/serveur.log` de l’atelier. Fermez votre serveur avant les tests. Si le port 8080 est déjà utilisé, fermez l’autre programme, par exemple une application lancée depuis un autre éditeur ou une deuxième Piscine Java. Si vous ne le trouvez pas, redémarrez l’ordinateur. |
 | Données absentes à la reprise | Vérifiez le profil et l’atelier. L’étape 8 utilise la mémoire. L’étape 9 utilise `donnees/taches.mv.db`. |
 | Partie du jeu absente | Sélectionnez **Cap Luciole**, mission 9. Relancez son serveur, ressaisissez le même pseudo et cliquez sur **Mes parties en cours**. Le jeu utilise `ateliers/luciole/donnees/luciole.mv.db`. |
 | Bilan refusé | Dans le guide, ouvrez **Tableau de bord** pour le bilan de l’apprenant et **Suivi individuel** pour vos notes. |

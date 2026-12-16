@@ -8,16 +8,23 @@ const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(process.argv[2], "cle.js"), "utf8");
 const KEY = "Kc9_-".repeat(8) + "abc";
-const REFUSAL = "Clé de session absente ou périmée. Rouvrez Piscine Java depuis son icône.";
+const REFUSAL = "Clé de session absente ou périmée. Près de l’horloge, faites un clic droit sur l’icône Piscine Java "
+  + "(au besoin, cliquez d’abord sur la flèche ^), puis choisissez Ouvrir Piscine Java. "
+  + "Ne relancez pas l’application : elle tourne déjà.";
 
 /** Charge cle.js comme le navigateur à cette adresse. blocked : stockage refusé par le navigateur. */
 function load(address, {stored = null, blocked = false} = {}) {
   const url = new URL(address, "http://127.0.0.1:4321");
   const store = new Map(stored ? [["piscine-cle", stored]] : []);
-  const replaced = [], prepended = [];
+  const replaced = [], prepended = [], classes = new Set();
+  // Le bandeau va en tête de la colonne des pages (#frame) : il ne couvre ni le menu ni le logo.
+  const frame = {id: "frame", prepend: node => prepended.push(node)};
   const document = {
-    body: {prepend: node => prepended.push(node)},
-    getElementById: id => prepended.find(node => node.id === id) || null,
+    body: {
+      prepend: () => assert.fail("Bandeau placé au-dessus du menu"),
+      classList: {add: name => classes.add(name)}
+    },
+    getElementById: id => id === "frame" ? frame : prepended.find(node => node.id === id) || null,
     createElement: tag => ({tag, attributes: {}, setAttribute(name, value) { this.attributes[name] = value; }})
   };
   const context = vm.createContext({
@@ -32,7 +39,7 @@ function load(address, {stored = null, blocked = false} = {}) {
   const Cle = vm.runInContext(source + "\n;Cle", context);
   // Objets du contexte vm recopiés : deepEqual compare aussi les prototypes.
   const headers = extra => ({...Cle.headers(extra)});
-  return {Cle, headers, store, replaced, prepended};
+  return {Cle, headers, store, replaced, prepended, classes};
 }
 
 // L’adresse de lancement : la clé est rangée puis retirée, l’ancre de la page est conservée.
@@ -76,9 +83,12 @@ assert.deepEqual(page.headers({"Content-Type": "application/json"}), {"Content-T
 assert.equal(page.Cle.refused(403, "Accès local uniquement"), false);
 assert.equal(page.Cle.refused(500, REFUSAL), false);
 assert.equal(page.prepended.length, 0);
+assert.equal(page.classes.size, 0);
 assert.equal(page.Cle.refused(403, REFUSAL), true);
 assert.equal(page.Cle.refused(403, REFUSAL), true);
 assert.equal(page.prepended.length, 1, "Un seul bandeau, même après plusieurs refus");
 assert.equal(page.prepended[0].textContent, REFUSAL);
 assert.equal(page.prepended[0].attributes.role, "alert");
+// La page vide n’affiche plus « Ouverture… » : seul le bandeau explique quoi faire.
+assert.deepEqual([...page.classes], ["cle-refusee"]);
 console.log("Clé de session vérifiée : capture, relecture, stockage refusé, plateau et message de refus.");

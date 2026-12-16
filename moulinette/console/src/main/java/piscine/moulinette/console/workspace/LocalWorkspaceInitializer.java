@@ -3,6 +3,7 @@ package piscine.moulinette.console.workspace;
 import piscine.moulinette.console.ConsoleException;
 import piscine.moulinette.console.git.GitClient;
 import piscine.moulinette.console.git.GitResult;
+import piscine.moulinette.console.git.ProcessGitClient;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -10,6 +11,7 @@ import java.nio.file.*;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.TreeSet;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Stream;
 
@@ -186,14 +188,22 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
         }
     }
 
+    /** Comme {@link #supplyPublicFiles(Path, ExerciseCatalog, GitClient)} avec le Git du poste. */
+    public static List<String> supplyPublicFiles(Path root, ExerciseCatalog catalog) {
+        return supplyPublicFiles(root, catalog, new ProcessGitClient());
+    }
+
     /**
      * Complète les espaces RC1, y compris si un sujet a déjà été annoté par le stagiaire, puis remplace les
      * fichiers d’origine des ateliers restés intacts par leur version corrigée ({@link PreviousVersions}).
-     * Un dossier sans dépôt Git (initialisation interrompue par une ancienne version) reste intact.
+     * Les fichiers remplacés sont enregistrés à part ({@link PreviousVersions#record}) : ils n’entrent pas
+     * dans le rendu suivant du stagiaire. Si Git ne peut pas créer ce commit, il est retenté au démarrage
+     * suivant avec ceux de ces fichiers qui n’ont pas changé entre-temps. Un dossier sans dépôt Git
+     * (initialisation interrompue par une ancienne version) reste intact.
      *
      * @return fichiers d’origine remplacés, relatifs à l’espace de travail
      */
-    public static List<String> supplyPublicFiles(Path root, ExerciseCatalog catalog) {
+    public static List<String> supplyPublicFiles(Path root, ExerciseCatalog catalog, GitClient git) {
         if (!Files.isDirectory(root.resolve(".piscine/remote.git")) || !Files.isDirectory(root.resolve(".git"))) {
             return List.of();
         }
@@ -209,7 +219,13 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
         } catch (IOException e) {
             throw new UncheckedIOException("Impossible de compléter les sujets et les tests publics", e);
         }
-        return PreviousVersions.refresh(root, catalog.contentRoot());
+        List<String> refreshed = PreviousVersions.refresh(root, catalog.contentRoot());
+        // Un commit empêché au démarrage précédent (Git occupé, tête détachée) est retenté avec ces fichiers.
+        var commit = new TreeSet<String>(PreviousVersions.pending(root, catalog.contentRoot()));
+        commit.addAll(refreshed);
+        List<String> paths = List.copyOf(commit);
+        PreviousVersions.remember(root, paths.isEmpty() || PreviousVersions.record(root, paths, git) ? List.of() : paths);
+        return refreshed;
     }
 
     /** Chemin dans le contenu du fichier copié à {@code workspacePath} dans l’espace de travail. */

@@ -2,8 +2,10 @@ package piscine.moulinette.console.workspace;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
+import piscine.moulinette.console.git.GitClient;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
@@ -36,6 +38,9 @@ import java.util.stream.Stream;
  *
  * <p>Une classe fournie dont la nouvelle version retire une méthode que le code du stagiaire peut appeler
  * n’est pas citée dans le manifeste : le script la garde explicitement hors de la mise à jour.
+ *
+ * <p>Les fichiers remplacés sont enregistrés dans un commit à part ({@link #record}) : le rendu suivant
+ * ({@code git add -A}) ne les mêle pas au travail du stagiaire.
  */
 public final class PreviousVersions {
     /** Manifeste livré avec le contenu, relatif à la racine du contenu. */
@@ -45,6 +50,38 @@ public final class PreviousVersions {
 
     /** Dossier des fichiers en cours d’écriture, dans {@code .piscine/} que Git ignore. */
     static final String STAGING = ".piscine/maj";
+
+    /** Message du commit qui enregistre les fichiers remplacés, à part du travail du stagiaire. */
+    public static final String COMMIT_MESSAGE = "piscine: mise à jour des fichiers fournis";
+
+    /**
+     * Message lu par Git dans un fichier UTF-8 : passé en argument, son « à » deviendrait « ? » sous Linux avec
+     * la locale C, où la JVM encode les arguments en ASCII.
+     */
+    static final String MESSAGE_FILE = STAGING + "/message.txt";
+
+    /**
+     * Dossier de hooks qui n’existe pas : aucun hook ne s’exécute, ni ceux copiés par {@code init.templateDir}
+     * ni ceux de {@code core.hooksPath}. {@code --no-verify} n’arrête que pre-commit et commit-msg ; un
+     * prepare-commit-msg bloqué ferait attendre le démarrage jusqu’au délai et laisserait {@code index.lock}.
+     */
+    static final String NO_HOOKS = STAGING + "/sans-hooks";
+
+    /**
+     * Chemins remplacés dont le commit n’a pas pu être créé, un par ligne, dans {@code .piscine/} que Git
+     * ignore : le commit est retenté au démarrage suivant ({@link #pending}).
+     */
+    static final String PENDING = ".piscine/maj-en-attente.txt";
+
+    /** Auteur du commit des fichiers remplacés : le journal ne l’attribue pas au stagiaire. */
+    static final String AUTHOR = "Piscine Java <piscine@piscine.piscine>";
+
+    /**
+     * Présents dans {@code .git} pendant une autre écriture ou une opération Git en cours (fusion,
+     * rebasage, cherry-pick, revert) : le commit est alors remis au démarrage suivant.
+     */
+    private static final List<String> GIT_BUSY = List.of("index.lock", "MERGE_HEAD", "CHERRY_PICK_HEAD",
+        "REVERT_HEAD", "rebase-merge", "rebase-apply", "sequencer");
 
     /** Champs lus dans le manifeste : chemin dans l’espace de travail vers les empreintes publiées. */
     private record Manifest(Map<String, List<String>> fichiers) {}
@@ -75,12 +112,124 @@ public final class PreviousVersions {
         return List.copyOf(refreshed);
     }
 
-    /** Annonce courte pour le stagiaire, vide si rien n’a changé. */
+    /**
+     * Enregistre les fichiers remplacés dans un commit à part, sur la branche courante. Sans lui, Git les
+     * montre comme modifiés et le rendu suivant ({@code git add -A}) les mêle au travail du stagiaire.
+     *
+     * <p>Seuls ces chemins entrent dans le commit ({@code git commit -- <chemins>}) : les autres
+     * modifications du stagiaire, indexées ou non, restent telles quelles. Au mieux et sans attente : rien
+     * n’est fait sur une tête détachée, pendant une opération Git en cours ou une autre écriture de l’index.
+     * Après un échec, les fichiers restent remplacés, non commités et retirés de l’index ; rien n’est levé.
+     * La configuration de l’utilisateur ne peut pas bloquer le démarrage : aucun hook ({@link #NO_HOOKS}) et
+     * pas de signature. L’auteur est {@link #AUTHOR} ; le commiteur garde l’identité que l’initialisation a
+     * écrite dans le dépôt. Des chemins déjà identiques au dernier commit ne créent aucun commit vide.
+     *
+     * @param refreshed chemins relatifs à l’espace de travail, avec {@code /} pour séparateur
+     * @return vrai si le commit a été créé
+     */
+    public static boolean record(Path workspace, List<String> refreshed, GitClient git) {
+        if (refreshed.isEmpty() || busy(workspace.resolve(".git"))) return false;
+        Path staging = workspace.resolve(STAGING);
+        try {
+            // Code 1 : tête détachée. Le commit n’appartiendrait à aucune branche.
+            if (!git.run(workspace, List.of("symbolic-ref", "-q", "HEAD")).ok()) return false;
+            // Écrit avant l’ajout : un échec ici ne laisse rien d’indexé.
+            Files.createDirectories(staging);
+            Files.writeString(workspace.resolve(MESSAGE_FILE), COMMIT_MESSAGE + "\n");
+            // Un fichier fourni copié après la création de l’espace n’est peut-être pas encore suivi.
+            if (!git.run(workspace, pathspecs(List.of("add"), refreshed)).ok()) return false;
+            // Code 0 : rien ne diffère du dernier commit (déjà enregistrés, par exemple par un rendu).
+            if (git.run(workspace, pathspecs(List.of("diff", "--cached", "--quiet"), refreshed)).ok()) return true;
+            if (git.run(workspace, pathspecs(List.of("-c", "commit.gpgsign=false", "commit", "--no-verify",
+                    "--quiet", "--author=" + AUTHOR, "-F", MESSAGE_FILE), refreshed)).ok()) {
+                return true;
+            }
+            // L’index de ces chemins revient à son état d’avant : le stagiaire ne les trouve pas indexés.
+            git.run(workspace, pathspecs(List.of("reset", "--quiet"), refreshed));
+            return false;
+        } catch (IOException | RuntimeException e) {
+            return false;
+        } finally {
+            clean(staging);
+        }
+    }
+
+    /**
+     * Chemins d’un commit resté en attente qui ont encore exactement leur version actuelle : un fichier
+     * modifié depuis par le stagiaire n’entre plus dans le commit des fichiers fournis.
+     */
+    public static List<String> pending(Path workspace, Path content) {
+        Path list = workspace.resolve(PENDING);
+        if (!Files.isRegularFile(list, LinkOption.NOFOLLOW_LINKS)) return List.of();
+        var names = new ArrayList<String>();
+        try {
+            Path folder = workspace.resolve("ateliers").normalize();
+            for (String line : Files.readAllLines(list, StandardCharsets.UTF_8)) {
+                String name = line.strip();
+                if (name.isEmpty()) continue;
+                try {
+                    Path target = workspace.resolve(name).normalize();
+                    Path source = content.resolve(LocalWorkspaceInitializer.contentPath(name)).normalize();
+                    if (target.startsWith(folder) && Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS)
+                            && Files.isRegularFile(source) && Arrays.equals(normalized(Files.readAllBytes(target)),
+                            normalized(Files.readAllBytes(source)))) {
+                        names.add(name);
+                    }
+                } catch (IOException | InvalidPathException e) {
+                    // Fichier illisible : il sort de la liste, le stagiaire le garde tel quel.
+                }
+            }
+        } catch (IOException e) {
+            return List.of();
+        }
+        return List.copyOf(names);
+    }
+
+    /** Note les chemins dont le commit reste à faire, ou efface la note quand la liste est vide. Au mieux. */
+    public static void remember(Path workspace, List<String> paths) {
+        Path list = workspace.resolve(PENDING);
+        try {
+            if (paths.isEmpty()) {
+                Files.deleteIfExists(list);
+            } else {
+                Files.createDirectories(list.getParent());
+                Files.write(list, paths, StandardCharsets.UTF_8);
+            }
+        } catch (IOException e) {
+            // Sans note, ces fichiers resteront non commités : ils ne bloquent jamais le démarrage.
+        }
+    }
+
+    private static boolean busy(Path gitDir) {
+        return GIT_BUSY.stream().anyMatch(name -> Files.exists(gitDir.resolve(name), LinkOption.NOFOLLOW_LINKS));
+    }
+
+    /**
+     * Commande Git suivie des chemins, lus tels quels : un crochet ou une étoile n’est pas un motif. Chaque
+     * écriture de l’index peut lancer un hook (post-index-change) : aucun ne s’exécute.
+     */
+    private static List<String> pathspecs(List<String> command, List<String> paths) {
+        var args = new ArrayList<String>();
+        args.add("--literal-pathspecs");
+        args.add("-c");
+        args.add("core.hooksPath=" + NO_HOOKS);
+        args.addAll(command);
+        args.add("--");
+        args.addAll(paths);
+        return args;
+    }
+
+    /** Annonce pour le stagiaire, vide si rien n’a changé. */
     public static String summary(List<String> refreshed) {
         if (refreshed.isEmpty()) return "";
-        return refreshed.size() == 1
-            ? "1 fichier d’origine mis à jour (version corrigée). Vos fichiers modifiés restent intacts."
-            : refreshed.size() + " fichiers d’origine mis à jour (versions corrigées). Vos fichiers modifiés restent intacts.";
+        String files = refreshed.size() == 1
+            ? "1 fichier fourni (sujet, test, fichier de départ ou de configuration) que vous n’aviez pas modifié "
+                + "a reçu sa version corrigée."
+            : refreshed.size() + " fichiers fournis (sujets, tests, fichiers de départ et de configuration) que vous "
+                + "n’aviez pas modifiés ont reçu leur version corrigée.";
+        return "Piscine Java a été mise à jour : " + files + " Vos propres modifications n’ont pas été touchées. "
+            + "Si une activité déjà réussie échoue maintenant, lisez son résultat : il montre le cas que le test vérifie "
+            + "désormais.";
     }
 
     /** Un manifeste absent ou illisible ne bloque jamais le démarrage : aucun fichier n’est alors remplacé. */

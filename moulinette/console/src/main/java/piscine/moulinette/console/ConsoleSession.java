@@ -48,7 +48,7 @@ public final class ConsoleSession {
         piscineRepo = piscineRepo.toAbsolutePath().normalize();
         var git = new ProcessGitClient();
         ExerciseCatalog catalog = ExerciseCatalog.scan(piscineRepo.resolve("exercises"));
-        String refreshed = PreviousVersions.summary(LocalWorkspaceInitializer.supplyPublicFiles(repo, catalog));
+        String refreshed = PreviousVersions.summary(LocalWorkspaceInitializer.supplyPublicFiles(repo, catalog, git));
         var toolkit = new JavaToolkit(new ProcessRunner());
         Path styleConfig = StyleChecker.extractBundledConfig();
         List<Checker> checkers = List.of(

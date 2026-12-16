@@ -117,7 +117,40 @@ async function refresh() {
     $("nav-cours").href = state.coursesUrl + "docs/parcours/";
   }
   window.dispatchEvent(new CustomEvent("piscine:branch", {detail:state.branch}));
+  Avis.show(state.notices);
 }
+
+/* Messages du démarrage (fichiers fournis mis à jour, dossier de travail recréé) : au-dessus du contenu de
+ * chaque page jusqu’au clic sur « Compris ». Le clic est retenu par texte pour ce lancement, que désigne
+ * sa clé de session : un même message revenu à un lancement suivant s’affiche de nouveau. */
+const Avis = (() => {
+  const read = new Set();
+  const launch = () => Cle.headers()["X-Piscine-Cle"] || "";
+  function seen(text) {
+    if (read.has(text)) return true;
+    try { return localStorage.getItem("piscine-avis:" + text) === launch(); } catch { return false; }
+  }
+  function show(notices) {
+    const pending = (notices || []).filter(text => !seen(text));
+    // Rien n’est réécrit sans changement : la zone role="status" n’annonce pas deux fois le même message.
+    if (pending.join("\n") === [...$("avis").children].map(node => node.dataset.text).join("\n")) return;
+    $("avis").replaceChildren(...pending.map(text => {
+      const notice = document.createElement("div");
+      notice.className = "avis";
+      notice.dataset.text = text;
+      notice.innerHTML = `<p>${html(text)}</p><button type="button" class="outline">Compris</button>`;
+      notice.querySelector("button").onclick = () => {
+        read.add(text);
+        try { localStorage.setItem("piscine-avis:" + text, launch()); } catch { /* Stockage refusé : retenu jusqu’au rechargement. */ }
+        const next = notice.nextElementSibling || notice.previousElementSibling;
+        notice.remove();
+        (next?.querySelector("button") || $("contenu")).focus({preventScroll:true});
+      };
+      return notice;
+    }));
+  }
+  return {show};
+})();
 
 function rail(view, n) {
   for (const link of document.querySelectorAll("[data-page]")) {

@@ -5,6 +5,10 @@ const Rescue = (() => {
   // Un message concret prime sur le thème du chapitre. javac écrit en anglais (le JDK ne fournit
   // aucune traduction française) ; les autres motifs reprennent les messages de la moulinette et des tests.
   const rules = [
+    // Note de la moulinette (ReferenceTests.updateNote) placée avant les erreurs de javac aux enquête 1, défi 1
+    // et épreuve 1 : la première erreur est dans le test fourni, mais la correction se fait dans le fichier du stagiaire.
+    {pattern:/lit et modifie lui-même/i,
+      advice:"Le test fourni lit et modifie lui-même ces variables : ne le modifiez pas. Dans votre fichier, déclarez-les avec static en haut de la classe, au-dessus de main, comme l’indique le message, puis supprimez la déclaration restée dans main."},
     {pattern:/';' expected/i,
       advice:"Il manque probablement un point-virgule. Regardez la fin de la ligne signalée et celle juste avant.",
       quiz:["Quelle ligne compile ?", ["int eau = 6", "int eau = 6;", "int eau = 6:"], 1,
@@ -39,8 +43,17 @@ const Rescue = (() => {
       advice:"Remplacez mentalement chaque espace par un point. Comparez les caractères un à un jusqu’à la colonne indiquée.",
       quiz:["On attend « A  B » et on obtient « A B ». Quelle correction faut-il faire ?", ["Retirer un espace", "Ajouter un espace", "Ajouter une ligne"], 1,
         "Le premier texte contient deux espaces et le second un seul. Comptez à partir du premier caractère différent."]},
-    {pattern:/serveur.*(occu|arrêt)|port 8080|Arrêtez d’abord/i,
+    // Serveur d’entraînement (PracticeServer). Ces motifs restent précis : la note « Le serveur resté ouvert… a été
+    // arrêté. » précède parfois une erreur de compilation, qui doit garder son propre conseil.
+    // La Piscine arrête son propre serveur avant de signaler le port : un autre programme le tient.
+    {pattern:/port \d+ est déjà utilisé/i,
+      advice:"Le serveur de cette Piscine n’est pas en cause. Un autre programme utilise ce port, par exemple une application lancée depuis un autre éditeur ou une deuxième Piscine Java. Fermez ce programme, ou redémarrez l’ordinateur si vous ne le trouvez pas. Relancez ensuite le serveur."},
+    // Un serveur que la Piscine suit encore tourne : son arrêt suffit.
+    {pattern:/Arrêtez d[’']abord/i,
       advice:"Arrêtez le serveur lancé depuis la Piscine avec son bouton ou la commande atelier arreter. Relancez ensuite une seule vérification."},
+    // Windows 10 ouvre parfois le Gestionnaire des tâches sans onglets ; Windows 11 range Détails dans le menu de gauche.
+    {pattern:/serveur précédent ne s[’']arrête pas/i,
+      advice:"Le serveur d’une session précédente refuse de s’arrêter. Terminez le processus dont le numéro (PID) figure dans le message. Sous Windows, ouvrez le Gestionnaire des tâches avec Ctrl+Maj+Échap. Cliquez sur Plus de détails s’il apparaît, puis ouvrez Détails. Si vous n’y arrivez pas, redémarrez l’ordinateur, puis relancez le serveur."},
     {pattern:/outils Maven absents|offline mode|could not resolve|introuvable.*dossier|accès impossible au dossier/i,
       advice:"Vérifiez que le ZIP complet est extrait, que les dossiers app et runtime sont présents et que vous pouvez écrire dans Mes fichiers. Sauvegardez le dossier de travail avant de réinstaller."},
     {pattern:/test[s]? réussi[s]?.*précédent|ordre du groupe/i,

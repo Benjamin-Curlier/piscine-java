@@ -238,12 +238,12 @@ public record Assessment(String id) {
         var compilation = tools.compile(List.of(project.resolve("src")), classes, tools.toolingClasspath());
         if (!compilation.success()) {
             String note = "";
-            // Le code du stagiaire compile seul : seul le test d’origine, mis à jour, ne le suit plus.
+            // Le code du stagiaire compile seul : seul le test d’origine, qui lit les variables partagées, échoue.
             if (ReferenceTests.updated(id, compilation.stderr()) && tools.compile(List.of(project.resolve(JAVA)),
                     project.resolve("stagiaire"), tools.toolingClasspath()).success()) {
-                note = ReferenceTests.updateNote();
+                note = ReferenceTests.updateNote(id);
             }
-            return CommandResult.error("Compilation interrompue.\n" + compilation.stderr() + note);
+            return CommandResult.error(ReferenceTests.interrupted(note, compilation.stderr()));
         }
         ProcessResult run;
         try {

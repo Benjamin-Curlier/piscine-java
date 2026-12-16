@@ -8,10 +8,14 @@ import piscine.moulinette.console.git.RefUpdate;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
 import java.nio.file.*;
 import java.nio.file.attribute.BasicFileAttributes;
+import java.nio.file.attribute.PosixFileAttributeView;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -207,8 +211,14 @@ class LocalWorkspaceInitializerIT {
 
         assertThat(remplaces).containsExactly("ateliers/escales/enquete-1/pom.xml",
             "ateliers/escales/enquete-1/src/test/java/fr/piscine/escale/EtiquetteTest.java");
-        assertThat(PreviousVersions.summary(remplaces))
-            .isEqualTo("2 fichiers d’origine mis à jour (versions corrigées). Vos fichiers modifiés restent intacts.");
+        assertThat(PreviousVersions.summary(remplaces)).isEqualTo("Piscine Java a été mise à jour : 2 fichiers "
+            + "fournis (sujets, tests, fichiers de départ et de configuration) que vous n’aviez pas modifiés ont reçu "
+            + "leur version corrigée. Vos propres modifications n’ont pas été touchées. Si une activité déjà réussie "
+            + "échoue maintenant, lisez son résultat : il montre le cas que le test vérifie désormais.");
+        assertThat(PreviousVersions.summary(remplaces.subList(0, 1))).isEqualTo("Piscine Java a été mise à jour : "
+            + "1 fichier fourni (sujet, test, fichier de départ ou de configuration) que vous n’aviez pas modifié a "
+            + "reçu sa version corrigée. Vos propres modifications n’ont pas été touchées. Si une activité déjà "
+            + "réussie échoue maintenant, lisez son résultat : il montre le cas que le test vérifie désormais.");
         assertThat(copie.resolve(test)).hasContent("corrigé EtiquetteTest.java");
         assertThat(copie.resolve(pom)).hasContent("corrigé pom.xml");
         assertThat(copie.resolve(depart)).hasContent("1.0.0 Etiquette.java\n// réparation du stagiaire");
@@ -224,6 +234,251 @@ class LocalWorkspaceInitializerIT {
         // Une seule annonce : au démarrage suivant, les fichiers sont déjà à jour.
         assertThat(LocalWorkspaceInitializer.supplyPublicFiles(dest, cat)).isEmpty();
         assertThat(PreviousVersions.summary(List.of())).isEmpty();
+    }
+
+    /**
+     * Les fichiers remplacés forment un commit à part : le rendu suivant ({@code git add -A}) ne les mêle pas
+     * au travail du stagiaire. Ses modifications, indexées ou non, et ses nouveaux fichiers restent tels quels.
+     */
+    @Test
+    void les_fichiers_mis_a_jour_sont_commites_a_part_du_travail_du_stagiaire(@TempDir Path tmp) throws IOException {
+        MiseAJour maj = miseAJourPrete(tmp);
+        Path dest = maj.dest();
+        String dossier = "ateliers/escales/enquete-1/";
+        String depart = dossier + "src/main/java/fr/piscine/escale/Etiquette.java";
+        String sujet = dossier + "sujet.md";
+        String notes = dossier + "notes.txt";
+        // Départ modifié sans être indexé, sujet indexé puis encore modifié, nouveau fichier non suivi.
+        write(dest.resolve(depart), "ma solution");
+        write(dest.resolve(sujet), "sujet annoté");
+        git(dest, "add", "--", sujet);
+        write(dest.resolve(sujet), "sujet annoté deux fois");
+        write(dest.resolve(notes), "mes notes");
+        String avant = git(dest, "rev-parse", "HEAD").strip();
+
+        List<String> remplaces = LocalWorkspaceInitializer.supplyPublicFiles(dest, maj.cat(), new ProcessGitClient());
+
+        List<String> fournis = maj.fournis().stream().filter(f -> !f.equals(depart)).toList();
+        assertThat(remplaces).containsExactlyElementsOf(fournis);
+        assertThat(git(dest, "log", "--format=%s").lines())
+            .containsExactly(PreviousVersions.COMMIT_MESSAGE, "piscine: setup");
+        // Le journal n’attribue pas ce commit au stagiaire, qui reste le commiteur.
+        assertThat(git(dest, "log", "-1", "--format=%an <%ae>|%cn").strip())
+            .isEqualTo(PreviousVersions.AUTHOR + "|curlier");
+        assertThat(dest.resolve(PreviousVersions.PENDING)).doesNotExist();
+        assertThat(git(dest, "rev-parse", "HEAD~1").strip()).isEqualTo(avant);
+        assertThat(git(dest, "rev-parse", "--abbrev-ref", "HEAD").strip()).isEqualTo("main");
+        assertThat(git(dest, "show", "--name-only", "--format=", "HEAD").lines()).containsExactlyElementsOf(fournis);
+        for (String fourni : fournis) assertThat(git(dest, "show", "HEAD:" + fourni)).isEqualTo("corrigé " + fourni);
+        assertThat(git(dest, "status", "--porcelain").lines())
+            .containsExactlyInAnyOrder(" M " + depart, "MM " + sujet, "?? " + notes);
+        assertThat(git(dest, "show", ":" + sujet)).isEqualTo("sujet annoté");
+        assertThat(dest.resolve(sujet)).hasContent("sujet annoté deux fois");
+        assertThat(dest.resolve(depart)).hasContent("ma solution");
+        assertThat(dest.resolve(notes)).hasContent("mes notes");
+
+        // Rien à remplacer au démarrage suivant : aucun nouveau commit.
+        String apres = git(dest, "rev-parse", "HEAD");
+        assertThat(LocalWorkspaceInitializer.supplyPublicFiles(dest, maj.cat(), new ProcessGitClient())).isEmpty();
+        assertThat(git(dest, "rev-parse", "HEAD")).isEqualTo(apres);
+    }
+
+    /** Sur une tête détachée, un commit n’appartiendrait à aucune branche : les fichiers restent non commités. */
+    @Test
+    void une_tete_detachee_garde_les_fichiers_mis_a_jour_sans_commit(@TempDir Path tmp) throws IOException {
+        MiseAJour maj = miseAJourPrete(tmp);
+        Path dest = maj.dest();
+        git(dest, "checkout", "--quiet", "--detach");
+        String avant = git(dest, "rev-parse", "HEAD");
+
+        assertThat(LocalWorkspaceInitializer.supplyPublicFiles(dest, maj.cat(), new ProcessGitClient()))
+            .containsExactlyElementsOf(maj.fournis());
+
+        assertThat(git(dest, "rev-parse", "HEAD")).isEqualTo(avant);
+        for (String fourni : maj.fournis()) assertThat(dest.resolve(fourni)).hasContent("corrigé " + fourni);
+        assertThat(git(dest, "status", "--porcelain").lines())
+            .containsExactlyInAnyOrderElementsOf(maj.fournis().stream().map(f -> " M " + f).toList());
+
+        // De retour sur sa branche, le démarrage suivant crée le commit resté en attente.
+        git(dest, "checkout", "--quiet", "main");
+        assertThat(LocalWorkspaceInitializer.supplyPublicFiles(dest, maj.cat(), new ProcessGitClient())).isEmpty();
+        assertThat(git(dest, "log", "-1", "--format=%s").strip()).isEqualTo(PreviousVersions.COMMIT_MESSAGE);
+        assertThat(git(dest, "show", "--name-only", "--format=", "HEAD").lines())
+            .containsExactlyElementsOf(maj.fournis());
+        assertThat(git(dest, "status", "--porcelain")).isBlank();
+        assertThat(dest.resolve(PreviousVersions.PENDING)).doesNotExist();
+    }
+
+    /**
+     * Une autre écriture de l’index en cours : le commit attend le démarrage suivant. Un fichier modifié
+     * entre-temps par le stagiaire n’y entre plus.
+     */
+    @Test
+    void un_index_verrouille_laisse_les_fichiers_mis_a_jour_sans_commit(@TempDir Path tmp) throws IOException {
+        MiseAJour maj = miseAJourPrete(tmp);
+        Path dest = maj.dest();
+        Path verrou = Files.writeString(dest.resolve(".git/index.lock"), "");
+        String avant = git(dest, "rev-parse", "HEAD");
+
+        assertThat(LocalWorkspaceInitializer.supplyPublicFiles(dest, maj.cat(), new ProcessGitClient()))
+            .containsExactlyElementsOf(maj.fournis());
+
+        assertThat(verrou).exists();
+        assertThat(git(dest, "rev-parse", "HEAD")).isEqualTo(avant);
+        for (String fourni : maj.fournis()) assertThat(dest.resolve(fourni)).hasContent("corrigé " + fourni);
+        assertThat(dest.resolve(PreviousVersions.PENDING)).exists();
+
+        Files.delete(verrou);
+        String depart = maj.fournis().get(1);
+        write(dest.resolve(depart), "ma solution");
+        assertThat(LocalWorkspaceInitializer.supplyPublicFiles(dest, maj.cat(), new ProcessGitClient())).isEmpty();
+
+        List<String> autres = maj.fournis().stream().filter(f -> !f.equals(depart)).toList();
+        assertThat(git(dest, "log", "-1", "--format=%s").strip()).isEqualTo(PreviousVersions.COMMIT_MESSAGE);
+        assertThat(git(dest, "show", "--name-only", "--format=", "HEAD").lines()).containsExactlyElementsOf(autres);
+        assertThat(git(dest, "status", "--porcelain").lines()).containsExactly(" M " + depart);
+        assertThat(dest.resolve(PreviousVersions.PENDING)).doesNotExist();
+
+        // Plus rien en attente : aucun commit vide aux démarrages suivants.
+        String apres = git(dest, "rev-parse", "HEAD");
+        assertThat(LocalWorkspaceInitializer.supplyPublicFiles(dest, maj.cat(), new ProcessGitClient())).isEmpty();
+        assertThat(git(dest, "rev-parse", "HEAD")).isEqualTo(apres);
+    }
+
+    /** Fichiers en attente déjà enregistrés par le stagiaire (un rendu) : aucun commit vide, la note disparaît. */
+    @Test
+    void une_attente_deja_commitee_ne_cree_aucun_commit_vide(@TempDir Path tmp) throws IOException {
+        MiseAJour maj = miseAJourPrete(tmp);
+        Path dest = maj.dest();
+        Path verrou = Files.writeString(dest.resolve(".git/index.lock"), "");
+        LocalWorkspaceInitializer.supplyPublicFiles(dest, maj.cat(), new ProcessGitClient());
+        Files.delete(verrou);
+        git(dest, "add", "-A");
+        git(dest, "commit", "--quiet", "-m", "rendu 1.1");
+        String avant = git(dest, "rev-parse", "HEAD");
+
+        assertThat(LocalWorkspaceInitializer.supplyPublicFiles(dest, maj.cat(), new ProcessGitClient())).isEmpty();
+
+        assertThat(git(dest, "rev-parse", "HEAD")).isEqualTo(avant);
+        assertThat(dest.resolve(PreviousVersions.PENDING)).doesNotExist();
+    }
+
+    /** Un commit refusé (identité absente, disque plein) ne bloque pas le démarrage et ne laisse rien d’indexé. */
+    @Test
+    void un_commit_refuse_laisse_les_fichiers_remplaces_hors_de_l_index(@TempDir Path tmp) throws IOException {
+        MiseAJour maj = miseAJourPrete(tmp);
+        Path dest = maj.dest();
+        String avant = git(dest, "rev-parse", "HEAD");
+        var real = new ProcessGitClient();
+        GitClient commitEnPanne = new GitClient() {
+            @Override public GitResult run(Path repo, List<String> args) {
+                return args.contains("commit") ? new GitResult(128, "", "fatal: panne simulée") : real.run(repo, args);
+            }
+            @Override public String currentBranch(Path repo) { return real.currentBranch(repo); }
+            @Override public List<RefUpdate> lastPushRefs(Path repo) { return real.lastPushRefs(repo); }
+        };
+
+        assertThat(LocalWorkspaceInitializer.supplyPublicFiles(dest, maj.cat(), commitEnPanne))
+            .containsExactlyElementsOf(maj.fournis());
+
+        assertThat(git(dest, "rev-parse", "HEAD")).isEqualTo(avant);
+        assertThat(git(dest, "diff", "--cached", "--name-only")).isBlank();
+        for (String fourni : maj.fournis()) assertThat(dest.resolve(fourni)).hasContent("corrigé " + fourni);
+    }
+
+    /**
+     * Hooks copiés par {@code init.templateDir} ou désignés par le {@code core.hooksPath} de l’utilisateur :
+     * aucun ne s’exécute. {@code --no-verify} seul laisserait passer prepare-commit-msg, qui bloquerait le
+     * démarrage jusqu’au délai et laisserait {@code index.lock} derrière lui.
+     */
+    @ParameterizedTest(name = "hooks configurés par core.hooksPath : {0}")
+    @ValueSource(booleans = {false, true})
+    void aucun_hook_de_l_utilisateur_ne_s_execute(boolean hooksPath, @TempDir Path tmp) throws IOException {
+        MiseAJour maj = miseAJourPrete(tmp);
+        Path dest = maj.dest();
+        Path marque = tmp.resolve("hooks-lances.txt");
+        Path hooks = hooksPath ? tmp.resolve("hooks-utilisateur") : dest.resolve(".git/hooks");
+        if (hooksPath) git(dest, "config", "core.hooksPath", hooks.toString().replace('\\', '/'));
+        for (String hook : List.of("pre-commit", "prepare-commit-msg", "commit-msg", "post-commit",
+                "post-index-change", "reference-transaction")) {
+            Path script = hooks.resolve(hook);
+            write(script, "#!/bin/sh\necho " + hook + " >> '" + marque.toString().replace('\\', '/') + "'\nexit 1\n");
+            if (Files.getFileStore(script).supportsFileAttributeView(PosixFileAttributeView.class)) {
+                Files.setPosixFilePermissions(script, PosixFilePermissions.fromString("rwxr-xr-x"));
+            }
+        }
+
+        assertThat(LocalWorkspaceInitializer.supplyPublicFiles(dest, maj.cat(), new ProcessGitClient()))
+            .containsExactlyElementsOf(maj.fournis());
+
+        assertThat(marque).doesNotExist();
+        assertThat(dest.resolve(".git/index.lock")).doesNotExist();
+        assertThat(git(dest, "log", "-1", "--format=%s").strip()).isEqualTo(PreviousVersions.COMMIT_MESSAGE);
+        assertThat(git(dest, "status", "--porcelain")).isBlank();
+        // Témoin : ces hooks sont bien actifs, et --no-verify n’arrête pas prepare-commit-msg.
+        GitResult temoin = new ProcessGitClient().run(dest,
+            List.of("commit", "--allow-empty", "--no-verify", "--quiet", "-m", "temoin"));
+        assertThat(temoin.ok()).isFalse();
+        assertThat(Files.readString(marque)).contains("prepare-commit-msg");
+    }
+
+    /**
+     * Sous Linux avec la locale C, la JVM écrit les arguments d’une commande en ASCII : « à » deviendrait « ? ».
+     * Le message part dans un fichier UTF-8, effacé ensuite ; aucun argument passé à Git n’est accentué.
+     */
+    @Test
+    void le_message_du_commit_ne_depend_pas_de_la_locale(@TempDir Path tmp) throws IOException {
+        MiseAJour maj = miseAJourPrete(tmp);
+        Path dest = maj.dest();
+        var real = new ProcessGitClient();
+        var arguments = new java.util.ArrayList<String>();
+        GitClient espion = new GitClient() {
+            @Override public GitResult run(Path repo, List<String> args) {
+                arguments.addAll(args);
+                return real.run(repo, args);
+            }
+            @Override public String currentBranch(Path repo) { return real.currentBranch(repo); }
+            @Override public List<RefUpdate> lastPushRefs(Path repo) { return real.lastPushRefs(repo); }
+        };
+
+        assertThat(PreviousVersions.record(dest, PreviousVersions.refresh(dest, maj.cat().contentRoot()), espion))
+            .isTrue();
+
+        assertThat(arguments).isNotEmpty()
+            .allSatisfy(argument -> assertThat(argument).matches("\\p{ASCII}*"));
+        assertThat(git(dest, "log", "-1", "--format=%B").strip()).isEqualTo(PreviousVersions.COMMIT_MESSAGE);
+        assertThat(dest.resolve(PreviousVersions.STAGING)).doesNotExist();
+    }
+
+    /** Espace créé avec trois fichiers 1.0.0 de l’enquête 1, puis distribution qui les corrige tous les trois. */
+    private record MiseAJour(Path dest, ExerciseCatalog cat, List<String> fournis) {}
+
+    private static MiseAJour miseAJourPrete(Path tmp) throws IOException {
+        Path piscine = miniPiscine(tmp);
+        String dossier = "ateliers/escales/enquete-1/";
+        List<String> fournis = List.of(dossier + "pom.xml",
+            dossier + "src/main/java/fr/piscine/escale/Etiquette.java",
+            dossier + "src/test/java/fr/piscine/escale/EtiquetteTest.java");
+        for (String file : fournis) write(piscine.resolve(file), "1.0.0 " + file);
+        write(piscine.resolve(dossier + "sujet.md"), "sujet");
+        Path dest = tmp.resolve("espace");
+        new LocalWorkspaceInitializer(new ProcessGitClient())
+            .init(new InitRequest("curlier", dest, piscine, "module-1-fondamentaux"));
+        var manifeste = new StringBuilder("{\"versions\":[\"1.0.0\"],\"fichiers\":{");
+        for (String file : fournis) {
+            manifeste.append('"').append(file).append("\":[\"")
+                .append(PreviousVersions.sha256(Files.readAllBytes(piscine.resolve(file)))).append("\"],");
+            write(piscine.resolve(file), "corrigé " + file);
+        }
+        manifeste.setLength(manifeste.length() - 1);
+        Files.writeString(piscine.resolve(PreviousVersions.MANIFEST), manifeste.append("}}"));
+        return new MiseAJour(dest, ExerciseCatalog.scan(piscine.resolve("exercises")), fournis);
+    }
+
+    private static String git(Path repo, String... args) {
+        GitResult result = new ProcessGitClient().run(repo, List.of(args));
+        assertThat(result.ok()).as("git %s : %s", String.join(" ", args), result.stderr()).isTrue();
+        return result.stdout();
     }
 
     /** Git sous Windows peut réécrire un original en CRLF, un éditeur peut ajouter un BOM : il reste reconnu. */
