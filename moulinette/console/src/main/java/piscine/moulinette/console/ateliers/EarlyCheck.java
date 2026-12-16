@@ -67,7 +67,15 @@ public final class EarlyCheck {
             var compilation = tools.compile(sources, output, classpath);
             if (!compilation.success()) {
                 String errors = compilation.stderr().replace(added.toString(), learnerTests.toString());
-                return CommandResult.error("Compilation interrompue.\n" + errors + plan.compilationNote(errors));
+                String note = plan.compilationNote(errors);
+                if (!mission.game() && ReferenceTests.updated(mission.id())) {
+                    // Sans les tests d’origine, le code et les tests propres au stagiaire compilent-ils ?
+                    var own = new ArrayList<Path>(List.of(main));
+                    own.addAll(plan.learner());
+                    Path alone = Files.createDirectories(temporary.resolve("stagiaire"));
+                    if (tools.compile(own, alone, classpath).success()) note += ReferenceTests.updateNote();
+                }
+                return CommandResult.error("Compilation interrompue.\n" + errors + note);
             }
             String runtime = output + File.pathSeparator + tools.toolingClasspath();
             var result = tools.runJUnit(output, runtime, plan.tests(), true);

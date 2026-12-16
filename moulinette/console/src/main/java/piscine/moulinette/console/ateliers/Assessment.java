@@ -232,11 +232,19 @@ public record Assessment(String id) {
         return result;
     }
 
-    private static CommandResult checkJava(Path project) throws IOException {
+    private CommandResult checkJava(Path project) throws IOException {
         var tools = new JavaToolkit(new ProcessRunner(Duration.ofSeconds(18)));
         Path classes = project.resolve("classes");
         var compilation = tools.compile(List.of(project.resolve("src")), classes, tools.toolingClasspath());
-        if (!compilation.success()) return CommandResult.error("Compilation interrompue.\n" + compilation.stderr());
+        if (!compilation.success()) {
+            String note = "";
+            // Le code du stagiaire compile seul : seul le test d’origine, mis à jour, ne le suit plus.
+            if (ReferenceTests.updated(id) && tools.compile(List.of(project.resolve(JAVA)),
+                    project.resolve("stagiaire"), tools.toolingClasspath()).success()) {
+                note = ReferenceTests.updateNote();
+            }
+            return CommandResult.error("Compilation interrompue.\n" + compilation.stderr() + note);
+        }
         ProcessResult run;
         try {
             run = tools.runJUnit(project, classes + File.pathSeparator + tools.toolingClasspath(),

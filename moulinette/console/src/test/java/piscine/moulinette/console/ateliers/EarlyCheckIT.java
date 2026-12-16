@@ -121,6 +121,85 @@ class EarlyCheckIT {
     }
 
     @Test
+    @DisplayName("un départ 1.0.0 déjà réparé ne compile pas avec le test mis à jour : la raison est donnée")
+    void departAncienModifie() throws IOException {
+        var escale = new Mission("enquete", 1);
+        Path project = escale.folder(workspace);
+        copy(escale.folder(content), project);
+        // Réparation du départ 1.0.0, avec une variable locale : la mise à jour au démarrage le laisse intact.
+        Path depart = project.resolve("src/main/java/fr/piscine/escale/Etiquette.java");
+        Files.writeString(depart, """
+            package fr.piscine.escale;
+
+            public class Etiquette {
+                public static void main(String[] args) {
+                    String bateau = "Lune";
+                    System.out.println(bateau);
+                }
+            }
+            """);
+
+        // Le test du stagiaire est resté l’original, déjà remplacé par sa nouvelle version.
+        var refreshed = EarlyCheck.verify(escale, content, workspace);
+        assertThat(refreshed.exitCode()).isOne();
+        assertThat(refreshed.output()).startsWith("Compilation interrompue.\n")
+            .contains("EtiquetteTest.java", "Etiquette.bateau").endsWith(ReferenceTests.updateNote());
+
+        // Le stagiaire a écrit son propre test : seule la copie du test d’origine ne compile pas.
+        Path test = project.resolve("src/test/java/fr/piscine/escale/EtiquetteTest.java");
+        Files.writeString(test, """
+            package fr.piscine.escale;
+
+            import org.junit.jupiter.api.Test;
+
+            import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+            class EtiquetteTest {
+                @Test
+                void laClasseExiste() {
+                    assertNotNull(new Etiquette());
+                }
+            }
+            """);
+        var copied = EarlyCheck.verify(escale, content, workspace);
+        assertThat(copied.output()).contains("ReferenceEtiquetteTest.java est la version d’origine")
+            .endsWith(ReferenceTests.updateNote());
+
+        // Une erreur dans le code du stagiaire ne reçoit pas cette explication.
+        Files.writeString(depart, Files.readString(depart).replace("println(bateau);", "println(bateau)"));
+        assertThat(EarlyCheck.verify(escale, content, workspace).output())
+            .startsWith("Compilation interrompue.\n").doesNotContain("mise à jour");
+    }
+
+    @Test
+    @DisplayName("épreuve 1 : un départ 1.0.0 déjà modifié reçoit la même explication")
+    void epreuveAncienneModifiee() throws IOException {
+        var exam = new Assessment("epreuve-1");
+        Path depart = exam.folder(workspace).resolve("src/main/java/fr/piscine/releve/Affiche.java");
+        Files.createDirectories(depart.getParent());
+        Files.writeString(depart, """
+            package fr.piscine.releve;
+
+            public class Affiche {
+                public static void main(String[] args) {
+                    String phare = "Aube";
+                    int reserve = 20;
+                    System.out.println(phare);
+                    System.out.println(reserve - 3);
+                }
+            }
+            """);
+
+        var result = exam.check(content, workspace, null);
+
+        assertThat(result.exitCode()).isOne();
+        assertThat(result.output()).startsWith("Compilation interrompue.\n").contains("Affiche.phare")
+            .endsWith(ReferenceTests.updateNote());
+        Files.writeString(depart, Files.readString(depart).replace("public class", "public klass"));
+        assertThat(exam.check(content, workspace, null).output()).doesNotContain("mise à jour");
+    }
+
+    @Test
     @DisplayName("un System.exit dans le code vérifié est un échec expliqué, pas une panne")
     void arretDeJava() throws IOException {
         Files.writeString(game(MAIN + "Depart.java"), solution("Depart")

@@ -91,6 +91,9 @@ Gradle embarque les deux fichiers JSON dans les ressources web.
   Les chiffres affichés restent ceux de ses fichiers. Une copie d’origine en échec
   empêche la réussite et le retour l’explique. Un test livré corrigé dans une nouvelle
   version s’applique donc aussi aux espaces existants, à côté de la copie du stagiaire.
+  Après la 1.0.0, les tests d’origine de l’enquête 1, du défi 1 et de l’épreuve 1 lisent
+  des variables partagées. Si le code du stagiaire compile seul mais pas avec ces tests,
+  `EarlyCheck` et `Assessment` ajoutent une explication à « Compilation interrompue. ».
 - `PracticeServer` lance une seule API locale à la fois, depuis le dossier de l’atelier
   concerné. Le serveur exécute la dernière version compilée à son démarrage.
   `.piscine/serveur-exercice.json` note son numéro de processus, sa date de démarrage et

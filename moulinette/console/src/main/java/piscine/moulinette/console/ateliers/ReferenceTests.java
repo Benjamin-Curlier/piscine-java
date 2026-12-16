@@ -30,6 +30,9 @@ public final class ReferenceTests {
         + "|strictfp)\\s+)*(?:class|interface|enum|record|@interface)\\s+([A-Za-z_$][\\w$]*)");
     // Une base H2 nommée et gardée en mémoire serait partagée avec la version du stagiaire dans la même JVM.
     private static final Pattern H2_MEMORY = Pattern.compile("jdbc:h2:mem:(?=\\w)");
+    // Après la 1.0.0, le test d’origine de ces activités lit des variables partagées en haut de la classe.
+    // Un départ 1.0.0 resté intact est remplacé au démarrage, un départ déjà modifié ne l’est jamais.
+    private static final Set<String> SHARED_VARIABLES = Set.of("enquete-1", "defi-1", "epreuve-1");
 
     private ReferenceTests() {}
 
@@ -40,8 +43,10 @@ public final class ReferenceTests {
      * @param tests    classes de test du stagiaire, originaux restaurés compris, dans l’ordre des fichiers
      * @param copies   classe de la copie d’origine vers la classe du stagiaire qu’elle double
      * @param restored noms des fichiers absents chez le stagiaire et remplacés par l’original
+     * @param learner  fichiers du stagiaire ajoutés ou différents de l’original, compris dans {@code sources}
      */
-    public record Plan(List<Path> sources, List<String> tests, Map<String, String> copies, List<String> restored) {
+    public record Plan(List<Path> sources, List<String> tests, Map<String, String> copies, List<String> restored,
+                       List<Path> learner) {
         public static final Plan NONE = new Plan(List.of(), List.of(), Map.of(), List.of());
 
         public Plan {
@@ -49,6 +54,11 @@ public final class ReferenceTests {
             tests = List.copyOf(tests);
             copies = Map.copyOf(copies);
             restored = List.copyOf(restored);
+            learner = List.copyOf(learner);
+        }
+
+        public Plan(List<Path> sources, List<String> tests, Map<String, String> copies, List<String> restored) {
+            this(sources, tests, copies, restored, List.of());
         }
 
         /** Ajoute au filtre Surefire la copie d’origine de chaque classe citée. */
@@ -85,6 +95,17 @@ public final class ReferenceTests {
         }
     }
 
+    /** Vrai pour une activité dont le test d’origine a changé d’une façon qu’un ancien départ modifié ne suit pas. */
+    public static boolean updated(String activity) {
+        return SHARED_VARIABLES.contains(activity);
+    }
+
+    /** Explication ajoutée quand le code du stagiaire compile seul, mais pas avec le test d’origine mis à jour. */
+    public static String updateNote() {
+        return "Cette activité a été mise à jour. Le test d’origine attend maintenant les variables partagées "
+            + "en haut de la classe, déclarées avec static. Comparez votre fichier avec le sujet.\n";
+    }
+
     /**
      * @param reference dossier des tests livrés, par exemple {@code src/test/java} du contenu
      * @param learner   dossier des tests du stagiaire, éventuellement absent
@@ -99,6 +120,10 @@ public final class ReferenceTests {
         own.keySet().stream().filter(ReferenceTests::isTest).map(ReferenceTests::className).forEach(tests::add);
         var restored = new ArrayList<String>();
         var modified = new ArrayList<String>();
+        var changed = new ArrayList<Path>();
+        own.forEach((name, file) -> {
+            if (!originals.containsKey(name)) changed.add(file);
+        });
         for (var entry : originals.entrySet()) {
             Path mine = own.get(entry.getKey());
             if (mine == null) {
@@ -113,6 +138,7 @@ public final class ReferenceTests {
             } else if (!normalized(Files.readString(entry.getValue(), StandardCharsets.UTF_8))
                     .equals(normalized(read(mine)))) {
                 modified.add(entry.getKey());
+                changed.add(mine);
             }
         }
         var copies = new LinkedHashMap<String, String>();
@@ -133,7 +159,7 @@ public final class ReferenceTests {
             sources.add(target);
             if (isTest(name)) copies.put(className(copy), className(name));
         }
-        return new Plan(sources, tests, copies, restored);
+        return new Plan(sources, tests, copies, restored, changed);
     }
 
     /** Copie d’origine renommée : types déclarés et bases H2 en mémoire. */
