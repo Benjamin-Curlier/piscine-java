@@ -80,19 +80,29 @@ importer(...) → [Personnel[Durand, SENIOR, 5], Personnel[Martin, CONFIRME, 2]]
 ```text
 nom,niveau,anciennete
 Dupont,GENERAL,5
-→ IllegalArgumentException: niveau inconnu : GENERAL (ligne : Dupont,GENERAL,5)
 
+importer(...) → IllegalArgumentException: niveau inconnu : GENERAL (ligne : Dupont,GENERAL,5)
+```
+
+```text
 nom,niveau,anciennete
 Dupont,SENIOR,abc
-→ IllegalArgumentException: anciennete invalide : abc (ligne : Dupont,SENIOR,abc)
 
+importer(...) → IllegalArgumentException: anciennete invalide : abc (ligne : Dupont,SENIOR,abc)
+```
+
+```text
 nom,niveau,anciennete
 Dupont,SENIOR
-→ IllegalArgumentException: ligne CSV invalide (3 champs attendus) : Dupont,SENIOR
 
+importer(...) → IllegalArgumentException: ligne CSV invalide (3 champs attendus) : Dupont,SENIOR
+```
+
+```text
 nom,niveau,anciennete
 Dupont,SENIOR,5,
-→ IllegalArgumentException: ligne CSV invalide (3 champs attendus) : Dupont,SENIOR,5,
+
+importer(...) → IllegalArgumentException: ligne CSV invalide (3 champs attendus) : Dupont,SENIOR,5,
 ```
 
 Après `IllegalArgumentException:` vient le message exact à produire. La ligne à
