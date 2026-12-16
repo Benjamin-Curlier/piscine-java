@@ -34,8 +34,8 @@ public final class CompileChecker implements Checker {
             if (r.timedOut()) return CheckResult.error("Délai dépassé pendant la compilation.");
             if (r.exitCode() == 0) return CheckResult.ok();
             return CheckResult.fail(
-                "Ton code ne compile pas :\n" + tronquer(r.stderr()),
-                "Corrige les erreurs de compilation ci-dessus avant de continuer.");
+                "Votre code ne compile pas :\n" + tronquer(r.stderr()),
+                "Corrigez les erreurs de compilation ci-dessus avant de continuer.");
         } catch (IOException e) {
             return CheckResult.error("Échec technique de la compilation : " + e.getMessage());
         }
