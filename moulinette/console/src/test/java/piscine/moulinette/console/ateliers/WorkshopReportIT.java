@@ -49,7 +49,7 @@ class WorkshopReportIT {
         assertThat(result.exitCode()).isOne();
         assertThat(result.output()).isEqualTo("Les tests se sont arrêtés avant leur verdict : votre code a arrêté Java "
             + "(appel à System.exit, mémoire épuisée ou plantage).\n"
-            + "Fichier de test en cours : TitresTest.java.\n"
+            + "Arrêt pendant les tests de TitresTest.java.\n"
             + "Retirez les appels à System.exit et vérifiez qu’aucune boucle ne remplit la mémoire, puis relancez.\n");
         assertThat(workspace.resolve(".piscine/ateliers/3.ok")).doesNotExist();
     }

@@ -174,7 +174,7 @@ class WorkshopReportTest {
         var result = WorkshopReport.summarize(project, run, TITRES);
 
         assertThat(result.exitCode()).isOne();
-        assertThat(result.output()).isEqualTo(STOPPED + "Fichier de test en cours : TitresTest.java.\n" + ADVICE);
+        assertThat(result.output()).isEqualTo(STOPPED + "Arrêt pendant les tests de TitresTest.java.\n" + ADVICE);
         assertThat(WorkshopReport.diagnostic(run).output()).isEqualTo(result.output());
     }
 
@@ -185,7 +185,7 @@ class WorkshopReportTest {
 
         var result = WorkshopReport.summarize(project, new ProcessResult(1, fixture("arret-apres-echec/maven.txt"), ""));
 
-        assertThat(result.output()).isEqualTo(STOPPED + "Fichier de test en cours : ZzzTest.java.\n" + ADVICE)
+        assertThat(result.output()).isEqualTo(STOPPED + "Arrêt pendant les tests de ZzzTest.java.\n" + ADVICE)
             .doesNotContain("tests réussis", "Crashed", "forked");
     }
 
@@ -193,20 +193,38 @@ class WorkshopReportTest {
     @DisplayName("Runtime.halt, mémoire épuisée et arrêt dans la copie fournie")
     void autresArrets(@TempDir Path project) throws Exception {
         assertThat(WorkshopReport.diagnostic(new ProcessResult(1, fixture("arret-halt/maven.txt"), "")).output())
-            .isEqualTo(STOPPED + "Fichier de test en cours : TitresTest.java.\n" + ADVICE);
+            .isEqualTo(STOPPED + "Arrêt pendant les tests de TitresTest.java.\n" + ADVICE);
         assertThat(WorkshopReport.diagnostic(new ProcessResult(1, fixture("memoire/maven.txt"), "")).output())
             .isEqualTo(STOPPED + "java.lang.OutOfMemoryError: Java heap space\n" + ADVICE);
-        // La copie fournie désigne le fichier du stagiaire. Maven écrit aussi sur la sortie d’erreur.
+        // Arrêtée dans la copie fournie, la JVM la désigne comme telle : le fichier du stagiaire peut ne pas
+        // contenir le cas qui appelle System.exit. Maven écrit aussi sur la sortie d’erreur.
         String copy = fixture("arret/maven.txt").replace("fr.piscine.taches.TitresTest", "fr.piscine.taches.ReferenceTitresTest");
         assertThat(WorkshopReport.diagnostic(new ProcessResult(1, "", copy), TITRES).output())
-            .isEqualTo(STOPPED + "Fichier de test en cours : TitresTest.java.\n" + ADVICE);
+            .isEqualTo(STOPPED + "Arrêt pendant les tests de la version fournie de TitresTest.java.\n" + ADVICE);
     }
 
     @Test
-    @DisplayName("une erreur de compilation ou un test en échec ne passe jamais pour un arrêt de Java")
+    @DisplayName("une JVM de test qui ne démarre pas est une panne de l’outil, pas un arrêt causé par le code")
+    void jvmDeTestQuiNeDemarrePas(@TempDir Path project) throws Exception {
+        // Vraie sortie de Surefire 3.6.1 sur l’atelier 3 avec -DargLine=-XX:+NoSuchOptionAtAll : la JVM de test
+        // refuse l’option avant tout test. Aucun « Running », aucun « Crashed tests: ».
+        Files.createDirectories(project.resolve("target/surefire-reports"));
+        var run = new ProcessResult(1, fixture("demarrage-impossible/maven.txt"), "");
+
+        var result = WorkshopReport.summarize(project, run, TITRES);
+
+        assertThat(result.exitCode()).isOne();
+        assertThat(result.output()).startsWith(INTERRUPTED)
+            .contains("[ERROR] Error occurred in starting fork, check output in log\n", "[ERROR] Process Exit Code: 1\n")
+            .doesNotContain(STOPPED, ADVICE, "Help 1", "-X switch", "tests réussis");
+        assertThat(WorkshopReport.diagnostic(run).output()).isEqualTo(result.output());
+    }
+
+    @Test
+    @DisplayName("une erreur de compilation, un test en échec ou une JVM qui ne démarre pas n’est jamais un arrêt de Java")
     void pasDArretSansSurefire() throws Exception {
         for (String output : List.of(fixture("compilation/maven.txt"), fixture("compilation-copie/maven.txt"),
-                fixture("atelier-3-modifie/maven.txt"))) {
+                fixture("atelier-3-modifie/maven.txt"), fixture("demarrage-impossible/maven.txt"))) {
             assertThat(WorkshopReport.stopped(output, TITRES)).isNull();
         }
         assertThat(WorkshopReport.stopped(fixture("arret/maven.txt"), TITRES)).isNotNull();

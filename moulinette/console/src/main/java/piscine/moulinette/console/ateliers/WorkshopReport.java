@@ -46,6 +46,8 @@ public final class WorkshopReport {
         "(?m)^\\[ERROR] There was an error in the forked process\\R\\[ERROR] (?<error>java\\.lang\\.OutOfMemoryError.*)$");
     private static final Pattern CRASHED = Pattern.compile(
         "(?m)^\\[ERROR] Crashed tests:\\R(?<classes>(?:\\[ERROR] [\\w$.]+[ \\t]*(?:\\R|\\z))+)");
+    /** Classe de test commencée dans la JVM de test. Sans elle, cette JVM n’a pas pu démarrer les tests. */
+    private static final Pattern RUNNING = Pattern.compile("(?m)^\\[INFO] Running [\\w$.]+[ \\t]*$");
 
     private WorkshopReport() {}
 
@@ -209,27 +211,32 @@ public final class WorkshopReport {
 
     /**
      * Arrêt de Java pendant les tests, reconnu dans la sortie de Surefire : même texte que la vérification sans
-     * Maven ({@link FailureText#stopped}), suivi du fichier de test en cours quand Surefire le nomme.
+     * Maven ({@link FailureText#stopped}), suivi du fichier de test concerné quand Surefire le nomme.
+     * Une JVM de test qui n’a commencé aucun test (option refusée, Java introuvable) est une panne de l’outil,
+     * comme pour la vérification sans Maven : ses lignes d’erreur restent données par {@link #diagnostic}.
      *
      * @return le retour au stagiaire, ou {@code null} si la sortie ne signale aucun arrêt
      */
     static String stopped(String output, ReferenceTests.Plan plan) {
+        Matcher crashed = CRASHED.matcher(output);
+        boolean started = crashed.find() || RUNNING.matcher(output).find();
+        if (!started) return null;
         Matcher memory = FORK_MEMORY.matcher(output);
         if (memory.find()) return FailureText.stopped(memory.group("error").strip());
         if (!FORK_CRASH.matcher(output).find()) return null;
         var files = new LinkedHashSet<String>();
-        Matcher crashed = CRASHED.matcher(output);
-        while (crashed.find()) {
+        for (crashed.reset(); crashed.find(); ) {
             for (String line : crashed.group("classes").lines().toList()) {
                 String name = line.substring("[ERROR] ".length()).strip();
                 if (name.contains("$")) name = name.substring(0, name.indexOf('$'));
-                // Une copie d’origine désigne le fichier du stagiaire qu’elle double.
-                files.add(ReferenceTests.simpleName(plan.copies().getOrDefault(name, name)) + ".java");
+                // Une copie d’origine désigne le fichier du stagiaire qu’elle double, dont elle est la version fournie.
+                String learner = plan.copies().get(name);
+                files.add(learner == null ? ReferenceTests.simpleName(name) + ".java"
+                    : "la version fournie de " + ReferenceTests.simpleName(learner) + ".java");
             }
         }
         String detail = files.isEmpty() ? ""
-            : (files.size() == 1 ? "Fichier de test en cours : " : "Fichiers de test en cours : ")
-                + ReferenceTests.enumerate(List.copyOf(files)) + ".";
+            : "Arrêt pendant les tests de " + ReferenceTests.enumerate(List.copyOf(files)) + ".";
         return FailureText.stopped(detail);
     }
 
