@@ -2,6 +2,7 @@ package piscine.moulinette.console.workspace;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
+import piscine.moulinette.console.git.GitClient;
 
 import java.io.IOException;
 import java.nio.file.AccessDeniedException;
@@ -36,6 +37,9 @@ import java.util.stream.Stream;
  *
  * <p>Une classe fournie dont la nouvelle version retire une méthode que le code du stagiaire peut appeler
  * n’est pas citée dans le manifeste : le script la garde explicitement hors de la mise à jour.
+ *
+ * <p>Les fichiers remplacés sont enregistrés dans un commit à part ({@link #record}) : le rendu suivant
+ * ({@code git add -A}) ne les mêle pas au travail du stagiaire.
  */
 public final class PreviousVersions {
     /** Manifeste livré avec le contenu, relatif à la racine du contenu. */
@@ -45,6 +49,16 @@ public final class PreviousVersions {
 
     /** Dossier des fichiers en cours d’écriture, dans {@code .piscine/} que Git ignore. */
     static final String STAGING = ".piscine/maj";
+
+    /** Message du commit qui enregistre les fichiers remplacés, à part du travail du stagiaire. */
+    public static final String COMMIT_MESSAGE = "piscine: mise à jour des fichiers fournis";
+
+    /**
+     * Présents dans {@code .git} pendant une autre écriture ou une opération Git en cours (fusion,
+     * rebasage, cherry-pick, revert) : le commit est alors remis au démarrage suivant.
+     */
+    private static final List<String> GIT_BUSY = List.of("index.lock", "MERGE_HEAD", "CHERRY_PICK_HEAD",
+        "REVERT_HEAD", "rebase-merge", "rebase-apply", "sequencer");
 
     /** Champs lus dans le manifeste : chemin dans l’espace de travail vers les empreintes publiées. */
     private record Manifest(Map<String, List<String>> fichiers) {}
@@ -73,6 +87,53 @@ public final class PreviousVersions {
         }
         clean(staging);
         return List.copyOf(refreshed);
+    }
+
+    /**
+     * Enregistre les fichiers remplacés dans un commit à part, sur la branche courante. Sans lui, Git les
+     * montre comme modifiés et le rendu suivant ({@code git add -A}) les mêle au travail du stagiaire.
+     *
+     * <p>Seuls ces chemins entrent dans le commit ({@code git commit -- <chemins>}) : les autres
+     * modifications du stagiaire, indexées ou non, restent telles quelles. Au mieux et sans attente : rien
+     * n’est fait sur une tête détachée, pendant une opération Git en cours ou une autre écriture de l’index.
+     * Après un échec, les fichiers restent remplacés, non commités et retirés de l’index ; rien n’est levé.
+     * La configuration de l’utilisateur ne peut pas bloquer le démarrage : pas de signature ni de hook
+     * de vérification. L’identité est celle que l’initialisation a écrite dans le dépôt.
+     *
+     * @param refreshed chemins relatifs à l’espace de travail, avec {@code /} pour séparateur
+     * @return vrai si le commit a été créé
+     */
+    public static boolean record(Path workspace, List<String> refreshed, GitClient git) {
+        if (refreshed.isEmpty() || busy(workspace.resolve(".git"))) return false;
+        try {
+            // Code 1 : tête détachée. Le commit n’appartiendrait à aucune branche.
+            if (!git.run(workspace, List.of("symbolic-ref", "-q", "HEAD")).ok()) return false;
+            // Un fichier fourni copié après la création de l’espace n’est peut-être pas encore suivi.
+            if (!git.run(workspace, pathspecs(List.of("add"), refreshed)).ok()) return false;
+            if (git.run(workspace, pathspecs(List.of("-c", "commit.gpgsign=false", "commit", "--no-verify",
+                    "--quiet", "-m", COMMIT_MESSAGE), refreshed)).ok()) {
+                return true;
+            }
+            // L’index de ces chemins revient à son état d’avant : le stagiaire ne les trouve pas indexés.
+            git.run(workspace, pathspecs(List.of("reset", "--quiet"), refreshed));
+            return false;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    private static boolean busy(Path gitDir) {
+        return GIT_BUSY.stream().anyMatch(name -> Files.exists(gitDir.resolve(name), LinkOption.NOFOLLOW_LINKS));
+    }
+
+    /** Commande Git suivie des chemins, lus tels quels : un crochet ou une étoile n’est pas un motif. */
+    private static List<String> pathspecs(List<String> command, List<String> paths) {
+        var args = new ArrayList<String>();
+        args.add("--literal-pathspecs");
+        args.addAll(command);
+        args.add("--");
+        args.addAll(paths);
+        return args;
     }
 
     /** Annonce courte pour le stagiaire, vide si rien n’a changé. */
