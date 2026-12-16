@@ -39,8 +39,16 @@ const Rescue = (() => {
       advice:"Remplacez mentalement chaque espace par un point. Comparez les caractères un à un jusqu’à la colonne indiquée.",
       quiz:["On attend « A  B » et on obtient « A B ». Quelle correction faut-il faire ?", ["Retirer un espace", "Ajouter un espace", "Ajouter une ligne"], 1,
         "Le premier texte contient deux espaces et le second un seul. Comptez à partir du premier caractère différent."]},
-    {pattern:/serveur.*(occu|arrêt)|port 8080|Arrêtez d’abord/i,
+    // Serveur d’entraînement (PracticeServer). Ces motifs restent précis : la note « Le serveur resté ouvert… a été
+    // arrêté. » précède parfois une erreur de compilation, qui doit garder son propre conseil.
+    // La Piscine arrête son propre serveur avant de signaler le port : un autre programme le tient.
+    {pattern:/port \d+ est déjà utilisé/i,
+      advice:"Le serveur de cette Piscine n’est pas en cause. Un autre programme utilise ce port, par exemple une application lancée depuis un autre éditeur ou une deuxième Piscine Java. Fermez ce programme, ou redémarrez l’ordinateur si vous ne le trouvez pas. Relancez ensuite le serveur."},
+    // Un serveur que la Piscine suit encore tourne : son arrêt suffit.
+    {pattern:/Arrêtez d[’']abord/i,
       advice:"Arrêtez le serveur lancé depuis la Piscine avec son bouton ou la commande atelier arreter. Relancez ensuite une seule vérification."},
+    {pattern:/serveur précédent ne s[’']arrête pas/i,
+      advice:"Le serveur d’une session précédente refuse de s’arrêter. Terminez le processus dont le numéro (PID) figure dans le message. Sous Windows, utilisez l’onglet Détails du Gestionnaire des tâches. Si vous n’y arrivez pas, redémarrez l’ordinateur, puis relancez le serveur."},
     {pattern:/outils Maven absents|offline mode|could not resolve|introuvable.*dossier|accès impossible au dossier/i,
       advice:"Vérifiez que le ZIP complet est extrait, que les dossiers app et runtime sont présents et que vous pouvez écrire dans Mes fichiers. Sauvegardez le dossier de travail avant de réinstaller."},
     {pattern:/test[s]? réussi[s]?.*précédent|ordre du groupe/i,
