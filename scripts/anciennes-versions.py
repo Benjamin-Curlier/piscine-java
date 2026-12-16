@@ -4,11 +4,16 @@
 Au démarrage, la moulinette remplace un fichier d’origine jamais modifié par sa version actuelle. Le fichier
 doit avoir l’empreinte SHA-256 d’une version publiée de ce chemin, listée dans ateliers/versions-precedentes.json.
 
-    python3 scripts/anciennes-versions.py            # met à jour le manifeste pour les versions qu’il cite
-    python3 scripts/anciennes-versions.py 1.0.0 1.1.0  # choisit les étiquettes de version à recenser
-    python3 scripts/anciennes-versions.py --check    # signale un manifeste à mettre à jour, sans écrire
+    python3 scripts/anciennes-versions.py          # met à jour le manifeste pour les versions qu’il cite
+    python3 scripts/anciennes-versions.py 1.1.0    # ajoute une version publiée, sans retirer les autres
+    python3 scripts/anciennes-versions.py --check  # signale un manifeste à mettre à jour, sans écrire
 
-Les étiquettes v0.7.0 et v1.0.0-rc.1 précèdent le dossier ateliers : elles n’apportent aucune version.
+Les étiquettes indiquées s’ajoutent à la liste « versions » du manifeste, rangée par numéro de version : une
+version déjà recensée n’en sort jamais. Après chaque publication, indiquez l’étiquette exactement comme sur
+GitHub (par exemple 1.1.0, sans v). --check échoue si une étiquette de version publiée du dépôt manque à la
+liste : X.Y.Z ou vX.Y.Z, à partir de 1.0.0. Les préversions (X.Y.Z-rc.N) et les versions antérieures à 1.0.0
+ne sont pas exigées. v0.7.0 et v1.0.0-rc.1 précèdent d’ailleurs le dossier ateliers : elles n’apportent aucune
+version.
 Dans un clone partiel sans étiquettes, --check se limite aux vérifications possibles sans historique.
 """
 from __future__ import annotations
@@ -25,6 +30,10 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = "ateliers/versions-precedentes.json"
 PROJECT_2 = "exercises/projets-binome/projet-2-persistance/sujet.md"
 DEFAULT_TAGS = ["1.0.0"]
+# Étiquette de version : 1.2.3 ou v1.2.3, suivie d’un suffixe comme -rc.1 pour une préversion.
+VERSION = re.compile(r"v?(\d+)\.(\d+)\.(\d+)(?:-(.+))?")
+# Première version dont les espaces de travail contiennent le dossier ateliers.
+FIRST_RELEASE = (1, 0, 0)
 STEPS = range(1, 10)
 # Classes fournies que la mise à jour ne remplace jamais : leur nouvelle version retire des méthodes que le
 # code du stagiaire écrit avec une version publiée peut appeler. Au défi 9, une solution 1.0.0 lit
@@ -96,6 +105,50 @@ def digest(data):
 def git(*args, binary=False, stdin=None):
     result = subprocess.run(["git", *args], cwd=ROOT, input=stdin, capture_output=True, check=True)
     return result.stdout if binary else result.stdout.decode("utf-8")
+
+
+def version_key(tag):
+    """Range les étiquettes par numéro de version : 1.2.0 avant 1.10.0, une préversion avant sa version."""
+    match = VERSION.fullmatch(tag)
+    if not match:
+        return (1, (), 0, tag)
+    numbers = tuple(int(n) for n in match.group(1, 2, 3))
+    return (0, numbers, 0 if match.group(4) else 1, match.group(4) or "")
+
+
+def merged(stored, added):
+    """Versions déjà recensées et étiquettes ajoutées, sans doublon : aucune version n’est retirée."""
+    return sorted(set(stored) | set(added), key=version_key)
+
+
+def releases():
+    """Étiquettes de version publiée du dépôt, à partir de 1.0.0. Vide sans dépôt Git ou sans étiquettes."""
+    try:
+        names = git("tag", "--list").split()
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return []
+    found = []
+    for name in names:
+        match = VERSION.fullmatch(name)
+        if match and match.group(4) is None and tuple(int(n) for n in match.group(1, 2, 3)) >= FIRST_RELEASE:
+            found.append(name)
+    return sorted(found, key=version_key)
+
+
+def command(tags):
+    return "python3 scripts/anciennes-versions.py " + " ".join(tags)
+
+
+def unlisted_message(unlisted):
+    """Version publiée absente de la liste : les espaces créés avec elle ne recevraient pas les corrections."""
+    if len(unlisted) == 1:
+        subject = f"la version publiée {unlisted[0]} manque"
+        reason = "Sans elle, les espaces créés avec cette version ne reçoivent pas les fichiers corrigés."
+    else:
+        subject = f"les versions publiées {', '.join(unlisted)} manquent"
+        reason = "Sans elles, les espaces créés avec ces versions ne reçoivent pas les fichiers corrigés."
+    return (f"Dans {MANIFEST}, {subject}. {reason} Lancez {command(unlisted)}, "
+            f"puis ajoutez {MANIFEST} à votre commit.")
 
 
 def available(tag):
@@ -180,17 +233,23 @@ def limited_check(data):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("tags", nargs="*", help="Étiquettes de version publiées (par défaut, celles du manifeste)")
+    parser.add_argument("tags", nargs="*",
+                        help="Étiquettes de version publiées à ajouter, par exemple 1.1.0 (les versions déjà "
+                             "recensées restent)")
     parser.add_argument("--check", action="store_true", help="Signaler un manifeste à mettre à jour, sans écrire")
     args = parser.parse_args()
     path = ROOT / MANIFEST
     stored = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
-    tags = args.tags or (stored or {}).get("versions") or DEFAULT_TAGS
+    tags = merged((stored or {}).get("versions") or DEFAULT_TAGS, args.tags)
+    unlisted = [tag for tag in releases() if tag not in tags]
+    if unlisted and args.check:
+        sys.exit(unlisted_message(unlisted))
     missing = [tag for tag in tags if not available(tag)]
     if missing:
         message = "Étiquettes absentes (clone partiel ?) : " + ", ".join(missing) + "."
         if not args.check:
-            sys.exit(message + " Récupérez-les avec git fetch --tags, puis relancez.")
+            sys.exit(message + " Vérifiez leur nom sur GitHub (par exemple 1.1.0, sans v). Récupérez-les avec "
+                     "git fetch --tags, puis relancez.")
         if stored is None:
             sys.exit(f"{MANIFEST} est absent. Lancez python3 scripts/anciennes-versions.py.")
         problems = limited_check(stored)
@@ -206,6 +265,8 @@ def main():
         path.write_bytes(expected.encode("utf-8"))
     count = len(json.loads(expected)["fichiers"])
     print(f"{count} fichiers d’origine ont une version publiée différente ({', '.join(tags)}).")
+    if unlisted:
+        print(unlisted_message(unlisted), file=sys.stderr)
 
 
 if __name__ == "__main__":
