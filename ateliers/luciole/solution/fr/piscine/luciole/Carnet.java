@@ -1,6 +1,7 @@
 package fr.piscine.luciole;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -20,7 +21,7 @@ public class Carnet {
         if (Files.notExists(fichier)) {
             return scores;
         }
-        for (String ligne : Files.readAllLines(fichier)) {
+        for (String ligne : Files.readAllLines(fichier, StandardCharsets.UTF_8)) {
             String[] champs = ligne.split(",", -1);
             if (champs.length == 2 && Resultat.pseudoValide(champs[0])) {
                 try {
@@ -39,6 +40,6 @@ public class Carnet {
     public static void ajouter(Path fichier, Resultat resultat) throws IOException {
         List<Resultat> scores = lire(fichier);
         scores.add(resultat);
-        Files.writeString(fichier, exporter(scores));
+        Files.writeString(fichier, exporter(scores), StandardCharsets.UTF_8);
     }
 }
