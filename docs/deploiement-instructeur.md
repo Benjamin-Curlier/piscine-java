@@ -22,9 +22,13 @@ Get-Content -LiteralPath .\Piscine-Java-Windows-portable.zip.sha256
 Le navigateur communique avec la machine locale. Le serveur des cours utilise
 un port libre entre 8800 et 8899. Les ateliers et missions 8 et 9 utilisent à tour de rôle
 `127.0.0.1:8080`. Le serveur de l’interface utilise un autre port local libre.
-L’application ouvre son adresse avec une clé propre au lancement (`?cle=…`). Les autres
-programmes du poste, y compris ceux d’un autre compte, ne peuvent donc pas commander
-l’interface. Une adresse recopiée sans la clé affiche « Clé de session absente ou périmée ».
+L’application ouvre son adresse avec une clé propre au lancement (`?cle=…`). Les pages
+ouvertes dans le navigateur ne peuvent donc pas commander l’interface. Sous Windows, un compte
+standard ne lit pas la clé dans les processus d’un autre compte. Sous Linux, l’adresse complète
+figure dans la ligne de commande du navigateur : sur un poste partagé, montez `/proc` avec
+l’option `hidepid=2`. La clé ne protège pas l’interface des programmes lancés sous le compte
+du stagiaire lui-même. Une adresse recopiée sans la clé affiche « Clé de session absente ou
+périmée ».
 
 ## Vérifier le démarrage sans toucher au profil du stagiaire
 

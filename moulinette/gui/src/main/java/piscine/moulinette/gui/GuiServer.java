@@ -45,8 +45,9 @@ import java.util.stream.Stream;
  *
  * <p>Les routes {@code /api/*} exigent un Host local, refusent les Origin étrangères et
  * demandent la clé de session du lancement dans l'en-tête {@code X-Piscine-Cle}. Le Host et
- * l'Origin arrêtent les pages web. La clé arrête les autres programmes du poste, y compris
- * ceux d'un autre compte, qui peuvent joindre le port local mais ignorent la clé.
+ * l'Origin arrêtent les pages web. La clé arrête les programmes qui joignent le port local sans
+ * la connaître, par exemple ceux d'un autre compte. Elle ne protège pas des programmes lancés
+ * sous le compte du stagiaire ; ses limites sont décrites dans docs/architecture-moulinette.md.
  */
 public final class GuiServer {
 
