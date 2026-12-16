@@ -9,6 +9,8 @@ import org.opentest4j.AssertionFailedError;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Point d'entrée de la JVM de test. Lit les échecs de JUnit directement, sans dépendre
@@ -21,6 +23,20 @@ import java.util.Arrays;
 public final class TestLauncher {
     /** Contenu provisoire du fichier de verdict pendant l'exécution des tests. */
     static final String STARTED = "EN COURS";
+    /** Séparateur de JUnit entre le message du test et sa raison (AssertionFailureBuilder). */
+    private static final String ARROW = " ==> ";
+    /**
+     * Débuts des raisons que JUnit 5 et 6 écrivent après {@link #ARROW} : assertEquals, assertTrue, assertNull,
+     * assertArrayEquals, assertIterableEquals, assertLinesMatch, assertInstanceOf, assertThrows,
+     * assertDoesNotThrow, assertTimeout et assertTimeoutPreemptively.
+     */
+    private static final Pattern JUNIT_REASON = Pattern.compile(
+        "expected(: | line #| \\d+ lines| (array|iterable) was <null>)|actual (array|iterable) was <null>"
+            + "|(array|iterable) (lengths|contents) differ|more actual lines than expected|(terminal )?fast-forward\\("
+            + "|Unexpected (type|null value|exception)|Expected \\S+ to be thrown"
+            + "|execution (timed out|exceeded timeout)");
+    /** Fin de la description d’AssertJ : « [description] » puis un saut de ligne. */
+    private static final Pattern ASSERTJ_DESCRIPTION_END = Pattern.compile("] \\R");
 
     private TestLauncher() {}
 
@@ -78,18 +94,11 @@ public final class TestLauncher {
     static String describe(String title, Throwable error) {
         StringBuilder text = new StringBuilder("✗ ").append(shorten(title)).append('\n');
         String message = error.getMessage() == null ? "" : error.getMessage().strip();
+        String[] parts = error instanceof AssertionError ? split(message) : new String[]{"", message};
+        if (!parts[0].isBlank()) text.append("   ").append(indent(shorten(parts[0]))).append('\n');
         if (error instanceof AssertionFailedError failure
                 && failure.isExpectedDefined() && failure.isActualDefined()) {
-            // JUnit place le message du test avant « ==> », AssertJ met sa description entre crochets.
-            // Les valeurs comparées sont affichées à part : seul le message est repris ici.
-            int arrow = message.indexOf(" ==> ");
-            String note = "";
-            if (arrow > 0 && !message.contains("\n but was:")) {
-                note = message.substring(0, arrow);
-            } else if (message.startsWith("[") && message.contains("]")) {
-                note = message.substring(1, message.indexOf(']'));
-            }
-            if (!note.isBlank()) text.append("   ").append(shorten(note.strip())).append('\n');
+            // Les valeurs comparées sont affichées à part : seul le message du test est repris ci-dessus.
             Object expected = failure.getExpected().getValue();
             Object actual = failure.getActual().getValue();
             // AssertJ 3 transmet sa représentation (guillemets compris) à OpenTest4J.
@@ -110,10 +119,37 @@ public final class TestLauncher {
             }
         } else {
             text.append("   a échoué : ").append(error.getClass().getSimpleName());
-            if (!message.isBlank()) text.append(" — ").append(shorten(message));
+            if (!parts[1].isBlank()) text.append(" — ").append(indent(shorten(parts[1])));
             text.append('\n');
         }
         return text.toString();
+    }
+
+    /**
+     * Sépare le message écrit dans le test ({@code [0]}) du texte anglais d’AssertJ ou de JUnit ({@code [1]}).
+     * AssertJ place sa description entre crochets, suivie d’un saut de ligne. JUnit écrit le message, « ==> »,
+     * sa raison puis les valeurs comparées : le message comme les valeurs peuvent eux-mêmes contenir « ==> ».
+     * Seul le dernier « ==> » suivi d’une raison de JUnit sépare donc le message.
+     */
+    private static String[] split(String message) {
+        if (message.startsWith("[")) {
+            Matcher end = ASSERTJ_DESCRIPTION_END.matcher(message);
+            if (end.find()) {
+                return new String[]{message.substring(1, end.start()).strip(), message.substring(end.end())};
+            }
+        }
+        for (int arrow = message.lastIndexOf(ARROW); arrow > 0; arrow = message.lastIndexOf(ARROW, arrow - 1)) {
+            int reason = arrow + ARROW.length();
+            if (JUNIT_REASON.matcher(message).region(reason, message.length()).lookingAt()) {
+                return new String[]{message.substring(0, arrow).strip(), message.substring(reason)};
+            }
+        }
+        return new String[]{"", message};
+    }
+
+    /** Les lignes suivantes d’un texte multiligne gardent le retrait de la première. */
+    private static String indent(String s) {
+        return String.join("\n   ", s.strip().lines().toList());
     }
 
     private static boolean quoted(String s) {
