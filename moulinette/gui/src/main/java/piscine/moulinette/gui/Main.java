@@ -9,6 +9,7 @@ import piscine.moulinette.console.workspace.LocalWorkspaceInitializer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.Clock;
 import java.util.List;
 import java.util.Locale;
 
@@ -74,9 +75,17 @@ public final class Main {
                 ? Paths.get(home)
                 : Paths.get(System.getProperty("user.home"), "PiscineJava");
             repo = dataDir.resolve("workspace");
-            if (!Files.isDirectory(repo.resolve(".piscine"))) {
+            var git = new ProcessGitClient();
+            if (FirstLaunch.interrupted(repo, git)) {
+                // Une première initialisation coupée (application fermée, git absent) laisse un espace
+                // inutilisable que l’initialisation refuserait. Il est mis de côté, jamais effacé.
+                Path aside = FirstLaunch.moveAside(repo, Clock.systemDefaultZone());
+                System.out.println("[gui] Espace de travail incomplet : initialisation précédente interrompue. "
+                    + "Dossier déplacé dans " + aside + " (rien n’a été supprimé). Nouvelle initialisation.");
+            }
+            if (FirstLaunch.empty(repo)) {
                 System.out.println("[gui] Premier lancement : initialisation du workspace dans " + repo);
-                new LocalWorkspaceInitializer(new ProcessGitClient())
+                new LocalWorkspaceInitializer(git)
                     .init(new InitRequest(System.getProperty("user.name", "stagiaire"),
                         repo, piscine, "module-1-fondamentaux"));
             }
