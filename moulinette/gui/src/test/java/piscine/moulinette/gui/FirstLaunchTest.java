@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class FirstLaunchTest {
@@ -70,6 +71,32 @@ class FirstLaunchTest {
         // git absent (-1) ou dépôt illisible (128) : dans le doute, l’espace du stagiaire reste en place.
         assertThat(FirstLaunch.interrupted(repo.getParent(), new FakeGit(-1))).isFalse();
         assertThat(FirstLaunch.interrupted(repo.getParent(), new FakeGit(128))).isFalse();
+    }
+
+    /** Un lien vers l’espace (ln -s, mklink /D) est suivi comme en 1.0.0, jamais mis de côté. */
+    @Test void unLienVersLEspaceEstSuiviSansRienDeplacer() throws IOException {
+        Path real = Files.createDirectories(temp.resolve("ailleurs/workspace"));
+        Files.writeString(real.resolve("notes.txt"), "à garder");
+        Path repo = temp.resolve("workspace");
+        try {
+            Files.createSymbolicLink(repo, real);
+        } catch (IOException | UnsupportedOperationException e) {
+            assumeTrue(false, "liens symboliques indisponibles : " + e.getMessage());
+        }
+        var git = new FakeGit(1);
+        assertThat(FirstLaunch.empty(repo)).isFalse();
+        assertThat(FirstLaunch.interrupted(repo, git)).isFalse();
+        assertThat(git.calls).isEmpty();
+        assertThatThrownBy(() -> FirstLaunch.moveAside(repo, Clock.systemUTC()))
+            .isInstanceOf(IOException.class).hasMessageContaining("jamais mis de côté");
+        assertThat(repo).isSymbolicLink();
+        assertThat(real.resolve("notes.txt")).hasContent("à garder");
+
+        // Un lien vers un dossier vide reçoit l’initialisation, comme le dossier lui-même.
+        Path vide = Files.createDirectories(temp.resolve("ailleurs/vide"));
+        Path link = Files.createSymbolicLink(temp.resolve("lien-vide"), vide);
+        assertThat(FirstLaunch.empty(link)).isTrue();
+        assertThat(FirstLaunch.interrupted(link, git)).isFalse();
     }
 
     @Test void codesDeSortieDuVraiGit() throws IOException {

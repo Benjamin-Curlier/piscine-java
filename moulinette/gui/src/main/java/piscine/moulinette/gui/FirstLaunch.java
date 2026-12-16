@@ -17,10 +17,13 @@ final class FirstLaunch {
 
     private FirstLaunch() {}
 
-    /** Vrai si le dossier n’existe pas ou s’il est vide : l’initialisation peut s’y faire. */
+    /**
+     * Vrai si le dossier n’existe pas ou s’il est vide : l’initialisation peut s’y faire. Un lien
+     * vers un dossier (posé par le stagiaire ou l’instructeur) est suivi, comme en 1.0.0.
+     */
     static boolean empty(Path repo) throws IOException {
         if (Files.notExists(repo, LinkOption.NOFOLLOW_LINKS)) return true;
-        if (!Files.isDirectory(repo, LinkOption.NOFOLLOW_LINKS)) return false;
+        if (!Files.isDirectory(repo)) return false;
         try (var entries = Files.list(repo)) {
             return entries.findAny().isEmpty();
         }
@@ -28,11 +31,14 @@ final class FirstLaunch {
 
     /**
      * Vrai si une première initialisation s’est arrêtée en route : dossier non vide sans dépôt git,
-     * ou dépôt sans premier commit. Dans le doute (git indisponible, dépôt abîmé), l’espace est
-     * gardé tel quel : les messages de git restent alors visibles à chaque commande.
+     * ou dépôt sans premier commit. Dans le doute (lien posé par l’utilisateur, git indisponible,
+     * dépôt abîmé), l’espace est gardé tel quel : les messages de git restent alors visibles à
+     * chaque commande.
      */
     static boolean interrupted(Path repo, GitClient git) throws IOException {
         if (empty(repo)) return false;
+        // Une initialisation ne crée jamais de lien : celui-ci vient du stagiaire ou de l’instructeur.
+        if (Files.isSymbolicLink(repo)) return false;
         if (!Files.isDirectory(repo, LinkOption.NOFOLLOW_LINKS)) return true;
         if (Files.notExists(repo.resolve(".git"), LinkOption.NOFOLLOW_LINKS)) return true;
         // git rev-parse --verify --quiet rend 1 pour une branche sans commit, 128 pour un dépôt illisible.
@@ -41,6 +47,9 @@ final class FirstLaunch {
 
     /** Renomme l’espace incomplet à côté de lui, sans rien supprimer, et rend son nouveau chemin. */
     static Path moveAside(Path repo, Clock clock) throws IOException {
+        if (Files.isSymbolicLink(repo)) {
+            throw new IOException(repo + " est un lien vers un autre dossier : il n’est jamais mis de côté.");
+        }
         String name = repo.getFileName() + "-incomplet-" + LocalDateTime.now(clock).format(STAMP);
         Path aside = repo.resolveSibling(name);
         for (int n = 2; Files.exists(aside, LinkOption.NOFOLLOW_LINKS); n++) aside = repo.resolveSibling(name + "-" + n);
