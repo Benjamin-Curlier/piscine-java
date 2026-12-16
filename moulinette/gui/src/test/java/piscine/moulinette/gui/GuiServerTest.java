@@ -15,6 +15,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.google.gson.Gson;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -173,6 +174,44 @@ class GuiServerTest {
             Files.writeString(file, "// version IDE");
             assertThat(save(s, edit, origin).statusCode()).isEqualTo(409);
             assertThat(file).hasContent("// version IDE");
+        } finally {
+            s.stop();
+        }
+    }
+
+    /** Bloc-notes en mode « ANSI » : un accent en Windows-1252 ne doit pas bloquer la fiche. */
+    @Test
+    void unFichierHorsUtf8RestOuvrableEtEstEnregistreEnUtf8(@TempDir Path temp) throws Exception {
+        GuiServer s = serverAvecWorkspace(temp);
+        try {
+            Path file = temp.resolve("repo/exercises/9.9.2-beta/starter/src/main/java/Test.java");
+            Files.write(file, "// Créé à la main\n".getBytes(TextFiles.WINDOWS_1252));
+            Path report = temp.resolve("repo/exercises/9.9.2-beta/.piscine/reports/9.9.2.json");
+            Files.createDirectories(report.getParent());
+            Files.write(report, "{\"results\":{\"compile\":{\"messages\":[\"Créé\"],\"suggestions\":[]}}}"
+                .getBytes(TextFiles.WINDOWS_1252));
+            var lesson = get(s, "api/lesson?id=9.9.2");
+            assertThat(lesson.statusCode()).isEqualTo(200);
+            var source = new Gson().fromJson(lesson.body(), Classroom.Lesson.class).files().getFirst();
+            assertThat(source.content()).isEqualTo("// Créé à la main\n");
+            assertThat(source.utf8()).isFalse();
+            assertThat(lesson.body()).contains("\"lastResult\":\"Créé\"");
+
+            String origin = "http://127.0.0.1:" + s.port();
+            String path = "starter/src/main/java/Test.java";
+            assertThat(save(s, new Classroom.Edit("9.9.2", path, "// Cree", "// Autre"), origin).statusCode())
+                .isEqualTo(409);
+            assertThat(save(s, new Classroom.Edit("9.9.2", path, source.content(), source.content()), origin)
+                .statusCode()).isEqualTo(200);
+            assertThat(Files.readAllBytes(file)).isEqualTo("// Créé à la main\n".getBytes(StandardCharsets.UTF_8));
+            assertThat(new Gson().fromJson(get(s, "api/lesson?id=9.9.2").body(), Classroom.Lesson.class)
+                .files().getFirst().utf8()).isTrue();
+
+            Path md = temp.resolve("repo/.piscine/reports/9.9-2026-01-02-0900.md");
+            Files.write(md, "# Rapport — Créé\n".getBytes(TextFiles.WINDOWS_1252));
+            var one = get(s, "api/report?name=9.9-2026-01-02-0900.md");
+            assertThat(one.statusCode()).isEqualTo(200);
+            assertThat(one.body()).contains("Créé");
         } finally {
             s.stop();
         }

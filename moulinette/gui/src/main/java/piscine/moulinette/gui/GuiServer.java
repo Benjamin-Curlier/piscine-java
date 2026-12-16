@@ -317,7 +317,7 @@ public final class GuiServer {
         }
         Path file = reportsDir().resolve(name);
         if (!Files.isRegularFile(file, java.nio.file.LinkOption.NOFOLLOW_LINKS)) { respond(ex, 404, "text/plain", "rapport introuvable"); return; }
-        respond(ex, 200, "text/markdown; charset=utf-8", Files.readString(file));
+        respond(ex, 200, "text/markdown; charset=utf-8", TextFiles.text(file));
     }
 
     /** Ouvre le workspace dans l'explorateur de fichiers ou un terminal (fire-and-forget). */

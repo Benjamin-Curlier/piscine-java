@@ -349,6 +349,7 @@ function sourceChanged() {
     $("colors").replaceChildren();
   }
   syncScroll();
+  $("encoding").hidden = editor.lesson.files[editor.index].utf8 !== false;
   $("dirty").textContent = modified() ? "Modifications en attente" : "Enregistré";
   $("save").disabled = busy || !modified();
 }
@@ -364,6 +365,7 @@ async function saveSources() {
       throw error;
     }
     source.content = content;
+    source.utf8 = true;
     editor.originals[i] = content;
   }
   sourceChanged();
@@ -572,7 +574,8 @@ async function showLesson(id) {
     return;
   }
   const sources = lesson.files.map(f => f.content.replace(/\r\n?/g,"\n"));
-  editor = {id,lesson,index:0,drafts:[...sources],originals:[...sources]};
+  // Un fichier lu en Windows-1252 reste à enregistrer : la vérification attend de l’UTF-8.
+  editor = {id,lesson,index:0,drafts:[...sources],originals:sources.map((s,i) => lesson.files[i].utf8 === false ? null : s)};
   const solo = id === "projet-2";
   const command = Solo.exam(id) ? "atelier epreuve " + n : id==="projet-final" ? "atelier final" : extra ? Cap.command(id) : solo ? "atelier projet" : lab ? "atelier " + n : "submit " + exercises[id].group;
   const runTitle = Solo.exam(id) ? "Vérifier mon épreuve" : id==="projet-final" ? "Évaluer mon API" : extra ? "Lancer les tests" : solo ? "Exécuter le scénario" : lab ? (n === 1 ? "Exécuter" : "Lancer les tests") : "Vérifier le groupe " + exercises[id].group;
@@ -601,6 +604,8 @@ async function showLesson(id) {
           <button id="reload" title="Recharger le fichier depuis le disque" aria-label="Recharger le fichier">${icon("refresh")}</button>
           <button id="open-source" title="Ouvrir le dossier du code" aria-label="Ouvrir le dossier du code">${icon("folder")}</button>
         </div>
+        <p id="encoding" class="file-note encoding" role="status" hidden>Ce fichier n’était pas enregistré en UTF-8.
+          Ses accents ont été lus en Windows-1252 : vérifiez-les, puis enregistrez. Le fichier sera converti en UTF-8, le format attendu par la vérification.</p>
         <div class="codearea"><pre aria-hidden="true" id="lines"></pre>
           <div class="surface"><pre id="colors" aria-hidden="true"></pre>
           <textarea id="source" spellcheck="false" autocorrect="off" autocapitalize="off" wrap="off"></textarea></div>
