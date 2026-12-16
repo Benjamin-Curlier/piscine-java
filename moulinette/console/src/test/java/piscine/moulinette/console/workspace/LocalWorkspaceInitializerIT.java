@@ -212,13 +212,13 @@ class LocalWorkspaceInitializerIT {
         assertThat(remplaces).containsExactly("ateliers/escales/enquete-1/pom.xml",
             "ateliers/escales/enquete-1/src/test/java/fr/piscine/escale/EtiquetteTest.java");
         assertThat(PreviousVersions.summary(remplaces)).isEqualTo("Piscine Java a été mise à jour : 2 fichiers "
-            + "fournis (sujets, tests, fichiers de départ) que vous n’aviez pas modifiés ont reçu leur version corrigée. "
-            + "Vos propres modifications n’ont pas été touchées. Si une activité déjà réussie échoue maintenant, "
-            + "lisez son message : il indique ce qui a changé.");
+            + "fournis (sujets, tests, fichiers de départ et de configuration) que vous n’aviez pas modifiés ont reçu "
+            + "leur version corrigée. Vos propres modifications n’ont pas été touchées. Si une activité déjà réussie "
+            + "échoue maintenant, lisez son résultat : il montre le cas que le test vérifie désormais.");
         assertThat(PreviousVersions.summary(remplaces.subList(0, 1))).isEqualTo("Piscine Java a été mise à jour : "
-            + "1 fichier fourni (sujets, tests, fichiers de départ) que vous n’aviez pas modifié a reçu sa version "
-            + "corrigée. Vos propres modifications n’ont pas été touchées. Si une activité déjà réussie échoue "
-            + "maintenant, lisez son message : il indique ce qui a changé.");
+            + "1 fichier fourni (sujet, test, fichier de départ ou de configuration) que vous n’aviez pas modifié a "
+            + "reçu sa version corrigée. Vos propres modifications n’ont pas été touchées. Si une activité déjà "
+            + "réussie échoue maintenant, lisez son résultat : il montre le cas que le test vérifie désormais.");
         assertThat(copie.resolve(test)).hasContent("corrigé EtiquetteTest.java");
         assertThat(copie.resolve(pom)).hasContent("corrigé pom.xml");
         assertThat(copie.resolve(depart)).hasContent("1.0.0 Etiquette.java\n// réparation du stagiaire");
@@ -262,6 +262,10 @@ class LocalWorkspaceInitializerIT {
         assertThat(remplaces).containsExactlyElementsOf(fournis);
         assertThat(git(dest, "log", "--format=%s").lines())
             .containsExactly(PreviousVersions.COMMIT_MESSAGE, "piscine: setup");
+        // Le journal n’attribue pas ce commit au stagiaire, qui reste le commiteur.
+        assertThat(git(dest, "log", "-1", "--format=%an <%ae>|%cn").strip())
+            .isEqualTo(PreviousVersions.AUTHOR + "|curlier");
+        assertThat(dest.resolve(PreviousVersions.PENDING)).doesNotExist();
         assertThat(git(dest, "rev-parse", "HEAD~1").strip()).isEqualTo(avant);
         assertThat(git(dest, "rev-parse", "--abbrev-ref", "HEAD").strip()).isEqualTo("main");
         assertThat(git(dest, "show", "--name-only", "--format=", "HEAD").lines()).containsExactlyElementsOf(fournis);
@@ -294,9 +298,21 @@ class LocalWorkspaceInitializerIT {
         for (String fourni : maj.fournis()) assertThat(dest.resolve(fourni)).hasContent("corrigé " + fourni);
         assertThat(git(dest, "status", "--porcelain").lines())
             .containsExactlyInAnyOrderElementsOf(maj.fournis().stream().map(f -> " M " + f).toList());
+
+        // De retour sur sa branche, le démarrage suivant crée le commit resté en attente.
+        git(dest, "checkout", "--quiet", "main");
+        assertThat(LocalWorkspaceInitializer.supplyPublicFiles(dest, maj.cat(), new ProcessGitClient())).isEmpty();
+        assertThat(git(dest, "log", "-1", "--format=%s").strip()).isEqualTo(PreviousVersions.COMMIT_MESSAGE);
+        assertThat(git(dest, "show", "--name-only", "--format=", "HEAD").lines())
+            .containsExactlyElementsOf(maj.fournis());
+        assertThat(git(dest, "status", "--porcelain")).isBlank();
+        assertThat(dest.resolve(PreviousVersions.PENDING)).doesNotExist();
     }
 
-    /** Une autre écriture de l’index en cours : le commit attend le démarrage suivant. */
+    /**
+     * Une autre écriture de l’index en cours : le commit attend le démarrage suivant. Un fichier modifié
+     * entre-temps par le stagiaire n’y entre plus.
+     */
     @Test
     void un_index_verrouille_laisse_les_fichiers_mis_a_jour_sans_commit(@TempDir Path tmp) throws IOException {
         MiseAJour maj = miseAJourPrete(tmp);
@@ -310,6 +326,41 @@ class LocalWorkspaceInitializerIT {
         assertThat(verrou).exists();
         assertThat(git(dest, "rev-parse", "HEAD")).isEqualTo(avant);
         for (String fourni : maj.fournis()) assertThat(dest.resolve(fourni)).hasContent("corrigé " + fourni);
+        assertThat(dest.resolve(PreviousVersions.PENDING)).exists();
+
+        Files.delete(verrou);
+        String depart = maj.fournis().get(1);
+        write(dest.resolve(depart), "ma solution");
+        assertThat(LocalWorkspaceInitializer.supplyPublicFiles(dest, maj.cat(), new ProcessGitClient())).isEmpty();
+
+        List<String> autres = maj.fournis().stream().filter(f -> !f.equals(depart)).toList();
+        assertThat(git(dest, "log", "-1", "--format=%s").strip()).isEqualTo(PreviousVersions.COMMIT_MESSAGE);
+        assertThat(git(dest, "show", "--name-only", "--format=", "HEAD").lines()).containsExactlyElementsOf(autres);
+        assertThat(git(dest, "status", "--porcelain").lines()).containsExactly(" M " + depart);
+        assertThat(dest.resolve(PreviousVersions.PENDING)).doesNotExist();
+
+        // Plus rien en attente : aucun commit vide aux démarrages suivants.
+        String apres = git(dest, "rev-parse", "HEAD");
+        assertThat(LocalWorkspaceInitializer.supplyPublicFiles(dest, maj.cat(), new ProcessGitClient())).isEmpty();
+        assertThat(git(dest, "rev-parse", "HEAD")).isEqualTo(apres);
+    }
+
+    /** Fichiers en attente déjà enregistrés par le stagiaire (un rendu) : aucun commit vide, la note disparaît. */
+    @Test
+    void une_attente_deja_commitee_ne_cree_aucun_commit_vide(@TempDir Path tmp) throws IOException {
+        MiseAJour maj = miseAJourPrete(tmp);
+        Path dest = maj.dest();
+        Path verrou = Files.writeString(dest.resolve(".git/index.lock"), "");
+        LocalWorkspaceInitializer.supplyPublicFiles(dest, maj.cat(), new ProcessGitClient());
+        Files.delete(verrou);
+        git(dest, "add", "-A");
+        git(dest, "commit", "--quiet", "-m", "rendu 1.1");
+        String avant = git(dest, "rev-parse", "HEAD");
+
+        assertThat(LocalWorkspaceInitializer.supplyPublicFiles(dest, maj.cat(), new ProcessGitClient())).isEmpty();
+
+        assertThat(git(dest, "rev-parse", "HEAD")).isEqualTo(avant);
+        assertThat(dest.resolve(PreviousVersions.PENDING)).doesNotExist();
     }
 
     /** Un commit refusé (identité absente, disque plein) ne bloque pas le démarrage et ne laisse rien d’indexé. */

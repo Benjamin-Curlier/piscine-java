@@ -244,11 +244,16 @@ class ReferenceTestsTest {
     }
 
     @Test
-    @DisplayName("l’explication passe avant les erreurs de javac, un retour sans explication reste celui de javac")
+    @DisplayName("l’explication passe avant les erreurs de javac, un rappel les suit ; sans explication, javac seul")
     void ordreDuRetour() {
         String errors = "EtiquetteTest.java:30: error: cannot find symbol\n1 error\n";
+        String reminder = "Remontez au début de ce message : la correction à faire est expliquée avant le détail du "
+            + "compilateur.\n";
         assertThat(ReferenceTests.interrupted("", errors)).isEqualTo("Compilation interrompue.\n" + errors);
         assertThat(ReferenceTests.interrupted("Explication.\n", errors))
-            .isEqualTo("Compilation interrompue.\nExplication.\nDétail du compilateur :\n" + errors);
+            .isEqualTo("Compilation interrompue.\nExplication.\nDétail du compilateur :\n" + errors + reminder);
+        // Le rappel commence toujours sa propre ligne.
+        assertThat(ReferenceTests.interrupted("Explication.\n", "1 error"))
+            .endsWith("1 error\n" + reminder);
     }
 }

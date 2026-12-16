@@ -72,8 +72,8 @@ function load(key, {store = new Map(), blocked = false} = {}) {
   return page;
 }
 
-const UPDATE = "Piscine Java a été mise à jour : 2 fichiers fournis (sujets, tests, fichiers de départ) que vous "
-  + "n’aviez pas modifiés ont reçu leur version corrigée.";
+const UPDATE = "Piscine Java a été mise à jour : 2 fichiers fournis (sujets, tests, fichiers de départ et de "
+  + "configuration) que vous n’aviez pas modifiés ont reçu leur version corrigée.";
 const RENAMED = "Il a été renommé en /home/zoé/<b>essai</b> & \"copie\" sans rien supprimer.";
 const KEY = "Kc9_-".repeat(8);
 

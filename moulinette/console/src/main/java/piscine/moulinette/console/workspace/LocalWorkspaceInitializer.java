@@ -11,6 +11,7 @@ import java.nio.file.*;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.TreeSet;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Stream;
 
@@ -196,8 +197,9 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
      * Complète les espaces RC1, y compris si un sujet a déjà été annoté par le stagiaire, puis remplace les
      * fichiers d’origine des ateliers restés intacts par leur version corrigée ({@link PreviousVersions}).
      * Les fichiers remplacés sont enregistrés à part ({@link PreviousVersions#record}) : ils n’entrent pas
-     * dans le rendu suivant du stagiaire. Un dossier sans dépôt Git (initialisation interrompue par une
-     * ancienne version) reste intact.
+     * dans le rendu suivant du stagiaire. Si Git ne peut pas créer ce commit, il est retenté au démarrage
+     * suivant avec ceux de ces fichiers qui n’ont pas changé entre-temps. Un dossier sans dépôt Git
+     * (initialisation interrompue par une ancienne version) reste intact.
      *
      * @return fichiers d’origine remplacés, relatifs à l’espace de travail
      */
@@ -218,7 +220,11 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
             throw new UncheckedIOException("Impossible de compléter les sujets et les tests publics", e);
         }
         List<String> refreshed = PreviousVersions.refresh(root, catalog.contentRoot());
-        PreviousVersions.record(root, refreshed, git);
+        // Un commit empêché au démarrage précédent (Git occupé, tête détachée) est retenté avec ces fichiers.
+        var commit = new TreeSet<String>(PreviousVersions.pending(root, catalog.contentRoot()));
+        commit.addAll(refreshed);
+        List<String> paths = List.copyOf(commit);
+        PreviousVersions.remember(root, paths.isEmpty() || PreviousVersions.record(root, paths, git) ? List.of() : paths);
         return refreshed;
     }
 

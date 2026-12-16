@@ -148,7 +148,8 @@ Gradle embarque les deux fichiers JSON dans les ressources web.
   des variables partagées. Si le code du stagiaire compile seul mais pas avec ces tests,
   `EarlyCheck` et `Assessment` placent juste après « Compilation interrompue. » une note
   qui nomme le fichier, les variables et les déclarations à écrire, puis la sortie de
-  javac sous « Détail du compilateur : ».
+  javac sous « Détail du compilateur : ». Une dernière ligne renvoie à cette note, que
+  les erreurs de javac font sortir de l’écran du terminal.
 - `PracticeServer` lance une seule API locale à la fois, depuis le dossier de l’atelier
   concerné. Le serveur exécute la dernière version compilée à son démarrage.
   `.piscine/serveur-exercice.json` note son numéro de processus, sa date de démarrage et

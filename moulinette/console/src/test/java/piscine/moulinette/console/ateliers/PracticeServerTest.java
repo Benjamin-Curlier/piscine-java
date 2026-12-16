@@ -46,8 +46,8 @@ class PracticeServerTest {
     void processusBloqueSousWindows() {
         assertThat(PracticeServer.stuck(4242, true)).isEqualTo("Le serveur précédent ne s’arrête pas. "
             + "Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), cliquez sur Plus de détails s’il apparaît, "
-            + "ouvrez Détails, "
-            + "puis terminez le processus java.exe dont le PID est 4242. Sinon, redémarrez l’ordinateur.");
+            + "ouvrez Détails, sélectionnez le processus java.exe dont le PID est 4242, puis cliquez sur Fin de "
+            + "tâche. Sinon, redémarrez l’ordinateur.");
     }
 
     @Test

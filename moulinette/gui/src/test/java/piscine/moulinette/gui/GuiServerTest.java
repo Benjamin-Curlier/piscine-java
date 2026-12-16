@@ -101,9 +101,9 @@ class GuiServerTest {
         String notice = Main.setAsideInterrupted(tmp.resolve("workspace"), new StubGit(), clock).orElseThrow();
         Path aside = tmp.resolve("workspace-incomplet-20270104-093000");
         assertThat(aside.resolve("notes.txt")).hasContent("à garder");
-        assertThat(notice).isEqualTo("Votre dossier de travail était incomplet : sa création avait été interrompue. "
-            + "Il a été renommé en " + aside + " sans rien supprimer, et un nouveau dossier de travail a été créé. "
-            + "Vous pourrez supprimer l’ancien.");
+        assertThat(notice).isEqualTo("Votre dossier de travail était incomplet. Il a été renommé en " + aside
+            + " sans rien supprimer, et un nouveau dossier de travail a été créé. Avant de supprimer l’ancien, "
+            + "vérifiez qu’il ne contient aucun fichier dont vous avez besoin.");
         assertThat(Main.setAsideInterrupted(tmp.resolve("workspace"), new StubGit(), clock))
             .as("Un emplacement libéré ne donne aucun message").isEmpty();
 

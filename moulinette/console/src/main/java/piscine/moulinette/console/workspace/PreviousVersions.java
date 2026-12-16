@@ -5,6 +5,7 @@ import com.google.gson.JsonParseException;
 import piscine.moulinette.console.git.GitClient;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
@@ -67,6 +68,15 @@ public final class PreviousVersions {
     static final String NO_HOOKS = STAGING + "/sans-hooks";
 
     /**
+     * Chemins remplacés dont le commit n’a pas pu être créé, un par ligne, dans {@code .piscine/} que Git
+     * ignore : le commit est retenté au démarrage suivant ({@link #pending}).
+     */
+    static final String PENDING = ".piscine/maj-en-attente.txt";
+
+    /** Auteur du commit des fichiers remplacés : le journal ne l’attribue pas au stagiaire. */
+    static final String AUTHOR = "Piscine Java <piscine@piscine.piscine>";
+
+    /**
      * Présents dans {@code .git} pendant une autre écriture ou une opération Git en cours (fusion,
      * rebasage, cherry-pick, revert) : le commit est alors remis au démarrage suivant.
      */
@@ -111,7 +121,8 @@ public final class PreviousVersions {
      * n’est fait sur une tête détachée, pendant une opération Git en cours ou une autre écriture de l’index.
      * Après un échec, les fichiers restent remplacés, non commités et retirés de l’index ; rien n’est levé.
      * La configuration de l’utilisateur ne peut pas bloquer le démarrage : aucun hook ({@link #NO_HOOKS}) et
-     * pas de signature. L’identité est celle que l’initialisation a écrite dans le dépôt.
+     * pas de signature. L’auteur est {@link #AUTHOR} ; le commiteur garde l’identité que l’initialisation a
+     * écrite dans le dépôt. Des chemins déjà identiques au dernier commit ne créent aucun commit vide.
      *
      * @param refreshed chemins relatifs à l’espace de travail, avec {@code /} pour séparateur
      * @return vrai si le commit a été créé
@@ -127,8 +138,10 @@ public final class PreviousVersions {
             Files.writeString(workspace.resolve(MESSAGE_FILE), COMMIT_MESSAGE + "\n");
             // Un fichier fourni copié après la création de l’espace n’est peut-être pas encore suivi.
             if (!git.run(workspace, pathspecs(List.of("add"), refreshed)).ok()) return false;
+            // Code 0 : rien ne diffère du dernier commit (déjà enregistrés, par exemple par un rendu).
+            if (git.run(workspace, pathspecs(List.of("diff", "--cached", "--quiet"), refreshed)).ok()) return true;
             if (git.run(workspace, pathspecs(List.of("-c", "commit.gpgsign=false", "commit", "--no-verify",
-                    "--quiet", "-F", MESSAGE_FILE), refreshed)).ok()) {
+                    "--quiet", "--author=" + AUTHOR, "-F", MESSAGE_FILE), refreshed)).ok()) {
                 return true;
             }
             // L’index de ces chemins revient à son état d’avant : le stagiaire ne les trouve pas indexés.
@@ -138,6 +151,52 @@ public final class PreviousVersions {
             return false;
         } finally {
             clean(staging);
+        }
+    }
+
+    /**
+     * Chemins d’un commit resté en attente qui ont encore exactement leur version actuelle : un fichier
+     * modifié depuis par le stagiaire n’entre plus dans le commit des fichiers fournis.
+     */
+    public static List<String> pending(Path workspace, Path content) {
+        Path list = workspace.resolve(PENDING);
+        if (!Files.isRegularFile(list, LinkOption.NOFOLLOW_LINKS)) return List.of();
+        var names = new ArrayList<String>();
+        try {
+            Path folder = workspace.resolve("ateliers").normalize();
+            for (String line : Files.readAllLines(list, StandardCharsets.UTF_8)) {
+                String name = line.strip();
+                if (name.isEmpty()) continue;
+                try {
+                    Path target = workspace.resolve(name).normalize();
+                    Path source = content.resolve(LocalWorkspaceInitializer.contentPath(name)).normalize();
+                    if (target.startsWith(folder) && Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS)
+                            && Files.isRegularFile(source) && Arrays.equals(normalized(Files.readAllBytes(target)),
+                            normalized(Files.readAllBytes(source)))) {
+                        names.add(name);
+                    }
+                } catch (IOException | InvalidPathException e) {
+                    // Fichier illisible : il sort de la liste, le stagiaire le garde tel quel.
+                }
+            }
+        } catch (IOException e) {
+            return List.of();
+        }
+        return List.copyOf(names);
+    }
+
+    /** Note les chemins dont le commit reste à faire, ou efface la note quand la liste est vide. Au mieux. */
+    public static void remember(Path workspace, List<String> paths) {
+        Path list = workspace.resolve(PENDING);
+        try {
+            if (paths.isEmpty()) {
+                Files.deleteIfExists(list);
+            } else {
+                Files.createDirectories(list.getParent());
+                Files.write(list, paths, StandardCharsets.UTF_8);
+            }
+        } catch (IOException e) {
+            // Sans note, ces fichiers resteront non commités : ils ne bloquent jamais le démarrage.
         }
     }
 
@@ -164,11 +223,13 @@ public final class PreviousVersions {
     public static String summary(List<String> refreshed) {
         if (refreshed.isEmpty()) return "";
         String files = refreshed.size() == 1
-            ? "1 fichier fourni (sujets, tests, fichiers de départ) que vous n’aviez pas modifié a reçu sa version corrigée."
-            : refreshed.size() + " fichiers fournis (sujets, tests, fichiers de départ) que vous n’aviez pas modifiés "
-                + "ont reçu leur version corrigée.";
+            ? "1 fichier fourni (sujet, test, fichier de départ ou de configuration) que vous n’aviez pas modifié "
+                + "a reçu sa version corrigée."
+            : refreshed.size() + " fichiers fournis (sujets, tests, fichiers de départ et de configuration) que vous "
+                + "n’aviez pas modifiés ont reçu leur version corrigée.";
         return "Piscine Java a été mise à jour : " + files + " Vos propres modifications n’ont pas été touchées. "
-            + "Si une activité déjà réussie échoue maintenant, lisez son message : il indique ce qui a changé.";
+            + "Si une activité déjà réussie échoue maintenant, lisez son résultat : il montre le cas que le test vérifie "
+            + "désormais.";
     }
 
     /** Un manifeste absent ou illisible ne bloque jamais le démarrage : aucun fichier n’est alors remplacé. */

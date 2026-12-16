@@ -35,7 +35,7 @@ const samples = [
   "Première différence, ligne 2, colonne 7. Attendu une espace, obtenu « : ».",
   busy,
   "Arrêtez d’abord l’application avec atelier arreter.\n",
-  "Impossible de lancer l’atelier. Le serveur précédent ne s’arrête pas. Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), cliquez sur Plus de détails s’il apparaît, ouvrez Détails, puis terminez le processus java.exe dont le PID est 4242. Sinon, redémarrez l’ordinateur.",
+  "Impossible de lancer l’atelier. Le serveur précédent ne s’arrête pas. Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), cliquez sur Plus de détails s’il apparaît, ouvrez Détails, sélectionnez le processus java.exe dont le PID est 4242, puis cliquez sur Fin de tâche. Sinon, redémarrez l’ordinateur.",
   "Outils Maven absents. Utilisez la version complète de Piscine Java.",
   "[console] ▶ Exo 1.1.2  Tests réussis — terminez d’abord les exercices précédents du groupe",
   "org.h2.jdbc.JdbcSQLSyntaxErrorException: Column \"QUAI\" not found",
@@ -43,7 +43,8 @@ const samples = [
   "bilanApresRedemarrage() Entier attendu pour aFaire",
   "2/4 scénarios réussis.\nAprès les numéros 2 et 7, le numéro de Boussole doit dépasser 7.",
   "Status expected:<404> but was:<500>",
-  "Compilation interrompue.\nMain.java:4: error: not a statement"
+  "Compilation interrompue.\nMain.java:4: error: not a statement",
+  "Compilation interrompue.\nLe test de cette activité lit et modifie lui-même la variable bateau."
 ];
 const advices = samples.map(Rescue.advice);
 advices.forEach((text, i) => assert.ok(text, "Aucun conseil pour : " + samples[i]));
@@ -67,7 +68,7 @@ for (const output of ["Arrêtez d’abord l’application avec atelier arreter."
   assert.match(Rescue.advice(output), /commande atelier arreter/, output);
 }
 for (const output of [
-  "Le serveur précédent ne s’arrête pas. Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), cliquez sur Plus de détails s’il apparaît, ouvrez Détails, puis terminez le processus java.exe dont le PID est 4242. Sinon, redémarrez l’ordinateur.",
+  "Le serveur précédent ne s’arrête pas. Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), cliquez sur Plus de détails s’il apparaît, ouvrez Détails, sélectionnez le processus java.exe dont le PID est 4242, puis cliquez sur Fin de tâche. Sinon, redémarrez l’ordinateur.",
   "Vérification impossible. Le serveur précédent ne s’arrête pas. Terminez le processus java dont le PID est 4242, par exemple avec la commande kill -9 4242. Sinon, redémarrez l’ordinateur.\nVérifiez les fichiers de la mission avec Mes fichiers, puis réessayez."
 ]) {
   assert.match(Rescue.advice(output), /Gestionnaire des tâches/, output);
@@ -82,6 +83,16 @@ assert.equal(Rescue.advice(previous + "Vérification interrompue. Lisez la premi
 assert.equal(Rescue.advice(previous + busy), portAdvice);
 assert.equal(Rescue.advice(previous + "Serveur prêt sur http://127.0.0.1:8080/?mode=memoire — arrêt avec atelier arreter.\n"), "");
 assert.equal(Rescue.advice(previous), "");
+
+// Note de l’étape 1 (ReferenceTests.updateNote) : son conseil prime sur la première erreur, qui vise le test fourni.
+const note = "Compilation interrompue.\nLe test de cette activité lit et modifie lui-même la variable bateau. Dans "
+  + "Etiquette.java, déclarez-la en haut de la classe, juste au-dessus de main, avec static, sans final ni private :\n"
+  + "    static String bateau = \"Lune\";\nSi main déclare encore String bateau, supprimez cette ligne.\n"
+  + "Détail du compilateur :\n/espace/ateliers/escales/enquete-1/src/test/java/fr/piscine/escale/EtiquetteTest.java:30: error: ";
+for (const error of ["cannot find symbol", "cannot assign a value to final variable bateau", "bateau has private access in Etiquette"]) {
+  assert.match(Rescue.advice(note + error), /static en haut de la classe/, error);
+  assert.match(Rescue.advice(note + error), /ne le modifiez pas/, error);
+}
 
 // Une valeur fausse n’est pas un problème d’espace, même si la moulinette indique une colonne.
 const wrongValue = "✗ leNomPuisLaReserveApresLeTrajet() attendu : \"Aube\\n17\\n\" obtenu : \"Port\\n10\\n\"\n"

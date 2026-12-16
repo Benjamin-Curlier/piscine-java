@@ -136,9 +136,9 @@ public final class Main {
     static Optional<String> setAsideInterrupted(Path repo, GitClient git, Clock clock) throws IOException {
         if (!FirstLaunch.interrupted(repo, git)) return Optional.empty();
         Path aside = FirstLaunch.moveAside(repo, clock);
-        return Optional.of("Votre dossier de travail était incomplet : sa création avait été interrompue. "
-            + "Il a été renommé en " + aside + " sans rien supprimer, et un nouveau dossier de travail a été créé. "
-            + "Vous pourrez supprimer l’ancien.");
+        return Optional.of("Votre dossier de travail était incomplet. Il a été renommé en " + aside
+            + " sans rien supprimer, et un nouveau dossier de travail a été créé. Avant de supprimer l’ancien, "
+            + "vérifiez qu’il ne contient aucun fichier dont vous avez besoin.");
     }
 
     /**

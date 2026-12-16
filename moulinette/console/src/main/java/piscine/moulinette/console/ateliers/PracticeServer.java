@@ -203,8 +203,9 @@ public final class PracticeServer {
      */
     static String stuck(long pid, boolean windows) {
         return windows
-            ? "Le serveur précédent ne s’arrête pas. Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), cliquez sur Plus de détails s’il apparaît, ouvrez Détails, "
-                + "puis terminez le processus java.exe dont le PID est " + pid + ". Sinon, redémarrez l’ordinateur."
+            ? "Le serveur précédent ne s’arrête pas. Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), cliquez "
+                + "sur Plus de détails s’il apparaît, ouvrez Détails, sélectionnez le processus java.exe dont le PID "
+                + "est " + pid + ", puis cliquez sur Fin de tâche. Sinon, redémarrez l’ordinateur."
             : "Le serveur précédent ne s’arrête pas. Terminez le processus java dont le PID est " + pid
                 + ", par exemple avec la commande kill -9 " + pid + ". Sinon, redémarrez l’ordinateur.";
     }

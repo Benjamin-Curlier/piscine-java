@@ -11,22 +11,27 @@ Corrections issues de la revue de la 1.0.0.
 - Au démarrage, les fichiers d’origine des ateliers restés intacts (départs, tests, POM, sujets)
   passent à leur version corrigée. Un fichier modifié n’est jamais remplacé ; un original réécrit en
   CRLF par Git reste reconnu. La console et le terminal web annoncent le nombre de fichiers mis à jour.
-- Au premier lancement après une mise à jour, **Mon parcours** affiche un bandeau à fermer avec
-  **Compris** : nombre de fichiers fournis remplacés, modifications du stagiaire intactes, conduite à
-  tenir si une activité réussie échoue. L’avis d’espace incomplet apparaît aussi dans ce bandeau.
+- Au premier lancement après une mise à jour, un bandeau s’affiche en haut des pages, dès
+  **Mon parcours**, jusqu’au clic sur **Compris** : nombre de fichiers fournis remplacés,
+  modifications du stagiaire intactes, conduite à tenir si une activité réussie échoue. L’avis
+  d’espace incomplet apparaît aussi dans ce bandeau ; il demande de vérifier l’ancien dossier avant
+  de le supprimer.
 - Les fichiers remplacés sont enregistrés dans un commit séparé « piscine: mise à jour des fichiers
-  fournis » sur la branche courante : ils n’apparaissent plus dans `git status` ni dans le rendu
-  suivant. Si Git ne peut pas créer ce commit (HEAD détachée, opération en cours), ils restent
-  remplacés sans commit.
+  fournis », signé « Piscine Java », sur la branche courante : ils n’apparaissent plus dans
+  `git status` ni dans le rendu suivant. Si Git ne peut pas créer ce commit (HEAD détachée,
+  opération en cours), ils restent remplacés sans commit, et le commit est retenté au lancement
+  suivant avec ceux que le stagiaire n’a pas modifiés entre-temps.
 - À l’enquête 1, au défi 1 et à l’épreuve 1, un départ 1.0.0 déjà modifié qui ne suit pas le test
   mis à jour affiche « Compilation interrompue. », puis une note : le fichier, les variables et les
   déclarations exactes à écrire au-dessus de `main` (par exemple `static String bateau = "Lune";`,
   sans `final` ni `private`), avec la déclaration restée dans `main` à supprimer. Viennent ensuite
-  « Détail du compilateur : » et la sortie de javac.
+  « Détail du compilateur : », la sortie de javac et une ligne qui renvoie à la note. Lumi donne le
+  même conseil au lieu de commenter la première erreur, qui vise le test fourni.
 - Quelques activités réussies avec la 1.0.0 peuvent échouer de nouveau, car leur test vérifie un cas
   oublié : atelier 6, ateliers 7 et 9, enquête 1, défi 1, épreuve 1, missions 6 et 7 de Cap Luciole
-  (et les missions suivantes, qui rejouent leurs tests). Le guide de déploiement donne la liste et
-  une phrase à dire au stagiaire.
+  (et les missions suivantes, qui rejouent leurs tests). Aux escales 8 et 9 et aux missions 7 à 9,
+  un test personnel écrit avec Mockito ne compile plus. Le guide de déploiement donne la liste et une
+  phrase à dire au stagiaire.
 - Mockito reste disponible aux ateliers 8 et 9 pour les tests écrits avec la 1.0.0.
 - Un espace à l’initialisation interrompue est mis de côté puis recréé. Un espace placé derrière un
   lien, ou dont la branche est abîmée mais qui a déjà servi, reste tel quel. Un dossier `src` vidé
@@ -68,8 +73,8 @@ Corrections issues de la revue de la 1.0.0.
   « (5,'Eve',110,FALSE) » impose la colonne `gagnee` au lieu des points.
 - Escales : variables partagées vérifiées à l’étape 1, liste vérifiée au défi 5, requête dérivée
   exigée au défi 9. H2, JUnit et les plugins Maven sont alignés sur le POM parent.
-- Enquête 1, défi 1 et épreuve 1 : le deuxième test rappelle que `main` ne doit pas redéclarer les
-  variables. À l’épreuve 1, il essaie une réserve de 15 et attend 12.
+- Enquête 1, défi 1 et épreuve 1 : le deuxième test rappelle que `main` ne doit ni déclarer une
+  deuxième fois les variables, ni leur affecter une valeur fixe. À l’épreuve 1, il essaie une réserve de 15 et attend 12.
 - Cours : exemples dans chaque chapitre Spring, encodage selon Java 25, `split(",", -1)` testé dès
   les tests publics, lectures de l’étape 7 accordées avec H2 et JDBC.
 

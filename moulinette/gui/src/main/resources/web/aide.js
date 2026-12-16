@@ -5,6 +5,10 @@ const Rescue = (() => {
   // Un message concret prime sur le thème du chapitre. javac écrit en anglais (le JDK ne fournit
   // aucune traduction française) ; les autres motifs reprennent les messages de la moulinette et des tests.
   const rules = [
+    // Note de la moulinette (ReferenceTests.updateNote) placée avant les erreurs de javac aux enquête 1, défi 1
+    // et épreuve 1 : la première erreur est dans le test fourni, mais la correction se fait dans le fichier du stagiaire.
+    {pattern:/lit et modifie lui-même/i,
+      advice:"Le test fourni lit et modifie lui-même ces variables : ne le modifiez pas. Dans votre fichier, déclarez-les avec static en haut de la classe, au-dessus de main, comme l’indique le message, puis supprimez la déclaration restée dans main."},
     {pattern:/';' expected/i,
       advice:"Il manque probablement un point-virgule. Regardez la fin de la ligne signalée et celle juste avant.",
       quiz:["Quelle ligne compile ?", ["int eau = 6", "int eau = 6;", "int eau = 6:"], 1,

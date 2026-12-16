@@ -194,12 +194,12 @@ class EarlyCheckIT {
             """);
         assertThat(EarlyCheck.verify(escale, content, workspace).output())
             .startsWith("Compilation interrompue.\n").contains("EtiquetteTest.java:", "private")
-            .doesNotContain(note, "Détail du compilateur");
+            .doesNotContain(note, "Détail du compilateur", "Remontez");
 
         // Une erreur dans le code du stagiaire ne reçoit pas cette explication.
         Files.writeString(depart, Files.readString(depart).replace("println(bateau);", "println(bateau)"));
         assertThat(EarlyCheck.verify(escale, content, workspace).output())
-            .startsWith("Compilation interrompue.\n").doesNotContain(note, "Détail du compilateur");
+            .startsWith("Compilation interrompue.\n").doesNotContain(note, "Détail du compilateur", "Remontez");
     }
 
     @Test
@@ -226,7 +226,7 @@ class EarlyCheckIT {
 
         assertThat(result.exitCode()).isOne();
         assertThat(result.output()).startsWith(explained(ReferenceTests.updateNote("defi-1")))
-            .contains("BilletTest.java:", "Billet.destination");
+            .contains("BilletTest.java:", "Billet.destination").endsWith(ReferenceTests.REMINDER);
     }
 
     @Test
@@ -252,7 +252,8 @@ class EarlyCheckIT {
         var result = exam.check(content, workspace, null);
 
         assertThat(result.exitCode()).isOne();
-        assertThat(result.output()).startsWith(explained(note)).contains("EpreuveTest.java:", "Affiche.phare");
+        assertThat(result.output()).startsWith(explained(note)).contains("EpreuveTest.java:", "Affiche.phare")
+            .endsWith(ReferenceTests.REMINDER);
 
         // Départ actuel, mais variables finales ou privées.
         String current = Files.readString(exam.folder(content).resolve("solution/fr/piscine/releve/Affiche.java"));
@@ -268,7 +269,7 @@ class EarlyCheckIT {
 
         Files.writeString(depart, Files.readString(depart).replace("public class", "public klass"));
         assertThat(exam.check(content, workspace, null).output())
-            .startsWith("Compilation interrompue.\n").doesNotContain(note, "Détail du compilateur");
+            .startsWith("Compilation interrompue.\n").doesNotContain(note, "Détail du compilateur", "Remontez");
     }
 
     /** Début attendu quand l’explication s’applique : elle précède les erreurs de javac, sous leur titre. */

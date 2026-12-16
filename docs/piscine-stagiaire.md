@@ -152,7 +152,8 @@ ouvrez la fiche proposée. Rejouez le cas sans lire la solution et expliquez vot
   et des escales s’exécutent toujours, même si vous modifiez ou supprimez leur fichier.
   Dans les ateliers et les escales, vos propres tests comptent aussi, mais les tests
   fournis doivent réussir. À Cap Luciole, seuls les tests des missions (`Etape1Test`,
-  `Etape2Test`…) s’exécutent : un test que vous ajoutez n’est pas lancé.
+  `Etape2Test`…) s’exécutent : un test que vous ajoutez n’est pas lancé. Aux
+  missions 7 à 9, il doit tout de même compiler.
 - Gardez un seul éditeur à la fois. Si un autre éditeur a modifié un fichier,
   copiez vos changements en attente avant de recharger sa version sur le disque.
 - Pour demander un indice, indiquez ce que vous attendiez, le premier résultat
@@ -222,8 +223,9 @@ les indices ouverts et les rappels. Votre code, vos pseudos, vos saisies et vos
 chemins de fichiers restent sur le poste. Vous choisissez de transmettre le
 fichier. Pour reprendre votre travail, gardez aussi le dossier complet.
 
-Si vous avez fermé l’onglet, ouvrez le menu de l’icône **Piscine Java** près de
-l’horloge puis cliquez sur **Ouvrir Piscine Java**. Passez aussi par ce menu si la page
+Si vous avez fermé l’onglet, faites un clic droit sur l’icône **Piscine Java** près
+de l’horloge (au besoin, cliquez d’abord sur la flèche ^), puis choisissez
+**Ouvrir Piscine Java**. Passez aussi par ce menu si la page
 affiche « Clé de session absente ou périmée » : une adresse recopiée à la main ne suffit pas.
 Ne relancez pas l’application : elle tourne déjà.
 Pour arrêter l’application, utilisez **Quitter** dans ce menu.
@@ -241,15 +243,16 @@ Pour arrêter l’application, utilisez **Quitter** dans ce menu.
 Vous retrouvez vos fichiers et vos résultats. Dans `ateliers`, les fichiers fournis
 que vous n’aviez pas modifiés (sujets, tests, fichiers de départ) reçoivent leur
 version corrigée. Les fichiers que vous avez modifiés ne changent pas. Rien n’est
-supprimé. En général, ces remplacements sont enregistrés à part dans Git : ils
-n’apparaissent pas dans votre prochain rendu. Si des fichiers ont été mis à jour, un
-bandeau dans **Mon parcours** indique leur nombre. Lisez-le puis cliquez sur
-**Compris**. La fiche de chaque activité affiche toujours le sujet et les tests de
+supprimé. En général, ces remplacements sont enregistrés à part dans Git, au nom de
+« Piscine Java » : ils n’apparaissent pas dans votre prochain rendu. Si des fichiers
+ont été mis à jour, un bandeau en haut des pages, dès **Mon parcours**, indique leur
+nombre. Lisez-le puis cliquez sur **Compris**. La fiche de chaque activité affiche toujours le sujet et les tests de
 la nouvelle version.
 
 Une activité déjà réussie peut échouer après la mise à jour. Votre travail n’a pas
-régressé : le contrôle vérifie maintenant un cas oublié. Lisez le message du test,
-il indique quoi changer. Corrigez votre code puis relancez la vérification. Si vous
+régressé : le contrôle vérifie maintenant un cas oublié. Lisez le résultat du test
+et comparez la valeur attendue à la valeur obtenue : l’écart montre ce cas. Corrigez
+votre code puis relancez la vérification. Si vous
 êtes bloqué, montrez ce message à votre formateur.
 
 ## Terminal facultatif

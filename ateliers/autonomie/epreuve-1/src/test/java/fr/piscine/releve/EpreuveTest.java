@@ -34,10 +34,10 @@ class EpreuveTest {
             Affiche.phare = "Cap";
             Affiche.reserve = 15;
             assertEquals("Cap\n12\n", affichage(),
-                "Le test a placé Cap et 15 dans les variables du haut de la classe, mais le panneau n’a pas suivi. "
-                + "Calculez la deuxième ligne à partir de reserve. Vérifiez aussi que main ne redéclare pas phare "
-                + "ou reserve et ne leur donne pas de valeur écrite directement : les valeurs de départ "
-                + "s’écrivent en haut de la classe.");
+                "Le test a placé Cap et 15 dans les variables phare et reserve du haut de la classe, mais le panneau "
+                + "n’a pas suivi. Calculez la deuxième ligne à partir de reserve. Vérifiez aussi que main ne déclare "
+                + "pas une deuxième fois ces variables et ne leur affecte pas de valeur fixe comme « Aube » ou 20 : "
+                + "les valeurs de départ s’écrivent en haut de la classe.");
         } finally {
             Affiche.phare = phare;
             Affiche.reserve = reserve;

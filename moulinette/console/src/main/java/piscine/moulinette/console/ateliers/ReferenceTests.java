@@ -153,12 +153,18 @@ public final class ReferenceTests {
             .append(one ? "cette variable" : "ces variables").append(" dans main.\n").toString();
     }
 
+    /** Dernière ligne d’un retour expliqué : dans le terminal, les erreurs de javac repoussent l’explication. */
+    static final String REMINDER =
+        "Remontez au début de ce message : la correction à faire est expliquée avant le détail du compilateur.\n";
+
     /**
      * Retour d’une compilation interrompue. Une explication passe avant les erreurs de javac, qui suivent sous leur
-     * propre titre. Sans explication, le retour reste celui du compilateur.
+     * propre titre, puis {@link #REMINDER} y renvoie. Sans explication, le retour reste celui du compilateur.
      */
     public static String interrupted(String note, String errors) {
-        return "Compilation interrompue.\n" + (note.isEmpty() ? "" : note + "Détail du compilateur :\n") + errors;
+        if (note.isEmpty()) return "Compilation interrompue.\n" + errors;
+        String detail = errors.isEmpty() || errors.endsWith("\n") ? errors : errors + "\n";
+        return "Compilation interrompue.\n" + note + "Détail du compilateur :\n" + detail + REMINDER;
     }
 
     /**
