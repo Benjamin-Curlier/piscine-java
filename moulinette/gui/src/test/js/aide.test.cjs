@@ -19,6 +19,10 @@ const quiz = output => {
   return inserted[0]?.innerHTML || "";
 };
 
+// Texte exact de PracticeServer.busy(8080), vérifié mot pour mot par PracticeServerTest.
+const busy = "Le port 8080 est déjà utilisé par un autre programme, par exemple une application lancée depuis un autre éditeur "
+  + "ou une deuxième Piscine Java. Fermez ce programme, ou redémarrez l’ordinateur si vous ne le trouvez pas, puis réessayez.\n";
+
 // Messages réels de javac (en anglais), de la moulinette et des tests d’ateliers : chaque règle est atteinte.
 const samples = [
   "Main.java:4: error: ';' expected",
@@ -29,8 +33,8 @@ const samples = [
   "Le type de la saisie ne correspond pas à la lecture demandée.",
   "Le délai est dépassé. Revoyez la condition d’arrêt de la boucle.",
   "Première différence, ligne 2, colonne 7. Attendu une espace, obtenu « : ».",
-  "Le port 8080 est déjà utilisé par un autre programme, par exemple une application lancée depuis un autre éditeur ou une deuxième Piscine Java. Fermez ce programme, ou redémarrez l’ordinateur si vous ne le trouvez pas, puis réessayez.",
-  "Impossible de lancer l’atelier. Arrêtez d’abord l’application avec atelier arreter.",
+  busy,
+  "Arrêtez d’abord l’application avec atelier arreter.\n",
   "Impossible de lancer l’atelier. Le serveur précédent ne s’arrête pas. Ouvrez le Gestionnaire des tâches (Ctrl+Maj+Échap), onglet Détails, puis terminez le processus java.exe dont le PID est 4242. Sinon, redémarrez l’ordinateur.",
   "Outils Maven absents. Utilisez la version complète de Piscine Java.",
   "[console] ▶ Exo 1.1.2  Tests réussis — terminez d’abord les exercices précédents du groupe",
@@ -55,7 +59,7 @@ assert.match(Rescue.advice("Main.java:4: error: ';' expected"), /point-virgule/)
 
 // Serveur d’entraînement : le message du port, l’arrêt d’un serveur suivi et le processus bloqué ont chacun leur conseil.
 const compileAdvice = Rescue.advice("Compilation interrompue.\nMain.java:4: error: not a statement");
-const portAdvice = Rescue.advice("Le port 8080 est déjà utilisé par un autre programme. Fermez ce programme, puis réessayez.");
+const portAdvice = Rescue.advice(busy);
 assert.match(portAdvice, /autre programme/);
 assert.match(portAdvice, /redémarrez l’ordinateur/);
 assert.doesNotMatch(portAdvice, /arreter/, "Arrêter le serveur de la Piscine ne libère pas le port");
@@ -74,6 +78,7 @@ const previous = "Le serveur resté ouvert après une fermeture de l’applicati
 assert.equal(Rescue.advice(previous + "Main.java:12: error: missing return statement"), compileAdvice);
 assert.equal(Rescue.advice(previous + "Vérification interrompue. Lisez la première erreur. Vérifiez le fichier, le numéro de ligne et les outils disponibles.\n"
   + "[ERROR] COMPILATION ERROR : \n[ERROR] /luciole/src/main/java/fr/piscine/luciole/Navire.java:[42,5] missing return statement"), compileAdvice);
+assert.equal(Rescue.advice(previous + busy), portAdvice);
 assert.equal(Rescue.advice(previous + "Serveur prêt sur http://127.0.0.1:8080/?mode=memoire — arrêt avec atelier arreter.\n"), "");
 assert.equal(Rescue.advice(previous), "");
 
