@@ -53,78 +53,45 @@ tâche et que le compteur de tests a augmenté.
 
 ### Exemple
 
-Voici la même démarche pour un autre filtre, par titre, que l’atelier ne demande pas.
-Le test se place dans une classe comme `FiltreTest`, avec ses champs `api` et `table`.
+Le chapitre JPA écrit ce premier test dans un autre projet, qui prête du matériel.
+Lisez-le dans la partie [Filtrer dans la base](jpa.md#5-filtrer-dans-la-base).
+Le test demande le matériel prêté alors que la table contient seulement un matériel
+disponible. Avant toute modification, la réponse contient ce matériel et l’attente
+`hasSize(0)` échoue. C’est l’échec prévu. Il prouve que le test observe bien le
+filtre et pas seulement le code 200.
 
-```java
-@Test
-void unTitreSansCorrespondanceDonneUneListeVide() throws Exception {
-    table.save(new EntiteTache("Lire"));
-
-    api.perform(get("/taches?titre=Relire"))
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$", hasSize(0)));
-}
-```
-
-Avant toute modification, Spring ignore le paramètre `titre` : la réponse contient
-« Lire » et l’attente `hasSize(0)` échoue. C’est l’échec prévu. Il prouve que le
-test observe bien le filtre et pas seulement le code 200.
+Votre test suit la même idée dans `FiltreTest`, avec une tâche à faire et le statut
+`FAITE`. Écrivez-le vous-même : les classes et les valeurs ne sont pas les mêmes.
 
 ## 3. Faire circuler une information
 
-Suivez un paramètre en partant du contrôleur.
+Suivez un paramètre en partant du contrôleur. Chaque couche a un seul rôle.
 
-1. **Contrôleur.** Déclarez le paramètre `statut` avec `@RequestParam(required = false)`.
-   Choisissez le type `Statut`. Spring saura convertir les deux noms valides.
-2. **Service.** En l’absence du paramètre, reprenez le chemin qui lit toutes les tâches.
-   Avec un statut, demandez une recherche ciblée au dépôt.
-3. **Interface et dépôt.** Déclarez l’opération dans `DepotTaches`. Implémentez-la
-   dans `DepotJpa` et transformez les entités reçues en objets `Tache`.
-4. **Table.** La convention de nommage de Spring Data combine la propriété de
-   recherche et le tri. Décomposez `findByStatutOrderByIdAsc` sur papier, puis
-   ajoutez la signature correspondante dans `TableTaches`.
+1. **Contrôleur.** Il lit l’adresse HTTP. Déclarez le paramètre `statut` avec
+   `@RequestParam(required = false)`. Choisissez le type `Statut`. Spring saura
+   convertir les deux noms valides.
+2. **Service.** Il choisit la lecture à faire. En l’absence du paramètre, reprenez
+   le chemin qui lit toutes les tâches. Avec un statut, demandez une recherche
+   ciblée au dépôt.
+3. **Interface et dépôt.** L’interface annonce ce que le service peut demander.
+   Déclarez l’opération dans `DepotTaches`. Implémentez-la dans `DepotJpa` et
+   transformez les entités reçues en objets `Tache`.
+4. **Table.** Elle interroge la base. Spring Data écrit la requête à partir du nom
+   de la méthode : `findBy`, puis la propriété cherchée, puis `OrderBy` et la
+   propriété de tri suivie de `Asc`. Construisez ce nom sur papier, morceau par
+   morceau, puis ajoutez sa signature dans `TableTaches`.
 
 Relancez la suite complète. L’ancien test de création et de relecture doit rester vert.
 Montrez ensuite les quatre requêtes dans le client HTTP.
 
 ### Exemple
 
-Suivez le filtre par titre du test précédent à travers les quatre couches.
+Le même chapitre JPA suit un filtre par état à travers ces quatre couches, dans le
+projet de prêt de matériel. Il décompose aussi le nom de sa recherche. Relisez
+[cet exemple](jpa.md#5-filtrer-dans-la-base) couche par couche. Pour chaque couche,
+notez la classe du projet des tâches qui joue le même rôle et ce qui change : la
+propriété, son type et ses valeurs. Écrivez ensuite votre code sans copier l’exemple.
 
-```java
-// ControleurTaches : le paramètre vaut null quand l’adresse ne le contient pas
-@GetMapping
-public List<Tache> lister(@RequestParam(required = false) String titre) {
-    return service.lister(titre);
-}
-
-// ServiceTaches : sans filtre, le comportement actuel est conservé
-public List<Tache> lister(String titre) {
-    return titre == null ? depot.toutes() : depot.parTitre(titre);
-}
-
-// DepotJpa : la base sélectionne les lignes, Java convertit seulement le résultat
-@Override
-public List<Tache> parTitre(String titre) {
-    return table.findByTitreOrderByIdAsc(titre).stream().map(EntiteTache::versTache).toList();
-}
-
-// TableTaches : Spring Data écrit la requête à partir du nom de la méthode
-List<EntiteTache> findByTitreOrderByIdAsc(String titre);
-```
-
-Il faut aussi déclarer `parTitre` dans l’interface `DepotTaches`. Le nom de la
-recherche se lit morceau par morceau.
-
-| Morceau | Sens |
-|---|---|
-| `findBy` | Chercher des lignes |
-| `Titre` | Dont la propriété `titre` vaut le paramètre |
-| `OrderBy` | Puis trier le résultat |
-| `IdAsc` | Par `id` croissant |
-
-La requête produite ressemble à `SELECT ... FROM tache WHERE titre = ? ORDER BY id`.
 Pour le statut, le paramètre a le type `Statut`. Spring convertit `FAITE` en
 constante de l’`enum`. Une valeur inconnue lève `MethodArgumentTypeMismatchException`,
 que `ErreursHttp` transforme déjà en réponse 400.
