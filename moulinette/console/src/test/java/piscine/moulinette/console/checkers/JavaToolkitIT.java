@@ -1,0 +1,66 @@
+package piscine.moulinette.console.checkers;
+
+import piscine.moulinette.runner.ProcessRunner;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** Compilation et JVM de test réelles, sur le classpath d'outillage de JavaToolkit. */
+@Tag("tools")
+class JavaToolkitIT {
+
+    private final JavaToolkit tk = new JavaToolkit(new ProcessRunner(Duration.ofSeconds(15)));
+
+    private static final String TEST = """
+        package demo;
+        import org.junit.jupiter.api.Test;
+        import static org.junit.jupiter.api.Assertions.assertEquals;
+        class DemoTest {
+          @Test void un() { assertEquals(1, Demo.f()); }
+        }
+        """;
+
+    @Test
+    void uneErreurDeCompilationNEstPasNoyeeSousLesAvertissements(@TempDir Path tmp) throws IOException {
+        Path src = sources(tmp, """
+            package demo;
+            public class Demo {
+              public static int f() { return inconnue(); }
+            }
+            """);
+        var compilation = tk.compile(List.of(src), tmp.resolve("classes"), tk.toolingClasspath());
+        assertThat(compilation.success()).isFalse();
+        // Sans apiguardian, une centaine d'avertissements précédaient cette erreur.
+        List<String> lines = diagnostics(compilation.stderr());
+        assertThat(lines.getFirst()).contains("Demo.java:3:");
+        assertThat(lines).hasSizeLessThan(10);
+    }
+
+    @Test
+    void desTestsJupiterCompilentSansAvertissement(@TempDir Path tmp) throws IOException {
+        Path src = sources(tmp, "package demo;\npublic class Demo { public static int f() { return 1; } }\n");
+        var compilation = tk.compile(List.of(src), tmp.resolve("classes"), tk.toolingClasspath());
+        assertThat(compilation.success()).as(compilation.stderr()).isTrue();
+        assertThat(diagnostics(compilation.stderr())).isEmpty();
+    }
+
+    /** Messages de javac, sans l'annonce des options de la JVM propre à certains postes. */
+    private static List<String> diagnostics(String stderr) {
+        return stderr.lines().filter(line -> !line.startsWith("Picked up ")).toList();
+    }
+
+    private static Path sources(Path tmp, String demo) throws IOException {
+        Path src = Files.createDirectories(tmp.resolve("src/demo"));
+        Files.writeString(src.resolve("Demo.java"), demo);
+        Files.writeString(src.resolve("DemoTest.java"), TEST);
+        return tmp.resolve("src");
+    }
+}

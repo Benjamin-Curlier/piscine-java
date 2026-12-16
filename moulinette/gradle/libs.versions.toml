@@ -9,6 +9,7 @@ checkstyle = "10.21.0"
 shadow = "9.4.2"
 
 [libraries]
+apiguardian-api = { module = "org.apiguardian:apiguardian-api", version = "1.1.2" }
 gson = { module = "com.google.code.gson:gson", version = "2.13.2" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junit-platform" }
