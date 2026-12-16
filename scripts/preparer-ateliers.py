@@ -25,6 +25,9 @@ EPREUVES = [f'epreuve-{n}' for n in range(1, 10)]
 # Fichiers lus par MavenTool dans le paquet extrait.
 ESSENTIELS = ['maven/bin/m2.conf', 'maven/conf/settings.xml']
 H2 = re.compile(r'repository/com/h2database/h2/[^/]+/h2-\d+\.\d+\.\d+\.jar')
+# Les tests des ateliers 8 et 9 écrits avec la version 1.0.0 importent Mockito. Une exclusion ajoutée
+# plus tard dans un POM ne doit pas le retirer du paquet sans que personne le remarque.
+MOCKITO = re.compile(r'repository/org/mockito/mockito-core/([^/]+)/mockito-core-\1\.jar')
 # Les scripts mvn découpent MAVEN_OPTS et MAVEN_ARGS sans tenir compte des guillemets sous Linux
 # et macOS : un chemin entre guillemets y devient relatif. Le lanceur lit donc les chemins dans
 # l’environnement et les transmet comme arguments distincts, espaces et accents compris.
@@ -64,7 +67,7 @@ def emballer(archive, home, repository):
 
 
 def verifier_paquet(archive):
-    """Refuse un paquet sans Maven complet, sans dépendances ou sans le pilote H2 de l’étape 7."""
+    """Refuse un paquet sans Maven complet, sans dépendances, sans le pilote H2 de l’étape 7 ou sans Mockito."""
     with ZipFile(archive) as bundle:
         names = set(bundle.namelist())
     jars = [name for name in names if name.startswith('repository/') and name.endswith('.jar')]
@@ -73,8 +76,11 @@ def verifier_paquet(archive):
         problems.append('maven/boot/*.jar absent')
     if not jars:
         problems.append('aucune dépendance dans repository/')
-    elif not any(H2.fullmatch(name) for name in jars):
-        problems.append('pilote H2 absent de repository/')
+    else:
+        if not any(H2.fullmatch(name) for name in jars):
+            problems.append('pilote H2 absent de repository/')
+        if not any(MOCKITO.fullmatch(name) for name in jars):
+            problems.append('Mockito absent de repository/')
     if problems:
         raise SystemExit('Paquet hors connexion incomplet : ' + ' ; '.join(problems))
     return len(jars)
