@@ -17,6 +17,10 @@ class DepotJdbcTest {
     @BeforeEach
     void ouvrirUneBaseVide() throws SQLException {
         connexion = DriverManager.getConnection("jdbc:h2:mem:;INIT=RUNSCRIPT FROM 'classpath:schema.sql'");
+        // Avec cet index, H2 rend les lignes dans l’ordre des titres si la requête ne demande aucun tri.
+        try (var requete = connexion.createStatement()) {
+            requete.execute("CREATE INDEX tache_statut_titre ON tache (statut, titre)");
+        }
         depot = new DepotJdbc(connexion);
     }
 
@@ -36,9 +40,11 @@ class DepotJdbcTest {
     void retrouveLesTitresEtLesIdentifiantsDansLOrdre() throws SQLException {
         long a = depot.ajouter("Lire l'article");
         long b = depot.ajouter("L’équipe d’Ana");
+        long c = depot.ajouter("Appeler Zoé");
         assertNotEquals(a, b);
         assertEquals(List.of(new Tache(a, "Lire l'article", Statut.A_FAIRE),
-            new Tache(b, "L’équipe d’Ana", Statut.A_FAIRE)), depot.lister(Statut.A_FAIRE));
+            new Tache(b, "L’équipe d’Ana", Statut.A_FAIRE), new Tache(c, "Appeler Zoé", Statut.A_FAIRE)),
+            depot.lister(Statut.A_FAIRE), "Les tâches à faire doivent suivre les identifiants croissants.");
     }
 
     @Test

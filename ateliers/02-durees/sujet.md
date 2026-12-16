@@ -13,6 +13,7 @@ Chaque `return` rend une valeur au bloc qui l’a appelé. Modifiez seulement le
 
 Ouvrez **Essai libre avec mes saisies** sous l’éditeur. Entrez `0`, `-2` et `16`,
 un nombre par ligne, puis cliquez sur **Essayer mon programme**. Après correction,
-le programme classe 16 dans la catégorie `longue`. Lancez aussi les tests.
+le programme classe 16 dans la catégorie `longue`. Lancez aussi les tests. Ils vérifient
+`categorie` et `lireDuree`. L’étape 3 explique comment ils sont écrits.
 **À montrer** — Suivez sur papier la valeur de `minutes` à chaque lecture.
 Changez le seuil à 20, proposez deux nouveaux exemples, puis remettez 15.
