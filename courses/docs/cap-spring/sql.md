@@ -98,7 +98,10 @@ maintenant le résultat pour `FAITE`. Vérifiez que vous obtenez 7 puis 8.
 ## Ressources
 
 Ouvrez `schema.sql` sous le sujet de l’atelier 7. Repérez la contrainte sur le
-statut et la seule ligne insérée. Sur Internet, la
+statut. Ce fichier crée seulement la table : il ne contient aucune ligne. Ouvrez
+ensuite `07-sql/src/test/java/fr/piscine/taches/DepotJdbcTest.java`. Repérez les deux
+tâches ajoutées par `retrouveLesTitresEtLesIdentifiantsDansLOrdre`, puis l’`INSERT`
+refusé par `laBaseRefuseUnStatutInconnu`. Sur Internet, la
 [référence SQL de H2](https://h2database.com/html/commands.html) détaille les instructions.
 
 ## Étape suivante

@@ -109,5 +109,5 @@ Les threads virtuels ne suppriment **pas** le piège de l'état partagé : une *
 
 - Reproduisez la race condition du compteur, puis corrigez-la avec `AtomicInteger`.
 - Explorez `ExecutorService` et `CompletableFuture`.
-- Lectures de référence : *Java Concurrency in Practice* (Goetz). C'est le sujet d'une suite avancée
-  à cette Piscine — voir la section **« Périmètre & la suite »** du README.
+- Lectures de référence : *Java Concurrency in Practice* (Goetz). La concurrence ne fait pas partie
+  des neuf étapes du parcours : c'est un bon sujet à approfondir une fois la Piscine terminée.
