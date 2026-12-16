@@ -6,6 +6,7 @@ import piscine.moulinette.console.repl.CourseSiteServer;
 import piscine.moulinette.console.workspace.InitRequest;
 import piscine.moulinette.console.workspace.LocalWorkspaceInitializer;
 
+import java.io.PrintStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -19,6 +20,9 @@ import java.util.Locale;
  * <p>Sans argument : mode « installé » (jpackage) — contenu piscine et MinGit cherchés à
  * côté du jar ({@code <app>/piscine}, {@code <app>/git}), workspace auto-initialisé au
  * premier lancement dans {@code ~/PiscineJava/workspace} (surchargeable env {@code PISCINE_HOME}).
+ *
+ * <p>Chaque lancement tire une clé de session. L'adresse ouverte ou affichée la porte
+ * ({@code ?cle=…}) ; l'API locale la réclame à chaque appel.
  */
 public final class Main {
 
@@ -38,10 +42,11 @@ public final class Main {
             return;
         }
 
-        System.out.println("[gui] Piscine Java : " + server.url());
+        String address = server.launchUrl().toString();
+        System.out.println("[gui] Piscine Java : " + address);
         boolean headless = a.contains("--headless");
-        if (!headless) tryOpenBrowser(server.url().toString());
-        if (headless || !installTrayIcon(server)) {
+        if (!headless) tryOpenBrowser(address);
+        if (headless || !installTrayIcon(server, address)) {
             // pas de zone de notification (Linux headless…) : on reste vivant en console
             System.out.println("[gui] Ctrl-C pour quitter.");
         }
@@ -107,7 +112,8 @@ public final class Main {
         // Le site Docusaurus (baseUrl '/') est servi à la racine de son propre serveur.
         CourseSiteServer siteServer = site != null ? CourseSiteServer.start(site, 8800, 8899) : null;
         String coursesUrl = siteServer != null ? siteServer.url().toString() : null;
-        GuiServer server = GuiServer.start(session, port, coursesUrl);
+        String key = sessionKey(System.getenv("PISCINE_GUI_CLE"), System.err);
+        GuiServer server = GuiServer.start(session, port, coursesUrl, key);
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             server.stop();
             if (siteServer != null) siteServer.stop();
@@ -116,16 +122,28 @@ public final class Main {
     }
 
     /**
+     * Clé de session du lancement : 32 octets aléatoires en base64url. {@code PISCINE_GUI_CLE}
+     * permet à un banc de test de la fixer. Une valeur mal formée est ignorée avec un avertissement.
+     */
+    static String sessionKey(String imposed, PrintStream err) {
+        if (imposed != null) {
+            if (GuiServer.KEY.matcher(imposed).matches()) return imposed;
+            err.println("[gui] PISCINE_GUI_CLE ignorée : 32 à 128 caractères parmi A-Z, a-z, 0-9, - et _ attendus.");
+        }
+        return GuiServer.randomKey();
+    }
+
+    /**
      * Icône de zone de notification : l'app installée n'a aucune fenêtre (jpackage sans
      * console) — le tray est le seul point de contrôle visible (ouvrir / quitter).
      * Rend false si le bureau ne propose pas de tray.
      */
-    private static boolean installTrayIcon(GuiServer server) {
+    private static boolean installTrayIcon(GuiServer server, String address) {
         try {
             if (!java.awt.SystemTray.isSupported()) return false;
             java.awt.PopupMenu menu = new java.awt.PopupMenu();
             java.awt.MenuItem open = new java.awt.MenuItem("Ouvrir Piscine Java");
-            open.addActionListener(e -> tryOpenBrowser(server.url().toString()));
+            open.addActionListener(e -> tryOpenBrowser(address));
             java.awt.MenuItem quit = new java.awt.MenuItem("Quitter");
             quit.addActionListener(e -> System.exit(0));
             menu.add(open);
@@ -133,7 +151,7 @@ public final class Main {
             menu.add(quit);
             java.awt.TrayIcon icon = new java.awt.TrayIcon(trayImage(), "Piscine Java — " + server.url(), menu);
             icon.setImageAutoSize(true);
-            icon.addActionListener(e -> tryOpenBrowser(server.url().toString())); // double-clic
+            icon.addActionListener(e -> tryOpenBrowser(address)); // double-clic
             java.awt.SystemTray.getSystemTray().add(icon);
             return true;
         } catch (Exception | UnsatisfiedLinkError e) {

@@ -46,7 +46,7 @@ def pack(image, output):
         if not (image / name).is_file():
             raise SystemExit("Image incomplète. Fichier introuvable " + name)
     with ZipFile(image / "app/moulinette-gui.jar") as gui:
-        for item in ("aventure.js", "aventure.css", "archipel.svg", "jeux.js", "revisions.js",
+        for item in ("cle.js", "aventure.js", "aventure.css", "archipel.svg", "jeux.js", "revisions.js",
                      "autonomie.js", "autonomie.css", "aide.js", "lexique.js",
                      "cap/index.html", "cap/mer.js", "cap/mer.css"):
             if "web/" + item not in gui.namelist():

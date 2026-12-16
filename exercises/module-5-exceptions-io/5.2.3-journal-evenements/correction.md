@@ -56,8 +56,12 @@ public static List<String> lire(Path journal) throws IOException {
   ce qui décale les fins de ligne et fait échouer les assertions `\n` explicites
   des tests.
 
-- **Oublier `StandardCharsets.UTF_8`** : les accents peuvent être mal encodés
-  selon la plateforme (Windows utilise souvent CP1252 par défaut).
+- **Oublier `StandardCharsets.UTF_8`** : ici, aucun test n'échoue, car
+  `Files.writeString` et `Files.readAllLines` sans charset utilisent toujours
+  UTF-8. L'oubli devient un bug quand on mélange les API : relu avec un
+  `FileReader` sous Windows avec Java 17 ou plus ancien (Windows-1252 par
+  défaut), `é` s'affiche `Ã©`. Précisez l'encodage à l'écriture comme à la
+  lecture.
 
 ## Pour approfondir
 

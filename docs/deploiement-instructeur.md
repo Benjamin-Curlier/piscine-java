@@ -22,6 +22,9 @@ Get-Content -LiteralPath .\Piscine-Java-Windows-portable.zip.sha256
 Le navigateur communique avec la machine locale. Le serveur des cours utilise
 un port libre entre 8800 et 8899. Les ateliers et missions 8 et 9 utilisent à tour de rôle
 `127.0.0.1:8080`. Le serveur de l’interface utilise un autre port local libre.
+L’application ouvre son adresse avec une clé propre au lancement (`?cle=…`). Les autres
+programmes du poste, y compris ceux d’un autre compte, ne peuvent donc pas commander
+l’interface. Une adresse recopiée sans la clé affiche « Clé de session absente ou périmée ».
 
 ## Vérifier le démarrage sans toucher au profil du stagiaire
 
@@ -85,9 +88,12 @@ python -X utf8 scripts/emballer-windows.py "$image" "moulinette/gui/build/$sorti
 ```
 
 `preparer-ateliers.py` vérifie les départs et les corrigés des ateliers, essaie les
-deux modes de persistance et rejoue les corrigés des ateliers, du jeu, des enquêtes et
-des défis sans réseau. Il construit
-`moulinette/gui/build/ateliers/outils.zip`. Évitez `clean` entre cette étape et
+deux modes de persistance et construit `moulinette/gui/build/ateliers/outils.zip`.
+Il refuse un paquet sans dépendances ou sans pilote H2. Il extrait ensuite ce paquet
+et rejoue sans réseau les corrigés des ateliers, du jeu, des enquêtes, des défis et
+des épreuves. Le projet final y est aussi contrôlé avec un défaut de persistance
+introduit volontairement, que ses tests doivent refuser. Le même script tourne sous
+Windows et Linux. Évitez `clean` entre cette étape et
 `jpackageApp`. L’option `--maven-zip` accepte une copie locale du ZIP Maven 3.9.9
 dont l’empreinte est contrôlée par le script.
 
@@ -194,6 +200,7 @@ Pour une vérification privée, utilisez les commandes locales ci-dessus.
 | Symptôme | Action |
 | --- | --- |
 | Onglet fermé ou introuvable | Menu de l’icône de notification puis **Ouvrir Piscine Java**. |
+| « Clé de session absente ou périmée » | L’adresse a été recopiée sans sa clé ou date d’un lancement précédent. Rouvrez la page avec **Ouvrir Piscine Java**. |
 | Le cours manque | Vérifiez `app/piscine/site/docs/parcours/index.html` et reconstruisez le site avant l’image. |
 | Le rendu échoue dès 1.1.1 | Vérifiez `runtime/bin/java.exe`, `runtime/bin/javac.exe` et `app/git/cmd/git.exe`. Rejouez le test sur le paquet extrait. |
 | Maven ne démarre pas | Vérifiez `app/piscine/outils.zip` et la place disponible pour l’extraire dans `.piscine`. |

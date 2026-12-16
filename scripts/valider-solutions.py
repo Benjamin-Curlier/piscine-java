@@ -10,6 +10,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 MVN = os.getenv('MVN', 'mvn')
 MAVEN = shutil.which(MVN) or str(Path(MVN).resolve())
+TIMEOUT = 240
 
 
 def verify(folder, mutant=None):
@@ -28,10 +29,15 @@ def verify(folder, mutant=None):
                 if not destination.is_file():
                     return False, f'{name} — classe de référence absente'
                 shutil.copyfile(source, destination)
-        result = subprocess.run(
-            [MAVEN, '-B', '-q', '-DfailIfNoTests=true', '-f', str(solution / 'pom.xml'), 'test'],
-            cwd=ROOT, capture_output=True, timeout=240,
-        )
+        try:
+            result = subprocess.run(
+                [MAVEN, '-B', '-q', '-DfailIfNoTests=true', '-f', str(solution / 'pom.xml'), 'test'],
+                cwd=ROOT, capture_output=True, timeout=TIMEOUT,
+            )
+        except subprocess.TimeoutExpired as error:
+            # Les autres vérifications continuent et le bilan final compte cette erreur.
+            log = ((error.stdout or b'') + (error.stderr or b'')).decode('utf-8', errors='replace')
+            return False, f'{name} — Maven interrompu après {TIMEOUT} s\n{log[-3000:]}'
         suites = [ET.parse(p).getroot() for p in (solution / 'target/surefire-reports').glob('TEST-*.xml')]
         executed = sum(int(s.get('tests', 0)) - int(s.get('skipped', 0)) for s in suites)
         failed = sum(len(s.findall('.//failure')) + len(s.findall('.//error')) for s in suites)

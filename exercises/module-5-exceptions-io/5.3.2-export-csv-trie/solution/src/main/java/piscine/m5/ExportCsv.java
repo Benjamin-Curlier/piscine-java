@@ -50,7 +50,7 @@ public class ExportCsv {
         }
 
         // Files.write écrase le fichier s'il existe déjà (comportement par défaut).
-        // UTF-8 explicite pour la portabilité (Windows peut avoir un charset par défaut différent).
+        // UTF-8 explicite : l'encodage du fichier produit se lit dans le code.
         Files.write(csv, lignes, StandardCharsets.UTF_8);
     }
 }

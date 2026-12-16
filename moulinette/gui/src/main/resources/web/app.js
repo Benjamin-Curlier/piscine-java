@@ -29,7 +29,7 @@
 
   async function refreshState() {
     try {
-      const r = await fetch("/api/state");
+      const r = await fetch("/api/state", { headers: Cle.headers() });
       const s = await r.json();
       branch = s.branch;
       document.getElementById("workspace").textContent = "Dossier de travail · " + s.repoRoot;
@@ -43,9 +43,14 @@
     try {
       const r = await fetch("/api/terminal", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: Cle.headers({ "Content-Type": "application/json" }),
         body: JSON.stringify({ cmd: line }),
       });
+      if (!r.ok) {
+        const text = await r.text();
+        writeLines("\n" + (Cle.refused(r.status, text) ? text : "Erreur de communication avec l'application locale.") + "\n");
+        return;
+      }
       const res = await r.json();
       if (res.output && res.output.length > 0) {
         writeLines(res.output);

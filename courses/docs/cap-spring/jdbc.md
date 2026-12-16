@@ -20,7 +20,11 @@ avec une base. Le pilote H2 de l’atelier fournit les implémentations nécessa
 
 ## 1. Préparer une demande
 
-La connexion `Connection` représente la session avec la base. Le code suivant
+La connexion `Connection` représente la session avec la base.
+
+### Exemple
+
+Le code suivant
 demande combien de tâches portent un statut donné. Il se compile avec le JDK.
 Pour l’exécuter, vous devez lui fournir une connexion ouverte sur la table de l’atelier.
 
@@ -54,6 +58,10 @@ contient le nombre zéro. Une liste ordinaire peut fournir zéro, une ou plusieu
 lignes. À l’ouverture, le curseur du `ResultSet` est placé avant la première.
 À chaque appel, `next()` avance et indique si une ligne est disponible.
 
+### Exemple
+
+L’extrait suivant affiche chaque ligne d’un résultat déjà obtenu avec `executeQuery()`.
+
 ```java
 while (resultat.next()) {
     long id = resultat.getLong("id");
@@ -72,6 +80,35 @@ les opérations et laisse le test la fermer.
 un compteur pour une mise à jour. Pour terminer une tâche, donnez le nouveau
 statut avec `setString` et le numéro avec `setLong`. Un zéro signale ici
 l’absence du numéro. Une `SQLException` indique un problème d’exécution.
+
+### Exemple
+
+Cette méthode renomme une tâche. Elle suit le même schéma que la modification du
+statut demandée par l’atelier, avec une autre colonne.
+
+```java compile
+import java.sql.Connection;
+import java.sql.SQLException;
+
+public class Renommage {
+    public static int renommer(Connection connexion, long id, String titre) throws SQLException {
+        String sql = "UPDATE tache SET titre = ? WHERE id = ?";
+        try (var requete = connexion.prepareStatement(sql)) {
+            requete.setString(1, titre);  // premier ? : la nouvelle valeur
+            requete.setLong(2, id);       // second ? : la ligne visée
+            return requete.executeUpdate();
+        }
+    }
+}
+```
+
+Sur la table du chapitre précédent, `renommer(connexion, 7, "Écrire le bilan")`
+renvoie 1. `renommer(connexion, 99, "Test")` renvoie 0 et ne modifie aucune ligne.
+
+### À retenir
+
+> - `executeQuery()` lit des lignes, `executeUpdate()` renvoie le nombre de lignes modifiées.
+> - Chaque valeur passe par un `?` et un `setXxx`, numéroté à partir de 1.
 
 ## Erreurs fréquentes
 

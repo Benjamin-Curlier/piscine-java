@@ -161,5 +161,11 @@ tasks.register<Exec>("jpackageApp") {
     if (wixDir != null) {
         environment("PATH", wixDir + File.pathSeparator + System.getenv("PATH"))
     }
+    // Hors Windows, jpackage lit les noms de fichiers selon la locale : les pages du cours
+    // ont des noms accentués, et une locale POSIX fait échouer la copie (« Failed to create MD5 hash »).
+    if (!System.getProperty("os.name").lowercase().contains("windows")) {
+        environment("LC_ALL", "C.UTF-8")
+        environment("LANG", "C.UTF-8")
+    }
     commandLine(args)
 }

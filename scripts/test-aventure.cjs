@@ -195,20 +195,22 @@ async function download(page, workspace, end) {
   console.log("Bilan exporté et contrôlé.",end?"9 fanions.":"Premier essai.");
 }
 
-async function scenario(browser, url, workspace, end) {
+async function scenario(browser, address, workspace, end) {
+  const url = address.slice(0, address.indexOf("?"));
+  const headers = {"X-Piscine-Cle": new URL(address).searchParams.get("cle")};
   const page = await browser.newPage({viewport:{width:1366,height:768},reducedMotion:"reduce"});
   page.setDefaultTimeout(12000);
   const errors = [];
   page.on("pageerror",error=>errors.push(error.message));
   page.on("console",m=>{if(m.type()==="error") errors.push(m.text());});
-  const get = async name=> (await page.request.get(url+"api/"+name)).json();
+  const get = async name=> (await page.request.get(url+"api/"+name,{headers})).json();
   assert.equal(fs.realpathSync.native((await get("state")).repoRoot),fs.realpathSync.native(workspace));
   const book = await get("aventure");
   assert.equal(book.cards.length,36);
   assert.equal(book.missions.length,27);
   assert.equal(Object.keys(book.hints).length,103);
   assert.ok(book.cards.every(c=>!("answer" in c) && !("why" in c)));
-  await page.goto(url+"#parcours/1");
+  await page.goto(address+"#parcours/1");
   if(!end) {
     assert.ok(Object.values(book.hints).every(v=>!v.length));
     await clues(page);
@@ -249,7 +251,7 @@ async function scenario(browser, url, workspace, end) {
 
 (async()=>{
   const [url,workspace,mode] = process.argv.slice(2);
-  assert.match(url,/^http:\/\/127\.0\.0\.1:\d+\/$/);
+  assert.match(url,/^http:\/\/127\.0\.0\.1:\d+\/\?cle=[\w-]{32,128}$/);
   // TEMP peut utiliser un nom court Windows, alors que Python transmet le chemin long.
   const relative = path.relative(fs.realpathSync.native(os.tmpdir()),fs.realpathSync.native(workspace));
   assert.ok(!path.isAbsolute(relative) && !relative.startsWith("..") && path.basename(relative)==="workspace");

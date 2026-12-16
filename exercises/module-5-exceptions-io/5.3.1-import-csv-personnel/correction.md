@@ -4,7 +4,7 @@
 
 ```java
 public static List<Personnel> importer(Path csv) throws IOException {
-    // Lecture complète en UTF-8 explicite (les accents seraient cassés sinon).
+    // Lecture complète en UTF-8 explicite : l'encodage attendu se lit dans le code.
     List<String> lignes = Files.readAllLines(csv, StandardCharsets.UTF_8);
 
     List<Personnel> personnels = new ArrayList<>();
@@ -72,9 +72,12 @@ public static List<Personnel> importer(Path csv) throws IOException {
   `Niveau.valueOf` (qui est sensible à la casse **et** aux espaces) et avant
   `Integer.parseInt`.
 
-- **UTF-8 explicite.** `Files.readAllLines(csv, StandardCharsets.UTF_8)` : sans
-  le charset, l'encodage par défaut de la JVM (CP-1252 sur Windows) corromprait
-  les noms accentués.
+- **UTF-8 explicite.** `Files.readAllLines(csv, StandardCharsets.UTF_8)` annonce
+  l'encodage attendu au lecteur du code. Sans ce paramètre, `Files.readAllLines`
+  lit aussi en UTF-8, mais d'autres lecteurs (`FileReader`, `Scanner` sur un
+  fichier) suivent l'encodage par défaut de Java : UTF-8 depuis Java 18, celui
+  du système avant (souvent Windows-1252 sous Windows). Écrire l'encodage évite
+  de dépendre de ces règles.
 
 - **`split(",", -1)` — CSV simple.** Le second argument conserve les champs vides en fin de ligne. On suppose qu'aucun champ ne contient de
   virgule. C'est la **limite assumée** de l'exercice : un vrai parseur CSV gère

@@ -3,15 +3,18 @@ const {chromium} = require("playwright-core");
 const assert = require("node:assert/strict");
 const path = require("node:path");
 
-async function scenario(browser, url, workspace) {
+async function scenario(browser, address, workspace) {
+  assert.match(address,/^http:\/\/127\.0\.0\.1:\d+\/\?cle=[\w-]{32,128}$/);
+  const url = address.slice(0, address.indexOf("?"));
+  const headers = {"X-Piscine-Cle": new URL(address).searchParams.get("cle")};
   const page = await browser.newPage({viewport:{width:1366,height:840}});
   const errors = [];
-  const state = async () => (await page.request.get(url + "api/state")).json();
+  const state = async () => (await page.request.get(url + "api/state", {headers})).json();
   const before = await state();
   assert.equal(path.resolve(before.repoRoot),path.resolve(workspace));
   assert.equal(before.serverRunning,false);
   page.on("pageerror", e => errors.push(e.message));
-  await page.goto(url + "#fiche/projet-final");
+  await page.goto(address + "#fiche/projet-final");
   const start = page.locator('[data-run="atelier final demarrer"]');
   const stop = page.locator('[data-run="atelier arreter"]');
   const link = page.locator("#server-tools a");

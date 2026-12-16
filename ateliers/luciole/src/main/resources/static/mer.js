@@ -6,6 +6,7 @@
   const demo = mode === "essai" || location.protocol === "file:" || document.body.hasAttribute("data-demo");
   const java = !demo && mode === "java";
   const stage = java ? Number(new URLSearchParams(location.search).get("mission")) || 4 : 0;
+  const keyInUrl = takeKey();
   const works = ["","Nom et énergie","Déplacements","Phares","Traversée","Records","Fichier CSV","Requête SQL"];
   const live = !demo && !java;
   const beacons = {15:"A",2:"B",19:"C"};
@@ -148,10 +149,35 @@
     return next;
   }
 
+  // Clé de session de la console graphique : ?cle=… ou celle que l’interface a rangée pour ce port.
+  // Le serveur Spring du jeu n’en reçoit jamais.
+  function takeKey() {
+    const params = new URLSearchParams(location.search);
+    const value = params.get("cle");
+    if (!value) return null;
+    try {
+      localStorage.setItem("piscine-cle", value);
+      params.delete("cle");
+      const rest = params.toString();
+      history.replaceState(history.state, "", location.pathname + (rest ? "?" + rest : "") + location.hash);
+    } catch { /* Stockage refusé : la clé reste dans l’adresse. */ }
+    return value;
+  }
+
+  function sessionKey() {
+    try { return localStorage.getItem("piscine-cle") || keyInUrl; } catch { return keyInUrl; }
+  }
+
   async function terminal(cmd) {
-    const result = await fetch("/api/terminal",{method:"POST",headers:{"Content-Type":"application/json"},
+    const key = sessionKey();
+    const result = await fetch("/api/terminal",{method:"POST",
+      headers:key ? {"Content-Type":"application/json","X-Piscine-Cle":key} : {"Content-Type":"application/json"},
       body:JSON.stringify({cmd})});
-    if (!result.ok) throw new Error("Rouvrez le plateau depuis votre projet.");
+    if (!result.ok) {
+      const text = await result.text();
+      throw new Error(result.status === 403 && text.startsWith("Clé de session") ? text
+        : "Rouvrez le plateau depuis votre projet.");
+    }
     const value = await result.json();
     if (value.exitCode) throw new Error(value.output);
     return value.output;

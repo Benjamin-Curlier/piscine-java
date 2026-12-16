@@ -24,7 +24,10 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -39,10 +42,22 @@ import java.util.stream.Stream;
 /**
  * Serveur HTTP local de la GUI : expose une {@link ConsoleSession} en JSON et sert
  * le frontend statique embarqué (classpath {@code /web}). Lié à 127.0.0.1 uniquement.
+ *
+ * <p>Les routes {@code /api/*} exigent un Host local, refusent les Origin étrangères et
+ * demandent la clé de session du lancement dans l'en-tête {@code X-Piscine-Cle}. Le Host et
+ * l'Origin arrêtent les pages web. La clé arrête les autres programmes du poste, y compris
+ * ceux d'un autre compte, qui peuvent joindre le port local mais ignorent la clé.
  */
 public final class GuiServer {
 
     private static final Pattern REPORT_NAME = Pattern.compile("[A-Za-z0-9._-]+\\.md");
+    /** Forme d'une clé de session : base64url sans remplissage, 32 à 128 caractères. */
+    static final Pattern KEY = Pattern.compile("[A-Za-z0-9_-]{32,128}");
+    static final String KEY_HEADER = "X-Piscine-Cle";
+    /** Début reconnu par l'interface pour afficher ce refus tel quel. */
+    static final String KEY_REFUSED = "Clé de session absente ou périmée. Rouvrez Piscine Java depuis son "
+        + "icône ou avec l’adresse complète affichée au démarrage.";
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     private static final Gson JSON = new GsonBuilder().serializeNulls().create();
 
@@ -63,11 +78,13 @@ public final class GuiServer {
     private final HttpServer server;
     private final ConsoleSession session;
     private final String coursesUrl; // URL du site de cours (serveur dédié), peut être null
+    private final String key;
 
-    private GuiServer(HttpServer server, ConsoleSession session, String coursesUrl, Launcher launcher) {
+    private GuiServer(HttpServer server, ConsoleSession session, String coursesUrl, String key, Launcher launcher) {
         this.server = server;
         this.launcher = launcher;
         this.session = session;
+        this.key = key;
         this.classroom = new Classroom(session);
         this.notebook = new Notebook(session.catalog() == null ? null : session.catalog().contentRoot(),
             session.repoRoot(), java.time.Clock.systemDefaultZone());
@@ -77,25 +94,28 @@ public final class GuiServer {
         this.coursesUrl = coursesUrl;
     }
 
-    /** Démarre sur {@code port} (0 = port éphémère libre). */
+    /** Démarre sur {@code port} (0 = port éphémère libre) avec une clé aléatoire, lisible par {@link #key()}. */
     public static GuiServer start(ConsoleSession session, int port) {
-        return start(session, port, null);
+        return start(session, port, null, randomKey());
     }
 
     /**
-     * Variante avec site de cours. Le site Docusaurus est construit avec {@code baseUrl: '/'}
-     * (assets en chemins absolus) : il est servi à la racine de son propre serveur
-     * ({@code CourseSiteServer}) et la GUI ne fait que pointer dessus.
+     * Variante avec site de cours et clé de session. Le site Docusaurus est construit avec
+     * {@code baseUrl: '/'} (assets en chemins absolus) : il est servi à la racine de son propre
+     * serveur ({@code CourseSiteServer}) et la GUI ne fait que pointer dessus.
      */
-    public static GuiServer start(ConsoleSession session, int port, String coursesUrl) {
-        return start(session, port, coursesUrl, SYSTEM);
+    public static GuiServer start(ConsoleSession session, int port, String coursesUrl, String key) {
+        return start(session, port, coursesUrl, key, SYSTEM);
     }
 
-    static GuiServer start(ConsoleSession session, int port, String coursesUrl, Launcher launcher) {
+    static GuiServer start(ConsoleSession session, int port, String coursesUrl, String key, Launcher launcher) {
+        if (key == null || !KEY.matcher(key).matches()) {
+            throw new IllegalArgumentException("Clé de session invalide");
+        }
         try {
             var addr = new InetSocketAddress(InetAddress.getByName("127.0.0.1"), port);
             HttpServer s = HttpServer.create(addr, 0);
-            GuiServer gui = new GuiServer(s, session, coursesUrl, launcher);
+            GuiServer gui = new GuiServer(s, session, coursesUrl, key, launcher);
             s.createContext("/", gui::handleStatic);
             gui.route("/api/terminal", gui::handleTerminal);
             gui.route("/api/state", gui::handleState);
@@ -127,6 +147,22 @@ public final class GuiServer {
         return URI.create("http://127.0.0.1:" + port() + "/");
     }
 
+    /** Adresse à ouvrir dans le navigateur : la page la range puis la retire de la barre d'adresse. */
+    public URI launchUrl() {
+        return URI.create(url() + "?cle=" + key);
+    }
+
+    String key() {
+        return key;
+    }
+
+    /** 32 octets aléatoires en base64url sans remplissage (43 caractères). */
+    static String randomKey() {
+        byte[] bytes = new byte[32];
+        RANDOM.nextBytes(bytes);
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    }
+
     public void stop() {
         server.stop(0);
     }
@@ -138,6 +174,12 @@ public final class GuiServer {
             if (!(("127.0.0.1:" + port()).equals(host) || ("localhost:" + port()).equals(host))
                     || (origin != null && !origin.equals("http://" + host))) {
                 respond(ex, 403, "text/plain", "Accès local uniquement");
+                return;
+            }
+            String given = ex.getRequestHeaders().getFirst(KEY_HEADER);
+            if (given == null || !MessageDigest.isEqual(given.getBytes(StandardCharsets.UTF_8),
+                    key.getBytes(StandardCharsets.UTF_8))) {
+                respond(ex, 403, "text/plain", KEY_REFUSED);
                 return;
             }
             boolean write = path.equals("/api/save") || path.equals("/api/terminal")
@@ -225,13 +267,16 @@ public final class GuiServer {
             sendJson(ex, CommandResult.error("Une commande est déjà en cours. Attendez son résultat.\n"));
             return;
         }
+        CommandResult result;
         try {
             synchronized (session) {
-                sendJson(ex, classroom.runTrial(trial));
+                result = classroom.runTrial(trial);
             }
         } finally {
             executing.set(false);
         }
+        // Réponse envoyée après la libération : la commande suivante du navigateur n’est pas refusée.
+        sendJson(ex, result);
     }
 
     private record TerminalInput(String cmd, String lesson) {}
