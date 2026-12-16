@@ -24,12 +24,29 @@ Dans `ServiceTachesTest`, le test crée directement un service et utilise un obj
 qui remplace le dépôt. Il vérifie qu’un titre blanc provoque une exception avant
 tout accès au stockage.
 
+### Exemple
+
+```java
+@Test
+void refuseUnTitreBlancAvantToutAccesAuDepot() {
+    DepotTaches depot = mock(DepotTaches.class);  // faux dépôt fourni par Mockito
+    ServiceTaches service = new ServiceTaches(depot);
+    assertThrows(IllegalArgumentException.class, () -> service.ajouter("   "));
+    verifyNoInteractions(depot);                  // le dépôt n’a jamais été appelé
+}
+```
+
+Ce test ne démarre pas Spring. Il s’exécute en quelques millisecondes et désigne
+directement la règle en cause s’il échoue.
+
 Dans `ApiTachesTest`, `@SpringBootTest` charge le contexte Spring et
 `@AutoConfigureMockMvc` prépare le client de test. `MockMvc` fait traverser à la
 requête le traitement MVC sans ouvrir le port 8080. Ces tests vérifient aussi la
 conversion du JSON et l’application des règles de validation.
 
 ## 2. Lire le résultat d’un test
+
+### Exemple
 
 Extrait à essayer dans `ApiTachesTest`, avec le champ `api` et les imports fournis.
 
@@ -58,6 +75,30 @@ Le test de création récupère `Location` au lieu de supposer que le numéro va
 toujours 1. Après un `PATCH`, il exécute un nouveau `GET`. Cette deuxième requête
 a de la valeur. Un programme pourrait répondre avec un objet modifié, tout en
 laissant le stockage intact.
+
+### Exemple
+
+Voici la structure de ce test, simplifiée, dans `ApiTachesTest`.
+
+```java
+String adresse = api.perform(post("/taches").contentType(MediaType.APPLICATION_JSON)
+        .content("{\"titre\":\"Lire\"}"))
+    .andExpect(status().isCreated())
+    .andReturn().getResponse().getHeader("Location");  // par exemple /taches/3
+
+api.perform(patch(adresse).contentType(MediaType.APPLICATION_JSON)
+        .content("{\"statut\":\"FAITE\"}"))
+    .andExpect(status().isOk());
+
+// La relecture prouve que la modification a été conservée
+api.perform(get(adresse))
+    .andExpect(jsonPath("$.statut").value("FAITE"));
+```
+
+### À retenir
+
+> - Un test de service vérifie une règle Java sans Spring. MockMvc vérifie le trajet HTTP complet.
+> - Relire la ressource après une modification détecte un oubli d’enregistrement.
 
 ## Erreurs fréquentes
 

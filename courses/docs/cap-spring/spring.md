@@ -31,6 +31,22 @@ Les annotations suivantes indiquent leur rôle à Spring.
 | `ServiceTaches` | `@Service` | Appliquer les règles, par exemple refuser un titre blanc |
 | `DepotMemoire` | `@Repository` | Ranger et retrouver les tâches |
 
+### Exemple
+
+Le service de l’atelier 8 déclare son dépôt dans son constructeur. Il ne crée
+aucun dépôt lui-même.
+
+```java
+@Service
+public class ServiceTaches {
+    private final DepotTaches depot;
+
+    public ServiceTaches(DepotTaches depot) {  // Spring fournit DepotMemoire
+        this.depot = depot;
+    }
+}
+```
+
 Spring crée les objets et fournit les dépendances demandées à chaque constructeur.
 On appelle ce mécanisme **injection de dépendances**. Vous l’avez déjà pratiqué
 en écrivant `new ServiceTaches(new DepotMemoire())` dans un test. À l’atelier 9,
@@ -39,7 +55,11 @@ une autre implémentation du dépôt sera fournie au même service.
 ## 2. Retrouver une tâche par numéro
 
 La classe du contrôleur porte `@RequestMapping("/taches")`. Le chemin de la
-méthode s’ajoute à celui de la classe. L’extrait suivant se place dans le contrôleur.
+méthode s’ajoute à celui de la classe.
+
+### Exemple
+
+L’extrait suivant se place dans le contrôleur.
 
 ```java
 @GetMapping("/{id}")
@@ -53,12 +73,33 @@ Pour `GET /taches/7`, Spring convertit la partie `7` en un nombre et appelle
 `TacheIntrouvable`, cherchez l’annotation `@ExceptionHandler` dans `ErreursHttp`.
 Elle permet de traiter l’erreur et de construire la réponse 404.
 
+```java
+@ExceptionHandler(TacheIntrouvable.class)
+public ProblemDetail introuvable(TacheIntrouvable e) {
+    return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+}
+```
+
+`ProblemDetail` produit le JSON d’erreur standard. Son champ `detail` reprend le
+message de l’exception, par exemple `Aucune tâche ne porte le numéro 7`.
+
 ## 3. Créer une tâche depuis le corps JSON
 
 `CreationTache` décrit les données que le client peut fournir à la création.
 `@RequestBody` lit le JSON pour construire cet objet. `@Valid` déclenche les
 contraintes, dont `@NotBlank` et `@Size(max = 120)` sur le titre. Le service vérifie
 également la règle lorsqu’il est appelé directement depuis Java.
+
+### Exemple
+
+```java
+public record CreationTache(@NotBlank @Size(max = 120) String titre) {
+}
+```
+
+Le corps `{"titre":"Lire le chapitre"}` devient `new CreationTache("Lire le chapitre")`.
+Avec `{"titre":"   "}`, `@NotBlank` échoue avant l’appel de votre méthode. Spring
+lève `MethodArgumentNotValidException`, et `ErreursHttp` répond 400 avec une explication.
 
 La méthode demande une tâche au service. Construisez ensuite une adresse avec
 `URI.create("/taches/" + tache.id())` et transmettez-la à
