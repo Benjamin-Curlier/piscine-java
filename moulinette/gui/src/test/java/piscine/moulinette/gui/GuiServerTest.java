@@ -339,6 +339,11 @@ class GuiServerTest {
             var run = trial(s, "1.9.1", "Élodie");
             assertThat(run.statusCode()).isEqualTo(200);
             assertThat(run.body()).contains("\"exitCode\":0", "Salut Élodie !").doesNotContain("Bonjour");
+            for (int i = 0; i < 5; i++) {
+                // Un essai terminé libère la place avant sa réponse : la commande suivante passe.
+                assertThat(trial(s, "1.9.1", "Lina").statusCode()).isEqualTo(200);
+                assertThat(post(s, "api/terminal", "{\"cmd\":\"help\"}").body()).doesNotContain("déjà en cours");
+            }
             for (String id : List.of("1.9.2", "9.9.2", "../inconnu", "1.1.1")) {
                 assertThat(trial(s, id, "1").statusCode()).as(id).isEqualTo(404);
             }

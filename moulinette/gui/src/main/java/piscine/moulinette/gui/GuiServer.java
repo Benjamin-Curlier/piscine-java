@@ -267,13 +267,16 @@ public final class GuiServer {
             sendJson(ex, CommandResult.error("Une commande est déjà en cours. Attendez son résultat.\n"));
             return;
         }
+        CommandResult result;
         try {
             synchronized (session) {
-                sendJson(ex, classroom.runTrial(trial));
+                result = classroom.runTrial(trial);
             }
         } finally {
             executing.set(false);
         }
+        // Réponse envoyée après la libération : la commande suivante du navigateur n’est pas refusée.
+        sendJson(ex, result);
     }
 
     private record TerminalInput(String cmd, String lesson) {}
