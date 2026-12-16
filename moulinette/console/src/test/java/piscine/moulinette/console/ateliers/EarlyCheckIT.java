@@ -102,6 +102,29 @@ class EarlyCheckIT {
     }
 
     @Test
+    @DisplayName("deux fichiers de test modifiés : seul celui dont la version fournie échoue est nommé")
+    void seuleLaVersionEnEchecEstNommee() throws IOException {
+        Files.writeString(game(MAIN + "Depart.java"), solution("Depart"));
+        // Etape1Test reçoit un test de plus : sa version fournie réussit, puisque Depart est terminé.
+        Path first = game(TESTS + "Etape1Test.java");
+        String original = Files.readString(first).stripTrailing();
+        Files.writeString(first, original.substring(0, original.length() - 1)
+            + "\n    @Test\n    void reserveSuffisante() {\n        assertTrue(Depart.RESERVE > 3);\n    }\n}\n");
+        // Etape2Test est affaibli : sa version fournie échoue, Navigation n’étant pas écrite.
+        Path second = game(TESTS + "Etape2Test.java");
+        Files.writeString(second, Pattern.compile("assert\\w+\\((?:[^;]|;(?!\\s*\\n))*\\);")
+            .matcher(Files.readString(second)).replaceAll("assertTrue(true);"));
+
+        var result = EarlyCheck.verify(new Mission("luciole", 2), content, workspace);
+
+        assertThat(result.exitCode()).isOne();
+        assertThat(result.output()).startsWith("Vos tests : ")
+            .contains("Vous avez modifié Etape2Test.java : c’est permis, mais la version fournie de ce fichier "
+                + "s’exécute aussi, et elle échoue :\n✗ ")
+            .doesNotContain("Etape1Test", "ces fichiers", "elles échouent");
+    }
+
+    @Test
     @DisplayName("un test supprimé dans une escale est remplacé par l’original")
     void testSupprime() throws IOException {
         var escale = new Mission("defi", 1);

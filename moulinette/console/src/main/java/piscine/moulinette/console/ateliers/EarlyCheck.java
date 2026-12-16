@@ -15,6 +15,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -98,7 +99,7 @@ public final class EarlyCheck {
                     int failing = (int) origin.stdout().lines().filter(line -> line.startsWith("✗ ")).count();
                     if (origin.stdout().contains("… Les cinq premiers échecs")) failing = Math.max(failing, 2);
                     return CommandResult.error(providedScore(result.stdout(), failing) + plan.restoredNote()
-                        + WorkshopReport.modifiedHeader(List.copyOf(plan.copies().values())) + origin.stdout()
+                        + WorkshopReport.modifiedHeader(failingFiles(tools, output, runtime, plan)) + origin.stdout()
                         + WorkshopReport.providedRequired(failing) + "Comparez le premier cas en échec au sujet.\n");
                 }
             }
@@ -119,6 +120,22 @@ public final class EarlyCheck {
      */
     static CommandResult stopped(JavaToolkit.StoppedBeforeVerdictException e) {
         return CommandResult.error(FailureText.stopped(e.details()));
+    }
+
+    /**
+     * Fichiers du stagiaire dont la version fournie échoue. La seconde JVM ne dit pas quelle copie a échoué :
+     * avec plusieurs copies, chacune est relancée seule, pour ne pas annoncer l’échec d’un fichier qui réussit.
+     */
+    private static List<String> failingFiles(JavaToolkit tools, Path classes, String runtime, ReferenceTests.Plan plan)
+            throws IOException {
+        if (plan.copies().size() == 1) return List.copyOf(plan.copies().values());
+        var failing = new ArrayList<String>();
+        for (var copy : new TreeMap<>(plan.copies()).entrySet()) {
+            var run = tools.runJUnit(classes, runtime, List.of(copy.getKey()), false);
+            if (run.timedOut() || run.exitCode() == 1) failing.add(copy.getValue());
+        }
+        // Des copies qui n’échouent qu’ensemble : aucune ne peut être désignée seule.
+        return failing.isEmpty() ? List.copyOf(plan.copies().values()) : failing;
     }
 
     /**
