@@ -218,8 +218,9 @@ chemins de fichiers restent sur le poste. Vous choisissez de transmettre le
 fichier. Pour reprendre votre travail, gardez aussi le dossier complet.
 
 Si vous avez fermé l’onglet, ouvrez le menu de l’icône **Piscine Java** près de
-l’horloge puis cliquez sur **Ouvrir Piscine Java**. Pour arrêter l’application,
-utilisez **Quitter** dans ce menu.
+l’horloge puis cliquez sur **Ouvrir Piscine Java**. Passez aussi par ce menu si la page
+affiche « Clé de session absente ou périmée » : une adresse recopiée à la main ne suffit pas.
+Pour arrêter l’application, utilisez **Quitter** dans ce menu.
 
 ## Terminal facultatif
 

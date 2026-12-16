@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import secrets
 import shutil
 import socket
 import subprocess
@@ -23,7 +24,9 @@ def test_image(image, home, require_courses, require_labs, interface, catalogue,
     lib = image if windows else image / 'lib'
     runtime = lib / 'runtime/bin'
     exercises = lib / 'app/piscine/exercises'
-    env = dict(os.environ, PISCINE_HOME=str(home), GIT_CONFIG_GLOBAL=os.devnull)
+    # Clé de session connue du banc de test : l'API locale la réclame dans X-Piscine-Cle.
+    cle = secrets.token_urlsafe(32)
+    env = dict(os.environ, PISCINE_HOME=str(home), GIT_CONFIG_GLOBAL=os.devnull, PISCINE_GUI_CLE=cle)
     for key in ('JAVA_HOME', 'JDK_HOME', 'PISCINE_GIT_HOME', 'JAVA_TOOL_OPTIONS', 'JDK_JAVA_OPTIONS'):
         env.pop(key, None)
     if windows:
@@ -37,17 +40,19 @@ def test_image(image, home, require_courses, require_labs, interface, catalogue,
         sock.bind(('127.0.0.1', 0))
         port = sock.getsockname()[1]
     url = f'http://127.0.0.1:{port}/api/'
+    # Adresse ouverte par l'application : la page range la clé puis la retire de la barre d'adresse.
+    address = f'http://127.0.0.1:{port}/?cle={cle}'
     work = home / 'workspace/exercises'
 
     def api(route, **body):
         data = json.dumps(body).encode() if body else None
-        req = Request(url + route, data=data, headers={'Content-Type': 'application/json'})
+        req = Request(url + route, data=data, headers={'Content-Type': 'application/json', 'X-Piscine-Cle': cle})
         with urlopen(req, timeout=180) as response:
             return json.load(response)
 
     def browser(*args):
         subprocess.run(['node', str(Path(__file__).with_name('test-interface.cjs')),
-                        f'http://127.0.0.1:{port}/', str(work.parent), *args], check=True, timeout=180)
+                        address, str(work.parent), *args], check=True, timeout=180)
 
     def exercise(code):
         return next(work.glob(code + '-*'))
@@ -185,13 +190,13 @@ def test_image(image, home, require_courses, require_labs, interface, catalogue,
             print(f'Catalogue vérifié. {total} exercices et {len(groups)} groupes validés.', flush=True)
         if aventure:
             from recette_aventure import verify
-            verify(api, f'http://127.0.0.1:{port}/', work.parent, interface)
+            verify(api, address, work.parent, interface)
         if autonomie:
             from recette_autonomie import verify as verify_solo
-            verify_solo(api, f'http://127.0.0.1:{port}/', work.parent, interface)
+            verify_solo(api, address, work.parent, interface)
             if require_labs:
                 from recette_autonomie import verify_server
-                verify_server(api, f'http://127.0.0.1:{port}/', work.parent, interface)
+                verify_server(api, address, work.parent, interface)
         print('Image vérifiée.', flush=True)
     finally:
         # Le lanceur jpackage de Windows crée un deuxième processus pour la JVM.

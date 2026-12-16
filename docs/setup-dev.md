@@ -222,6 +222,11 @@ Adaptez le chemin de l’espace initialisé ci-dessus puis lancez depuis la raci
 java -jar moulinette/gui/build/libs/moulinette-gui.jar --repo ../piscine-formation --piscine-repo .
 ```
 
+La console affiche l’adresse complète, avec la clé de session du lancement (`?cle=…`).
+Sans cette clé, l’API locale répond 403. Un script de test peut fixer la clé avec la variable
+`PISCINE_GUI_CLE` (32 à 128 caractères parmi `A-Z a-z 0-9 _ -`) et l’envoyer dans l’en-tête
+`X-Piscine-Cle`. `scripts/test-image.py` procède ainsi.
+
 Le premier lancement Maven depuis les sources a besoin du réseau. Les exercices
 de base sont compilés par la moulinette. Pour construire une distribution portable,
 suivez le [guide de déploiement](deploiement-instructeur.md).

@@ -58,9 +58,14 @@ function notify(message) {
 
 async function request(path, data) {
   const response = await fetch(path, data ? {
-    method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data)
-  } : {cache:"no-store"});
-  if (!response.ok) throw new Error(await response.text() || "L’application locale ne répond pas.");
+    method:"POST", headers:Cle.headers({"Content-Type":"application/json"}), body:JSON.stringify(data)
+  } : {cache:"no-store", headers:Cle.headers()});
+  if (!response.ok) {
+    const text = await response.text();
+    const error = new Error(text || "L’application locale ne répond pas.");
+    error.refused = Cle.refused(response.status, text);
+    throw error;
+  }
   return response.headers.get("content-type").includes("json") ? response.json() : response.text();
 }
 
@@ -746,6 +751,8 @@ window.addEventListener("piscine:refresh", async () => {
     await navigate();
   } catch (error) {
     $("page").setAttribute("aria-busy","false");
-    $("page").innerHTML = `<p>Ouverture impossible. Vérifiez que Piscine Java est en cours d’exécution.</p><pre>${html(error.message)}</pre>`;
+    // Un refus de clé est déjà affiché en haut de la page.
+    if (error.refused) $("page").replaceChildren();
+    else $("page").innerHTML = `<p>Ouverture impossible. Vérifiez que Piscine Java est en cours d’exécution.</p><pre>${html(error.message)}</pre>`;
   }
 })();
