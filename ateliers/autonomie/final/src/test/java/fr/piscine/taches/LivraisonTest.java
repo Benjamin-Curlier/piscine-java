@@ -47,7 +47,11 @@ class LivraisonTest {
             var corps = JSON.readTree(reponse.body());
             if (code == 201) {
                 assertTrue(corps.path("id").isIntegralNumber(), "La création doit renvoyer un numéro.");
-                assertEquals("/taches/" + corps.path("id").asLong(), reponse.headers().firstValue("Location").orElse(""));
+                // L’adresse peut être relative ou complète, par exemple http://127.0.0.1:8080/taches/1.
+                String attendue = "/taches/" + corps.path("id").asLong();
+                String adresse = reponse.headers().firstValue("Location").orElse("");
+                assertTrue(adresse.matches("(https?://[^/]+)?" + attendue),
+                    "Location doit désigner la tâche créée, " + attendue + ". Reçu : « " + adresse + " ».");
             }
             return corps;
         }
