@@ -184,6 +184,13 @@ summary { font-size:14px; font-weight:620 }
   z-index:20; background:var(--ink); color:white; box-shadow:0 4px 22px #142a4033 }
 #cle-refusee { position:fixed; z-index:30; inset:0 0 auto 0; padding:14px var(--pad); background:#8f1f2c;
   color:white; font-weight:600; text-align:center; box-shadow:0 4px 22px #142a4033 }
+/* Messages du démarrage : dans le flux, au-dessus du contenu de chaque page, jusqu’au clic sur « Compris ». */
+#avis { max-width:1100px; margin:0 auto }
+main:has(#page.wide) #avis { max-width:1500px }
+.avis { display:flex; align-items:center; gap:16px; margin-bottom:22px; padding:16px 20px;
+  border:1px solid #bbe1d9; border-radius:var(--radius); background:var(--light) }
+.avis p { flex:1; min-width:0; color:var(--ink); overflow-wrap:anywhere }
+.avis .outline { flex:none }
 
 .lesson-title { margin-bottom:22px; align-items:baseline }
 .lesson-title h1 { font-size:clamp(23px,2.7vw,32px) }
@@ -309,6 +316,7 @@ summary { font-size:14px; font-weight:620 }
   .row .status.compact,.row>.icon:last-child { display:none }
   .tip { padding:14px }
   .heading { flex-wrap:wrap; gap:10px }
+  .avis { flex-direction:column; align-items:stretch; gap:12px; padding:14px }
   .numbers { grid-template-columns:1fr }
   .numbers small { font-size:14px }
   .count { display:inline; margin-left:12px; font-size:18px }

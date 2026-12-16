@@ -92,16 +92,18 @@ class GuiServerTest {
         assertThat(r.body()).contains("\"branch\":\"main\"").contains("\"notices\":[]");
     }
 
-    /** L’application installée n’a pas de console : l’espace mis de côté s’annonce dans le terminal web. */
+    /** L’application installée n’a pas de console : l’espace mis de côté s’annonce dans l’interface web. */
     @Test
-    void lEspaceMisDeCoteSAnnonceSousLaBanniereDuTerminal(@TempDir Path tmp) throws Exception {
+    void lEspaceMisDeCoteSAnnonceDansLInterface(@TempDir Path tmp) throws Exception {
         Path repo = Files.createDirectories(tmp.resolve("workspace/.piscine/remote.git"));
         Files.writeString(repo.getParent().getParent().resolve("notes.txt"), "à garder");
         var clock = java.time.Clock.fixed(java.time.Instant.parse("2027-01-04T09:30:00Z"), java.time.ZoneOffset.UTC);
         String notice = Main.setAsideInterrupted(tmp.resolve("workspace"), new StubGit(), clock).orElseThrow();
         Path aside = tmp.resolve("workspace-incomplet-20270104-093000");
         assertThat(aside.resolve("notes.txt")).hasContent("à garder");
-        assertThat(notice).contains("Espace de travail incomplet", aside.toString(), "rien n’a été supprimé");
+        assertThat(notice).isEqualTo("Votre dossier de travail était incomplet : sa création avait été interrompue. "
+            + "Il a été renommé en " + aside + " sans rien supprimer, et un nouveau dossier de travail a été créé. "
+            + "Vous pourrez supprimer l’ancien.");
         assertThat(Main.setAsideInterrupted(tmp.resolve("workspace"), new StubGit(), clock))
             .as("Un emplacement libéré ne donne aucun message").isEmpty();
 

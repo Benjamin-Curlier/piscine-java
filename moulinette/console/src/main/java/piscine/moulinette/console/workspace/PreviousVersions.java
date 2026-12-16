@@ -136,12 +136,15 @@ public final class PreviousVersions {
         return args;
     }
 
-    /** Annonce courte pour le stagiaire, vide si rien n’a changé. */
+    /** Annonce pour le stagiaire, vide si rien n’a changé. */
     public static String summary(List<String> refreshed) {
         if (refreshed.isEmpty()) return "";
-        return refreshed.size() == 1
-            ? "1 fichier d’origine mis à jour (version corrigée). Vos fichiers modifiés restent intacts."
-            : refreshed.size() + " fichiers d’origine mis à jour (versions corrigées). Vos fichiers modifiés restent intacts.";
+        String files = refreshed.size() == 1
+            ? "1 fichier fourni (sujets, tests, fichiers de départ) que vous n’aviez pas modifié a reçu sa version corrigée."
+            : refreshed.size() + " fichiers fournis (sujets, tests, fichiers de départ) que vous n’aviez pas modifiés "
+                + "ont reçu leur version corrigée.";
+        return "Piscine Java a été mise à jour : " + files + " Vos propres modifications n’ont pas été touchées. "
+            + "Si une activité déjà réussie échoue maintenant, lisez son message : il indique ce qui a changé.";
     }
 
     /** Un manifeste absent ou illisible ne bloque jamais le démarrage : aucun fichier n’est alors remplacé. */

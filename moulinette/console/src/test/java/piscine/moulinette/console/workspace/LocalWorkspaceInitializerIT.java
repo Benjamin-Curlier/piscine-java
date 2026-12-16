@@ -207,8 +207,14 @@ class LocalWorkspaceInitializerIT {
 
         assertThat(remplaces).containsExactly("ateliers/escales/enquete-1/pom.xml",
             "ateliers/escales/enquete-1/src/test/java/fr/piscine/escale/EtiquetteTest.java");
-        assertThat(PreviousVersions.summary(remplaces))
-            .isEqualTo("2 fichiers d’origine mis à jour (versions corrigées). Vos fichiers modifiés restent intacts.");
+        assertThat(PreviousVersions.summary(remplaces)).isEqualTo("Piscine Java a été mise à jour : 2 fichiers "
+            + "fournis (sujets, tests, fichiers de départ) que vous n’aviez pas modifiés ont reçu leur version corrigée. "
+            + "Vos propres modifications n’ont pas été touchées. Si une activité déjà réussie échoue maintenant, "
+            + "lisez son message : il indique ce qui a changé.");
+        assertThat(PreviousVersions.summary(remplaces.subList(0, 1))).isEqualTo("Piscine Java a été mise à jour : "
+            + "1 fichier fourni (sujets, tests, fichiers de départ) que vous n’aviez pas modifié a reçu sa version "
+            + "corrigée. Vos propres modifications n’ont pas été touchées. Si une activité déjà réussie échoue "
+            + "maintenant, lisez son message : il indique ce qui a changé.");
         assertThat(copie.resolve(test)).hasContent("corrigé EtiquetteTest.java");
         assertThat(copie.resolve(pom)).hasContent("corrigé pom.xml");
         assertThat(copie.resolve(depart)).hasContent("1.0.0 Etiquette.java\n// réparation du stagiaire");
