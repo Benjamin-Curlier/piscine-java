@@ -23,8 +23,8 @@ seulement si ses octets exacts ont l’empreinte SHA-256 d’une version publié
 chemin. Ces empreintes viennent de `ateliers/versions-precedentes.json`, produit par
 `scripts/anciennes-versions.py` à partir des étiquettes de version. Un fichier modifié
 par le stagiaire reste tel quel et rien n’est supprimé. Le remplacement passe par un
-fichier voisin renommé d’un seul mouvement, avec les droits du fichier remplacé. Le
-terminal et la console de la GUI annoncent une fois le nombre de fichiers mis à jour.
+fichier voisin renommé d’un seul mouvement, avec les droits du fichier remplacé. La
+console et le terminal web de la GUI annoncent le nombre de fichiers mis à jour sous leur bannière.
 Après une modification d’un départ, d’un test, d’un sujet ou d’un POM copié dans les
 ateliers, relancez le script. Son option `--check` signale un manifeste en retard.
 Après chaque publication, ajoutez la nouvelle étiquette à la liste, par exemple

@@ -304,11 +304,13 @@ public final class GuiServer {
         sendJson(ex, result);
     }
 
-    private record State(String branch, String repoRoot, String coursesUrl, boolean serverRunning, String activeLesson) {}
+    /** {@code notices} : messages du démarrage (fichiers d’origine mis à jour), affichés sous la bannière du terminal. */
+    private record State(String branch, String repoRoot, String coursesUrl, boolean serverRunning, String activeLesson,
+                         List<String> notices) {}
 
     private void handleState(HttpExchange ex) throws IOException {
         sendJson(ex, new State(session.currentBranch(), session.repoRoot().toString(), coursesUrl,
-            session.serverRunning(), session.activeLesson()));
+            session.serverRunning(), session.activeLesson(), session.notices()));
     }
 
     /** Profil de jeu (XP, niveau, progression, badges) calculé à partir de progress.json. */

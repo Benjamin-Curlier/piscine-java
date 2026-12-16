@@ -18,6 +18,7 @@
   let buffer = "";
   let busy = false;
   let closed = false;
+  let notices = [];
 
   function writeLines(text) {
     term.write(text.replace(/\r?\n/g, "\r\n"));
@@ -32,6 +33,7 @@
       const r = await fetch("/api/state", { headers: Cle.headers() });
       const s = await r.json();
       branch = s.branch;
+      if (Array.isArray(s.notices)) notices = s.notices;
       document.getElementById("workspace").textContent = "Dossier de travail · " + s.repoRoot;
     } catch (e) {
       /* serveur arrêté : on garde l'état courant */
@@ -107,6 +109,7 @@
     await refreshState();
     ready = true;
     writeLines("Piscine Java — console locale. Tapez `help` pour la liste des commandes.\n");
+    notices.forEach((notice) => writeLines(notice + "\n"));
     prompt();
 
   })();

@@ -89,7 +89,7 @@ class GuiServerTest {
     void state_rend_la_branche_courante() throws Exception {
         var r = get("/api/state");
         assertThat(r.statusCode()).isEqualTo(200);
-        assertThat(r.body()).contains("\"branch\":\"main\"");
+        assertThat(r.body()).contains("\"branch\":\"main\"").contains("\"notices\":[]");
     }
 
     @Test
