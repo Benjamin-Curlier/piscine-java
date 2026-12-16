@@ -121,7 +121,7 @@ const note = "Compilation interrompue.\nLe test de cette activité lit et modifi
   + "    static String bateau = \"Lune\";\nSi main déclare encore String bateau, supprimez cette ligne.\n"
   + "Détail du compilateur :\n/espace/ateliers/escales/enquete-1/src/test/java/fr/piscine/escale/EtiquetteTest.java:30: error: ";
 for (const error of ["cannot find symbol", "cannot assign a value to final variable bateau", "bateau has private access in Etiquette"]) {
-  assert.match(Rescue.advice(note + error), /static en haut de la classe/, error);
+  assert.match(Rescue.advice(note + error), /au-dessus de main, avec static, sans final ni private/, error);
   assert.match(Rescue.advice(note + error), /ne le modifiez pas/, error);
 }
 
