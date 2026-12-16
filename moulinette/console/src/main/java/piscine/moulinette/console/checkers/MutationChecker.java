@@ -118,6 +118,8 @@ public final class MutationChecker implements Checker {
                     + "passer) : " + String.join(", ", survivants) + ".",
                 "Ajoutez des cas de test qui distinguent une implémentation correcte d'une implémentation "
                     + "erronée. Essayez les valeurs limites.");
+        } catch (JavaToolkit.StoppedBeforeVerdictException e) {
+            return AbstractTestChecker.stopped("Vos tests", e);
         } catch (IOException e) {
             return CheckResult.error("Échec technique du MutationChecker : " + e.getMessage());
         }

@@ -118,6 +118,25 @@ class MutationCheckerIT {
     }
 
     @Test
+    void un_test_qui_appelle_system_exit_echoue_sans_erreur_technique(@TempDir Path tmp) throws IOException {
+        String testExit = """
+            package piscine.m6;
+            import org.junit.jupiter.api.Test;
+            class AdditionTest {
+              @Test void sort() { System.exit(0); }
+            }
+            """;
+        Map<String, String> mutants = new LinkedHashMap<>();
+        mutants.put("operateur-inverse", MUTANT_INVERSE);
+        CheckerContext ctx = scenario(tmp, testExit, CORRECT, mutants);
+
+        CheckResult r = new MutationChecker(tk).check(ctx);
+
+        assertThat(r.status()).isEqualTo(CheckResult.Status.FAIL);
+        assertThat(r.messages().toString()).contains("Vos tests se sont arrêtés avant leur verdict");
+    }
+
+    @Test
     void mutant_qui_ne_compile_pas_est_une_erreur_exo(@TempDir Path tmp) throws IOException {
         Map<String, String> mutants = new LinkedHashMap<>();
         mutants.put("casse", "package piscine.m6;\npublic class Addition {\n  public int somme(int a, int b) { return a + ; }\n}\n");

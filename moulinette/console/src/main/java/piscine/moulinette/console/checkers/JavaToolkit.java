@@ -83,12 +83,14 @@ public final class JavaToolkit {
                 : Map.of();
             ProcessResult run = runner.run(workDir, cmd, env);
             if (run.timedOut()) return run;
-            if (!run.success() || Files.size(result) == 0) {
-                throw new IOException("Les tests se sont arrêtés avant le verdict. "
-                    + "Vérifiez les appels à System.exit et les erreurs de mémoire.\n"
+            String text = Files.readString(result);
+            if (text.isEmpty()) {
+                throw new IOException("La JVM de test n’a pas démarré les tests (code " + run.exitCode() + ").\n"
                     + CompileChecker.tronquer(run.stderr()));
             }
-            String text = Files.readString(result);
+            if (!run.success() || text.equals(TestLauncher.STARTED)) {
+                throw new StoppedBeforeVerdictException(CompileChecker.tronquer(run.stderr()));
+            }
             if (counts && text.startsWith("OK\n")) return new ProcessResult(0, text.substring(3), "");
             if (text.equals("OK")) return new ProcessResult(0, "", "");
             if (text.equals("EMPTY")) return new ProcessResult(2, "Aucun test exécuté.", "");
@@ -96,6 +98,23 @@ public final class JavaToolkit {
         } finally {
             Files.deleteIfExists(result);
         }
+    }
+
+    /**
+     * Les tests ont démarré mais la JVM s'est arrêtée avant leur verdict : le code testé a appelé
+     * {@code System.exit}, épuisé la mémoire ou fait planter la JVM. Ce n'est pas une panne de l'outil.
+     */
+    public static final class StoppedBeforeVerdictException extends IOException {
+        private final String details;
+
+        StoppedBeforeVerdictException(String details) {
+            super("Les tests se sont arrêtés avant le verdict. "
+                + "Vérifiez les appels à System.exit et les erreurs de mémoire.\n" + details);
+            this.details = details;
+        }
+
+        /** Sortie d'erreur de la JVM de test (tronquée), parfois vide. */
+        public String details() { return details; }
     }
 
     /** {@code java -cp <toolingClasspath> com.puppycrawl.tools.checkstyle.Main -c config <fichiers>}. */

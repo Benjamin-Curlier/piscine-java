@@ -6,7 +6,6 @@ import org.junit.platform.launcher.core.LauncherFactory;
 import org.junit.platform.launcher.listeners.SummaryGeneratingListener;
 import org.opentest4j.AssertionFailedError;
 
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -14,11 +13,38 @@ import java.util.Arrays;
 /**
  * Point d'entrée de la JVM de test. Lit les échecs de JUnit directement, sans dépendre
  * de l'indentation, de la langue ou des couleurs du rapport texte de la console.
+ *
+ * <p>Le fichier de verdict contient {@link #STARTED} pendant les tests, puis le verdict.
+ * Un fichier vide signale une JVM qui n'a pas démarré les tests ; {@link #STARTED} seul,
+ * une JVM arrêtée par le code testé ({@code System.exit}, mémoire épuisée, plantage).
  */
 public final class TestLauncher {
+    /** Contenu provisoire du fichier de verdict pendant l'exécution des tests. */
+    static final String STARTED = "EN COURS";
+
     private TestLauncher() {}
 
-    public static void main(String[] args) throws IOException {
+    /**
+     * Arrête la JVM dès le verdict écrit : un thread non démon laissé par le code testé
+     * (Timer, ExecutorService, serveur) la garderait sinon en vie jusqu'au délai.
+     */
+    public static void main(String[] args) {
+        int status = 1;
+        try {
+            Path file = Path.of(args[0]);
+            Files.writeString(file, STARTED);
+            Files.writeString(file, verdict(args));
+            status = 0;
+        } catch (Throwable e) {
+            System.err.println(e);
+        } finally {
+            System.out.flush();
+            System.err.flush();
+            Runtime.getRuntime().halt(status);
+        }
+    }
+
+    private static String verdict(String[] args) {
         boolean counts = args.length > 1 && args[1].equals("--bilan");
         var request = LauncherDiscoveryRequestBuilder.request().selectors(
             Arrays.stream(args).skip(counts ? 2 : 1).map(DiscoverySelectors::selectClass).toList()).build();
@@ -43,7 +69,7 @@ public final class TestLauncher {
             else if ("EMPTY".equals(verdict) || "OK".equals(verdict)) verdict = message + "Des tests manquent.\n";
             else verdict = message + verdict;
         }
-        Files.writeString(Path.of(args[0]), verdict);
+        return verdict;
     }
 
     static String describe(String title, Throwable error) {

@@ -13,6 +13,10 @@ Le projet Gradle sous `moulinette/` fournit plusieurs modules.
 | `console` | Catalogue, dépôt Git du stagiaire, session, vérifications et ateliers. |
 | `gui` | Serveur local, éditeur, cours, rapports et terminal web. |
 
+`LocalWorkspaceInitializer` construit l’espace du stagiaire dans un dossier caché
+voisin, puis le met en place. Un échec, git absent par exemple, laisse la destination
+telle quelle : l’initialisation peut être relancée.
+
 `ConsoleSession.open` relie le catalogue, les commandes, les vérifications et Git.
 Le terminal et la GUI appellent `ConsoleSession.execute`. Les serveurs des cours et
 de l’interface utilisent deux ports locaux distincts. L’application Spring Boot
@@ -40,10 +44,17 @@ libre. Le chemin de la classe principale est déduit du départ du catalogue.
 L’essai est indépendant des rendus, du score et de l’accès aux corrections.
 
 Les sources Java des exercices sont compilées avec `javac`. `JavaToolkit` utilise
-le JAR de l’application comme classpath pour JUnit, AssertJ et Checkstyle. Le
-`TestLauncher` exécute la JUnit Platform dans une autre JVM. Il rend le verdict
-dans un fichier séparé de la sortie du stagiaire. Il compare les chaînes et
+le JAR de l’application comme classpath pour JUnit, AssertJ et Checkstyle. Ce JAR
+contient aussi apiguardian, sans quoi `javac` précède chaque erreur d’une centaine
+d’avertissements. Le `TestLauncher` exécute la JUnit Platform dans une autre JVM.
+Il rend le verdict dans un fichier séparé de la sortie du stagiaire, puis arrête
+cette JVM, même si le code testé laisse un thread actif. Il compare les chaînes et
 signale la première différence. Un ensemble vide de tests ne valide pas l’exercice.
+
+Des tests de référence qui ne compilent pas avec le rendu, ou une JVM de test
+arrêtée avant son verdict (`System.exit`, mémoire épuisée), sont des échecs du
+rendu. Le libellé « ERREUR TECHNIQUE » reste réservé aux pannes de l’outil, comme
+une JVM de test qui ne démarre pas.
 
 Pour le groupe 6.1, `StudentSources` sélectionne `starter/src/test/java`.
 `MutationChecker` vérifie que les tests passent sur le code correct puis échouent
