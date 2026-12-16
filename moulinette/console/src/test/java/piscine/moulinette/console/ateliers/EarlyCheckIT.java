@@ -120,6 +120,22 @@ class EarlyCheckIT {
         }
     }
 
+    @Test
+    @DisplayName("un System.exit dans le code vérifié est un échec expliqué, pas une panne")
+    void arretDeJava() throws IOException {
+        Files.writeString(game(MAIN + "Depart.java"), solution("Depart")
+            .replace("public static final int RESERVE = 20;",
+                "public static final int RESERVE = arret();\n"
+                + "    static int arret() { System.exit(0); return 20; }"));
+
+        var result = EarlyCheck.verify(new Mission("luciole", 1), content, workspace);
+
+        assertThat(result.exitCode()).isOne();
+        assertThat(result.output()).startsWith("Les tests se sont arrêtés avant leur verdict")
+            .contains("System.exit").doesNotContain("formateur");
+        assertThat(workspace.resolve(".piscine/luciole/moteur-1.jar")).doesNotExist();
+    }
+
     private Path game(String name) {
         return workspace.resolve(GAME).resolve(name);
     }

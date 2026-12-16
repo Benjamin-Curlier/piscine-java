@@ -112,7 +112,7 @@ class WorkshopReportTest {
     @Test
     @DisplayName("délai dépassé et construction interrompue restent distincts des assertions")
     void diagnostics(@TempDir Path project) throws IOException {
-        assertThat(WorkshopReport.summarize(project, new ProcessResult(-1, "", "")).output())
+        assertThat(WorkshopReport.summarize(project, new ProcessResult(-1, "", "", true)).output())
             .startsWith("Le délai est dépassé.");
         var build = new ProcessResult(1, "[INFO] Compiling\n[ERROR] /ws/src/test/java/fr/piscine/escale/"
             + "ReferenceDepartsTest.java:[15,40] cannot find symbol\n", "");

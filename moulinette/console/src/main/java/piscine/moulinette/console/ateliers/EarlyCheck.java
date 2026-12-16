@@ -87,11 +87,24 @@ public final class EarlyCheck {
             }
             if (mission.game()) BoardRunner.keep(workspace, output, mission.step());
             return CommandResult.ok(result.stdout() + plan.restoredNote());
+        } catch (JavaToolkit.StoppedBeforeVerdictException e) {
+            return stopped(e);
         } finally {
             try (var files = Files.walk(temporary)) {
                 for (Path file : files.sorted(Comparator.reverseOrder()).toList()) Files.deleteIfExists(file);
             }
         }
+    }
+
+    /**
+     * Le code vérifié a arrêté la JVM de test avant le verdict (System.exit, mémoire, plantage) :
+     * c'est un échec du rendu, expliqué au stagiaire, et non une panne de l'outil.
+     */
+    static CommandResult stopped(JavaToolkit.StoppedBeforeVerdictException e) {
+        String details = e.details().isBlank() ? "" : e.details().strip() + "\n";
+        return CommandResult.error("Les tests se sont arrêtés avant leur verdict : votre code a arrêté Java "
+            + "(appel à System.exit, mémoire épuisée ou plantage).\n" + details
+            + "Retirez les appels à System.exit et vérifiez qu’aucune boucle ne remplit la mémoire, puis relancez.\n");
     }
 
     /** Programmes du plateau conservés avec le moteur validé. */

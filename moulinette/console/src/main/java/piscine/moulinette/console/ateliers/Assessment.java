@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
 import piscine.moulinette.console.checkers.JavaToolkit;
 import piscine.moulinette.console.commands.CommandResult;
+import piscine.moulinette.runner.ProcessResult;
 import piscine.moulinette.runner.ProcessRunner;
 
 import java.io.File;
@@ -236,8 +237,13 @@ public record Assessment(String id) {
         Path classes = project.resolve("classes");
         var compilation = tools.compile(List.of(project.resolve("src")), classes, tools.toolingClasspath());
         if (!compilation.success()) return CommandResult.error("Compilation interrompue.\n" + compilation.stderr());
-        var run = tools.runJUnit(project, classes + File.pathSeparator + tools.toolingClasspath(),
-            List.of("fr.piscine.releve.EpreuveTest"), true);
+        ProcessResult run;
+        try {
+            run = tools.runJUnit(project, classes + File.pathSeparator + tools.toolingClasspath(),
+                List.of("fr.piscine.releve.EpreuveTest"), true);
+        } catch (JavaToolkit.StoppedBeforeVerdictException e) {
+            return EarlyCheck.stopped(e);
+        }
         if (run.timedOut()) return CommandResult.error("Le délai est dépassé. Revoyez la condition d’arrêt de la boucle.");
         return run.success() ? CommandResult.ok(run.stdout())
             : CommandResult.error(run.stdout() + "Comparez le premier cas en échec au sujet.\n");
