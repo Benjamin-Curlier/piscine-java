@@ -107,6 +107,35 @@ class FailureTextTest {
     }
 
     @Test
+    @DisplayName("Spring qui ne démarre pas : la dernière cause de la pile d’appels, sans le nom des exceptions de Spring")
+    void causeDeSpring() {
+        // Pile réelle de l’atelier 8 dont DepotMemoire a perdu @Repository, sans la fin des appels.
+        String atelier8 = """
+            java.lang.IllegalStateException: Failed to load ApplicationContext for [WebMergedContextConfiguration@1f]
+            	at org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate.lambda$loadContext$0(DefaultCacheAwareContextLoaderDelegate.java:195)
+            Caused by: org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'serviceTaches': Unsatisfied dependency expressed through constructor parameter 0: No qualifying bean of type 'fr.piscine.taches.DepotTaches' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}
+            	at org.springframework.beans.factory.support.ConstructorResolver.createArgumentArray(ConstructorResolver.java:804)
+            	... 21 more
+            Caused by: org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type 'fr.piscine.taches.DepotTaches' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}
+            	at org.springframework.beans.factory.support.DefaultListableBeanFactory.raiseNoMatchingBeanFound(DefaultListableBeanFactory.java:2365)
+            	... 35 more
+            """;
+        assertThat(FailureText.rootCause(atelier8)).isEqualTo("No qualifying bean of type 'fr.piscine.taches.DepotTaches' "
+            + "available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}");
+        // Une exception d’une autre bibliothèque ou du stagiaire garde son nom, et son message sur plusieurs lignes.
+        assertThat(FailureText.rootCause("x\nCaused by: org.h2.jdbc.JdbcSQLSyntaxErrorException: Table \"TACHES\" "
+            + "not found; SQL statement:\nSELECT * FROM taches [42102-232]\n\tat org.h2.message.DbException.get(DbException.java:514)\n"))
+            .isEqualTo("JdbcSQLSyntaxErrorException — Table \"TACHES\" not found; SQL statement:\nSELECT * FROM taches [42102-232]");
+        assertThat(FailureText.rootCause("x\nCaused by: fr.piscine.taches.Panne$Grave\n\tat fr.piscine.taches.Depot.<init>(Depot.java:9)"))
+            .isEqualTo("Grave");
+        assertThat(FailureText.rootCause("java.lang.IllegalStateException: Failed to load ApplicationContext\n\tat x(X.java:1)"))
+            .isEmpty();
+        assertThat(FailureText.springFailed("Table \"TACHES\" not found;\nSELECT", "  "))
+            .isEqualTo("  Spring n’a pas pu démarrer : Table \"TACHES\" not found;\n  SELECT\n");
+        assertThat(FailureText.springFailed(null, "  ")).isEqualTo("  Spring n’a pas pu démarrer : même cause que ci-dessus.\n");
+    }
+
+    @Test
     @DisplayName("un texte JUnit sans caractère invisible reste sans guillemets : son type n’est pas connu")
     void texteSimpleSansGuillemets() {
         assertThat(FailureText.describe("expected: <longue> but was: <courte>", "org.opentest4j.AssertionFailedError",
