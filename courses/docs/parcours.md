@@ -49,7 +49,7 @@ Essayez une condition avant d’ajouter une boucle. Pour Fibonacci, suivez les d
 
 **Cap Luciole · escale 2** · Tenir le cap. Enquête « La victoire disparue ». Défi « Le dernier bidon ».
 
-**À lire selon vos besoins** — [Opérateurs](module-1-fondamentaux/1-3-operateurs.md) · [Conditions](module-1-fondamentaux/1-5-conditions.md) · [Boucles](module-1-fondamentaux/1-6-boucles.md) · [Bonnes pratiques de lisibilité](module-1-fondamentaux/1-7-bonnes-pratiques-lisibilite.md)
+**À lire selon vos besoins** — [Opérateurs](module-1-fondamentaux/1-3-operateurs.md) · [Conditions](module-1-fondamentaux/1-5-conditions.md) · [Boucles](module-1-fondamentaux/1-6-boucles.md) · [Bonnes pratiques de lisibilité](module-1-fondamentaux/1-7-bonnes-pratiques-lisibilite.md) · [Méthodes](module-2-tableaux-chaines-methodes/2-4-methodes.md) · [Pourquoi tester](module-6-tests-git/6-1-pourquoi-tester.md)
 
 > Je peux prévoir ce qui se passe pour 0, 15 et 16, puis expliquer pourquoi la boucle se termine.
 
@@ -59,7 +59,7 @@ Essayez une condition avant d’ajouter une boucle. Pour Fibonacci, suivez les d
 
 Séparer le calcul, la saisie et l’affichage. Vérifier une règle sans retaper toutes les données.
 
-**Dans `Titres.java`** — Séparez le calcul de l’affichage. Vérifiez la méthode titreValide sur trois chaînes et expliquez le premier test en échec.
+**Dans `Titres.java`** — Prévoyez le résultat de titreValide pour trois chaînes. Expliquez le premier test en échec, corrigez la méthode puis ajoutez votre propre test.
 
 Commencez avec des titres non nuls. Comparez une chaîne vide à trois espaces. Repérez le compteur de tests avant de modifier le code.
 
@@ -87,7 +87,7 @@ Distinguer ce que représente une tâche des actions que l’on peut effectuer d
 
 **À lire selon vos besoins** — [Classes et objets](module-3-poo/3-1-classes-et-objets.md) · [Encapsulation](module-3-poo/3-2-encapsulation.md) · [Constructeurs](module-3-poo/3-3-constructeurs.md) · [this et static](module-3-poo/3-4-this-et-static.md) · [Héritage](module-3-poo/3-5-heritage.md) · [Enums](module-3-poo/3-9-enums.md) · [Records et sealed](module-3-poo/3-10-records-et-sealed.md) · [AssertJ](module-6-tests-git/6-4-assertj.md)
 
-> Je montre que terminer deux fois la même tâche ne crée aucun doublon. Je peux tester cette règle sans saisir de texte au clavier.
+> Je montre que terminer deux fois la même tâche donne une valeur égale. Je peux tester cette règle sans saisir de texte au clavier.
 
 **Pour aller plus loin** — Ajoutez temporairement un état EN_COURS. Repérez les règles et les tests à reprendre.
 
