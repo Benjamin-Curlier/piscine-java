@@ -29,6 +29,11 @@ tasks.processResources {
     }
 }
 
+// WebScriptsTest exécute ces scripts Node : leurs modifications doivent relancer les tests.
+tasks.test {
+    inputs.dir("src/test/js").withPropertyName("webTests").withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 tasks.shadowJar {
     archiveFileName = "moulinette-gui.jar"
     // Mêmes règles que l'uber-jar console : l'uber-jar EST le classpath d'outillage
