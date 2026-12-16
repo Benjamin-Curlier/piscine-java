@@ -33,6 +33,16 @@ class FichierTachesTest {
     }
 
     @Test
+    void ignoreLaMarqueInvisibleAjouteeParExcel() throws IOException {
+        Path csv = dossier.resolve("taches.csv");
+        Files.writeString(csv, "\uFEFF7,Écrire,FAITE\r\n2,Lire,A_FAIRE\r\n");
+        var resultat = stockage.charger(csv);
+        assertEquals(List.of(), resultat.lignesIgnorees());
+        assertEquals(List.of(new Tache(7, "Écrire", Statut.FAITE), new Tache(2, "Lire", Statut.A_FAIRE)),
+            resultat.taches());
+    }
+
+    @Test
     void ecrirePuisRelireAvecLesAccents() throws IOException {
         Path csv = dossier.resolve("taches.csv");
         List<Tache> taches = List.of(new Tache(7, "Vérifier l'école", Statut.A_FAIRE));

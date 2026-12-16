@@ -18,7 +18,11 @@ public class FichierTaches {
             return new Chargement(taches, erreurs, 1);
         }
 
-        List<String> lignes = Files.readAllLines(fichier);
+        List<String> lignes = new ArrayList<>(Files.readAllLines(fichier));
+        // Excel ou le Bloc-notes peuvent placer une marque invisible (BOM) avant la première ligne.
+        if (!lignes.isEmpty() && lignes.getFirst().startsWith("\uFEFF")) {
+            lignes.set(0, lignes.getFirst().substring(1));
+        }
         for (int i = 0; i < lignes.size(); i++) {
             // TODO Lisez une ligne avec decoder. Conservez la première occurrence de chaque numéro.
             // TODO Mémorisez le plus grand identifiant valide et les numéros des lignes refusées.
