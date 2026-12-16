@@ -17,6 +17,7 @@ public final class Repl {
         io.write("Piscine Java — console locale.\n");
         io.write("  • `submit <sous-groupe>` (ex. `submit 1.1`) pour rendre un exercice et lancer la moulinette\n");
         io.write("  • `profil` pour voir votre XP, votre niveau et vos badges · `help` pour tout · `exit` pour quitter\n");
+        for (String notice : session.notices()) io.write(notice + "\n");
         while (true) {
             io.write("piscine[" + session.currentBranch() + "]> ");
             String line = io.readLine();

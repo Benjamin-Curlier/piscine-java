@@ -166,6 +166,66 @@ class LocalWorkspaceInitializerIT {
         assertThat(Files.readAttributes(dest, BasicFileAttributes.class).fileKey()).isEqualTo(avant);
     }
 
+    @Test
+    void remplace_seulement_les_fichiers_d_origine_restes_intacts(@TempDir Path tmp) throws IOException {
+        Path piscine = miniPiscine(tmp);
+        Path escale = Files.createDirectories(piscine.resolve("ateliers/escales/enquete-1"));
+        Path test = Path.of("src/test/java/fr/piscine/escale/EtiquetteTest.java");
+        Path depart = Path.of("src/main/java/fr/piscine/escale/Etiquette.java");
+        Path pom = Path.of("pom.xml");
+        Path sujet = Path.of("sujet.md");
+        for (Path file : List.of(test, depart, pom, sujet)) {
+            Files.createDirectories(escale.resolve(file).getParent());
+            Files.writeString(escale.resolve(file), "1.0.0 " + file.getFileName());
+        }
+        Path dest = tmp.resolve("espace");
+        new LocalWorkspaceInitializer(new ProcessGitClient())
+            .init(new InitRequest("curlier", dest, piscine, "module-1-fondamentaux"));
+        Path copie = dest.resolve("ateliers/escales/enquete-1");
+        Files.writeString(copie.resolve(depart), "1.0.0 Etiquette.java\n// réparation du stagiaire");
+        if (Files.getFileStore(copie).supportsFileAttributeView("posix")) {
+            Files.setPosixFilePermissions(copie.resolve(test), java.nio.file.attribute.PosixFilePermissions.fromString("rw-rw-r--"));
+        }
+
+        // Nouvelle distribution : les quatre fichiers changent. Le manifeste ne connaît pas l’ancien sujet.
+        var manifeste = new StringBuilder("{\"versions\":[\"1.0.0\"],\"fichiers\":{");
+        for (Path file : List.of(test, depart, pom)) {
+            String nom = "ateliers/escales/enquete-1/" + file.toString().replace('\\', '/');
+            String ancien = PreviousVersions.sha256(Files.readAllBytes(escale.resolve(file)));
+            manifeste.append('"').append(nom).append("\":[\"").append(ancien).append("\"],");
+            Files.writeString(escale.resolve(file), "corrigé " + file.getFileName());
+        }
+        Files.writeString(escale.resolve(sujet), "corrigé sujet.md");
+        // Une entrée hors du dossier ateliers est ignorée, même si l’empreinte correspond.
+        String readme = PreviousVersions.sha256(Files.readAllBytes(dest.resolve("README.md")));
+        Files.writeString(piscine.resolve("README.md"), "autre contenu");
+        manifeste.append("\"ateliers/../README.md\":[\"").append(readme).append("\"]}}");
+        Files.writeString(piscine.resolve(PreviousVersions.MANIFEST), manifeste);
+        var cat = ExerciseCatalog.scan(piscine.resolve("exercises"));
+
+        List<String> remplaces = LocalWorkspaceInitializer.supplyPublicFiles(dest, cat);
+
+        assertThat(remplaces).containsExactly("ateliers/escales/enquete-1/pom.xml",
+            "ateliers/escales/enquete-1/src/test/java/fr/piscine/escale/EtiquetteTest.java");
+        assertThat(PreviousVersions.summary(remplaces))
+            .isEqualTo("2 fichiers d’origine mis à jour (versions corrigées). Vos fichiers modifiés restent intacts.");
+        assertThat(copie.resolve(test)).hasContent("corrigé EtiquetteTest.java");
+        assertThat(copie.resolve(pom)).hasContent("corrigé pom.xml");
+        assertThat(copie.resolve(depart)).hasContent("1.0.0 Etiquette.java\n// réparation du stagiaire");
+        assertThat(copie.resolve(sujet)).hasContent("1.0.0 sujet.md");
+        assertThat(Files.readString(dest.resolve("README.md"))).startsWith("# Piscine Java");
+        if (Files.getFileStore(copie).supportsFileAttributeView("posix")) {
+            assertThat(java.nio.file.attribute.PosixFilePermissions.toString(Files.getPosixFilePermissions(copie.resolve(test))))
+                .isEqualTo("rw-rw-r--");
+        }
+        try (var fichiers = Files.walk(copie)) {
+            assertThat(fichiers.map(p -> p.getFileName().toString())).noneMatch(n -> n.endsWith(".tmp"));
+        }
+        // Une seule annonce : au démarrage suivant, les fichiers sont déjà à jour.
+        assertThat(LocalWorkspaceInitializer.supplyPublicFiles(dest, cat)).isEmpty();
+        assertThat(PreviousVersions.summary(List.of())).isEmpty();
+    }
+
     private static void assertInitialise(Workspace ws, Path dest) throws IOException {
         assertThat(ws.repoRoot()).isEqualTo(dest.toAbsolutePath().normalize());
         assertThat(dest.resolve(".piscine/remote.git/HEAD")).isRegularFile();

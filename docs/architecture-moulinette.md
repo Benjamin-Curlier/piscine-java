@@ -17,6 +17,17 @@ Le projet Gradle sous `moulinette/` fournit plusieurs modules.
 voisin, puis le met en place. Un échec, git absent par exemple, laisse la destination
 telle quelle : l’initialisation peut être relancée.
 
+À chaque ouverture, `supplyPublicFiles` ajoute les fichiers manquants sans recopier un
+dossier `src` existant. `PreviousVersions` remplace ensuite un fichier des ateliers
+seulement si ses octets exacts ont l’empreinte SHA-256 d’une version publiée du même
+chemin. Ces empreintes viennent de `ateliers/versions-precedentes.json`, produit par
+`scripts/anciennes-versions.py` à partir des étiquettes de version. Un fichier modifié
+par le stagiaire reste tel quel et rien n’est supprimé. Le remplacement passe par un
+fichier voisin renommé d’un seul mouvement, avec les droits du fichier remplacé. Le
+terminal et la console de la GUI annoncent une fois le nombre de fichiers mis à jour.
+Après une modification d’un départ, d’un test, d’un sujet ou d’un POM copié dans les
+ateliers, relancez le script. Son option `--check` signale un manifeste en retard.
+
 `ConsoleSession.open` relie le catalogue, les commandes, les vérifications et Git.
 Le terminal et la GUI appellent `ConsoleSession.execute`. Les serveurs des cours et
 de l’interface utilisent deux ports locaux distincts. L’application Spring Boot

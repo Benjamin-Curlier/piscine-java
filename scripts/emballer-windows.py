@@ -14,6 +14,7 @@ REQUIRED = (
     "app/piscine/ateliers/autonomie/guide.json", "app/piscine/ateliers/autonomie/pom.xml",
     "app/piscine/ateliers/06-fichier/projet/correction.md",
     "app/piscine/ateliers/indices.json", "app/piscine/ateliers/revisions.json",
+    "app/piscine/ateliers/versions-precedentes.json",
     "app/piscine/ateliers/luciole/pom.xml", "app/piscine/ateliers/luciole/src/main/resources/static/mer.js",
     "app/piscine/ateliers/luciole/src/main/java/fr/piscine/luciole/PremiersCaps.java",
     "app/piscine/ateliers/luciole/src/main/java/fr/piscine/luciole/Regate.java",

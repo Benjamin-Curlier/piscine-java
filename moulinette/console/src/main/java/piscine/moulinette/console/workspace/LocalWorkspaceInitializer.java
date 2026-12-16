@@ -15,6 +15,10 @@ import java.util.stream.Stream;
 
 public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
 
+    /** Seul fichier copié dans {@code ateliers} depuis un autre dossier du contenu. */
+    private static final String PROJECT_2 = "ateliers/projet-2.md";
+    private static final String PROJECT_2_BRIEF = "exercises/projets-binome/projet-2-persistance/sujet.md";
+
     private final GitClient git;
 
     public LocalWorkspaceInitializer(GitClient git) { this.git = git; }
@@ -180,11 +184,16 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
     }
 
     /**
-     * Complète les espaces RC1, y compris si un sujet a déjà été annoté par le stagiaire.
+     * Complète les espaces RC1, y compris si un sujet a déjà été annoté par le stagiaire, puis remplace les
+     * fichiers d’origine des ateliers restés intacts par leur version corrigée ({@link PreviousVersions}).
      * Un dossier sans dépôt Git (initialisation interrompue par une ancienne version) reste intact.
+     *
+     * @return fichiers d’origine remplacés, relatifs à l’espace de travail
      */
-    public static void supplyPublicFiles(Path root, ExerciseCatalog catalog) {
-        if (!Files.isDirectory(root.resolve(".piscine/remote.git")) || !Files.isDirectory(root.resolve(".git"))) return;
+    public static List<String> supplyPublicFiles(Path root, ExerciseCatalog catalog) {
+        if (!Files.isDirectory(root.resolve(".piscine/remote.git")) || !Files.isDirectory(root.resolve(".git"))) {
+            return List.of();
+        }
         try {
             ignoreGeneratedFiles(root);
             supplyWorkshops(root, catalog.contentRoot());
@@ -197,6 +206,12 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
         } catch (IOException e) {
             throw new UncheckedIOException("Impossible de compléter les sujets et les tests publics", e);
         }
+        return PreviousVersions.refresh(root, catalog.contentRoot());
+    }
+
+    /** Chemin dans le contenu du fichier copié à {@code workspacePath} dans l’espace de travail. */
+    static String contentPath(String workspacePath) {
+        return workspacePath.equals(PROJECT_2) ? PROJECT_2_BRIEF : workspacePath;
     }
 
     /** Les anciens espaces ne doivent pas envoyer les bases H2 et les sorties Maven dans les rendus. */
@@ -216,7 +231,10 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
             StandardOpenOption.CREATE, StandardOpenOption.APPEND);
     }
 
-    /** Seuls les fichiers de départ et les tests publics entrent dans le dépôt de travail. */
+    /**
+     * Seuls les fichiers de départ et les tests publics entrent dans le dépôt de travail.
+     * {@code scripts/anciennes-versions.py} reprend ces règles : modifiez les deux ensemble.
+     */
     private static void supplyWorkshops(Path root, Path content) throws IOException {
         Path source = content.resolve("ateliers");
         if (!Files.isDirectory(source)) return;
@@ -276,8 +294,7 @@ public final class LocalWorkspaceInitializer implements WorkspaceInitializer {
             copyMissing(dir.resolve("sujet.md"), dest.resolve("sujet.md"));
             if (Files.notExists(dest.resolve("src"))) copyTree(dir.resolve("src"), dest.resolve("src"));
         }
-        Path project = content.resolve("exercises/projets-binome/projet-2-persistance/sujet.md");
-        copyMissing(project, workshops.resolve("projet-2.md"));
+        copyMissing(content.resolve(PROJECT_2_BRIEF), root.resolve(PROJECT_2));
     }
 
     private static void copyMissing(Path src, Path target) throws IOException {

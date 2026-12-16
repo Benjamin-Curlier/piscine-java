@@ -103,6 +103,7 @@ public final class Main {
         }
 
         ConsoleSession session = ConsoleSession.open(repo, piscine);
+        session.notices().forEach(notice -> System.out.println("[gui] " + notice));
         // Le site Docusaurus (baseUrl '/') est servi à la racine de son propre serveur.
         CourseSiteServer siteServer = site != null ? CourseSiteServer.start(site, 8800, 8899) : null;
         String coursesUrl = siteServer != null ? siteServer.url().toString() : null;
