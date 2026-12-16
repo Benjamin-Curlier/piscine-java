@@ -32,9 +32,11 @@ class EpreuveTest {
         int reserve = Affiche.reserve;
         try {
             Affiche.phare = "Cap";
-            Affiche.reserve = 12;
-            assertEquals("Cap\n9\n", affichage(),
-                "Le test a placé Cap et 12 dans les variables. Calculez la deuxième ligne à partir de reserve.");
+            Affiche.reserve = 15;
+            assertEquals("Cap\n12\n", affichage(),
+                "Le test a placé Cap et 15 dans les variables du haut de la classe, mais le panneau n’a pas suivi. "
+                + "Calculez la deuxième ligne à partir de reserve et vérifiez que main ne redéclare pas phare "
+                + "ou reserve.");
         } finally {
             Affiche.phare = phare;
             Affiche.reserve = reserve;
