@@ -21,6 +21,12 @@ vérifier le résultat sur une autre liste de tâches.
 
 ## 1. Poser les exemples avant de coder
 
+Une demande en langage courant laisse des questions ouvertes. Faut-il garder l’ordre ?
+Que répondre à un statut inconnu ? Des exemples chiffrés fixent ces réponses avant
+la première ligne de code.
+
+### Exemple
+
 Supposez trois tâches portant les numéros 2, 7 et 11. Les tâches 2 et 11 sont
 terminées. Les résultats restent triés par numéro croissant.
 
@@ -45,6 +51,26 @@ une tâche. Conservez une trace de ce résultat dans vos notes.
 Si le test était déjà vert, vérifiez que le jeu de données contient réellement une
 tâche et que le compteur de tests a augmenté.
 
+### Exemple
+
+Voici la même démarche pour un autre filtre, par titre, que l’atelier ne demande pas.
+Le test se place dans une classe comme `FiltreTest`, avec ses champs `api` et `table`.
+
+```java
+@Test
+void unTitreSansCorrespondanceDonneUneListeVide() throws Exception {
+    table.save(new EntiteTache("Lire"));
+
+    api.perform(get("/taches?titre=Relire"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$", hasSize(0)));
+}
+```
+
+Avant toute modification, Spring ignore le paramètre `titre` : la réponse contient
+« Lire » et l’attente `hasSize(0)` échoue. C’est l’échec prévu. Il prouve que le
+test observe bien le filtre et pas seulement le code 200.
+
 ## 3. Faire circuler une information
 
 Suivez un paramètre en partant du contrôleur.
@@ -61,6 +87,53 @@ Suivez un paramètre en partant du contrôleur.
 
 Relancez la suite complète. L’ancien test de création et de relecture doit rester vert.
 Montrez ensuite les quatre requêtes dans le client HTTP.
+
+### Exemple
+
+Suivez le filtre par titre du test précédent à travers les quatre couches.
+
+```java
+// ControleurTaches : le paramètre vaut null quand l’adresse ne le contient pas
+@GetMapping
+public List<Tache> lister(@RequestParam(required = false) String titre) {
+    return service.lister(titre);
+}
+
+// ServiceTaches : sans filtre, le comportement actuel est conservé
+public List<Tache> lister(String titre) {
+    return titre == null ? depot.toutes() : depot.parTitre(titre);
+}
+
+// DepotJpa : la base sélectionne les lignes, Java convertit seulement le résultat
+@Override
+public List<Tache> parTitre(String titre) {
+    return table.findByTitreOrderByIdAsc(titre).stream().map(EntiteTache::versTache).toList();
+}
+
+// TableTaches : Spring Data écrit la requête à partir du nom de la méthode
+List<EntiteTache> findByTitreOrderByIdAsc(String titre);
+```
+
+Il faut aussi déclarer `parTitre` dans l’interface `DepotTaches`. Le nom de la
+recherche se lit morceau par morceau.
+
+| Morceau | Sens |
+|---|---|
+| `findBy` | Chercher des lignes |
+| `Titre` | Dont la propriété `titre` vaut le paramètre |
+| `OrderBy` | Puis trier le résultat |
+| `IdAsc` | Par `id` croissant |
+
+La requête produite ressemble à `SELECT ... FROM tache WHERE titre = ? ORDER BY id`.
+Pour le statut, le paramètre a le type `Statut`. Spring convertit `FAITE` en
+constante de l’`enum`. Une valeur inconnue lève `MethodArgumentTypeMismatchException`,
+que `ErreursHttp` transforme déjà en réponse 400.
+
+### À retenir
+
+> - `@RequestParam(required = false)` rend le paramètre facultatif : `null` signifie « pas de filtre ».
+> - Une méthode dérivée comme `findBy…OrderBy…Asc` confie la sélection et le tri à la base.
+> - Le test rouge du début doit passer au vert sans changer les autres tests.
 
 ## Erreurs fréquentes
 

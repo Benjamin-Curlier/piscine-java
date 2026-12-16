@@ -25,6 +25,10 @@ Lancez le serveur de l’atelier 8. Son adresse est `http://127.0.0.1:8080/`.
 `127.0.0.1` désigne votre propre poste. `8080` est le port sur lequel le programme
 écoute. Ouvrez cette adresse dans le navigateur pour accéder au client fourni.
 
+### Exemple
+
+Voici la requête envoyée par le client pour créer une tâche.
+
 ```http
 POST /taches HTTP/1.1
 Host: 127.0.0.1:8080
@@ -44,6 +48,11 @@ statut initial. Vous pourrez donc créer deux tâches de même titre et les retr
 séparément.
 
 ## 2. Interpréter la réponse
+
+Le serveur répond par un code à trois chiffres, des en-têtes et parfois un corps.
+Le premier chiffre donne la famille : 2 pour un succès, 4 pour une demande à corriger.
+
+### Exemple
 
 Voici la partie utile de la réponse lorsque le serveur a choisi le numéro 7.
 
@@ -66,6 +75,26 @@ le corps `{"statut":"FAITE"}`. L’application retourne la tâche mise à jour.
 | Création acceptée | 201 | L’en-tête `Location` et le corps |
 | Titre blanc ou statut inconnu | 400 | Le champ `detail` |
 | Numéro absent | 404 | Le numéro demandé |
+
+Pour terminer la tâche, le client envoie une modification partielle.
+
+```http
+PATCH /taches/7 HTTP/1.1
+Host: 127.0.0.1:8080
+Content-Type: application/json
+
+{"statut":"FAITE"}
+```
+
+La réponse porte le code 200 et le corps `{"id":7,"titre":"Lire le chapitre","statut":"FAITE"}`.
+Le même `PATCH` sur `/taches/99`, un numéro absent, reçoit le code 404. Son corps
+JSON contient un champ `detail` qui explique l’erreur, par exemple
+`"Aucune tâche ne porte le numéro 99"`.
+
+### À retenir
+
+> - La méthode (`GET`, `POST`, `PATCH`) dit quoi faire, l’adresse dit sur quelle ressource.
+> - `201` et l’en-tête `Location` annoncent une création. `404` signale une ressource absente.
 
 Le contrat de l’atelier distingue une collection vide d’une tâche individuelle absente.
 Envoyer deux fois la même modification de statut laisse la tâche dans le même état.
