@@ -77,9 +77,16 @@ public final class TestLauncher {
         String message = error.getMessage() == null ? "" : error.getMessage().strip();
         if (error instanceof AssertionFailedError failure
                 && failure.isExpectedDefined() && failure.isActualDefined()) {
-            if (message.startsWith("[") && message.contains("]")) {
-                text.append("   ").append(shorten(message.substring(1, message.indexOf(']')))).append('\n');
+            // JUnit place le message du test avant « ==> », AssertJ met sa description entre crochets.
+            // Les valeurs comparées sont affichées à part : seul le message est repris ici.
+            int arrow = message.indexOf(" ==> ");
+            String note = "";
+            if (arrow > 0 && !message.contains("\n but was:")) {
+                note = message.substring(0, arrow);
+            } else if (message.startsWith("[") && message.contains("]")) {
+                note = message.substring(1, message.indexOf(']'));
             }
+            if (!note.isBlank()) text.append("   ").append(shorten(note.strip())).append('\n');
             Object expected = failure.getExpected().getValue();
             Object actual = failure.getActual().getValue();
             // AssertJ 3 transmet sa représentation (guillemets compris) à OpenTest4J.

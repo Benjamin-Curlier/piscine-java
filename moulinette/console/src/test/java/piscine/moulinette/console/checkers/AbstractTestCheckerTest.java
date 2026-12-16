@@ -35,6 +35,25 @@ class AbstractTestCheckerTest {
     }
 
     @Test
+    void messageJUnitAvantAttenduEtObtenu() {
+        Throwable failure = catchThrowable(() -> org.junit.jupiter.api.Assertions.assertEquals("Aube\n17\n",
+            "Aube\n10\n", "Respectez l’ordre des lignes et le coût de 3 unités."));
+        String text = TestLauncher.describe("réserve", failure);
+        assertThat(text)
+            .startsWith("✗ réserve\n   Respectez l’ordre des lignes et le coût de 3 unités.\n   attendu : \"Aube\\n17\\n\"\n")
+            .contains("obtenu  : \"Aube\\n10\\n\"", "ligne 2, colonne 2")
+            .doesNotContain("==>", "expected:", "but was");
+
+        Throwable condition = catchThrowable(() -> org.junit.jupiter.api.Assertions.assertTrue(false,
+            "Location doit désigner la tâche créée."));
+        assertThat(TestLauncher.describe("adresse", condition))
+            .isEqualTo("✗ adresse\n   Location doit désigner la tâche créée.\n   attendu : true\n   obtenu  : false\n");
+
+        Throwable plain = catchThrowable(() -> org.junit.jupiter.api.Assertions.assertEquals(3, 4));
+        assertThat(TestLauncher.describe("compte", plain)).isEqualTo("✗ compte\n   attendu : 3\n   obtenu  : 4\n");
+    }
+
+    @Test
     void repliSurLeMessageSansValeurStructuree() {
         assertThat(TestLauncher.describe("nom", new AssertionError("Entrez un nom.")))
             .contains("Entrez un nom.");
