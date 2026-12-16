@@ -82,6 +82,13 @@ def copied(paths):
     return result
 
 
+def digest(data):
+    """Empreinte du texte normalisé, comme PreviousVersions : sans BOM UTF-8, fins de ligne LF."""
+    if data.startswith(b"\xef\xbb\xbf"):
+        data = data[3:]
+    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+
+
 def git(*args, binary=False, stdin=None):
     result = subprocess.run(["git", *args], cwd=ROOT, input=stdin, capture_output=True, check=True)
     return result.stdout if binary else result.stdout.decode("utf-8")
@@ -114,7 +121,7 @@ def published(tag):
         header_end = output.index(b"\n", offset)
         size = int(output[offset:header_end].split()[2])
         start = header_end + 1
-        digests[path] = hashlib.sha256(output[start:start + size]).hexdigest()
+        digests[path] = digest(output[start:start + size])
         offset = start + size + 1
     return digests
 
@@ -129,7 +136,7 @@ def current():
         # Archive des sources sans dépôt Git : les règles de copie écartent déjà les dossiers target.
         candidates = [p.relative_to(ROOT).as_posix() for p in [*(ROOT / "ateliers").rglob("*"), ROOT / PROJECT_2]]
     paths = [p for p in candidates if (ROOT / p).is_file()]
-    return {target: hashlib.sha256((ROOT / source).read_bytes()).hexdigest()
+    return {target: digest((ROOT / source).read_bytes())
             for target, source in copied(paths).items()}
 
 

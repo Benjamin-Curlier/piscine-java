@@ -226,6 +226,64 @@ class LocalWorkspaceInitializerIT {
         assertThat(PreviousVersions.summary(List.of())).isEmpty();
     }
 
+    /**
+     * Git sous Windows peut réécrire un original en CRLF : il reste reconnu. Une classe fournie n’est pas
+     * remplacée quand le stagiaire a modifié une autre source principale du même projet, qui peut l’appeler.
+     */
+    @Test
+    void reconnait_un_original_en_crlf_et_garde_les_sources_principales_ensemble(@TempDir Path tmp) throws IOException {
+        Path piscine = miniPiscine(tmp);
+        String paquet = "src/main/java/fr/piscine/escale/";
+        String essai = "src/test/java/fr/piscine/escale/FilTest.java";
+        var anciens = new java.util.LinkedHashMap<String, String>();
+        for (String defi : List.of("defi-8", "defi-9")) {
+            for (String file : List.of(paquet + "Avis.java", paquet + "Fil.java", essai)) {
+                anciens.put("ateliers/escales/" + defi + "/" + file, "// 1.0.0 " + file + "\nclass X {}\n");
+            }
+        }
+        anciens.forEach((nom, texte) -> write(piscine.resolve(nom), texte));
+        Path dest = tmp.resolve("espace");
+        new LocalWorkspaceInitializer(new ProcessGitClient())
+            .init(new InitRequest("curlier", dest, piscine, "module-1-fondamentaux"));
+        // Défi 9 : le stagiaire a écrit Fil.java. Défi 8 : rien de modifié, mais Avis.java est revenu en CRLF.
+        write(dest.resolve("ateliers/escales/defi-9/" + paquet + "Fil.java"), "// ma solution\nclass X {}\n");
+        write(dest.resolve("ateliers/escales/defi-8/" + paquet + "Avis.java"),
+            "﻿" + anciens.get("ateliers/escales/defi-8/" + paquet + "Avis.java").replace("\n", "\r\n"));
+        write(dest.resolve("ateliers/escales/defi-9/" + essai),
+            anciens.get("ateliers/escales/defi-9/" + essai).replace("\n", "\r\n"));
+
+        var manifeste = new StringBuilder("{\"versions\":[\"1.0.0\"],\"fichiers\":{");
+        anciens.forEach((nom, texte) -> {
+            manifeste.append('"').append(nom).append("\":[\"")
+                .append(PreviousVersions.sha256(texte.getBytes(java.nio.charset.StandardCharsets.UTF_8))).append("\"],");
+            write(piscine.resolve(nom), "// corrigé\nclass X {}\n");
+        });
+        manifeste.setLength(manifeste.length() - 1);
+        Files.writeString(piscine.resolve(PreviousVersions.MANIFEST), manifeste.append("}}"));
+        var cat = ExerciseCatalog.scan(piscine.resolve("exercises"));
+
+        List<String> remplaces = LocalWorkspaceInitializer.supplyPublicFiles(dest, cat);
+
+        assertThat(remplaces).containsExactlyInAnyOrder(
+            "ateliers/escales/defi-8/" + paquet + "Avis.java", "ateliers/escales/defi-8/" + paquet + "Fil.java",
+            "ateliers/escales/defi-8/" + essai, "ateliers/escales/defi-9/" + essai);
+        assertThat(dest.resolve("ateliers/escales/defi-8/" + paquet + "Avis.java")).hasContent("// corrigé\nclass X {}");
+        assertThat(dest.resolve("ateliers/escales/defi-9/" + paquet + "Avis.java"))
+            .hasContent(anciens.get("ateliers/escales/defi-9/" + paquet + "Avis.java").strip());
+        assertThat(dest.resolve("ateliers/escales/defi-9/" + paquet + "Fil.java")).hasContent("// ma solution\nclass X {}");
+        assertThat(dest.resolve(PreviousVersions.STAGING)).doesNotExist();
+        assertThat(LocalWorkspaceInitializer.supplyPublicFiles(dest, cat)).isEmpty();
+    }
+
+    private static void write(Path file, String text) {
+        try {
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, text);
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
     private static void assertInitialise(Workspace ws, Path dest) throws IOException {
         assertThat(ws.repoRoot()).isEqualTo(dest.toAbsolutePath().normalize());
         assertThat(dest.resolve(".piscine/remote.git/HEAD")).isRegularFile();
