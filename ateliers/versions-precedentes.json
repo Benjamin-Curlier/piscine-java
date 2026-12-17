@@ -43,6 +43,9 @@
     "ateliers/09-jpa/src/test/java/fr/piscine/taches/ServiceTachesTest.java": [
       "d245739dedb7cfa42a4ffbf52ac3cca56d96d37e0af0ce1ce5bfce057f8bf5b4"
     ],
+    "ateliers/09-jpa/sujet.md": [
+      "a33116f4bb1e1e5436aa4f1de4b1e872921e43218b2be8bf1130513791d6e6ae"
+    ],
     "ateliers/autonomie/epreuve-1/src/main/java/fr/piscine/releve/Affiche.java": [
       "bf2099e17541afd175732408df7df3f5e03703137beb2d8b856601e5b1d6c161"
     ],
@@ -52,8 +55,14 @@
     "ateliers/autonomie/epreuve-1/sujet.md": [
       "f6579202cd1b34b6ae009976dbc5df031f13b26c46bb3df1db6efbb1a3d54737"
     ],
+    "ateliers/autonomie/epreuve-6/src/test/java/fr/piscine/releve/EpreuveTest.java": [
+      "ad2c35664cae33436c8bef5f53c314f7e5dd32b8d3fc92177a54b9d2b922571c"
+    ],
     "ateliers/autonomie/final/src/test/java/fr/piscine/taches/LivraisonTest.java": [
       "7705a5e2159144d8138fff077b97af9a22a62f442623ee227103b3137a77a22c"
+    ],
+    "ateliers/autonomie/final/sujet.md": [
+      "69257d65bd38de7bec32f0a1daa08e910914310cf369f70ac43d15006232d28b"
     ],
     "ateliers/client/index.html": [
       "fff6dc3f01a825ee6d998030fd591fc24654dad516195e7c60898b56860669b3"
@@ -69,6 +78,9 @@
     ],
     "ateliers/escales/defi-5/src/test/java/fr/piscine/escale/CargaisonTest.java": [
       "cd6fbc0534c48a60c6c737f85327d4ef3579500dabf9a69daa056e44adee00bd"
+    ],
+    "ateliers/escales/defi-6/src/test/java/fr/piscine/escale/PluieTest.java": [
+      "85ab721f585991a497eeff133e5783619401e07c6eb7b55d2058c88cb8b5cedd"
     ],
     "ateliers/escales/defi-7/pom.xml": [
       "bf5b0721d91fa46aa714d174772b43987f22eed66733f0cd4d350aeb58122816"
@@ -111,6 +123,9 @@
     ],
     "ateliers/luciole/pom.xml": [
       "d973e854c7d552eea4d6cf18336d7515586ab286fcb4c0bda4b9aece842d458e"
+    ],
+    "ateliers/luciole/src/main/java/fr/piscine/luciole/Carnet.java": [
+      "31f4212aee08c63d281b17dbec69e9781ad293b2909c5ae3255781c7d7a91bc3"
     ],
     "ateliers/luciole/src/main/java/fr/piscine/luciole/Resultat.java": [
       "33b8b9d031d95df95f85732efc904343bb8d011eb85fb478abf52382b70b4616"

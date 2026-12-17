@@ -462,7 +462,7 @@
   "enquete-9": [
     "La méthode est-elle appelée sur le bon avis ? Observez le résultat d’une seconde lecture.",
     "Un changement d’une entité détachée reste en mémoire. Identifiez la durée de la transaction.",
-    "Regroupez lecture et modification dans une méthode transactionnelle ou enregistrez explicitement l’objet modifié."
+    "Regroupez lecture et modification dans une méthode transactionnelle ou enregistrez explicitement l’objet modifié. L’annotation @Transactional s’importe depuis org.springframework.transaction.annotation."
   ],
   "luciole-1": [
     "Repérez les deux valeurs placées à droite du signe égal.",

@@ -26,8 +26,8 @@ class AbstractTestCheckerTest {
         var failure = new AssertionFailedError(null, "un\r\nNom    :", "un\r\nNom   :");
         assertThat(TestLauncher.describe("colonnes", failure))
             .contains("ligne 2, colonne 7", "une espace", "« : »");
-        assertThat(TestLauncher.difference("A\n", "A")).contains("saut de ligne", "fin du texte");
-        assertThat(TestLauncher.difference("😃b", "😃\t")).contains("colonne 2", "tabulation");
+        assertThat(FailureText.difference("A\n", "A")).contains("saut de ligne", "fin du texte");
+        assertThat(FailureText.difference("😃b", "😃\t")).contains("colonne 2", "tabulation");
     }
 
     @Test

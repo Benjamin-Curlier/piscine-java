@@ -1,6 +1,7 @@
 package fr.piscine.taches;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -24,7 +25,7 @@ class FichierTachesTest {
     void continueApresUneErreurEtReprendAuMaximumPlusUn() throws IOException {
         Path csv = dossier.resolve("taches.csv");
         Files.write(csv, List.of("7,Écrire,FAITE", "8,Erreur,", "2,Lire,A_FAIRE", "2,Copie,FAITE",
-            "x,Illisible,FAITE", "9,Champ,FAITE,", "11,  ,FAITE"));
+            "x,Illisible,FAITE", "9,Champ,FAITE,", "11,  ,FAITE"), StandardCharsets.UTF_8);
         var resultat = stockage.charger(csv);
         assertEquals(List.of(2, 4, 5, 6, 7), resultat.lignesIgnorees());
         assertEquals(List.of(new Tache(7, "Écrire", Statut.FAITE), new Tache(2, "Lire", Statut.A_FAIRE)),
@@ -42,12 +43,12 @@ class FichierTachesTest {
     @Test
     void ignoreLaMarqueInvisibleAjouteeParExcel() throws IOException {
         Path csv = dossier.resolve("taches.csv");
-        Files.writeString(csv, "\uFEFF7,Écrire,FAITE\r\n2,Lire,A_FAIRE\r\n");
+        Files.writeString(csv, "\uFEFF7,Écrire,FAITE\r\n2,Lire,A_FAIRE\r\n", StandardCharsets.UTF_8);
         var resultat = stockage.charger(csv);
         // Tant que la boucle de lecture reste à écrire, la ligne 2 manque aussi : la marque n’est pas en cause.
         String message = resultat.taches().contains(new Tache(2, "Lire", Statut.A_FAIRE)) ? MARQUE_EXCEL : null;
         assertEquals(List.of(), resultat.lignesIgnorees(), message);
-        // Sans message ici : la moulinette coupe le texte à 500 caractères et masquerait la liste obtenue.
+        // Sans message ici : la liste attendue et la liste obtenue suffisent.
         assertEquals(List.of(new Tache(7, "Écrire", Statut.FAITE), new Tache(2, "Lire", Statut.A_FAIRE)),
             resultat.taches());
     }

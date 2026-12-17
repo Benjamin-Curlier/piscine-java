@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="fr.piscine.taches.DepotJdbcTest" time="0.468" tests="5" errors="0" skipped="0" failures="1" flakes="0">
+  <testcase name="unNumeroInconnuNeModifieRien" classname="fr.piscine.taches.DepotJdbcTest" time="0.339"/>
+  <testcase name="sansTacheLaListeEstVide" classname="fr.piscine.taches.DepotJdbcTest" time="0.012"/>
+  <testcase name="laBaseRefuseUnStatutInconnu" classname="fr.piscine.taches.DepotJdbcTest" time="0.016"/>
+  <testcase name="terminerNeChangeQueLaLigneDemandee" classname="fr.piscine.taches.DepotJdbcTest" time="0.018"/>
+  <testcase name="retrouveLesTitresEtLesIdentifiantsDansLOrdre" classname="fr.piscine.taches.DepotJdbcTest" time="0.029">
+    <failure message="Les tâches à faire doivent suivre les identifiants croissants. ==&gt; expected: &lt;[Tache[id=1, titre=Lire l&apos;article, statut=A_FAIRE], Tache[id=2, titre=L’équipe d’Ana, statut=A_FAIRE], Tache[id=3, titre=Appeler Zoé, statut=A_FAIRE]]&gt; but was: &lt;[Tache[id=3, titre=Appeler Zoé, statut=A_FAIRE], Tache[id=1, titre=Lire l&apos;article, statut=A_FAIRE], Tache[id=2, titre=L’équipe d’Ana, statut=A_FAIRE]]&gt;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: Les tâches à faire doivent suivre les identifiants croissants. ==> expected: <[Tache[id=1, titre=Lire l'article, statut=A_FAIRE], Tache[id=2, titre=L’équipe d’Ana, statut=A_FAIRE], Tache[id=3, titre=Appeler Zoé, statut=A_FAIRE]]]]><![CDATA[> but was: <[Tache[id=3, titre=Appeler Zoé, statut=A_FAIRE], Tache[id=1, titre=Lire l'article, statut=A_FAIRE], Tache[id=2, titre=L’équipe d’Ana, statut=A_FAIRE]]]]><![CDATA[>
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1210)]]></failure>
+  </testcase>
+</testsuite>

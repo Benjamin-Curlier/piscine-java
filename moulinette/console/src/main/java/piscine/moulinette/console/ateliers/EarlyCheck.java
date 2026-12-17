@@ -1,5 +1,6 @@
 package piscine.moulinette.console.ateliers;
 
+import piscine.moulinette.console.checkers.FailureText;
 import piscine.moulinette.console.checkers.JavaToolkit;
 import piscine.moulinette.console.commands.CommandResult;
 import piscine.moulinette.runner.ProcessRunner;
@@ -14,14 +15,19 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Étapes 1 à 6. Le travail en cours sur les missions suivantes n’est jamais évalué.
- * Les tests du stagiaire sont exécutés et comptés. Les tests d’origine décident aussi du verdict.
+ * Les tests du stagiaire sont exécutés et comptés. Les tests fournis décident aussi du verdict.
  */
 public final class EarlyCheck {
     /** Dernière mission dont le plateau rejoue le code : les suivantes appartiennent au serveur Spring. */
     private static final int LAST_BOARD_STEP = 7;
+    /** Première ligne du bilan écrit par la JVM de test ({@code TestLauncher.count}). */
+    private static final Pattern SCORE = Pattern.compile("(\\d+)/(\\d+) tests réussis\\.\\n");
 
     private EarlyCheck() {}
 
@@ -90,9 +96,11 @@ public final class EarlyCheck {
                 var origin = tools.runJUnit(output, runtime, List.copyOf(plan.copies().keySet()), false);
                 if (origin.timedOut()) return CommandResult.error("Le délai est dépassé. Revoyez les conditions de boucle.\n");
                 if (!origin.success()) {
-                    return CommandResult.error(result.stdout()
-                        + WorkshopReport.modifiedHeader(List.copyOf(plan.copies().values()))
-                        + origin.stdout() + "Le test d’origine reste exigé. Comparez le premier cas en échec au sujet.\n");
+                    int failing = (int) origin.stdout().lines().filter(line -> line.startsWith("✗ ")).count();
+                    if (origin.stdout().contains("… Les cinq premiers échecs")) failing = Math.max(failing, 2);
+                    return CommandResult.error(providedScore(result.stdout(), failing) + plan.restoredNote()
+                        + WorkshopReport.modifiedHeader(failingFiles(tools, output, runtime, plan)) + origin.stdout()
+                        + WorkshopReport.providedRequired(failing) + "Comparez le premier cas en échec au sujet.\n");
                 }
             }
             if (mission.game()) BoardRunner.keep(workspace, output, mission.step());
@@ -111,10 +119,34 @@ public final class EarlyCheck {
      * c'est un échec du rendu, expliqué au stagiaire, et non une panne de l'outil.
      */
     static CommandResult stopped(JavaToolkit.StoppedBeforeVerdictException e) {
-        String details = e.details().isBlank() ? "" : e.details().strip() + "\n";
-        return CommandResult.error("Les tests se sont arrêtés avant leur verdict : votre code a arrêté Java "
-            + "(appel à System.exit, mémoire épuisée ou plantage).\n" + details
-            + "Retirez les appels à System.exit et vérifiez qu’aucune boucle ne remplit la mémoire, puis relancez.\n");
+        return CommandResult.error(FailureText.stopped(e.details()));
+    }
+
+    /**
+     * Fichiers du stagiaire dont la version fournie échoue. La seconde JVM ne dit pas quelle copie a échoué :
+     * avec plusieurs copies, chacune est relancée seule, pour ne pas annoncer l’échec d’un fichier qui réussit.
+     */
+    private static List<String> failingFiles(JavaToolkit tools, Path classes, String runtime, ReferenceTests.Plan plan)
+            throws IOException {
+        if (plan.copies().size() == 1) return List.copyOf(plan.copies().values());
+        var failing = new ArrayList<String>();
+        for (var copy : new TreeMap<>(plan.copies()).entrySet()) {
+            var run = tools.runJUnit(classes, runtime, List.of(copy.getKey()), false);
+            if (run.timedOut() || run.exitCode() == 1) failing.add(copy.getValue());
+        }
+        // Des copies qui n’échouent qu’ensemble : aucune ne peut être désignée seule.
+        return failing.isEmpty() ? List.copyOf(plan.copies().values()) : failing;
+    }
+
+    /**
+     * Les tests du stagiaire réussissent tous, mais un test fourni échoue : comme aux ateliers, leur bilan
+     * « N/M tests réussis. » ne doit pas se lire comme une réussite.
+     */
+    private static String providedScore(String learner, int failing) {
+        Matcher score = SCORE.matcher(learner);
+        if (!score.lookingAt()) return learner;
+        return WorkshopReport.providedScore(Long.parseLong(score.group(1)), Long.parseLong(score.group(2)), failing)
+            + learner.substring(score.end());
     }
 
     /** Programmes du plateau conservés avec le moteur validé. */

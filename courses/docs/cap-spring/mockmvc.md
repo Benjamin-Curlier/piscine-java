@@ -20,13 +20,14 @@ Un test automatisé peut répéter ces demandes avec les mêmes attentes.
 
 ## 1. Isoler la règle puis vérifier le trajet HTTP
 
-Dans `ServiceTachesTest`, le test crée directement un service et lui passe un faux
-dépôt écrit à la main. `DepotEspion` implémente l’interface `DepotTaches` et note
-le nom de chaque méthode appelée, sans rien ranger. Vous retrouvez ces doublures de
-test dans la partie
+Dans `ServiceTachesTest`, le test crée directement un service et lui passe un espion
+écrit à la main, c’est-à-dire un *mock* sans Mockito. `DepotEspion` implémente
+l’interface `DepotTaches` et note le nom de chaque méthode appelée, sans rien ranger.
+La partie
 [Isoler le code testé](../module-6-tests-git/6-3-junit5-avance.md#5-isoler-le-code-testé--les-test-doubles)
-du chapitre 6-3. Le test vérifie qu’un titre blanc provoque une exception avant tout
-accès au stockage.
+du chapitre 6-3 présente ces doublures de test. Un *mock* enregistre les appels
+qu’il reçoit pour que le test les vérifie. Un *fake*, lui, range vraiment les données.
+Le test vérifie qu’un titre blanc provoque une exception avant tout accès au stockage.
 
 ### Exemple
 

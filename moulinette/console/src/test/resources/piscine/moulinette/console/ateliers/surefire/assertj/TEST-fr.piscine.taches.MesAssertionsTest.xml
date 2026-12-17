@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="fr.piscine.taches.MesAssertionsTest" time="0.243" tests="9" errors="0" skipped="0" failures="9" flakes="0">
+  <testcase name="espaces" classname="fr.piscine.taches.MesAssertionsTest" time="0.101">
+    <failure message="&#10;expected: &quot;Lire&quot;&#10; but was: &quot;  Lire  &quot;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: 
+]]></failure>
+  </testcase>
+  <testcase name="descriptionMultiligne" classname="fr.piscine.taches.MesAssertionsTest" time="0.022">
+    <failure message="[Première ligne&#10;seconde ==&gt; ligne] &#10;expected: &quot;b&quot;&#10; but was: &quot;a&quot;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: 
+[Première ligne]]></failure>
+  </testcase>
+  <testcase name="conditionSansDescription" classname="fr.piscine.taches.MesAssertionsTest" time="0.007">
+    <failure message="&#10;Expecting value to be true but was false" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: 
+]]></failure>
+  </testcase>
+  <testcase name="nombre" classname="fr.piscine.taches.MesAssertionsTest" time="0.004">
+    <failure message="&#10;expected: 3&#10; but was: 4" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: 
+]]></failure>
+  </testcase>
+  <testcase name="texteDecrit" classname="fr.piscine.taches.MesAssertionsTest" time="0.008">
+    <failure message="[La fiche doit être exacte] &#10;expected: &#10;  &quot;=== Fiche membre ===&#10;  Nom    : Martin&#10;  &quot;&#10; but was: &#10;  &quot;&quot;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: 
+[La fiche doit être exacte] ]]></failure>
+  </testcase>
+  <testcase name="record" classname="fr.piscine.taches.MesAssertionsTest" time="0.005">
+    <failure message="[Tâche relue] &#10;expected: Tache[id=2, titre=Lire ]&#10; but was: Tache[id=2, titre=Lire]" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: 
+[Tâche relue] ]]></failure>
+  </testcase>
+  <testcase name="condition" classname="fr.piscine.taches.MesAssertionsTest" time="0.003">
+    <failure message="[x ==&gt; y] &#10;Expecting value to be true but was false" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: 
+[x ==> y] ]]></failure>
+  </testcase>
+  <testcase name="liste" classname="fr.piscine.taches.MesAssertionsTest" time="0.034">
+    <failure message="&#10;Expecting actual:&#10;  [Tache[id=2, titre=Lire], Tache[id=1, titre=Écrire]]&#10;to contain exactly (and in same order):&#10;  [Tache[id=1, titre=Écrire], Tache[id=2, titre=Lire]]&#10;but there were differences at these indexes:&#10;  - element at index 0: expected &quot;Tache[id=1, titre=Écrire]&quot; but was &quot;Tache[id=2, titre=Lire]&quot;&#10;  - element at index 1: expected &quot;Tache[id=2, titre=Lire]&quot; but was &quot;Tache[id=1, titre=Écrire]&quot;&#10;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: 
+]]></failure>
+  </testcase>
+  <testcase name="texteSansDescription" classname="fr.piscine.taches.MesAssertionsTest" time="0.002">
+    <failure message="&#10;expected: &quot;b&quot;&#10; but was: &quot;a&quot;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: 
+]]></failure>
+  </testcase>
+</testsuite>

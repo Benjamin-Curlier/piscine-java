@@ -135,6 +135,20 @@ Gradle embarque les deux fichiers JSON dans les ressources web.
 - Les ateliers 2 à 9 lancent Maven. `MavenTool` extrait la distribution et le cache
   préparés dans l’espace de travail puis invoque Maven en mode hors connexion.
   En mode dépôt, le wrapper fournit Maven. `WorkshopReport` lit les rapports Surefire.
+  Il présente les échecs d’assertions JUnit et AssertJ comme `TestLauncher`, grâce à
+  `checkers/FailureText` que les deux chemins partagent : message du test, « attendu »,
+  « obtenu », première différence entre deux textes (jamais pour une liste, une `Map`
+  ou un record), et chaque vérification d’un `assertAll`. Un rapport Surefire ne dit pas
+  si une valeur est un texte : deux valeurs en capitales passent pour des constantes
+  d’enum seulement si l’une contient `_` ou si les deux ont au moins 4 caractères.
+  `TestLauncher` montre une valeur non sérialisable, comme un record, par sa
+  représentation texte. Les échecs de MockMvc et d’`assertThrows` gardent le texte de
+  Spring ou de JUnit. Si le contexte Spring ne démarre pas, `WorkshopReport` lit la
+  trace et affiche une seule fois la dernière cause (« Caused by: »). Une JVM de
+  test arrêtée par le code vérifié reçoit le même message qu’aux escales, mais
+  seulement si Surefire montre qu’un test avait démarré (« Crashed tests » ou une
+  ligne « Running ») : une JVM qui ne démarre pas garde les lignes d’erreur de Maven.
+  Une erreur de compilation garde les lignes de javac, sans l’aide générale de Maven.
 - `ProjectCopy` vérifie une copie temporaire du projet : sources et tests du stagiaire,
   POM de la distribution. Rien n’est écrit dans l’atelier, pas même `target`.
 - `ReferenceTests` garde les tests livrés comme juges. Un test identique à l’original
@@ -142,7 +156,9 @@ Gradle embarque les deux fichiers JSON dans les ressources web.
   complété par une copie de l’original, `ReferenceX` dans le même paquetage, avec ses
   propres bases H2 en mémoire. Les tests ajoutés par le stagiaire s’exécutent et comptent.
   Les chiffres affichés restent ceux de ses fichiers. Une copie d’origine en échec
-  empêche la réussite et le retour l’explique. Un test livré corrigé dans une nouvelle
+  empêche la réussite et le retour l’explique. Si tous les tests du stagiaire
+  réussissent, le bilan devient « Vos tests : N/M réussis, mais un test fourni
+  échoue. ». Seuls les fichiers dont la version fournie échoue sont nommés. Un test livré corrigé dans une nouvelle
   version s’applique donc aussi aux espaces existants, à côté de la copie du stagiaire.
   Après la 1.0.0, les tests d’origine de l’enquête 1, du défi 1 et de l’épreuve 1 lisent
   des variables partagées. Si le code du stagiaire compile seul mais pas avec ces tests,

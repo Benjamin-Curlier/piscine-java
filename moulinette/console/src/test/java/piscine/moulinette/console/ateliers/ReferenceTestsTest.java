@@ -66,7 +66,7 @@ class ReferenceTestsTest {
         assertThat(plan.tests()).containsExactly("fr.piscine.escale.DepartsTest");
         assertThat(plan.restored()).containsExactly("DepartsTest");
         assertThat(plan.restoredNote())
-            .isEqualTo("Le fichier DepartsTest.java manquait. Sa version d’origine a été utilisée.\n");
+            .isEqualTo("Le fichier DepartsTest.java manquait. Sa version fournie a été utilisée.\n");
         assertThat(learner.resolve(PACKAGE + "DepartsTest.java")).doesNotExist();
     }
 
@@ -139,7 +139,7 @@ class ReferenceTestsTest {
     void noteDeCompilation() {
         var plan = new ReferenceTests.Plan(List.of(), List.of(), Map.of("p.ReferenceTitresTest", "p.TitresTest"), List.of());
         assertThat(plan.compilationNote("[ERROR] /ws/src/test/java/p/ReferenceTitresTest.java:[4,9] cannot find symbol"))
-            .startsWith("ReferenceTitresTest.java est la version d’origine de votre fichier TitresTest.java");
+            .startsWith("ReferenceTitresTest.java est la version fournie de votre fichier TitresTest.java");
         assertThat(plan.compilationNote("[ERROR] /ws/src/main/java/p/Titres.java:[4,9] ';' expected")).isEmpty();
     }
 

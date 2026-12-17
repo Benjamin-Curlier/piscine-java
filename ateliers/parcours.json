@@ -53,9 +53,9 @@
     "nom": "Méthodes et premier test",
     "theme": "Méthodes et tests",
     "but": "Séparer le calcul, la saisie et l’affichage. Vérifier une règle sans retaper toutes les données.",
-    "mission": "Prévoyez le résultat de titreValide pour trois chaînes. Expliquez le premier test en échec, corrigez la méthode puis ajoutez votre propre test.",
+    "mission": "Prévoyez le résultat de titreValide pour trois chaînes. Expliquez le premier test en échec et corrigez la méthode. Ajoutez ensuite votre propre test dans TitresTest.java, pour un titre entouré d’espaces.",
     "preuve": "Un test échoue si j’accepte un titre uniquement composé d’espaces. Après correction, ce test et le cas normal passent.",
-    "variante": "Ajoutez un quatrième test pour un titre entouré d’espaces. Retrouvez ensuite le premier titre lisible dans un tableau.",
+    "variante": "Retrouvez avec une boucle le premier titre lisible dans un tableau de trois titres. Décidez du résultat si aucun titre n’est lisible.",
     "cours": [
       "2-1",
       "2-3",
@@ -179,7 +179,7 @@
     "nom": "SQL et JDBC",
     "theme": "SQL et JDBC",
     "but": "Savoir expliquer comment une tâche devient une ligne de table et comment retrouver cette ligne.",
-    "mission": "Lisez le schéma H2 et les deux tâches ajoutées par les tests. Complétez la requête de lecture et la mise à jour par numéro.",
+    "mission": "Lisez le schéma H2 puis les tâches ajoutées par chaque test. Complétez la requête de lecture et la mise à jour par numéro.",
     "preuve": "Je retrouve une tâche par son identifiant et je peux montrer la ligne correspondante avec une requête SQL. Le titre L’équipe d’Ana et un titre avec une apostrophe simple restent lisibles.",
     "variante": "Mettez à jour un numéro absent et expliquez le compteur de lignes modifiées.",
     "cours": [
@@ -215,7 +215,7 @@
     "but": "Remplacer le stockage en mémoire et réaliser une petite évolution de bout en bout.",
     "mission": "Conservez les tâches après redémarrage avec Spring Data JPA. Ajoutez le filtre GET /taches?statut=FAITE et vérifiez les statuts renvoyés.",
     "preuve": "Une tâche créée avant le redémarrage est encore lisible après. Le filtre renvoie uniquement les tâches demandées. Sans filtre, la liste complète reste disponible. Je peux suivre une demande de l’entrée HTTP à la base.",
-    "variante": "Avant de coder, testez un filtre sans résultat. Comparez la réponse à celle obtenue pour un statut inconnu.",
+    "variante": "Ajoutez un second filtre facultatif, par exemple un mot du titre. Décidez de la réponse quand les deux paramètres sont présents.",
     "cours": [
       "jpa",
       "livrer"

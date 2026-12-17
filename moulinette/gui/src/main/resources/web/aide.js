@@ -8,7 +8,7 @@ const Rescue = (() => {
     // Note de la moulinette (ReferenceTests.updateNote) placée avant les erreurs de javac aux enquête 1, défi 1
     // et épreuve 1 : la première erreur est dans le test fourni, mais la correction se fait dans le fichier du stagiaire.
     {pattern:/lit et modifie lui-même/i,
-      advice:"Le test fourni lit et modifie lui-même ces variables : ne le modifiez pas. Dans votre fichier, déclarez-les avec static en haut de la classe, au-dessus de main, comme l’indique le message, puis supprimez la déclaration restée dans main."},
+      advice:"Le test fourni lit et modifie lui-même ces variables : ne le modifiez pas. Dans votre fichier, déclarez-les en haut de la classe, au-dessus de main, avec static, sans final ni private, comme l’indique le message, puis supprimez la déclaration restée dans main."},
     {pattern:/';' expected/i,
       advice:"Il manque probablement un point-virgule. Regardez la fin de la ligne signalée et celle juste avant.",
       quiz:["Quelle ligne compile ?", ["int eau = 6", "int eau = 6;", "int eau = 6:"], 1,
@@ -30,10 +30,20 @@ const Rescue = (() => {
       advice:"Identifiez le type attendu à gauche ou après return. Quel est le type réel de la valeur fournie ?",
       quiz:["Quelle ligne range un nombre dans une variable entière ?", ['int jour = "3";', "int jour = 3;", "int jour = 3.5;"], 1,
         "3 est un entier. Les guillemets formeraient un texte et le point donnerait ici un nombre de type double."]},
-    {pattern:/InputMismatch|type de la saisie|manque une saisie|NoSuchElementException/i,
+    // Les ateliers nomment l’exception (« a échoué : NoSuchElementException — … »). Seul Scanner écrit
+    // « No line found » ; celle d’un Optional vide (« No value present ») ne vient pas d’une saisie.
+    {pattern:/InputMismatch|type de la saisie|manque une saisie|NoSuchElementException(?::| —) No line found/i,
       advice:"Écrivez les réponses dans l’ordre des lectures. Une lecture d’entier attend des chiffres. Ajoutez une ligne par réponse.",
       quiz:["Le programme lit d’abord un prénom, puis un entier. Que faut-il saisir ?", ["17 puis Ana","Ana uniquement","Ana puis 17"], 2,
         "Saisissez Ana sur une ligne puis 17 sur la suivante. Vérifiez le nombre et l’ordre des lectures."]},
+    // Sans message, l’exception vient d’un Scanner arrivé au bout de la saisie (nextInt, next) ou d’une liste vide
+    // (getFirst, getLast, next d’un itérateur), comme à l’atelier 3 : le conseil couvre les deux.
+    {pattern:/NoSuchElementException(?!(?::| —) )/,
+      advice:"Si votre code lit au clavier, il manque une réponse : écrivez une ligne par lecture, dans l’ordre des lectures. Sinon, votre code lit une liste vide : vérifiez isEmpty() avant getFirst() ou getLast(), et hasNext() avant next()."},
+    // Arrêt de Java pendant les tests (FailureText.stopped, avec ou sans Maven). La ligne « OutOfMemoryError: … »
+    // qui le précise contient « Error: » : sans cette règle, le conseil de compilation serait donné.
+    {pattern:/arrêtés avant leur verdict/i,
+      advice:"Votre code a arrêté Java avant la fin des tests. Cherchez System.exit dans vos fichiers : une méthode testée renvoie son résultat avec return, sans arrêter le programme. Si le message cite OutOfMemoryError, cherchez une boucle qui ajoute des éléments sans jamais s’arrêter."},
     {pattern:/délai.*dépassé|ne s’est pas arrêté|timed out/i,
       advice:"Notez deux tours de boucle. La variable de la condition doit évoluer vers la sortie. Vérifiez aussi si une lecture attend encore une ligne.",
       quiz:["Avec i = 0 et while (i < 3), quelle instruction rapproche de la sortie ?", ["i++;", "i--;", "i = 0;"], 0,
@@ -58,11 +68,16 @@ const Rescue = (() => {
       advice:"Vérifiez que le ZIP complet est extrait, que les dossiers app et runtime sont présents et que vous pouvez écrire dans Mes fichiers. Sauvegardez le dossier de travail avant de réinstaller."},
     {pattern:/test[s]? réussi[s]?.*précédent|ordre du groupe/i,
       advice:"Ouvrez le premier exercice non validé du groupe. Les rendus se valident dans l’ordre."},
+    // Spring ne démarre pas (WorkshopReport) : une méthode de recherche nomme une propriété que l’entité n’a pas.
+    {pattern:/No property .* found for type/,
+      advice:"Le nom de votre méthode de recherche cite une propriété absente de l’entité. Comparez chaque morceau du nom avec les champs de l’entité : « Did you mean » indique le champ le plus proche."},
     {pattern:/SQLSyntaxError|JdbcSQL|SQLException/i,
       advice:"Vérifiez les noms de colonnes dans le schéma et l’ordre des paramètres. Les positions JDBC commencent à 1.",
       quiz:["Le SQL contient WHERE quai = ? AND niveau = ?. Quels sont les indices JDBC des deux valeurs ?", ["1 et 2","0 et 1","1 et 1"], 0,
         "L’ordre est celui des points d’interrogation, en commençant à 1. Contrôlez séparément les noms des colonnes."]},
-    {pattern:/Statut après redémarrage|retrouverLaReleveApresRedemarrage|distinguerDeuxNumerosEtConserverLesFiltres/i,
+    // Message du test de LivraisonTest (projet final), et non son nom : chaque échec commence par le nom du test,
+    // y compris celui du bilan, qui a son propre conseil.
+    {pattern:/Statut après redémarrage/i,
       advice:"Relisez DepotJpa.enregistrer dans l’atelier 9. Quel objet suivi par JPA est réellement modifié avant la fin de la transaction ?",
       quiz:["Quel contrôle prouve qu’une tâche terminée a été enregistrée ?", ["Le PATCH répond 200","Le GET après redémarrage renvoie FAITE","La console affiche un message"], 1,
         "Une réponse peut être calculée sans écriture. Modifiez l’entité suivie dans la transaction puis relisez-la avec une nouvelle requête."]},
@@ -78,6 +93,10 @@ const Rescue = (() => {
       advice:"Comparez le code HTTP attendu et le code obtenu. Vérifiez le chemin de la requête, puis la réponse prévue quand la tâche est absente.",
       quiz:["Un GET cible une tâche absente. Quelle réponse est prévue par le contrat de l’atelier ?", ["404","201","400"], 0,
         "Le numéro est valide mais ne désigne aucune tâche. Vérifiez le chemin de la requête puis la traduction de l’exception en réponse HTTP."]},
+    // Les tests du stagiaire réussissent, mais pas leur version fournie (WorkshopReport et EarlyCheck). Placée après
+    // les règles précises : l’échec du test fourni qui suit garde son propre conseil.
+    {pattern:/mais (?:un test fourni échoue|des tests fournis échouent)|Le test fourni reste exigé|Les tests fournis restent exigés/,
+      advice:"Votre version du test réussit, mais celle fournie échoue : c’est votre méthode qu’il faut corriger. Relisez l’exemple du test fourni et comparez-le au résultat de votre méthode."},
     {pattern:/compilation|error:/i,
       advice:"Commencez par le premier fichier et la première ligne signalés. Une seule erreur peut provoquer tous les messages suivants."}
   ];

@@ -23,7 +23,7 @@ Après trois créations suivies d’une seule tâche terminée, on attend ce ré
 1. Si nécessaire, terminez l’atelier 9. Votre service peut désormais lister les tâches avec ou sans filtre.
 2. Sur papier, prévoyez le bilan après deux créations, un changement de statut puis un redémarrage.
 3. Complétez `lire` et cliquez sur **Évaluer mon API**. La première exécution prend du temps.
-4. Si une vérification d’origine échoue, retournez modifier l’atelier 9 puis relancez l’évaluation ici.
+4. Si une vérification reprise de l’atelier 9 échoue, retournez modifier l’atelier 9 puis relancez l’évaluation ici.
 
 L’évaluateur assemble une copie temporaire, ouvre de vrais serveurs HTTP locaux sur des ports libres et redémarre Spring avec une base H2 de test.
 Il laisse vos fichiers et vos données de travail en place. Le serveur de l’atelier 9 utilisé séparément ne contient pas cette extension.

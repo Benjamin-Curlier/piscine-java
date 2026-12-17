@@ -55,5 +55,5 @@ class FiltreTest {
             .andExpect(jsonPath("$.detail").exists());
     }
 
-    // À vous d'ajouter la vérification d'un filtre valide sans résultat.
+    // À vous d’ajouter la vérification d’un filtre valide sans résultat.
 }

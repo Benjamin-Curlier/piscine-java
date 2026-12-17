@@ -1,6 +1,7 @@
 package fr.piscine.taches;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -18,7 +19,7 @@ public class FichierTaches {
             return new Chargement(taches, erreurs, 1);
         }
 
-        List<String> lignes = new ArrayList<>(Files.readAllLines(fichier));
+        List<String> lignes = new ArrayList<>(Files.readAllLines(fichier, StandardCharsets.UTF_8));
         // Excel ou le Bloc-notes peuvent placer une marque invisible (BOM) avant la première ligne.
         if (!lignes.isEmpty() && lignes.getFirst().startsWith("\uFEFF")) {
             lignes.set(0, lignes.getFirst().substring(1));
@@ -51,6 +52,6 @@ public class FichierTaches {
             }
             lignes.add(tache.id() + "," + titre + "," + tache.statut());
         }
-        Files.write(fichier, lignes);
+        Files.write(fichier, lignes, StandardCharsets.UTF_8);
     }
 }

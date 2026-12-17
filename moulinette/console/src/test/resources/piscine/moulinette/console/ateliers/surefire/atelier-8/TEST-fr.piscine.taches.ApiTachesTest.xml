@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="fr.piscine.taches.ApiTachesTest" time="4.129" tests="6" errors="0" skipped="0" failures="5" flakes="0">
+  <testcase name="listeAccessibleEnJson" classname="fr.piscine.taches.ApiTachesTest" time="0.982">
+  </testcase>
+  <testcase name="creationLectureEtModificationConserventLaMemeAdresse" classname="fr.piscine.taches.ApiTachesTest" time="0.038">
+    <failure message="Status expected:&lt;201&gt; but was:&lt;405&gt;" type="java.lang.AssertionError"><![CDATA[java.lang.AssertionError: Status expected:<201> but was:<405>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)]]></failure>
+  </testcase>
+  <testcase name="numeroInconnuDonneUneReponse404" classname="fr.piscine.taches.ApiTachesTest" time="0.043">
+    <failure message="No value at JSON path &quot;$.detail&quot;" type="java.lang.AssertionError"><![CDATA[java.lang.AssertionError: No value at JSON path "$.detail"
+	at org.springframework.test.util.JsonPathExpectationsHelper.evaluateJsonPath(JsonPathExpectationsHelper.java:350)]]></failure>
+  </testcase>
+  <testcase name="unTitreBlancEstRefuseAvecUneExplication" classname="fr.piscine.taches.ApiTachesTest" time="0.036">
+    <failure message="Status expected:&lt;400&gt; but was:&lt;405&gt;" type="java.lang.AssertionError"><![CDATA[java.lang.AssertionError: Status expected:<400> but was:<405>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)]]></failure>
+  </testcase>
+  <testcase name="unTitreAbsentOuTropLongEstRefuse" classname="fr.piscine.taches.ApiTachesTest" time="0.02">
+    <failure message="Status expected:&lt;400&gt; but was:&lt;405&gt;" type="java.lang.AssertionError"><![CDATA[java.lang.AssertionError: Status expected:<400> but was:<405>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)]]></failure>
+  </testcase>
+  <testcase name="statutAbsentOuInconnuDonneUneReponse400" classname="fr.piscine.taches.ApiTachesTest" time="0.018">
+    <failure message="Status expected:&lt;400&gt; but was:&lt;404&gt;" type="java.lang.AssertionError"><![CDATA[java.lang.AssertionError: Status expected:<400> but was:<404>
+	at org.springframework.test.util.AssertionErrors.fail(AssertionErrors.java:62)]]></failure>
+  </testcase>
+</testsuite>
