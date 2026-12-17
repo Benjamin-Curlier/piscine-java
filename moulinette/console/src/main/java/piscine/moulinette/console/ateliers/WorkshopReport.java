@@ -20,6 +20,7 @@ import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** Retour court. Un échec de construction reste distinct d’une assertion du stagiaire. */
 public final class WorkshopReport {
@@ -48,11 +49,19 @@ public final class WorkshopReport {
         "(?m)^\\[ERROR] Crashed tests:\\R(?<classes>(?:\\[ERROR] [\\w$.]+[ \\t]*(?:\\R|\\z))+)");
     /** Classe de test commencée dans la JVM de test. Sans elle, cette JVM n’a pas pu démarrer les tests. */
     private static final Pattern RUNNING = Pattern.compile("(?m)^\\[INFO] Running [\\w$.]+[ \\t]*$");
+    /** Spring n’a pas pu démarrer le contexte d’un test : la cause n’est que dans la pile d’appels du rapport. */
+    private static final String CONTEXT_FAILED = "Failed to load ApplicationContext";
+    /** Tests suivants du même contexte : Spring ne retente pas le démarrage et ne redonne pas la cause. */
+    private static final String CONTEXT_SKIPPED = "ApplicationContext failure threshold";
 
     private WorkshopReport() {}
 
-    /** Échec lu dans le rapport : message et type de l’exception, {@code assertion} pour un élément failure. */
-    private record Problem(String message, String type, boolean assertion) {}
+    /**
+     * Échec lu dans le rapport : message et type de l’exception, {@code assertion} pour un élément failure.
+     * {@code context} vaut {@code null}, sauf si Spring n’a pas pu démarrer : il contient alors la cause lue
+     * dans la pile d’appels, vide si ce rapport ne la donne pas.
+     */
+    private record Problem(String message, String type, boolean assertion, String context) {}
 
     private record Case(String owner, String name, Problem problem) {}
 
@@ -93,13 +102,14 @@ public final class WorkshopReport {
         }
         var failed = new HashSet<String>();
         var failures = new StringBuilder();
+        var start = new SpringStart(learner, origin);
         int passed = 0;
         for (Case test : learner) {
             if (test.problem() == null) {
                 passed++;
             } else {
                 failed.add(test.owner() + "#" + test.name());
-                failures.append(bullet(test));
+                failures.append(bullet(test, start));
             }
         }
         var originFailures = new TreeMap<String, StringBuilder>();
@@ -108,7 +118,7 @@ public final class WorkshopReport {
             if (test.problem() == null) continue;
             originFailed++;
             if (failed.contains(test.owner() + "#" + test.name())) continue;
-            originFailures.computeIfAbsent(test.owner(), owner -> new StringBuilder()).append(bullet(test));
+            originFailures.computeIfAbsent(test.owner(), owner -> new StringBuilder()).append(bullet(test, start));
         }
         boolean anyFailure = !failures.isEmpty() || originFailed > 0;
         if (learner.isEmpty() || (!execution.success() && !anyFailure)) return diagnostic(execution, plan);
@@ -151,9 +161,44 @@ public final class WorkshopReport {
                 + "de ces fichiers s’exécutent aussi, et elles échouent :\n";
     }
 
-    private static String bullet(Case test) {
+    private static String bullet(Case test, SpringStart start) {
         Problem problem = test.problem();
-        return "• " + test.name() + "\n" + FailureText.describe(problem.message(), problem.type(), problem.assertion(), MARGIN);
+        String lines = problem.context() == null ? null : start.describe(problem);
+        if (lines == null) lines = FailureText.describe(problem.message(), problem.type(), problem.assertion(), MARGIN);
+        return "• " + test.name() + "\n" + lines;
+    }
+
+    /**
+     * Démarrage de Spring impossible. Tous les tests du contexte échouent pour la même cause, que Spring ne donne
+     * qu’une fois : dans la pile d’appels du premier test exécuté, qui n’est pas toujours le premier affiché.
+     * Le premier test affiché reçoit cette cause, les suivants renvoient à lui.
+     */
+    private static final class SpringStart {
+        /** Première cause lue dans les rapports, vide si aucun ne la donne. */
+        private final String known;
+        private final Set<String> shown = new HashSet<>();
+        private boolean explained;
+
+        SpringStart(List<Case> learner, List<Case> origin) {
+            known = Stream.concat(learner.stream(), origin.stream())
+                .map(Case::problem).filter(problem -> problem != null && problem.context() != null)
+                .map(Problem::context).filter(cause -> !cause.isEmpty()).findFirst().orElse("");
+        }
+
+        /** Lignes sous le nom du test ; {@code null} pour garder le texte de l’exception. */
+        String describe(Problem problem) {
+            String cause = problem.context().isEmpty() ? known : problem.context();
+            if (cause.isEmpty()) {
+                // Aucun rapport ne donne la cause : le premier test garde le texte de Spring, les autres y renvoient.
+                if (!explained) {
+                    explained = true;
+                    return null;
+                }
+                return FailureText.springFailed(null, MARGIN);
+            }
+            explained = true;
+            return FailureText.springFailed(shown.add(cause) ? cause : null, MARGIN);
+        }
     }
 
     private static List<Case> read(Path reports) throws IOException {
@@ -176,8 +221,9 @@ public final class WorkshopReport {
                     // Surefire range les AssertionError dans failure, les autres exceptions dans error.
                     for (String tag : List.of("failure", "error")) {
                         if (problem == null && test.getElementsByTagName(tag).item(0) instanceof Element element) {
-                            problem = new Problem(element.getAttribute("message"), element.getAttribute("type"),
-                                tag.equals("failure"));
+                            String message = element.getAttribute("message");
+                            String type = element.getAttribute("type");
+                            problem = new Problem(message, type, tag.equals("failure"), context(message, type, element));
                         }
                     }
                     String owner = test.getAttribute("classname");
@@ -189,6 +235,16 @@ public final class WorkshopReport {
             throw new IOException("Rapport de tests illisible", e);
         }
         return cases;
+    }
+
+    /**
+     * Cause d’un démarrage de Spring impossible, lue dans la pile d’appels que Surefire range dans l’élément ;
+     * vide pour un test suivant du même contexte ; {@code null} si l’échec ne vient pas du démarrage de Spring.
+     */
+    private static String context(String message, String type, Element element) {
+        if (!type.equals("java.lang.IllegalStateException")) return null;
+        if (message.startsWith(CONTEXT_FAILED)) return FailureText.rootCause(element.getTextContent());
+        return message.startsWith(CONTEXT_SKIPPED) ? "" : null;
     }
 
     public static CommandResult diagnostic(ProcessResult execution) {

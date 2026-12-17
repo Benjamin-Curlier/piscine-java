@@ -18,6 +18,9 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 class FailureTextTest {
     private static final String MARGIN = "   ";
 
+    /** Record comme ceux de Cap Luciole et des escales : il n’est pas sérialisable. */
+    private record Traversee(int position, int energie, String phares) {}
+
     @Test
     @DisplayName("le texte relu dans le rapport donne les lignes de TestLauncher")
     void memesLignesQueSansMaven() {
@@ -35,6 +38,14 @@ class FailureTextTest {
             catchThrowable(() -> assertThat(false).as("x ==> y").isTrue()),
             new AssertionError(),
             new NullPointerException("Cannot invoke \"String.length()\" because \"s\" is null"),
+            // Records (Etape4Test, BaliseTest, PontTest), listes et listes de records : ni guillemets ni première
+            // différence, que la valeur soit lue dans l’exception ou dans le texte de JUnit.
+            catchThrowable(() -> Assertions.assertEquals(new Traversee(15, 9, "CA"), new Traversee(20, 10, "C"))),
+            catchThrowable(() -> Assertions.assertEquals(new Traversee(15, 9, "CA"), null, "Après le cap N")),
+            catchThrowable(() -> Assertions.assertEquals(null, new Traversee(0, 10, ""))),
+            catchThrowable(() -> Assertions.assertEquals(List.of("Corail", "Brise"), List.of("Brise", "Halo", "Corail"))),
+            catchThrowable(() -> Assertions.assertEquals(List.of(new Traversee(1, 2, "A")), List.of())),
+            catchThrowable(() -> Assertions.assertEquals(java.util.Map.of("Lire", 2), java.util.Map.of("Lire", 3))),
             // assertAll de LivraisonTest (projet final), puis un groupe sans titre aux échecs variés.
             catchThrowable(() -> Assertions.assertAll("Bilan du port",
                 () -> Assertions.assertEquals(1L, 1L, "Nombre à faire"),
@@ -50,6 +61,78 @@ class FailureTextTest {
             assertThat(FailureText.describe(failure.getMessage(), failure.getClass().getName(),
                 failure instanceof AssertionError, MARGIN)).as(String.valueOf(failure.getMessage())).isEqualTo(lines);
         }
+    }
+
+    @Test
+    @DisplayName("sans Maven, un record n’est plus affiché « null » : OpenTest4J n’en garde que le texte")
+    void recordSansMaven() {
+        Throwable records = catchThrowable(() -> Assertions.assertEquals(new Traversee(15, 9, "CA"),
+            new Traversee(20, 10, "C")));
+        assertThat(TestLauncher.describe("uneNouvellePositionConserveLAncienne()", records)).isEqualTo("""
+            ✗ uneNouvellePositionConserveLAncienne()
+               attendu : Traversee[position=15, energie=9, phares=CA]
+               obtenu  : Traversee[position=20, energie=10, phares=C]
+            """);
+        Throwable absent = catchThrowable(() -> Assertions.assertEquals(new Traversee(15, 9, "CA"), null));
+        assertThat(TestLauncher.describe("t", absent))
+            .isEqualTo("✗ t\n   attendu : Traversee[position=15, energie=9, phares=CA]\n   obtenu  : null\n");
+        // Un texte face à un record garde ses guillemets.
+        Throwable texte = catchThrowable(() -> Assertions.assertEquals("CA", new Traversee(15, 9, "CA")));
+        assertThat(TestLauncher.describe("t", texte))
+            .isEqualTo("✗ t\n   attendu : \"CA\"\n   obtenu  : Traversee[position=15, energie=9, phares=CA]\n");
+    }
+
+    @Test
+    @DisplayName("un texte en capitales reste un texte ; deux constantes d’énumération n’ont pas de première différence")
+    void capitalesEtConstantes() {
+        // Etape3Test de Cap Luciole : la vérification sans Maven donne aussi la première différence.
+        Throwable phares = catchThrowable(() -> Assertions.assertEquals("CB", "C"));
+        assertThat(TestLauncher.describe("t", phares)).isEqualTo("✗ t\n   attendu : \"CB\"\n   obtenu  : \"C\"\n"
+            + "   Première différence, ligne 1, colonne 2. Attendu « B », obtenu la fin du texte.\n");
+        assertThat(FailureText.describe(phares.getMessage(), phares.getClass().getName(), true, "  ")).isEqualTo(
+            "  attendu : CB\n  obtenu  : C\n  Première différence, ligne 1, colonne 2. Attendu « B », obtenu la fin du texte.\n");
+        for (String[] texts : new String[][]{{"CBA", "CB"}, {"N", "S"}, {"CA", "CAB"}, {"OUEST", "EST"}}) {
+            Throwable failure = catchThrowable(() -> Assertions.assertEquals(texts[0], texts[1]));
+            assertThat(FailureText.describe(failure.getMessage(), failure.getClass().getName(), true, "  "))
+                .as(texts[0] + " et " + texts[1]).contains("Première différence");
+        }
+        // Statut des ateliers 4 à 9 et du projet final, et constantes d’au moins quatre lettres.
+        for (String[] constants : new String[][]{{"FAITE", "A_FAIRE"}, {"A_FAIRE", "FAITE"}, {"FAITE", "PRETE"},
+                {"SENIOR", "LEAD"}, {"X_Y", "Z"}}) {
+            Throwable failure = catchThrowable(() -> Assertions.assertEquals(constants[0], constants[1]));
+            assertThat(FailureText.describe(failure.getMessage(), failure.getClass().getName(), true, "  "))
+                .as(constants[0] + " et " + constants[1])
+                .isEqualTo("  attendu : " + constants[0] + "\n  obtenu  : " + constants[1] + "\n");
+        }
+    }
+
+    @Test
+    @DisplayName("Spring qui ne démarre pas : la dernière cause de la pile d’appels, sans le nom des exceptions de Spring")
+    void causeDeSpring() {
+        // Pile réelle de l’atelier 8 dont DepotMemoire a perdu @Repository, sans la fin des appels.
+        String atelier8 = """
+            java.lang.IllegalStateException: Failed to load ApplicationContext for [WebMergedContextConfiguration@1f]
+            	at org.springframework.test.context.cache.DefaultCacheAwareContextLoaderDelegate.lambda$loadContext$0(DefaultCacheAwareContextLoaderDelegate.java:195)
+            Caused by: org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'serviceTaches': Unsatisfied dependency expressed through constructor parameter 0: No qualifying bean of type 'fr.piscine.taches.DepotTaches' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}
+            	at org.springframework.beans.factory.support.ConstructorResolver.createArgumentArray(ConstructorResolver.java:804)
+            	... 21 more
+            Caused by: org.springframework.beans.factory.NoSuchBeanDefinitionException: No qualifying bean of type 'fr.piscine.taches.DepotTaches' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}
+            	at org.springframework.beans.factory.support.DefaultListableBeanFactory.raiseNoMatchingBeanFound(DefaultListableBeanFactory.java:2365)
+            	... 35 more
+            """;
+        assertThat(FailureText.rootCause(atelier8)).isEqualTo("No qualifying bean of type 'fr.piscine.taches.DepotTaches' "
+            + "available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}");
+        // Une exception d’une autre bibliothèque ou du stagiaire garde son nom, et son message sur plusieurs lignes.
+        assertThat(FailureText.rootCause("x\nCaused by: org.h2.jdbc.JdbcSQLSyntaxErrorException: Table \"TACHES\" "
+            + "not found; SQL statement:\nSELECT * FROM taches [42102-232]\n\tat org.h2.message.DbException.get(DbException.java:514)\n"))
+            .isEqualTo("JdbcSQLSyntaxErrorException — Table \"TACHES\" not found; SQL statement:\nSELECT * FROM taches [42102-232]");
+        assertThat(FailureText.rootCause("x\nCaused by: fr.piscine.taches.Panne$Grave\n\tat fr.piscine.taches.Depot.<init>(Depot.java:9)"))
+            .isEqualTo("Grave");
+        assertThat(FailureText.rootCause("java.lang.IllegalStateException: Failed to load ApplicationContext\n\tat x(X.java:1)"))
+            .isEmpty();
+        assertThat(FailureText.springFailed("Table \"TACHES\" not found;\nSELECT", "  "))
+            .isEqualTo("  Spring n’a pas pu démarrer : Table \"TACHES\" not found;\n  SELECT\n");
+        assertThat(FailureText.springFailed(null, "  ")).isEqualTo("  Spring n’a pas pu démarrer : même cause que ci-dessus.\n");
     }
 
     @Test

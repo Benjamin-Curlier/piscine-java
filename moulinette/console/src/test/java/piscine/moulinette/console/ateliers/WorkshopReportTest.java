@@ -18,7 +18,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Les rapports de {@code surefire/} viennent de vraies exécutions de Maven sur les ateliers (JUnit 6.1.3,
- * Surefire 3.6.1, AssertJ et Spring à l’atelier 8), sans les propriétés système ni la fin des piles d’appels.
+ * Surefire 3.6.1, AssertJ et Spring aux ateliers 8 et 9), sans les propriétés système ni la fin des piles
+ * d’appels. Celles de l’atelier 9 gardent leurs lignes « Caused by: », avec une ligne « at » chacune.
  */
 @DisplayName("WorkshopReport — rapports Surefire du stagiaire et des tests fournis")
 class WorkshopReportTest {
@@ -314,7 +315,7 @@ class WorkshopReportTest {
     }
 
     @Test
-    @DisplayName("atelier 7 : une liste de records est comparée sur deux lignes, avec la première différence")
+    @DisplayName("atelier 7 : une liste de records est comparée sur deux lignes, sans première différence, comme sans Maven")
     void atelier7(@TempDir Path project) throws Exception {
         copy(project, "atelier-7", "TEST-fr.piscine.taches.DepotJdbcTest.xml");
 
@@ -327,7 +328,6 @@ class WorkshopReportTest {
             + "statut=A_FAIRE], Tache[id=3, titre=Appeler Zoé, statut=A_FAIRE]]\n"
             + "  obtenu  : [Tache[id=3, titre=Appeler Zoé, statut=A_FAIRE], Tache[id=1, titre=Lire l'article, "
             + "statut=A_FAIRE], Tache[id=2, titre=L’équipe d’Ana, statut=A_FAIRE]]\n"
-            + "  Première différence, ligne 1, colonne 11. Attendu « 1 », obtenu « 3 ».\n"
             + "Ouvrez le premier test en échec. Comparez son exemple au résultat de votre méthode.\n");
     }
 
@@ -462,7 +462,7 @@ class WorkshopReportTest {
     }
 
     @Test
-    @DisplayName("tableaux et collections : raison de JUnit traduite, sans première différence pour une collection vide ou une constante")
+    @DisplayName("tableaux et collections : raison de JUnit traduite, sans première différence pour une collection ou une constante")
     void collectionsEtConstantes(@TempDir Path project) throws Exception {
         copy(project, "regroupes", "TEST-fr.piscine.taches.RegroupesTest.xml");
 
@@ -475,15 +475,16 @@ class WorkshopReportTest {
             "• listeVide\n  Durées triées\n  attendu : [2, 4, 5, 6, 7]\n  obtenu  : []\n•",
             "• dictionnaireVide\n  attendu : {Lire=2}\n  obtenu  : {}\n•",
             "• statut\n  Statut après redémarrage\n  attendu : FAITE\n  obtenu  : A_FAIRE\n•",
-            // Deux listes non vides gardent la position du premier écart, comme la liste de records de l’atelier 7.
-            "• listesDeLongueursDifferentes\n  attendu : [1, 2]\n  obtenu  : [1, 2, 3]\n"
-                + "  Première différence, ligne 1, colonne 6. Attendu « ] », obtenu « , ».\n");
+            // Deux listes non vides n’ont pas non plus de première différence : la vérification sans Maven n’en
+            // donne aucune pour une valeur qui n’est pas un texte, et la colonne d’un « ] » n’apprend rien.
+            "• listesDeLongueursDifferentes\n  attendu : [1, 2]\n  obtenu  : [1, 2, 3]\nOuvrez");
     }
 
     @Test
-    @DisplayName("atelier 8 sans @Repository : le texte de Spring reste limité à 500 caractères par test")
+    @DisplayName("atelier 8 sans @Repository, pile d’appels sans cause : le texte de Spring n’est donné qu’une fois")
     void contexteSpringIntrouvable(@TempDir Path project) throws Exception {
-        // Vrai rapport de l’atelier 8 dont DepotMemoire a perdu @Repository : Spring ne démarre pas.
+        // Vrai rapport de l’atelier 8 dont DepotMemoire a perdu @Repository : Spring ne démarre pas. La fin des
+        // piles d’appels, avec les lignes « Caused by: », a été retirée : la cause reste introuvable.
         copy(project, "atelier-8-contexte", "TEST-fr.piscine.taches.ApiTachesTest.xml");
 
         String output = WorkshopReport.summarize(project, FAILURE).output();
@@ -491,8 +492,36 @@ class WorkshopReportTest {
         assertThat(output).startsWith("0/6 tests réussis.\n• listeAccessibleEnJson\n"
             + "  a échoué : IllegalStateException — Failed to load ApplicationContext for [WebMergedContextConfiguration@");
         List<String> details = output.lines().filter(line -> line.startsWith("  a échoué : ")).toList();
-        assertThat(details).hasSize(6).allSatisfy(line -> assertThat(line)
+        assertThat(details).singleElement().satisfies(line -> assertThat(line)
             .hasSize("  a échoué : IllegalStateException — ".length() + 500 + "…".length()).endsWith("…"));
+        assertThat(count(output, "\n  Spring n’a pas pu démarrer : même cause que ci-dessus.\n•")).isEqualTo(4);
+        assertThat(output).contains("• statutAbsentOuInconnuDonneUneReponse400\n"
+            + "  Spring n’a pas pu démarrer : même cause que ci-dessus.\nOuvrez le premier test en échec.");
+    }
+
+    @Test
+    @DisplayName("atelier 9, méthode de recherche mal nommée : la cause de Spring est donnée une fois, pour tous les tests")
+    void contexteSpringCause(@TempDir Path project) throws Exception {
+        // Vrai rapport de l’atelier 9 corrigé, dont TableTaches et DepotJpa appellent findByStatusOrderByIdAsc.
+        // FiltreTest s’est exécuté en premier : seul son premier test contient la cause, mais ApiTachesTest est lu
+        // avant lui. Ses tests disent seulement que Spring ne retente pas le démarrage.
+        copy(project, "atelier-9-contexte", "TEST-fr.piscine.taches.ApiTachesTest.xml",
+            "TEST-fr.piscine.taches.FiltreTest.xml", "TEST-fr.piscine.taches.ServiceTachesTest.xml");
+
+        String output = WorkshopReport.summarize(project, FAILURE).output();
+
+        String same = "  Spring n’a pas pu démarrer : même cause que ci-dessus.\n";
+        assertThat(output).isEqualTo("1/9 tests réussis.\n"
+            + "• listeAccessibleEnJson\n"
+            + "  Spring n’a pas pu démarrer : No property 'status' found for type 'EntiteTache'; Did you mean 'statut'\n"
+            + "• creationLectureEtModificationConserventLaMemeAdresse\n" + same
+            + "• numeroInconnuDonneUneReponse404\n" + same
+            + "• unTitreBlancEstRefuseAvecUneExplication\n" + same
+            + "• unTitreAbsentOuTropLongEstRefuse\n" + same
+            + "• statutAbsentOuInconnuDonneUneReponse400\n" + same
+            + "• leFiltreConserveLeBonStatutEtLOrdreDeCreation\n" + same
+            + "• unFiltreInconnuDonneUneReponse400\n" + same
+            + "Ouvrez le premier test en échec. Comparez son exemple au résultat de votre méthode.\n");
     }
 
     @Test

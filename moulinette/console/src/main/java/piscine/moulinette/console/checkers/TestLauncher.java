@@ -6,6 +6,7 @@ import org.junit.platform.launcher.core.LauncherFactory;
 import org.junit.platform.launcher.listeners.SummaryGeneratingListener;
 import org.opentest4j.AssertionFailedError;
 import org.opentest4j.MultipleFailuresError;
+import org.opentest4j.ValueWrapper;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -114,11 +115,21 @@ public final class TestLauncher {
             if (expected instanceof String a && actual instanceof String b) {
                 FailureText.texts(text, margin, a, b);
             } else {
-                FailureText.values(text, margin, FailureText.render(expected), FailureText.render(actual));
+                FailureText.values(text, margin, shown(failure.getExpected(), expected), shown(failure.getActual(), actual));
             }
         } else {
             FailureText.failed(text, margin, error.getClass().getSimpleName(), parts[1]);
         }
         return text.toString();
+    }
+
+    /**
+     * Valeur comparée qui n’est pas un texte. OpenTest4J ne garde que les valeurs sérialisables : un record ou une
+     * classe du stagiaire n’en est pas une, et seule sa représentation (toString) reste. Elle s’affiche alors
+     * comme les autres valeurs, sans guillemets, au lieu d’un « null » trompeur.
+     */
+    private static String shown(ValueWrapper wrapper, Object value) {
+        if (value == null && wrapper.getType() != null) return FailureText.shorten(wrapper.getStringRepresentation());
+        return FailureText.render(value);
     }
 }
