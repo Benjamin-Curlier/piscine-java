@@ -51,6 +51,14 @@ class ApiTachesTest {
         api.perform(get(adresse))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.statut").value("FAITE"));
+        // Le statut enregistré est celui de la requête : une tâche terminée peut redevenir à faire.
+        api.perform(patch(adresse).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"statut\":\"A_FAIRE\"}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.statut").value("A_FAIRE"));
+        api.perform(get(adresse))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.statut").value("A_FAIRE"));
     }
 
     @Test
