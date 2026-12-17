@@ -107,6 +107,7 @@ Leur test vérifie maintenant un cas que l’ancien test laissait passer :
 | --- | --- |
 | Atelier 6 | Un CSV qui commence par la marque BOM ajoutée par Excel est lu sans ligne refusée. |
 | Ateliers 7 et 9 | Les tâches sont rendues dans l’ordre des identifiants, même si la base propose un autre ordre. |
+| Atelier 9 | Une tâche terminée peut redevenir à faire : `DepotJpa.enregistrer` écrit le statut reçu, pas une valeur fixe. |
 | Enquête 1, défi 1 et épreuve 1 | Les variables sont partagées en haut de la classe, avec `static`, et l’affichage suit leurs valeurs. |
 | Cap Luciole, mission 6 | Un score de 100 points exactement est gardé, un score de 99 est refusé. |
 | Cap Luciole, mission 7 | Seule la colonne `gagnee` désigne une victoire, quels que soient les points. |
